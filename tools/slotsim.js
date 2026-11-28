@@ -47,7 +47,10 @@ function tune(SLOT) {
     const { h, g: g1 } = solve(), f = T.split[1] / g1;
     const val = T.trail.map((s, p) => p === top ? Jraw * f : f * (h[idx(p)] - h[0]));
     const fx = T.trail.map((s, p) => SLOT.isBonus(s) ? +(f * w[p] * Jb / ev[s]).toFixed(5) : 0);
-    SLOT.TUNE[sk] = { line: +(T.split[0] / lineRaw).toFixed(5), val: val.map(v => +v.toFixed(3)), fx };
+    // (v3.150) Louise's bonus gift is worth one plain bonus (f * Jb) and comes 1 spin in 1/GIFT_BONUS_P - paid out of the lines' share
+    const gift = {}; for (const s of Object.keys(ev)) gift[s] = +(f * Jb / ev[s]).toFixed(5);
+    const giftEV = SLOT.GIFT_BONUS_P * f * Jb * 0.85;   // (it can't come on a spin with a bonus, a bone respin or a wild gift: ~15% of spins)
+    SLOT.TUNE[sk] = { line: +((T.split[0] - giftEV) / lineRaw).toFixed(5), val: val.map(v => +v.toFixed(3)), fx, gift };
     out[sk] = { lineRaw, topRate: 0, ev, starsPerSpin: pr.reduce((a, b) => a + b, 0) };
   }
   return out;

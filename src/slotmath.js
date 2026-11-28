@@ -42,7 +42,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.10838,"val":[1.381,1.855,3.372,3.745,5.233,5.457,5.238,6.556,6.519,6.013,7.248,6.976,8.439],"fx":[0,0.11141,0,0.10876,0,0.06593,0.12734,0,0.05666,0.09446,0,0.03761,0]},"mature":{"line":0.93265,"val":[2.243,3.35,6.103,7.266,10.045,11.032,11.073,13.334,13.794,13.302,15.318,15.38,17.651,17.647,19.888,23.431],"fx":[0,0.18461,0,0.12186,0,0.10567,0.11075,0,0.14362,0.09188,0,0.09774,0,0.06128,0,0]},"extra":{"line":0.87235,"val":[3.371,6.085,11.964,16.801,24.641,31.071,35.979,43.884,49.912,58.851,65.573,69.989,77.439,82.251,90.067,94.924,103.37],"fx":[0,0.32332,0,0.37207,0,0.08246,0.18933,0,0.08108,0,0.16364,0.47241,0,0.10553,0,0.12106,0]}};
+  const TUNE = {"mild":{"line":0.96831,"val":[1.386,1.863,3.387,3.762,5.257,5.483,5.263,6.586,6.549,6.04,7.279,7.006,8.475],"fx":[0,0.11221,0,0.10939,0,0.06624,0.12823,0,0.0569,0.09483,0,0.03768,0],"gift":{"COLLECT":0.10686,"FREE":0.09512,"CHAIN":0.05299,"RAT":0.09864,"MARCH":0.04064,"RESPIN":0.0654,"MEGA":0.02431}},"mature":{"line":0.79638,"val":[2.258,3.375,6.152,7.33,10.135,11.136,11.179,13.456,13.921,13.423,15.449,15.51,17.797,17.794,20.05,23.624],"fx":[0,0.18634,0,0.12292,0,0.10672,0.11167,0,0.14487,0.09268,0,0.09872,0,0.06204,0,0],"gift":{"COLLECT":0.17917,"FREE":0.10975,"CHAIN":0.08893,"RAT":0.09006,"MARCH":0.06814,"RESPIN":0.06855,"MEGA":0.04082}},"extra":{"line":0.70596,"val":[3.373,6.086,11.969,16.811,24.661,31.105,36.025,43.949,49.996,58.962,65.711,70.151,77.63,82.469,90.316,95.201,103.687],"fx":[0,0.32573,0,0.37164,0,0.08184,0.19042,0,0.08153,0,0.16417,0.47186,0,0.10582,0,0.12121,0],"gift":{"COLLECT":0.31395,"FREE":0.33406,"RAT":0.06892,"CHAIN":0.15544,"RESPIN":0.06271,"MARCH":0.11939,"MEGA":0.07114,"SUPER":0.07757}}};
   // @@END@@
   // reel strips: the counts, spread out so stars and wilds never bunch (a star at most once in any 3-high window)
   function strips(sk) {
@@ -76,8 +76,23 @@ const SLOT = (() => {
   function closeCall(grid) {
     return LINES.some(L => { const a = grid[0][L[0]], b = grid[1][L[1]]; return (PREMIUM[a] && (b === a || b === WILD)); });
   }
+  // (v3.150) LOUISE'S GIFTS - now and then (about 1 spin in 30, by chance) she leaps in and throws something:
+  //   WILDS  (1 in ~45)  2-4 Bessies thrown onto reels 2-4 (never over a star) - part of the base spin, so the tuner
+  //                      measures the line wins with them in
+  //   BONUS  (1 in ~90)  one of the bonuses you've unlocked on the route (any bonus planet at or behind the rocket; the
+  //                      first one if you're not that far yet), worth what a bonus is worth on average - budgeted by the
+  //                      tuner out of the lines' share, so the RTP doesn't move
+  const GIFT_WILD_P = 1 / 45, GIFT_BONUS_P = 1 / 90;
+  function giftWilds(sk, rnd, first) {
+    const grid = first.grid.map(c => c.slice()), spots = [];
+    for (let r = 1; r <= 3; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== STAR && grid[r][k] !== WILD) spots.push([r, k]);
+    const n = Math.min(spots.length, 2 + Math.floor(rnd() * 3)), cells = [];
+    for (let i = 0; i < n; i++) { const j = Math.floor(rnd() * spots.length), c = spots.splice(j, 1)[0]; grid[c[0]][c[1]] = WILD; cells.push(c); }
+    return { stops: first.stops, grid, gift: { kind: 'wilds', cells, pre: first.grid } };
+  }
   function baseSpin(sk, rnd) {
     const first = spin(sk, rnd);
+    if (rnd() < GIFT_WILD_P) return giftWilds(sk, rnd, first);
     if (lineWins(first.grid).length || stars(first.grid) || !closeCall(first.grid) || rnd() >= BONE_P) return first;
     const S = STRIPS[sk], stops = first.stops.slice(), grid = first.grid.map(c => c.slice());
     for (let r = 2; r < 5; r++) { const n = S[r].length, p = Math.floor(rnd() * n); stops[r] = p; grid[r] = [0, 1, 2].map(k => S[r][(p + k) % n]); }
@@ -197,16 +212,23 @@ const SLOT = (() => {
   // one base-game spin plus what it does to the trail. pos: trail position before (-1 = not on it yet).
   // Each star ON THE CENTRE LINE moves you up a lamp; a spin with none may SLIP you back one (the strength's slip chance).
   function play(sk, rnd, pos) {
-    const T = STRENGTHS[sk], { stops, grid, bone } = baseSpin(sk, rnd), wins = lineWins(grid), st = stars(grid), L = TUNE[sk].line, top = T.trail.length - 1;
+    const T = STRENGTHS[sk], B0 = baseSpin(sk, rnd), { stops, grid, bone } = B0, wins = lineWins(grid), st = stars(grid), L = TUNE[sk].line, top = T.trail.length - 1;
     wins.forEach(w => { w.x *= L; });
-    let x = wins.reduce((a, q) => a + q.x, 0), np = pos, feat = null, slipped = false;
+    let x = wins.reduce((a, q) => a + q.x, 0), np = pos, feat = null, slipped = false, gift = B0.gift || null;
     if (st > 0) np = climb(sk, pos, st);
     else if (pos >= 0 && rnd() < T.slip) { np = pos - 1; slipped = true; }
     if (np === top) { feat = take(sk, top); np = -1; }
     else if (np !== pos && np >= 0 && st > 0 && isBonus(T.trail[np])) feat = bonusAt(sk, np, rnd);
-    return { stops, grid, wins, stars: st, x, pos: np, feat, slipped, bone };
+    // (v3.150) LOUISE'S BONUS GIFT: only when nothing else is going on this spin
+    else if (!feat && !bone && !(gift && gift.kind === 'wilds') && rnd() < GIFT_BONUS_P && TUNE[sk].gift) {
+      const reach = Math.max(np, pos), steps = T.trail.map((s, p) => isBonus(s) && p <= reach ? p : -1).filter(p => p >= 0);
+      const step = steps.length ? steps[Math.floor(rnd() * steps.length)] : T.trail.findIndex(isBonus), kind = T.trail[step];
+      const b = bonusRaw(sk, kind, rnd), k = TUNE[sk].gift[kind] || 0; b.k = k; b.x *= k; b.step = step; b.gift = true; feat = b;
+      gift = { kind: 'bonus', name: kind };
+    }
+    return { stops, grid, wins, stars: st, x, pos: np, feat, slipped, bone, gift };
   }
   const valAt = (sk, pos) => pos >= 0 ? (TUNE[sk].val[pos] || 0) : 0;
-  return { LINES, SYMS, PAYS, STRENGTHS, TUNE, STRIPS, WILD, STAR, spin, baseSpin, closeCall, collectGame, lineWins, stars, freeSpins, ratTrap, respins, bonusRaw, bonusAt, take, play, climb, isBonus, valAt };
+  return { LINES, SYMS, PAYS, STRENGTHS, TUNE, STRIPS, WILD, STAR, spin, baseSpin, closeCall, collectGame, lineWins, stars, freeSpins, ratTrap, respins, bonusRaw, bonusAt, take, play, climb, isBonus, valAt, GIFT_BONUS_P };
 })();
 if (typeof module !== 'undefined') module.exports = SLOT;

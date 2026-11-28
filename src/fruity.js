@@ -495,6 +495,7 @@ class FruityScene extends Phaser.Scene {
     this.leverT = 0.5; this.coinDrop = freeSpin ? null : this.bcDrop();
     this.lastWin = 0; this.winLines = []; this.res = SLOT.play(this.sk, Math.random, this.pos);
     this.boneStage = this.res.bone ? 1 : 0; this.showGrid = this.res.bone ? this.res.bone.grid : null;   // (v3.145) a close call first...
+    this.giftStage = 0; if (this.res.gift && this.res.gift.kind === 'wilds') { this.giftStage = 1; this.showGrid = this.res.gift.pre.map(c => c.slice()); }   // (v3.150) Louise will throw wilds in
     this.startReels(this.res.bone ? this.res.bone.stops : this.res.stops); this.ph = 'spin'; this.say(freeSpin ? 'FREE SPIN - ' + this.free + ' LEFT' : 'GOOD LUCK!', '#ff5a3a'); Sound.sfx('clang'); this.refresh();
     if (Math.random() < 0.25) this.louise('wink', 0.9);
   }
@@ -524,7 +525,12 @@ class FruityScene extends Phaser.Scene {
       this.time.delayedCall(1100, () => { this.showGrid = null; this.startReels(r.stops, [2, 3, 4]); this.ph = 'spin'; Sound.sfx('clang'); this.leverT = 0.5; });
       return;
     }
-    this.boneStage = 0; this.showGrid = null;
+    if (this.giftStage === 1) {                      // (v3.150) LOUISE'S GIFT: she leaps in and throws Bessies onto the reels
+      this.giftStage = 2; this.ph = 'gift';
+      this.louiseThrow(r.gift.cells.map(([i, k]) => ({ cell: [i, k] })), ['HAVE SOME OF THESE, CHRIS!', 'A LITTLE SOMETHING FROM ME!', 'CATCH, CHRIS!'][Math.floor(Math.random() * 3)], 'LOUISE\'S WILDS!', () => this.settle());
+      return;
+    }
+    this.boneStage = 0; this.giftStage = 0; this.showGrid = null;
     if (this.coinDrop) { this.bcFly(this.coinDrop); this.coinDrop = null; }
     this.winLines = r.wins; let win = r.x * bet; this.pos = r.pos;
     if (r.stars > 1) this.louise('cheer', 1, 'TWO STARS!');
@@ -533,6 +539,11 @@ class FruityScene extends Phaser.Scene {
     if (r.feat && r.feat.kind === 'jackpot') { win += r.feat.x * bet; this.jackpot(); if (typeof Ach !== 'undefined') Ach.unlock('jackpot'); }
     else if (r.feat) {                                   // (v3.111) landed on a bonus lamp: it plays now, straight after the line wins
       this.lastWin = this.addBal(win); this.saveTrail(); this.refresh();
+      if (r.feat.gift) {                               // (v3.150) LOUISE'S GIFT: she throws you one of the bonuses you've unlocked
+        this.ph = 'feat'; const LG = this.lampGeo();
+        this.time.delayedCall(win > 0 ? 700 : 200, () => this.louiseThrow([{ planet: r.feat.step }], ['THIS ONE\'S ON ME!', 'FANCY A BONUS, CHRIS?', 'GO ON - HAVE IT!'][Math.floor(Math.random() * 3)], 'LOUISE\'S GIFT: ' + FM_SHORT[r.gift.name] + '!', () => this.time.delayedCall(500, () => this.playFeat(r.feat))));
+        return;
+      }
       this.louise('cheer', 1.6, ['BONUS! RIDIC!', 'OOH, A BONUS!', 'GRATE STUFF!'][Math.floor(Math.random() * 3)]); Sound.sfx('reveal');
       this.ph = 'feat'; this.time.delayedCall(win > 0 ? 900 : 500, () => this.playFeat(r.feat));
       return;
@@ -558,6 +569,51 @@ class FruityScene extends Phaser.Scene {
   fountain(n, at) { const G = this.geom(); for (let k = 0; k < n; k++) this.coins.push({ x: (at ? at.x : G.ox + G.CWa / 2 * G.z) + (Math.random() - 0.5) * 60, y: at ? at.y : G.oy + 176 * G.z, vx: (Math.random() - 0.5) * 420, vy: -260 - Math.random() * 420, r: Math.random() * 6, d: Math.random() < 0.5 }); }
   burstAt(x, y, col, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; this.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.4, col }); } }
   jackpot() { Sound.jingle('slotbig', 'slots'); this.louise('cheer', 4, 'JACKPOT! THAT IS TOTALLY RIDIC!'); this.bigBanner('JACKPOT!!!', 0xffd23f, 3.5); this.cameras.main.flash(500, 255, 240, 150); this.cameras.main.shake(900, 0.014); this.fountain(140); Sound.sfx('achieve'); this.time.delayedCall(400, () => Sound.sfx('power')); this.time.delayedCall(900, () => Sound.sfx('achieve')); }
+  // ---------------------------------------------------------------- (v3.150) LOUISE'S THROW
+  // The room dims and a spotlight finds her; she crouches, springs up into a full twirl, and at the top of it flings
+  // her gifts in high arcs with glittering trails - each one lands with a flash, a ring and a stamp - then she lands
+  // with a little bounce and takes a bow. targets: [{ cell: [reel, row] }] (a Bessie for each) or [{ planet: step }].
+  louiseThrow(targets, line, banner, done) {
+    const G = this.geom(), z = G.z, L = this.lou, F = this.louFx = { dy: 0, rot: 0, sx: 1, sy: 1 };
+    const dim = this.add.rectangle(0, 0, G.W, G.H, 0x05020a, 0).setOrigin(0).setDepth(0.6), spot = this.add.image(L.x, L.y - 20 * z, 'blob').setDepth(0.65).setTint(0xfff0d0).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(0.5);
+    L.setDepth(9);
+    this.tweens.add({ targets: dim, fillAlpha: 0.55, duration: 300 }); this.tweens.add({ targets: spot, alpha: 0.55, scale: 4.5 * z / 2, duration: 420, ease: 'Cubic.easeOut' });
+    this.louise('cheer', 3, line); Sound.sfx('reveal');
+    const tl = this.tweens.chain({ tweens: [
+      { targets: F, sy: 0.84, sx: 1.12, duration: 220, ease: 'Quad.easeOut' },                                          // crouch
+      { targets: F, sy: 1.1, sx: 0.94, dy: -70 * z, rot: Math.PI * 2, duration: 520, ease: 'Cubic.easeOut', onStart: () => Sound.sfx('zing'),
+        onComplete: () => fling() },                                                                                        // spring up into a twirl
+      { targets: F, sy: 1, sx: 1, dy: 0, duration: 380, ease: 'Quad.easeIn', delay: 260 },                                  // fall
+      { targets: F, sy: 0.88, sx: 1.1, duration: 90, yoyo: true, onStart: () => Sound.sfx('clunk') }                        // land, bounce
+    ] });
+    let landed = 0;
+    const fling = () => {
+      const hand = { x: L.x + 14 * z, y: L.y - 12 * z };
+      targets.forEach((tg, n) => this.time.delayedCall(n * 140, () => {
+        let to, tex, col;
+        if (tg.cell) { to = this.cell(tg.cell[0], tg.cell[1]); tex = 'fm_bessie'; col = 0xff6ad0; }
+        else { const LG = this.lampGeo(), q = G.A(LG.x(tg.planet) + LG.lw / 2, LG.y + 4); to = q; tex = 'fm_star'; col = FM_LAMP[SLOT.STRENGTHS[this.sk].trail[tg.planet]][1]; }
+        const im = this.add.image(hand.x, hand.y, tex).setDepth(9.5).setScale(z * 0.9), peak = Math.min(hand.y, to.y) - (90 + n * 12) * z, o = { u: 0 };
+        Sound.sfx('zing');
+        this.tweens.add({ targets: o, u: 1, duration: 620 + n * 40, ease: 'Sine.easeInOut',
+          onUpdate: () => { const u = o.u, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u, mx = (hand.x + to.x) / 2;
+            im.setPosition(a * hand.x + b * mx + c * to.x, a * hand.y + b * peak + c * to.y).setRotation(u * Math.PI * 4).setScale(z * (0.9 + 0.6 * Math.sin(u * Math.PI)));
+            if (Math.random() < 0.8) this.sparks.push({ x: im.x + (Math.random() - 0.5) * 8 * z, y: im.y + (Math.random() - 0.5) * 8 * z, vx: (Math.random() - 0.5) * 40, vy: 20 + Math.random() * 40, life: 0.45, col: Math.random() < 0.5 ? col : 0xfff4c0 }); },
+          onComplete: () => {
+            im.destroy(); this.burstAt(to.x, to.y, col, 22); this.burstAt(to.x, to.y, 0xffffff, 10);
+            const ring = this.add.circle(to.x, to.y, 6 * z).setStrokeStyle(3 * z, col).setDepth(9.4); this.tweens.add({ targets: ring, scale: 4, alpha: 0, duration: 420, onComplete: () => ring.destroy() });
+            const fl = this.add.rectangle(to.x, to.y, G.cw, G.chh, 0xffffff, 0.9).setDepth(9.3); this.tweens.add({ targets: fl, alpha: 0, duration: 260, onComplete: () => fl.destroy() });
+            if (tg.cell && this.showGrid) this.showGrid[tg.cell[0]][tg.cell[1]] = SLOT.WILD;
+            Sound.sfx(tg.cell ? 'ding' : 'bells'); this.cameras.main.shake(120, 0.004);
+            if (++landed === targets.length) {
+              this.bigBanner(banner, 0xff6ad0, 1.4); Sound.sfx('bells');
+              this.time.delayedCall(900, () => { this.tweens.add({ targets: dim, fillAlpha: 0, duration: 300, onComplete: () => dim.destroy() }); this.tweens.add({ targets: spot, alpha: 0, duration: 300, onComplete: () => spot.destroy() });
+                this.time.delayedCall(320, () => { L.setDepth(1.5); this.louFx = null; done(); }); });
+            }
+          } });
+      }));
+    };
+  }
   // ---------------------------------------------------------------- TAKE: cash, or a bonus game
   takeStep() {
     const f = SLOT.take(this.sk, this.pos), bet = this.bet(); this.pos = -1; this.dispPos = -1; this.saveTrail();
@@ -1008,6 +1064,7 @@ class FruityScene extends Phaser.Scene {
         const tex = this.louPose === 'wink' ? 'lou_wink' : wild ? (k % 3 === 0 ? 'lou_cheer' : 'lou_dance' + (k % 2)) : 'lou_dance' + (k % 2);
         const bob = Math.abs(Math.sin(ph * Math.PI)) * (wild ? 4 : 1.6) * sc, sway = Math.sin(beat * Math.PI) * (wild ? 0.09 : 0.05);
         this.lou.setVisible(true).setTexture(tex).setScale(sc * (1 + (wild ? 0.03 * Math.sin(ph * Math.PI) : 0))).setRotation(sway).setPosition(Math.round((G.ox - 10 * z) / 2 + Math.sin(beat * Math.PI) * 2 * sc), Math.round(Math.min(G.H + 4, G.oy + 206 * z) - bob));
+        if (this.louFx) { const F = this.louFx; this.lou.setOrigin(0.5, 0.55); this.lou.y += F.dy - this.lou.displayHeight * 0.45; this.lou.setRotation(F.rot).setScale(this.lou.scaleX * F.sx, this.lou.scaleY * F.sy); } else this.lou.setOrigin(0.5, 1);   // (v3.150) the throw
       } }
   }
   // the reel glass over the symbols: scanlines and a glare that sweeps across now and then

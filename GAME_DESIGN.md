@@ -2862,3 +2862,13 @@ Retuned (1M spins each): RTP unchanged.
 - The collects pay in CHEESES: fewer on a board (usually 3-4) but a wide spread - values 1..20 coin units, mostly
   small, now and then a fat 10 or 20. Values scale with your bet. Tiers shout: white, orange (3+), gold glow (10+),
   rainbow strobe (20). Big ones ring bells as they fly into the grater. Retuned (RTP unchanged).
+
+## v3.150: LOUISE'S GIFTS
+About 1 spin in 30, by chance, Louise leaps in. The bar dims (not the machine), a spotlight finds her; she crouches,
+springs into a full twirl, and at the top flings her gift in high arcs with glittering trails; each lands with a flash,
+a ring and a shake; then she lands with a bounce.
+  WILDS (~1 in 45): 2-4 Bessie wilds onto reels 2-4 (never over a star). Inside SLOT.baseSpin, so the line maths
+         includes them.
+  BONUS (~1 in 90): one of the bonuses you've unlocked on the route (any bonus planet at or behind the rocket, or the
+         first one), thrown onto its planet, then it plays. Worth a plain bonus (f * Jb); the tuner pays for it out of
+         the lines' share (GIFT_BONUS_P * f * Jb * 0.85), so the RTP stays ~90% + 5% udder.
