@@ -2872,3 +2872,14 @@ a ring and a shake; then she lands with a bounce.
   BONUS (~1 in 90): one of the bonuses you've unlocked on the route (any bonus planet at or behind the rocket, or the
          first one), thrown onto its planet, then it plays. Worth a plain bonus (f * Jb); the tuner pays for it out of
          the lines' share (GIFT_BONUS_P * f * Jb * 0.85), so the RTP stays ~90% + 5% udder.
+
+## v3.151: fixes
+- Chris vanishing after the app comes back from the background (Android): a NaN frame time turned his position into NaN
+  for good. Every bad delta is now one ordinary frame (in Level1.update and on Phaser.Game.step for every scene), and
+  the window isn't refitted while hidden / zero-sized.
+- place() respects o.hidden (it used to force every actor visible, so the cavern hole hid behind a boulder that kept
+  coming back after you'd smashed it).
+- The cavern hole: after the boulder breaks the hole (wooden frame, rope ladder) shows, glows and steams gold, and
+  it's a station: stand on it and DROP IN (DOWN / tap). No more falling in by accident; you can walk or jump over it.
+  Dropping in: Chris sinks into the hole while the camera dives after him, then the fade.
+- Camp HUD (testing): +500 CRUMBS and UNLOCK ALL buttons, always on for now.

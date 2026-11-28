@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.150';
+const BUILD = 'v3.151';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1634,7 +1634,9 @@ class Level1 extends Phaser.Scene {
 
   // ----------------------------------------------------------------- update
   update(time, delta) {
-    const rawDt = Math.min(delta / 1000, 0.05);
+    // (v3.151) a NaN or negative frame time (Android hands one over when the app comes back from the background) used to
+    // turn Chris's position into NaN for good - he vanished. Any bad delta is just one ordinary frame.
+    const rawDt = delta > 0 && delta < 1e7 ? Math.min(delta / 1000, 0.05) : 0.016;
     const inp = this.readInput();
     this.lastDt = rawDt;
     Tel.tick(this, rawDt);
@@ -5317,6 +5319,7 @@ class Level1 extends Phaser.Scene {
   }
 
   place(o, theta, h, extraRot) {
+    if (o.hidden) { o.setVisible(false); return; }   // (v3.151) an actor that's been put away stays put away
     const d = angDiff(theta, this.viewT());
     if (Math.abs(this.fullCam ? angDiff(theta, this.pl.theta) : d) > 1.45) { o.setVisible(false); return; }   // far side of the planet (from Chris)
     const z = this.zoom, r = (R + h) * z;
@@ -6177,6 +6180,8 @@ Level1.prototype.drawMiniPlanet = function (g, x, y, r, rot) {
   }
 };
 
+  // (v3.151) every scene gets a sane frame time, whatever the browser does on the way back from the background
+  { const st = Phaser.Game.prototype.step; Phaser.Game.prototype.step = function (time, delta) { return st.call(this, time, delta > 0 && delta < 1e7 ? delta : 16.67); }; }
 const startPhaser = () => { window.game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -6191,7 +6196,8 @@ const startPhaser = () => { window.game = new Phaser.Game({
   // Phones report the new size late when going fullscreen / rotating, so check a few times after each
   // event and also poll: whenever the window size and the game size disagree, refit.
   const apply = () => {
-    const f = fitSize(), sc = window.game.scale;
+    if (document.hidden) return;                               // (v3.151) don't refit to a backgrounded (zero-sized) window
+    const f = fitSize(), sc = window.game.scale; if (f.w < 100 || f.h < 100) return;
     if (Math.abs(sc.width - f.w) > 1 || Math.abs(sc.height - f.h) > 1 || Math.abs(sc.zoom - f.k) > 0.01) { sc.setZoom(f.k); sc.resize(f.w, f.h); }
   };
   const refit = () => [50, 200, 500, 1000].forEach(ms => setTimeout(apply, ms));

@@ -138,14 +138,16 @@ const CavernMixin = {
     const open = !this.toyOpen || this.toyOpen('cave');
     this.campCave = { st, hp: 6, wob: 0, next: 2, rock: null, open: false, on: open };
     this.cvStation = open && !ready;                                         // (only to say it's picked clean)
-    st.a.spr.setVisible(open && (!ready || false));
+    st.a.spr.hidden = !(open && !ready);                                   // (v3.151) hidden properly: place() used to show it again behind the boulder
     if (open && ready && this.textures.exists('labboulder')) { const r = this.add.image(0, 0, 'labboulder').setOrigin(0.5, 0.92).setDepth(2.5); r.bsx = r.bsy = 1.1; this.campCave.rock = { spr: r, theta: st.theta, h: 0, rot: 0 }; this.actors.push(this.campCave.rock); }
   },
   campCaveTick(dt) {
     const K = this.campCave; if (!K || !K.on) return;
-    if (K.open) {                                                            // the hole's open: walk over it and down you go
-      const P = this.pl;
-      if (!this.campGo && P.h <= 2 && Math.abs(angDiff(P.theta, K.st.theta)) * R < 16) { P.theta = K.st.theta; P.vh = -200; this.campCaveGo(); }
+    if (K.open) {                                                            // (v3.151) the hole's open: it glows and steams gold, and you choose
+      // to DROP IN (DOWN / tap) like any other station - no more falling in by accident, and you can walk or jump over it
+      if (!K.glow) { const g = this.add.image(0, 0, 'blob').setDepth(2.45).setTint(0xffc040).setBlendMode(Phaser.BlendModes.ADD); g.bsx = 2.2; g.bsy = 1.1; K.glow = { spr: g, theta: K.st.theta, h: 4, rot: 0 }; this.actors.push(K.glow); }
+      K.glow.spr.setAlpha(0.45 + 0.2 * Math.sin(this.t * 4));
+      if (Math.random() < dt * 6) this.burst(K.st.theta + rnd(-0.02, 0.02), 6, 'spark', 1, 0.7);
       return;
     }
     if (!K.rock) return;
@@ -157,10 +159,10 @@ const CavernMixin = {
     const K = this.campCave; if (!K || !K.rock || K.open) return;
     K.hp -= n; K.flash = 0.06; K.wob = 0.3; Sound.sfx('clunk'); this.burst(K.st.theta, 30, 'crumb', 5, 0.7);
     if (K.hp <= 0) {
-      K.open = true; K.rock.spr.setVisible(false); K.st.a.spr.setVisible(true);
+      K.open = true; K.rock.spr.hidden = true; K.st.a.spr.hidden = false; this.cvStation = true;
       Sound.sfx('crash'); this.cameras.main.shake(300, 0.012); for (let k = 0; k < 4; k++) this.burst(K.st.theta, 20 + k * 10, 'crumb', 10, 1.2);
       const first = !this.cvFound; this.cvFound = true; if (typeof Ach !== 'undefined') Ach.unlock('cavern'); try { localStorage.setItem('lc_cave_found', '1'); } catch (e) { /* ignore */ }
-      this.time.delayedCall(500, () => { this.campSay(first ? 'A SECRET CAVERN! JUMP DOWN THE HOLE... IF YOU DARE.' : 'THE CAVERN\'S BEEN RESTOCKED! IN YOU GO.', 4); Sound.sfx('reveal'); });
+      this.time.delayedCall(500, () => { this.campSay(first ? 'A SECRET CAVERN! STAND ON THE HOLE AND DROP IN... IF YOU DARE.' : 'THE CAVERN\'S BEEN RESTOCKED! STAND ON THE HOLE TO DROP IN.', 4); Sound.sfx('reveal'); });
     }
   },
   campCaveShot(b) {
@@ -175,9 +177,13 @@ const CavernMixin = {
   },
   campCaveGo() {
     if (!this.cvReady) { this.campSay('IT\'S BEEN PICKED CLEAN. THE RATS RESTOCK IT AFTER EVERY RUN.', 4); Sound.sfx('clunk'); return; }
-    if (this.campGo) return; this.campGo = { leave: true, t: 0 }; Sound.sfx('whoosh');
-    this.cameras.main.fadeOut(400, 0, 0, 0);
-    this.time.delayedCall(430, () => this.scene.start('level1', { cavern: Date.now(), autostart: true }));
+    // (v3.151) a proper drop: Chris steps onto the hole and sinks into it as the camera dives in after him
+    if (this.campGo) return; const P = this.pl, sp = this.campCave.st.a.spr; P.theta = this.campCave.st.theta; P.vh = 0; P.vt = 0;
+    this.campGo = { leave: true, drop: true, t: 0 }; Sound.sfx('whoosh'); this.campSay('DOWN THE HOLE!', 2);
+    this.burst(P.theta, 4, 'crumb', 10, 0.9); this.burst(P.theta, 10, 'spark', 8, 0.8);
+    const cam = this.cameras.main; cam.pan(sp.x, sp.y, 700, 'Quad.easeIn'); cam.zoomTo(2.4, 750, 'Quad.easeIn');
+    this.time.delayedCall(450, () => cam.fadeOut(350, 0, 0, 0));
+    this.time.delayedCall(830, () => this.scene.start('level1', { cavern: Date.now(), autostart: true }));
   },
   cavernCard(S) {
     const lines = S.chest ? 'YOU FOUND THE TREASURE!' : S.died ? 'KNOCKED OUT - YOU CRAWLED BACK UP.' : 'BACK UP TOP.';

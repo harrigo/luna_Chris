@@ -514,9 +514,11 @@ const CampMixin = {
     this.campHud.add(this.add.image(24, 23, 'cr_crumb').setScale(2));
     this.campCrumbT = this.add.text(40, 16, String(Meta.crumbs()), f(10, '#ffd23f')); this.campHud.add(this.campCrumbT);
     this.campHud.add(this.add.text(40, 29, 'GOLDEN CRUMBS', f(5, '#c9cde0', { strokeThickness: 2 })));
-    if (Progress.testMode) {                                         // (v3.25) TEST MODE: crumbs on tap
-      const tb = this.add.text(8, 44, '+500 CRUMBS (TEST)', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#ffd23f', padding: { x: 5, y: 4 } })).setInteractive({ useHandCursor: true });
+    { // (v3.151) TESTING: always on for now - crumbs and unlock-everything right on the camp screen
+      const tb = this.add.text(10, 42, '+500 CRUMBS', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#ffd23f', padding: { x: 5, y: 4 } })).setInteractive({ useHandCursor: true });
       tb.on('pointerup', () => { Meta.addCrumbs(500); Sound.sfx('power'); this.campHudBuild(); }); this.campHud.add(tb);
+      const ub = this.add.text(10, 42 + tb.height + 4, 'UNLOCK ALL', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#7dff8a', padding: { x: 5, y: 4 } })).setInteractive({ useHandCursor: true });
+      ub.on('pointerup', () => { if (this.campGo) return; Story.unlockAll(); try { localStorage.setItem('lc_cave_ready', '1'); } catch (e) { /* ignore */ } Sound.sfx('power'); this.scene.restart({ camp: true }); }); this.campHud.add(ub);
     }
     this.campHud.add(this.add.text(W / 2, 8, 'MOON CAMP', f(Math.min(18, W / 34), '#ffd23f', { stroke: '#5a0a0a', strokeThickness: 5 })).setOrigin(0.5, 0));
     const b = Run.best();
@@ -618,7 +620,8 @@ const CampMixin = {
     } else { this.campPrompt.setVisible(false); this.campName.setVisible(false); }
     if (this.campChat || this.campPanel) this.campBubble.setVisible(false);
     if (this.campBubble.visible) { const b = this.campBot.spr.getBounds(); this.campBubble.setPosition(Math.max(100, Math.min(this.W - 100, b.centerX)), this.campPrompt.visible ? Math.min(b.y - 4, this.campName.y - this.campName.height - 6) : b.y - 4).setAlpha(this.campBot.spr.visible ? 1 : 0); }
-    if (this.campGo && this.campGo.t > 0.15) this.rig.root.setAlpha(0);
+    if (this.campGo && this.campGo.drop) { this.campGo.t += this.lastDt || 0.016; const k = Math.min(1, this.campGo.t / 0.5); this.rig.root.y += k * k * 34 * this.zoom; this.rig.root.setScale(this.rig.root.scaleX * (1 - 0.35 * k), this.rig.root.scaleY * (1 - 0.35 * k)).setAlpha(1 - k * k); }   // (v3.151) sinking into the cavern
+    else if (this.campGo && this.campGo.t > 0.15) this.rig.root.setAlpha(0);
   },
   // ---- the stations
   campOpen(opts) {
