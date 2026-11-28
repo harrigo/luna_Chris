@@ -2899,3 +2899,11 @@ a ring and a shake; then she lands with a bounce.
   respins (lamps over the grater), 3 dead respins or a full board and the grater takes the lot; full board = THE GRAND
   (+50 cheese units). The old COINS respin bonus on the mature route is now a second COLLECT.
 - Name: BURSTING UDDER MAX CHEESE GRATER 9000 (no EDITION), subtitle bigger (3.6 -> 5), RIDIC LOUISE moved up.
+
+## v3.154: Bessie, painted
+The cow and udder are drawn with the boss painter (BA.paint) instead of flat circles and straight rectangles:
+makeCowTextures in fruity.js. Legs are tapered tubes with knobbly knees and split hooves; the belly is lumpy with
+patches; the udder is ONE heavy bag (flat where it hangs, swelling at the sides, a soft dip between the front quarters,
+lopsided) with a crease, veins when full, and four tapered teats found on its lower edge. Window: belly image + the
+udder in 5 swelling stages (cow_udder0-4; teat tips stored for the drips), boinging/jiggling/flushing by scale and tint.
+Milking: cow_bbody (four legs), cow_budder, and cow_teat images that stretch when squeezed, with a glow on the selected one.

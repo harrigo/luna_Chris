@@ -41,6 +41,60 @@ function makeFruityFlags(scene) {
     });
   }
 }
+// ---- (v3.154) BESSIE, PAINTED: the cow and her udder drawn with the boss painter (BA.paint): rounded lumpy forms, cel
+// tones lit from the top-left, ink outlines - no more flat circles and ruler-straight sticks. Two sizes: the little one in
+// the machine's window (the udder in 5 swelling stages) and the big one for the Milking (udder, and a teat to stretch).
+const COW_W = [0xffffff, 0xeeeef6, 0xcfcfdc, 0xa2a2b6], COW_K = [0x4e4860, 0x34304a, 0x1e1a2c], COW_P = [0xffdcea, 0xf8aec6, 0xe482a2, 0xb85278], COW_H = [0x7a6450, 0x52402e, 0x2e2218];
+const cowSeg = (a, b, r, ramp, g) => ({ e: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2 + r * 0.7, r], rot: Math.atan2(b[1] - a[1], b[0] - a[0]), r: ramp, g });
+const cowTube = (pts, r0, r1, ramp, g) => pts.slice(0, -1).map((q, i) => cowSeg(q, pts[i + 1], r0 + (r1 - r0) * (i / Math.max(1, pts.length - 2)), ramp, g));
+// a leg: a thick thigh tapering through a knobbly knee to a slim shin, a dark hoof with a split
+const cowLeg = (top, knee, foot, r, g) => [...cowTube([top, [(top[0] + knee[0]) / 2 + r * 0.25, (top[1] + knee[1]) / 2], knee], r * 1.35, r, COW_W, g), { e: [knee[0], knee[1], r * 1.05, r * 0.95], r: COW_W, g },
+  ...cowTube([knee, [(knee[0] + foot[0]) / 2 - r * 0.15, (knee[1] + foot[1]) / 2], foot], r * 0.85, r * 0.7, COW_W, g), { e: [foot[0], foot[1] + r * 0.7, r * 1.05, r * 0.85], r: COW_H }, { l: [[foot[0], foot[1] + r * 0.2], [foot[0], foot[1] + r * 1.4]], c: 0x1a1020, w: 1, m: true }];
+// the udder at growth g (0..1), centred on (cx, top): a back bag, two front lobes that sag and bulge, a crease, veins
+// when she's full, and four teats splayed outwards. Returns { shapes, tips } (the teat tips, for the milk drips).
+function cowUdder(cx, top, g, teats, k) {
+  k = k || 1; const rx = (9 + 14 * g) * k, ry = (7 + 12 * g) * k, sh = [], tips = [];
+  // (v3.154) one heavy BAG, not two balls: flat where it hangs off her belly, swelling out at the sides, sagging lowest
+  // just either side of a soft dip in the middle (where the four quarters meet), a little lopsided
+  const cy = top + ry * 0.75, pts = [];
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a);
+    let x = cx + rx * ca * (1 + 0.1 * sa) * (ca > 0 ? 1.04 : 1), y = cy + ry * sa * (sa > 0 ? 0.95 + 0.1 * Math.abs(ca) : 0.78);
+    y -= ry * 0.16 * Math.exp(-Math.pow((a - Math.PI / 2) / 0.22, 2));               // the dip between the front quarters
+    y += ry * 0.06 * Math.exp(-Math.pow((a - Math.PI * 0.32) / 0.3, 2));            // the right side hangs a touch lower
+    pts.push([x, Math.max(top, y)]);
+  }
+  sh.push({ p: pts, r: COW_P, bulge: 0.85, g: 1 });
+  sh.push({ l: [[cx - rx * 0.05, top + ry * 0.55], [cx + 0.5 * k, top + ry * 1.1], [cx, top + ry * 1.5]], c: COW_P[3], w: 1, m: true });
+  sh.push({ l: [[cx - rx * 0.55, top + ry * 0.9], [cx - rx * 0.5, top + ry * 1.35]], c: COW_P[2], w: 1, m: true }, { l: [[cx + rx * 0.55, top + ry * 0.95], [cx + rx * 0.52, top + ry * 1.38]], c: COW_P[2], w: 1, m: true });
+  if (g > 0.55) for (const [a, b, c2] of [[-0.6, 0.6, 1.1], [0.5, 0.7, 1.2], [-0.2, 0.9, 1.4]]) sh.push({ l: [[cx + rx * a, top + ry * b], [cx + rx * a + 2 * k, top + ry * (b + 0.25)], [cx + rx * (a + 0.08), top + ry * c2]], c: 0xc0507a, w: 1, m: true });
+  if (teats) [[-0.62, -0.45], [-0.22, -0.14], [0.24, 0.16], [0.64, 0.48]].forEach(([f, ang]) => {
+    // each teat hangs from the bag's lower edge (found by walking down the outline at that x)
+    const bx = cx + f * rx; let by = cy; for (let yy = cy; yy < cy + ry * 2; yy += 0.5) { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > yy) !== (yj > yy) && bx < (xj - xi) * (yy - yi) / (yj - yi) + xi) ins = !ins; } if (!ins) break; by = yy; }
+    const L = (4 + 5 * g) * k, ex = bx + Math.sin(ang) * L, ey = by + Math.cos(ang) * L;
+    sh.push(...cowTube([[bx, by - 2 * k], [(bx + ex) / 2 + Math.sin(ang) * 0.8 * k, (by + ey) / 2], [ex, ey]], 2.4 * k, 1.8 * k, COW_P, 2)); tips.push([ex, ey + 1.6 * k]);
+  });
+  return { shapes: sh, tips };
+}
+function makeCowTextures(scene) {
+  if (scene.textures.exists('cow_wbelly') || typeof BA === 'undefined') return;
+  // the window cow (66 x 86): her belly from below, patches, two legs
+  BA.paint(scene, 'cow_wbelly', 66, 86, [
+    ...cowLeg([12, 22], [9, 50], [11, 74], 5.2, 3), ...cowLeg([54, 22], [58, 49], [55, 74], 5.2, 4),
+    { e: [33, 14, 33, 15], r: COW_W, g: 5 }, { e: [14, 20, 13, 10], rot: 0.2, r: COW_W, g: 5 }, { e: [52, 20, 14, 10], rot: -0.2, r: COW_W, g: 5 },
+    { e: [19, 10, 10, 6], rot: 0.35, r: COW_K }, { e: [47, 17, 8, 5], rot: -0.3, r: COW_K }, { e: [35, 5, 6, 3], r: COW_K }, { e: [8, 22, 4, 3], r: COW_K }
+  ]);
+  for (let i = 0; i < 5; i++) { const U = cowUdder(32, 6, i / 4, true); BA.paint(scene, 'cow_udder' + i, 64, 64, U.shapes); scene.registry.set('cowTips' + i, U.tips); }
+  // the big cow for the Milking (in Milking units; drawn scaled by S): belly, patches, four legs
+  BA.paint(scene, 'cow_bbody', 380, 230, [
+    ...cowLeg([60, 60], [50, 132], [56, 210], 12, 6), ...cowLeg([92, 66], [98, 136], [92, 210], 11, 7),
+    ...cowLeg([300, 64], [292, 134], [298, 210], 11, 8), ...cowLeg([330, 58], [340, 130], [334, 210], 12, 9),
+    { e: [190, 44, 182, 46], r: COW_W, g: 10 }, { e: [80, 58, 70, 30], rot: 0.12, r: COW_W, g: 10 }, { e: [300, 58, 72, 30], rot: -0.12, r: COW_W, g: 10 }, { e: [190, 70, 90, 22], r: COW_W, g: 10 },
+    { e: [110, 36, 46, 22], rot: 0.25, r: COW_K }, { e: [262, 26, 36, 18], rot: -0.2, r: COW_K }, { e: [330, 52, 20, 12], r: COW_K }, { e: [40, 50, 14, 10], r: COW_K }, { e: [200, 14, 22, 9], r: COW_K }
+  ]);
+  BA.paint(scene, 'cow_budder', 150, 110, cowUdder(75, 8, 1, false, 2.4).shapes);
+  BA.paint(scene, 'cow_teat', 18, 42, cowTube([[9, 2], [9.6, 20], [9, 38]], 7, 5, COW_P, 1).concat([{ e: [9, 38, 4.5, 3.5], r: [0xe07898, 0xc0587a] }]));
+}
 // (v3.145) every symbol sits on its own bright tile (like the bosses: loud, saturated, never the same colour twice)
 const FM_TILE = { wedge: [0xd8581a, 0xffb43a], coin: [0x0a6a7a, 0x2ad8c8], slow: [0x4a1aa0, 0xa07af6], plate: [0x123ab0, 0x4a9aff], power: [0x127a32, 0x6ade5a],
   heart: [0xa0105a, 0xff5ab0], wheel: null, bessie: [0x4a8a12, 0xb8ec4a], star: [0x140c48, 0x7a3ad0] };
@@ -80,7 +134,7 @@ function makeBossSyms(scene) {
 }
 const fmSym = k => FM_BOSS[k] ? 'fm_boss_' + k : 'fm_' + k;   // the texture a symbol draws with
 function makeFruityTextures(scene) {
-  makeFruityTiles(scene); makeFruityFlags(scene); makeBossSyms(scene);
+  makeFruityTiles(scene); makeFruityFlags(scene); makeBossSyms(scene); makeCowTextures(scene);
   if (scene.textures.exists('fm_wheel')) return;
   const S = 22, c = 10.5;
   const icon = (key, shape) => pixTex(scene, key, S, S, put => {
@@ -1029,38 +1083,22 @@ class FruityScene extends Phaser.Scene {
       r(x0, 138, w, y1 - 138, 0x3a8a3a); r(x0, 138, w, 2, 0x6ad06a); r(x0, y0, w, 9, 0x5a0e2a);
       { const nb = 22; for (let k = 0; k < nb; k++) { const u = k / nb, side = u < 0.5, yy = y0 + 10 + (side ? u * 2 : (u - 0.5) * 2) * (y1 - y0 - 12), xx = side ? x0 - 1.5 : x0 + w + 0.5, on = (Math.floor(t * (near ? 16 : 6)) + k) % 3 === 0;
         r(xx, yy, 1.5, 2, on ? 0xffffff : 0xff6aa0); } }
-      // Bessie's belly and legs (we only see her underneath: she's standing over the window)
+      // (v3.154) Bessie, painted (makeCowTextures): her belly and legs over the window, the udder in 5 swelling stages
       const sw = Math.sin(t * 1.4) * 0.8;
-      for (const lx of [x0 + 5, x0 + w - 11]) { r(lx - 1, y0 + 9, 8, 70, FM_INK); r(lx, y0 + 9, 6, 68, 0xf4f0f8); r(lx, y0 + 30, 6, 10, 0x2a2438); r(lx - 1, y0 + 76, 8, 5, 0x3a2a1a); }
-      e(cxj + sw, y0 + 16, w / 2 + 2, 14, FM_INK); e(cxj + sw, y0 + 15, w / 2 + 1, 13, 0xf4f0f8);
-      e(cxj - 14 + sw, y0 + 14, 9, 6, 0x2a2438); e(cxj + 16 + sw, y0 + 19, 7, 5, 0x2a2438); e(cxj + 3 + sw, y0 + 10, 5, 3, 0x2a2438);
-      // the udder: grows from a little pink bag to an enormous one; boings when a coin lands; throbs near the end
+      if (!this.cowIm || !this.cowIm.b.scene) { this.cowIm = { b: this.add.image(0, 0, 'cow_wbelly').setOrigin(0.5, 0).setDepth(1.02), u: this.add.image(0, 0, 'cow_udder0').setOrigin(0.5, 6 / 64).setDepth(1.03) }; }
+      { const q = G.A(cxj + sw, y0 + 8); this.cowIm.b.setPosition(q.x, q.y).setScale(z); }
+      // the udder: grows stage by stage; boings when a coin lands; jiggles; throbs and flushes near the end
       this.udderBoing = Math.max(0, (this.udderBoing || 0) - dt); this.udderPop = Math.max(0, (this.udderPop || 0) - dt * 0.7);
-      const grow = this.udderPop > 0 ? 0.15 : frac, boing = Math.sin(this.udderBoing * 30) * this.udderBoing * 0.5, throb = near ? 1 + Math.sin(t * 14) * 0.06 : 1;
-      const urx = (8 + grow * 16) * throb * (1 + boing), ury = (6 + grow * 15) * throb * (1 - boing * 0.6), ucy = y0 + 26 + ury * 0.9;
-      // (v3.146) a proper droopy udder, not a balloon: a squashed top, two saggy lobes that bulge out and hang lower,
-      // the whole thing jiggling; four teats splayed outward at angles, swinging, getting longer as she fills
-      const jig = Math.sin(t * 3.1) * (0.6 + grow) + boing * 6, lob = 1 + grow * 0.35;
-      const bag = (dx2, dy2, rx3, ry3, col) => e(cxj + sw + dx2, ucy + dy2, rx3, ry3, col);
-      const blobs = [[0, -ury * 0.25, urx, ury * 0.75], [-urx * 0.45 - jig * 0.3, ury * 0.18, urx * 0.62 * lob, ury * 0.72], [urx * 0.45 + jig * 0.3, ury * 0.22 + jig * 0.15, urx * 0.62 * lob, ury * 0.7]];
-      for (const [dx2, dy2, rx3, ry3] of blobs) bag(dx2, dy2, rx3 + 1, ry3 + 1, FM_INK);
-      const pink = near ? (Math.floor(t * 8) % 2 ? 0xff8aa8 : 0xf6a0b8) : 0xf2a6b8;
-      for (const [dx2, dy2, rx3, ry3] of blobs) bag(dx2, dy2, rx3, ry3, pink);
-      bag(0, ury * 0.55, urx * 0.18, ury * 0.35, 0xd8849a);                                                              // the crease down the middle
-      bag(-urx * 0.55 - jig * 0.3, ury * 0.0, urx * 0.22, ury * 0.22, 0xffd0dc);                                         // the shine
-      if (grow > 0.5) for (let k = 0; k < 4; k++) { const vx = cxj + sw + (k - 1.5) * urx * 0.42, vy = ucy + Math.sin(k * 2.1) * ury * 0.25; g.lineStyle(Math.max(1, z * 0.7), 0xc8506a, 0.55).lineBetween(G.ox + vx * z, G.oy + vy * z, G.ox + (vx + Math.sin(k * 1.7) * 3) * z, G.oy + (vy + ury * 0.35) * z); }   // veins: it's straining
-      const tl = 3 + grow * 5;
-      const teats = [[-0.62, -0.55], [-0.22, -0.18], [0.22, 0.2], [0.62, 0.58]].map(([f2, ang], k) => {
-        const bx = cxj + sw + f2 * urx * 1.05 + (f2 < 0 ? -jig * 0.3 : jig * 0.3), by = ucy + ury * (0.62 + 0.3 * (1 - Math.abs(f2))) + (f2 > 0 ? jig * 0.15 : 0);
-        const a = ang * 0.6 + Math.sin(t * 2.3 + k * 1.3) * 0.22, ex = bx + Math.sin(a) * tl, ey = by + Math.cos(a) * tl;
-        g.lineStyle(4 * z, FM_INK, 1).lineBetween(G.ox + bx * z, G.oy + by * z, G.ox + ex * z, G.oy + ey * z);
-        g.lineStyle(2.6 * z, 0xe08aa0, 1).lineBetween(G.ox + bx * z, G.oy + by * z, G.ox + ex * z, G.oy + ey * z);
-        g.fillStyle(0xd06a86, 1).fillCircle(G.ox + ex * z, G.oy + ey * z, 1.4 * z);
-        return [ex, ey];
-      });
+      const grow = this.udderPop > 0 ? 0.15 : frac, boing = Math.sin(this.udderBoing * 30) * this.udderBoing * 0.5, throb = near ? 1 + Math.sin(t * 14) * 0.05 : 1;
+      const stg = Math.min(4, Math.floor(grow * 4 + 0.001)), sub = 1 + (grow * 4 - stg) * 0.07, jig = Math.sin(t * 3.1) * 0.02 * (0.6 + grow);
+      const usx = sub * throb * (1 + boing + jig), usy = sub * throb * (1 - boing * 0.6 - jig), ua = G.A(cxj + sw, y0 + 24);
+      this.cowIm.u.setTexture('cow_udder' + stg).setPosition(ua.x, ua.y).setScale(z * usx, z * usy).setRotation(Math.sin(t * 2.1) * 0.04);
+      if (near && Math.floor(t * 8) % 2) this.cowIm.u.setTint(0xffc8d8); else this.cowIm.u.clearTint();
+      const tips = (this.registry.get('cowTips' + stg) || []).map(([tx, ty]) => [cxj + sw + (tx - 32) * usx, y0 + 24 + (ty - 6) * usy]);
+      const teats = tips.length ? tips : [[cxj, y0 + 50]];
       // milk dripping (faster the fuller she is) into the pail, which fills up with the pot
       this.drips = this.drips || []; this.dripT = (this.dripT || 0) - dt * (0.6 + frac * 6 + (near ? 6 : 0));
-      if (this.dripT <= 0 && B.n > 0) { this.dripT = 1; const tq = teats[Math.floor(Math.random() * 4)]; this.drips.push({ x: tq[0], y: tq[1], vy: 10 }); }
+      if (this.dripT <= 0 && B.n > 0) { this.dripT = 1; const tq = teats[Math.floor(Math.random() * teats.length)]; this.drips.push({ x: tq[0], y: tq[1], vy: 10 }); }
       const pailTop = 128 - frac * 6;
       for (const d of this.drips) { d.vy += 160 * dt; d.y += d.vy * dt; r(d.x - 0.8, d.y - 1.6, 1.6, 2.4, 0xffffff); if (d.y >= pailTop) { d.dead = true; this.sparks.push({ x: G.ox + d.x * z, y: G.oy + pailTop * z, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.25, col: 0xffffff }); } }
       this.drips = this.drips.filter(d => !d.dead);
@@ -1149,6 +1187,10 @@ class FruityScene extends Phaser.Scene {
       lad: MILK_LV.map(() => this.add.text(0, 0, '', f(5.2 * S, '#ffffff', { strokeThickness: 3 })).setOrigin(0, 0.5))
     };
     this.mkLou = this.add.image(0, 0, 'lou_dance0');
+    // (v3.154) the painted cow: body, udder, four teats (stretch when squeezed), then the layer for the milk and the vessel
+    this.mkCow = { b: this.add.image(0, 0, 'cow_bbody').setOrigin(0.5, 44 / 230), u: this.add.image(0, 0, 'cow_budder').setOrigin(0.5, 0.42), t: [0, 1, 2, 3].map(() => this.add.image(0, 0, 'cow_teat').setOrigin(0.5, 0.05)), sel: [0, 1, 2, 3].map(() => this.add.image(0, 0, 'blob').setTint(0xffd23f).setBlendMode(Phaser.BlendModes.ADD)) };
+    this.mkF = this.add.graphics();
+    this.mkC.add([this.mkCow.b, ...this.mkCow.sel, ...this.mkCow.t, this.mkCow.u, this.mkF]);
     this.mkC.add([this.mkLou, this.mkT.title, this.mkT.mult, this.mkT.win, this.mkT.msg, ...this.mkT.teat, ...this.mkT.lad]);
     this.mkC.setAlpha(0); this.tweens.add({ targets: this.mkC, alpha: 1, duration: 300 });
     Sound.music('slots');
@@ -1207,28 +1249,23 @@ class FruityScene extends Phaser.Scene {
     this.say('THE MILKING PAID ' + amt + '  (x' + M.mult + ')', '#ffd0dc'); this.refresh();
   }
   milkDraw(dt) {
-    const M = this.mk; if (!M) return; M.t += dt; const t = M.t, g = this.mkG, Gm = this.milkGeo(), { W, H, S } = Gm; g.clear();
+    const M = this.mk; if (!M) return; M.t += dt; const t = M.t, Gm = this.milkGeo(), { W, H, S } = Gm; let g = this.mkG; g.clear();
     // the barn at night-ish: a warm wall, hay on the floor
     for (let k = 0; k < 8; k++) g.fillStyle([0x3a1a12, 0x42201a, 0x4a2a1e, 0x522e20, 0x5a3424, 0x623a28, 0x6a422c, 0x724a30][k], 1).fillRect(0, k * H / 8, W, H / 8 + 1);
     for (let x = 0; x < W; x += 26 * S) g.fillStyle(0x2a120a, 0.5).fillRect(x, 0, 2 * S, H * 0.8);
     g.fillStyle(0xc8a040, 1).fillRect(0, H * 0.8, W, H * 0.2); for (let x = 0; x < W; x += 6 * S) g.fillStyle(0xe8c060, 1).fillRect(x + (x * 7 % 5), H * 0.8 + ((x * 13) % 17) * S * 0.5, 4 * S, 1.5 * S);
-    // BESSIE: legs, belly with patches, the udder (droopy, two lobes), four big teats
-    const sw = Math.sin(t * 1.3) * 3 * S + (M.gone ? Math.sin(t * 9) * 4 * S : 0), cx = Gm.cx + sw;
-    for (const lx of [cx - 150 * S, cx - 120 * S, cx + 112 * S, cx + 142 * S]) { g.fillStyle(0x1a1020, 1).fillRect(lx - 1.5 * S, 10 * S, 21 * S, H * 0.8 - 2 * S); g.fillStyle(0xf4f0f8, 1).fillRect(lx, 10 * S, 18 * S, H * 0.8 - 10 * S); g.fillStyle(0x2a2438, 1).fillRect(lx, 60 * S, 18 * S, 26 * S); g.fillStyle(0x3a2a1a, 1).fillRect(lx - 2 * S, H * 0.8 - 12 * S, 22 * S, 12 * S); }
-    g.fillStyle(0x1a1020, 1).fillEllipse(cx, 16 * S, 360 * S, 96 * S); g.fillStyle(0xf4f0f8, 1).fillEllipse(cx, 14 * S, 354 * S, 90 * S);
-    g.fillStyle(0x2a2438, 1).fillEllipse(cx - 80 * S, 20 * S, 90 * S, 40 * S).fillEllipse(cx + 70 * S, 6 * S, 70 * S, 34 * S).fillEllipse(cx + 140 * S, 30 * S, 40 * S, 22 * S);
-    const jig = Math.sin(t * 3) * 3 * S, { urx, ury, uy } = Gm, lobes = [[0, -ury * 0.25, urx, ury * 0.75], [-urx * 0.45 - jig, ury * 0.18, urx * 0.66, ury * 0.74], [urx * 0.45 + jig, ury * 0.22, urx * 0.66, ury * 0.72]];
-    for (const [dx, dy, rx, ry] of lobes) g.fillStyle(0x1a1020, 1).fillEllipse(cx + dx, uy + dy, rx * 2 + 4 * S, ry * 2 + 4 * S);
-    for (const [dx, dy, rx, ry] of lobes) g.fillStyle(0xf2a6b8, 1).fillEllipse(cx + dx, uy + dy, rx * 2, ry * 2);
-    g.fillStyle(0xd8849a, 1).fillEllipse(cx, uy + ury * 0.55, urx * 0.36, ury * 0.6); g.fillStyle(0xffd0dc, 1).fillEllipse(cx - urx * 0.5 - jig, uy - ury * 0.05, urx * 0.4, ury * 0.4);
+    // BESSIE (v3.154, painted): the body with its four legs, the udder jiggling, and four teats that stretch when squeezed
+    const sw = Math.sin(t * 1.3) * 3 * S + (M.gone ? Math.sin(t * 9) * 4 * S : 0), cx = Gm.cx + sw, CW = this.mkCow, { uy } = Gm;
+    CW.b.setPosition(cx, 16 * S).setScale(S).setRotation(M.gone ? Math.sin(t * 9) * 0.01 : 0);
+    const jig = Math.sin(t * 3) * 0.025; CW.u.setPosition(cx, uy).setScale(S * (1 + jig), S * (1 - jig)).setRotation(Math.sin(t * 2.1) * 0.03);
     Gm.teats.forEach((tp, k) => {
-      const T = M.teats[k] || {}, sq = M.sq[k] = Math.max(0, M.sq[k] - dt * 2.5), len = (30 + sq * 14) * S, ang = (tp.k - 1.5) * 0.2 + Math.sin(t * 2.2 + k) * 0.12, x0 = tp.x + sw, y0 = tp.y;
-      const x1 = x0 + Math.sin(ang) * len, y1 = y0 + Math.cos(ang) * len, sel = !M.busy && !T.open && M.sel === k && !M.gone;
-      if (sel) { g.lineStyle(20 * S, 0xffd23f, 0.35 + 0.25 * Math.sin(t * 8)).lineBetween(x0, y0, x1, y1); }
-      g.lineStyle(15 * S, 0x1a1020, 1).lineBetween(x0, y0, x1, y1); g.lineStyle(11 * S * (1 - sq * 0.3), T.open ? (T.v ? 0xf0b0c0 : 0xc89090) : 0xe08aa0, 1).lineBetween(x0, y0, x1, y1);
-      g.lineStyle(3 * S, 0xffc0d0, 0.8).lineBetween(x0 - 3 * S, y0, x1 - 3 * S, y1); g.fillStyle(0xd06a86, 1).fillCircle(x1, y1, 5 * S);
+      const T = M.teats[k] || {}, sq = M.sq[k] = Math.max(0, M.sq[k] - dt * 2.5), ang = (tp.k - 1.5) * 0.2 + Math.sin(t * 2.2 + k) * 0.12, x0 = tp.x + sw, y0 = tp.y;
+      const len = (30 + sq * 14) * S, x1 = x0 + Math.sin(ang) * len, y1 = y0 + Math.cos(ang) * len, sel = !M.busy && !T.open && M.sel === k && !M.gone;
+      CW.t[k].setPosition(x0, y0).setRotation(-ang).setScale(S * 1.05 * (1 - sq * 0.25), S * (0.95 + sq * 0.45)).setTint(T.open ? (T.v ? 0xffe0ea : 0xc8a0a0) : 0xffffff);
+      CW.sel[k].setVisible(sel).setPosition((x0 + x1) / 2, (y0 + y1) / 2).setScale(S * 0.5, S * 0.9).setAlpha(0.5 + 0.3 * Math.sin(t * 8));
       if (!T.open && !M.gone && !M.busy) { const tt = this.mkT.teat[k]; tt.setText('?').setColor('#ffffff').setAlpha(0.6 + 0.4 * Math.sin(t * 4 + k)).setPosition(x1, y1 + 14 * S); }
     });
+    g = this.mkF; g.clear();
     // the vessel for this round, filling with milk
     const V = MILK_LV[M.lvl].name, vx = W * 0.4, vy = Gm.vy, fill = M.fill = Math.min(1, M.fill + dt * 0.02);
     this.milkVessel(g, V, vx, vy, S * 0.78, fill, t);
