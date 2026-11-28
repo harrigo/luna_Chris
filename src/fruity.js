@@ -416,24 +416,26 @@ class FruityScene extends Phaser.Scene {
     this.btnT = {};
     for (const [id, x, w, , hint] of this.deck()) {
       const p = G.A(x, 186), B = { id, x: p.x, y: p.y, w: w * z, h: 18 * z, on: () => true, fn: () => this.act(id) }; this.boxes.push(B);
-      this.btnT[id] = [this.add.text(p.x + w * z / 2, p.y + 7 * z, '', f(id === 'spin' ? 5.4 : 3.4, '#ffffff')).setOrigin(0.5), this.add.text(p.x + w * z / 2, p.y + 14 * z, hint, f(2.6, '#ffffff', { strokeThickness: 2 })).setOrigin(0.5).setAlpha(0.7)];
+      const pad = typeof inputDevice === 'function' && inputDevice() === 'pad';   // (v3.157) bigger labels; the pad hints only on a pad
+      this.btnT[id] = [this.add.text(p.x + w * z / 2, p.y + 7 * z, '', f(id === 'spin' ? 7.5 : 4.6, '#ffffff', { strokeThickness: Math.round(z * 1.4) })).setOrigin(0.5), this.add.text(p.x + w * z - 3 * z, p.y + 14 * z, hint, f(2.4, '#ffffff', { strokeThickness: 2 })).setOrigin(1, 0.5).setAlpha(0.7).setVisible(pad)];
       this.ui.add(this.btnT[id]);
     }
     // the lever: tap the ball (or anywhere on the arm's sweep) to pull it
     { const p = G.A(G.LX - 12, G.LY - 76); this.boxes.push({ x: p.x, y: p.y, w: 26 * z, h: 100 * z, on: () => true, fn: () => this.act('spin') }); }
+    this.boxes.push({ x: G.rx, y: G.ry, w: G.rw, h: G.rh, on: () => true, fn: () => this.act('spin') });   // (v3.157) tap the reels to spin (or skip the count-up)
     const ex = this.add.text(8, 8, 'EXIT  (B)', f(3.6, '#ffffff', { backgroundColor: '#2a1a2a', padding: { x: 6, y: 4 } })).setDepth(4); this.ui.add(ex);
     this.boxes.push({ x: 8, y: 8, w: ex.width, h: ex.height, on: () => true, fn: () => this.act('back') });
     // THE NAME: a letter each, so they can bounce and flash one by one
-    this.nameL = [...'RIDIC LOUISE'].map((ch, i, all) => { const q = G.A(G.CWa / 2 + (i - (all.length - 1) / 2) * 14, 20); const t = this.add.text(q.x, q.y, ch, f(15, '#ffd23f', { stroke: '#2a0a0a', strokeThickness: Math.round(z * 2.4) })).setOrigin(0.5); this.ui.add(t); return t; });
+    this.nameL = [...'RIDIC LOUISE'].map((ch, i, all) => { const q = G.A(G.CWa / 2 + (i - (all.length - 1) / 2) * 18.5, 19); const t = this.add.text(q.x, q.y, ch, f(20, '#ffd23f', { stroke: '#2a0a0a', strokeThickness: Math.round(z * 3) })).setOrigin(0.5); this.ui.add(t); return t; });
     if (this.sticker) this.sticker.destroy();
-    { const q = G.A(G.CWa / 2, 36.5), t = this.add.text(q.x, q.y, 'BURSTING UDDER MAX CHEESE GRATER 9000', f(5, '#1a1020', { stroke: '#fff6c0', strokeThickness: Math.max(1, Math.round(z * 0.7)), backgroundColor: '#ffd23f', padding: { x: Math.round(3 * z), y: Math.round(0.6 * z) } })).setOrigin(0.5).setRotation(-0.03).setDepth(4.5); this.sticker = t; }
+    { const q = G.A(G.CWa / 2, 37), t = this.add.text(q.x, q.y, 'BURSTING UDDER MAX CHEESE GRATER 9000', f(5, '#1a1020', { stroke: '#fff6c0', strokeThickness: Math.max(1, Math.round(z * 0.7)), backgroundColor: '#ffd23f', padding: { x: Math.round(3 * z), y: Math.round(0.6 * z) } })).setOrigin(0.5).setRotation(-0.03).setDepth(4.5); this.sticker = t; }
     // the meters, the LED ticker
     this.metT = ['CREDIT', 'BET', 'WIN'].map((lab, i) => { const p = G.A(10 + i * 72, 165); const L = this.add.text(p.x + 2 * z, p.y, lab, f(2.4, '#c8ccd8', { strokeThickness: 2 })).setOrigin(0, 0.5), V = this.add.text(p.x + 68 * z, p.y, '', f(4.6, '#ff4a2a', { stroke: '#1a0404' })).setOrigin(1, 0.5); this.ui.add([L, V]); return V; });
     this.sessT = [this.add.text(G.A(230, 175).x, G.A(230, 175).y, 'SESSION', f(2.2, '#c8ccd8', { strokeThickness: 2 })).setOrigin(0, 0.5), this.add.text(G.A(292, 175).x, G.A(292, 175).y, '', f(4, '#7dff8a', { stroke: '#1a0404' })).setOrigin(1, 0.5)]; this.ui.add(this.sessT);
     this.msgT = this.add.text(G.A(116, 177).x, G.A(G.CWa / 2, 177).y, this.msg || '', f(3.2, this.msgCol || '#ff5a3a', { stroke: '#1a0404' })).setOrigin(0.5); this.ui.add(this.msgT);
     // trail lamps
     const LG = this.lampGeo();
-    this.lampT = SLOT.STRENGTHS[this.sk].trail.map(() => { const t = this.add.text(0, 0, '', f(2.1, '#ffffff', { strokeThickness: 2, align: 'center', lineSpacing: -Math.round(z * 0.6) })).setOrigin(0.5); this.ui.add(t); return t; });
+    this.lampT = SLOT.STRENGTHS[this.sk].trail.map(() => { const t = this.add.text(0, 0, '', f(2.7, '#ffffff', { strokeThickness: 2, align: 'center', lineSpacing: -Math.round(z * 0.6) })).setOrigin(0.5); this.ui.add(t); return t; });
     // (v3.145) THE BURSTING UDDER window texts: a label up top, the pot on the pail, the must-burst count under it
     { const c = G.TX + G.TW / 2;
       this.bcT = [this.add.text(G.A(c, 49).x, G.A(c, 49).y, 'THE BIG UDDER', f(2.8, '#ffd0dc', { stroke: '#5a0e2a', strokeThickness: Math.round(z * 1.2) })).setOrigin(0.5),
@@ -610,7 +612,7 @@ class FruityScene extends Phaser.Scene {
       return;
     }
     this.lastWin = this.addBal(win);
-    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else this.ph = 'idle';
+    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && SLOT.isBonus(q)); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' STARS' : ' STAR') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' STARS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
     this.saveTrail(); this.refresh();
     if (this.free > 0 && this.ph === 'idle') this.time.delayedCall(500, () => { if (this.ph === 'idle' && this.free > 0) this.spin(); });
   }
@@ -1004,12 +1006,21 @@ class FruityScene extends Phaser.Scene {
     const bottom = (H - G.oy) / z + 2, win = !!this.count, strobe = win || this.ph === 'pop' || this.ph === 'feat';
     const RB = k => FM_RAINBOW[((k % 8) + 8) % 8];
     g.clear();
+    // (v3.157) THE POLISH PASS. One lighting system: round bulbs in sockets, evenly spaced, a slow rainbow wave with a
+    // white chaser running through it (they all strobe on a win). And the machine's a bit ALIVE: gums and teeth round
+    // the reels, eyes on stalks, cheese oozing over the marquee, an eyeball on the lever.
+    const circ = (cx, cy, rr, col, a) => g.fillStyle(col, a === undefined ? 1 : a).fillCircle(G.ox + cx * z, G.oy + cy * z, rr * z);
+    const bulb = (x, y, rad, k, chase) => {
+      const on = strobe ? (Math.floor(t * 12) + k) % 2 === 0 : chase, col = RB(Math.floor(k * 0.5 + t * (strobe ? 8 : 1.2)));
+      circ(x, y, rad + 0.9, FM_INK); circ(x, y, rad, on ? 0xffffff : col); if (on) circ(x, y, rad + 2.2, col, 0.28); else circ(x + rad * 0.2, y + rad * 0.25, rad * 0.55, 0x000000, 0.25);
+      circ(x - rad * 0.35, y - rad * 0.35, rad * 0.3, 0xffffff, on ? 1 : 0.7);
+    };
     // -- the body: red, lit from the left, a gold pinstripe; it runs off the bottom of the screen
     r(-2, 44, CW + 4, bottom - 44, FM_INK); r(0, 46, CW, bottom - 46, FM.red[2]); r(0, 46, 4, bottom - 46, FM.red[3]); r(CW - 4, 46, 4, bottom - 46, FM.red[1]);
     for (let y = 46; y < bottom; y += 2) r(4, y, CW - 8, 1, FM.red[1], 0.16);
-    r(3, 46, 1, bottom - 46, FM.gold[3]); r(CW - 4, 46, 1, bottom - 46, FM.gold[1]);
-    // side bulb columns, chasing (they race when you win)
-    for (let k = 0; k * 6 < 130; k++) for (const sx of [1, CW - 3]) { const on = strobe ? (Math.floor(t * 20) + k) % 2 : (Math.floor(t * 6) - k + (sx > 9 ? 3 : 0)) % 5 === 0; r(sx, 50 + k * 6, 2, 3, on ? 0xffffff : RB(k + Math.floor(t * (strobe ? 10 : 2)))); }
+    // the side light rails: a dark channel each side with a neat column of bulbs
+    for (const sx of [-4.5, CW + 4.5]) { r(sx - 3.5, 50, 7, 130, FM_INK); r(sx - 2.5, 51, 5, 128, 0x2a0a14); r(sx - 2.5, 51, 1, 128, 0x5a1a2a);
+      for (let k = 0; k < 13; k++) bulb(sx, 57 + k * 9.6, 1.9, k, (Math.floor(t * 7) - k + 130) % 13 < 2); }
     // -- the topper: an arch. Dark glass inside, sunburst rays, a gold frame, bulbs all round
     const AH = 44, arch = y => y >= 18 ? CW / 2 : Math.sqrt(Math.max(0, 1 - Math.pow((18 - y) / 18, 2))) * CW / 2;
     for (let y = 0; y < AH; y++) { const hw = arch(y); if (hw < 1) continue; r(CW / 2 - hw - 2, y, hw * 2 + 4, 1, FM_INK); r(CW / 2 - hw, y, hw * 2, 1, FM.gold[y < 3 ? 4 : 2]); const ih = Math.max(0, hw - 4); if (y > 3 && y < AH - 3 && ih > 0) r(CW / 2 - ih, y, ih * 2, 1, y < 20 ? 0x2a0a3a : 0x1a0828); }
@@ -1017,11 +1028,33 @@ class FruityScene extends Phaser.Scene {
       for (let k = 0; k < nR; k++) { const a0 = spin + k * Math.PI * 2 / nR, a1 = a0 + Math.PI / nR;
         const reach = a => { let L = 200; for (let s2 = 4; s2 < 200; s2 += 2) { const xx = Math.cos(a) * s2, yy = 26 + Math.sin(a) * s2; if (yy < 4 || yy > AH - 4 || Math.abs(xx) > arch(yy) - 5) { L = s2 - 2; break; } } return L; };
         const L0 = reach(a0), L1 = reach(a1); g.fillStyle(k % 2 ? (strobe ? RB(k + Math.floor(t * 6)) : 0x8a2a9a) : 0x3a0e4a, strobe ? 0.7 : 1).fillTriangle(cxp, cyp, cxp + Math.cos(a0) * L0 * z, cyp + Math.sin(a0) * L0 * z, cxp + Math.cos(a1) * L1 * z, cyp + Math.sin(a1) * L1 * z); } }
-    { const nb = 46; for (let k = 0; k < nb; k++) {                                                                  // bulbs round the arch
-      const u = k / (nb - 1), ang = Math.PI * (1 - u), bx = CW / 2 + Math.cos(ang) * (CW / 2 - 2.5), by0 = 18 - Math.sin(ang) * 16, by = Math.max(2, Math.min(AH - 3, u < 0.08 ? 18 + (0.08 - u) * 300 : u > 0.92 ? 18 + (u - 0.92) * 300 : by0));
-      const on = strobe ? (Math.floor(t * 22) + k) % 2 === 0 : (Math.floor(t * 8) + k) % 6 < 2; r(bx - 1.5, by - 1.5, 3, 3, FM_INK); r(bx - 1, by - 1, 2, 2, on ? 0xffffff : RB(k + Math.floor(t * 3))); } }
+    { const nb = 31; for (let k = 0; k < nb; k++) {                                                                  // bulbs round the arch, evenly spaced
+      const u = k / (nb - 1), ang = Math.PI * (1 - u), bx = CW / 2 + Math.cos(ang) * (CW / 2 - 2.6), by = Math.max(2.6, 18 - Math.sin(ang) * 15.6);
+      bulb(bx, by, 1.7, k, (Math.floor(t * 9) + k) % 8 < 2); }
+      for (const sx of [2.6, CW - 2.6]) for (let k = 0; k < 3; k++) bulb(sx, 24 + k * 7, 1.7, k + 40, (Math.floor(t * 9) + k) % 3 === 0); }
+    // CHEESE oozing over the top of the marquee: a thick skin along the arch with fat drips that swell and stretch
+    { const CH = [0xfff2a0, 0xffd23f, 0xe0a020, 0xa86a10];
+      for (let x = 34; x <= CW - 34; x += 1) { const hw = Math.abs(x - CW / 2), yy = 18 - Math.sqrt(Math.max(0, 1 - Math.pow(hw / (CW / 2), 2))) * 18, th = 2.2 + Math.sin(x * 0.31) * 0.9 + Math.sin(x * 0.11 + 1) * 0.7; r(x, yy - 2.6, 1, th + 0.8, FM_INK); r(x, yy - 2.2, 1, th, CH[1]); r(x, yy - 2.2, 1, 0.8, CH[0]); }
+      [[52, 5, 0], [88, 8, 1.7], [131, 4, 3.1], [176, 7, 0.6], [214, 5, 2.2], [249, 8, 4]].forEach(([x, len, ph], k) => {
+        const hw = Math.abs(x - CW / 2), y0 = 18 - Math.sqrt(Math.max(0, 1 - Math.pow(hw / (CW / 2), 2))) * 18, L = len + Math.sin(t * 0.9 + ph) * 2.2 + (strobe ? 1.5 : 0);
+        for (let k = 0; k <= L; k += 0.5) { const wv = 2.6 - 1.2 * Math.sin(Math.min(1, k / L) * Math.PI * 0.9); r(x - wv - 0.7, y0 + k - 1, wv * 2 + 1.4, 0.6, FM_INK); }   // a fat neck that thins, then the bead
+        circ(x, y0 + L, 3.5, FM_INK); for (let k = 0; k <= L; k += 0.5) { const wv = 2.6 - 1.2 * Math.sin(Math.min(1, k / L) * Math.PI * 0.9); r(x - wv, y0 + k - 1, wv * 2, 0.6, CH[1]); r(x - wv, y0 + k - 1, 0.9, 0.6, CH[0]); }
+        circ(x, y0 + L, 2.8, CH[1]); circ(x + 0.8, y0 + L + 0.8, 1.6, CH[2], 0.6); circ(x - 0.9, y0 + L - 0.9, 0.9, CH[0]);
+      }); }
+    // EYES ON STALKS at the shoulders: bloodshot, they follow the rocket (and go wide and jittery on a win), and blink
+    { const tx = this.rkX !== undefined ? this.rkX : CW / 2, ty = 50;
+      this.eyeBl = (this.eyeBl || 0) - dt; if (this.eyeBl < -3.5 - Math.random() * 3) this.eyeBl = 0.14;
+      for (const [ex, ey, sd] of [[14, 9, -1], [CW - 14, 9, 1]]) {
+        const wob = Math.sin(t * 2.2 + sd) * 1.2, cx2 = ex + wob, cy2 = ey + Math.cos(t * 1.7 + sd) * 0.8, R2 = strobe ? 8 : 7;
+        g.lineStyle(4.4 * z, FM_INK, 1).lineBetween(G.ox + (ex + sd * 4) * z, G.oy + 30 * z, G.ox + cx2 * z, G.oy + (cy2 + 4) * z); g.lineStyle(2.6 * z, 0xd8607a, 1).lineBetween(G.ox + (ex + sd * 4) * z, G.oy + 30 * z, G.ox + cx2 * z, G.oy + (cy2 + 4) * z);
+        circ(cx2, cy2, R2 + 1, FM_INK); circ(cx2, cy2, R2, 0xfff6ec); circ(cx2 + 1.2, cy2 + 1.6, R2 * 0.8, 0xe8c8c8, 0.5);
+        for (let k = 0; k < 5; k++) { const a = k * 1.3 + sd, x1 = cx2 + Math.cos(a) * R2 * 0.95, y1 = cy2 + Math.sin(a) * R2 * 0.95; g.lineStyle(Math.max(1, 0.6 * z), 0xd82a3a, 0.75).lineBetween(G.ox + x1 * z, G.oy + y1 * z, G.ox + (cx2 + Math.cos(a + 0.3) * R2 * 0.45) * z, G.oy + (cy2 + Math.sin(a + 0.3) * R2 * 0.45) * z); }
+        const dx = tx - cx2, dy = ty - cy2, dl = Math.hypot(dx, dy) || 1, jx = strobe ? (Math.random() - 0.5) * 1.5 : 0, px2 = cx2 + dx / dl * R2 * 0.42 + jx, py2 = cy2 + dy / dl * R2 * 0.42;
+        circ(px2, py2, R2 * 0.5, 0x2a8a4a); circ(px2, py2, strobe ? R2 * 0.36 : R2 * 0.26, FM_INK); circ(px2 - 1, py2 - 1, 0.9, 0xffffff);
+        if (this.eyeBl > 0) { circ(cx2, cy2, R2, 0xd8607a); r(cx2 - R2, cy2 - 0.4, R2 * 2, 1, FM_INK); }
+      } }
     // the name: each letter bobs on a wave and cycles colour; on a win they jump and strobe
-    this.nameL.forEach((L, i) => { const ph = t * (strobe ? 9 : 3) - i * 0.5, q = A(CW / 2 + (i - 5.5) * 14, 26 - Math.max(0, Math.sin(ph)) * (strobe ? 4 : 1.6));
+    this.nameL.forEach((L, i) => { const ph = t * (strobe ? 9 : 3) - i * 0.5, q = A(CW / 2 + (i - 5.5) * 18.5, 19.5 - Math.max(0, Math.sin(ph)) * (strobe ? 3 : 1.4));   // (v3.157: bigger, and it fills the marquee)
       L.setPosition(q.x, q.y).setColor('#' + (strobe ? RB(i + Math.floor(t * 14)) : [0xffd23f, 0xffe070, 0xffffff, 0xffd23f][Math.floor((t * 5 - i) % 4 + 4) % 4]).toString(16).padStart(6, '0')).setScale(strobe ? 1 + Math.max(0, Math.sin(ph)) * 0.18 : 1); });
     if (this.sticker) this.sticker.setScale(1 + 0.05 * Math.max(0, Math.sin(t * 3))).setRotation(-0.03 + Math.sin(t * 1.3) * 0.02);
     this.glowName.setAlpha(strobe ? 0.75 + 0.25 * Math.sin(t * 20) : 0.42 + 0.12 * Math.sin(t * 2)).setTint(strobe ? RB(Math.floor(t * 8)) : 0xff4a9a);
@@ -1050,12 +1083,21 @@ class FruityScene extends Phaser.Scene {
       const rx2 = this.rkX - 3, ry2 = this.rkY + Math.sin(t * 5) * 0.4, fl = Math.floor(t * 20) % 2, moving = Math.abs(tx - this.rkX) > 0.3;
       r(rx2 - (moving ? 4 : 2) - fl, ry2 - 0.5, (moving ? 4 : 2) + fl, 1.6, fl ? 0xffd23f : 0xff7a2a); r(rx2 - 1, ry2 - 1.6, 1, 1, FM_INK); r(rx2 - 1, ry2 + 1.2, 1, 1, FM_INK);
       r(rx2, ry2 - 1.2, 5, 3, FM_INK); r(rx2 + 0.3, ry2 - 0.9, 4.4, 2.4, 0xf4f0f8); r(rx2 + 4.4, ry2 - 0.6, 1.4, 1.8, 0xff3a3a); r(rx2 + 1.6, ry2 - 0.5, 1.2, 1.2, 0x5ad8ff); r(rx2 - 1, ry2 - 2, 2, 1, 0xff3a3a); r(rx2 - 1, ry2 + 1.6, 2, 1, 0xff3a3a); }
-    // -- the reel window: a chrome bezel with chasing lights, the drums, glass glare, scanlines
-    const bz = 5; r((rx - G.ox) / z - bz - 1, (ry - G.oy) / z - bz - 1, rw / z + 2 * bz + 2, rh / z + 2 * bz + 2, FM_INK);
-    r((rx - G.ox) / z - bz, (ry - G.oy) / z - bz, rw / z + 2 * bz, rh / z + 2 * bz, FM.chrome[3]);
-    { const per = 2 * (rw / z + rh / z) + 8 * bz, nb = 40; for (let k = 0; k < nb; k++) { let d = (k / nb) * per; const x0 = (rx - G.ox) / z - bz + 1.5, y0 = (ry - G.oy) / z - bz + 1.5, W2 = rw / z + 2 * bz - 3, H2 = rh / z + 2 * bz - 3; let x, y;
-      if (d < W2) { x = x0 + d; y = y0; } else if ((d -= W2) < H2) { x = x0 + W2; y = y0 + d; } else if ((d -= H2) < W2) { x = x0 + W2 - d; y = y0 + H2; } else { d -= W2; x = x0; y = y0 + H2 - Math.min(H2, d); }
-      const on = strobe ? (Math.floor(t * 24) + k) % 2 === 0 : (Math.floor(t * 10) + k) % 8 < 2; r(x - 1, y - 1, 2, 2, on ? 0xffffff : RB(Math.floor(k / 2))); } }
+    // -- the reel window is a MOUTH: fleshy gums for a bezel, crooked teeth top and bottom (one gold, a couple missing),
+    // the gums throbbing when something's about to happen
+    const bz = 5, wx = (rx - G.ox) / z, wy = (ry - G.oy) / z, ww = rw / z, wh = rh / z, GUM = [0xffa8b8, 0xe8708a, 0xb8446a, 0x7a2448];
+    { const thr = strobe || this.R.some(q => q.ant) ? 0.5 + 0.5 * Math.sin(t * 14) : 0;
+      r(wx - bz - 1, wy - bz - 1, ww + 2 * bz + 2, wh + 2 * bz + 2, FM_INK); r(wx - bz, wy - bz, ww + 2 * bz, wh + 2 * bz, thr > 0.5 ? GUM[0] : GUM[1]);
+      r(wx - bz, wy - bz, ww + 2 * bz, 1.2, GUM[0]); r(wx - bz, wy + wh + bz - 1.6, ww + 2 * bz, 1.6, GUM[2]); r(wx - bz, wy - bz, 1.2, wh + 2 * bz, GUM[0]); r(wx + ww + bz - 1.4, wy - bz, 1.4, wh + 2 * bz, GUM[2]);
+      for (let k = 0; k < 9; k++) { const sx = wx - bz + 6 + k * (ww + 2 * bz - 12) / 8; r(sx, wy - bz + 1.5, 0.8, 1.6, GUM[2], 0.7); r(sx + 3, wy + wh + 1.4, 0.8, 1.6, GUM[3], 0.6); }     // little creases in the gum
+      r(wx - 1, wy - 1, ww + 2, wh + 2, FM_INK);
+      // teeth: a seeded, uneven row along the top and the bottom, sitting in the gum (they never cover the symbols)
+      let sd = 7; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (const top of [true, false]) { let x = wx + 1; let n = 0;
+        while (x < wx + ww - 4) { const tw = 5 + rn() * 5, th2 = 2.6 + rn() * 1.6, gapT = rn() < 0.1, gold = !gapT && rn() < 0.08, y = top ? wy - 1 - th2 : wy + wh + 1; n++;
+          if (!gapT) { r(x - 0.6, y - 0.6, tw + 1.2, th2 + 1.2, FM_INK); r(x, y, tw, th2, gold ? 0xffd23f : 0xfff6dc); r(x, top ? y : y + th2 - 0.9, tw, 0.9, gold ? 0xb8781a : 0xd8c8a0); r(x + 0.6, y + 0.5, 0.9, th2 - 1, 0xffffff, 0.8); }
+          x += tw + 0.8 + (gapT ? 1 : 0); } }
+    }
     for (let i = 0; i < 5; i++) { const x = rx + i * (cw + gap), R = this.R[i]; g.fillStyle(R.ant && R.stop ? (Math.floor(t * 10) % 2 ? 0xfff0b0 : 0xf4ecd8) : 0xf4ecd8, 1).fillRect(x, ry, cw, rh);
       for (let b = 0; b < 7; b++) { g.fillStyle(0x000000, 0.32 - b * 0.045).fillRect(x, ry + b * z, cw, z); g.fillStyle(0x000000, 0.32 - b * 0.045).fillRect(x, ry + rh - (b + 1) * z, cw, z); }
       if (i < 4) g.fillStyle(FM_INK, 1).fillRect(x + cw, ry, gap, rh); }
@@ -1064,15 +1106,25 @@ class FruityScene extends Phaser.Scene {
     r(9, 172, 214, 10, FM.chrome[1]); r(10, 173, 212, 8, 0x140404);
     for (let x = 11; x < 221; x += 2) r(x, 173, 1, 8, 0x2a0a0a, 0.5);
     r(227, 168, 68, 14, FM.chrome[1]); r(228, 169, 66, 12, 0x140404);   // (v3.146) the session box
-    // -- the deck: steps out wider, like a till, with five arcade buttons that light up
-    r(-8, 183, CW + 16, bottom - 183, FM_INK); r(-6, 184, CW + 12, bottom - 184, FM.red[1]); r(-6, 184, CW + 12, 2, FM.gold[3]); r(-6, 186, CW + 12, 1, FM.gold[1]);
+    // -- (v3.157) THE DECK: a sloped console that steps out wider than the body - a lit top face, a darker front, a gold
+    // lip, screws - with real PUSH BUTTONS sunk into it: a chrome collar, a coloured plunger with a wall you can see
+    // (it sinks when you press it), a glossy cap with a highlight, lit from inside when it's live
+    r(-10, 182, CW + 20, bottom - 182, FM_INK); r(-8, 183, CW + 16, 4, FM.gold[3]); r(-8, 183, CW + 16, 1, FM.gold[4]); r(-8, 186, CW + 16, 1, FM.gold[1]);
+    r(-8, 187, CW + 16, bottom - 187, FM.red[1]); for (let y = 187; y < bottom; y += 1) r(-8, y, CW + 16, 1, 0x000000, Math.min(0.35, (y - 187) * 0.018));
+    r(-8, 187, 3, bottom - 187, FM.red[2], 0.6); r(CW + 5, 187, 3, bottom - 187, 0x000000, 0.3);
+    for (const sx of [-3, CW + 3]) { circ(sx, 191, 1.6, FM_INK); circ(sx, 191, 1.1, FM.chrome[3]); r(sx - 1, 190.8, 2, 0.5, FM_INK); }
     const live = this.live();
     for (const [id, x, w] of this.deck()) {
-      const on = live[id], pr = this.press[id] > 0 ? 1.2 : 0, col = id === 'spin' ? [0x0e4a1a, 0x2aa04a, 0x7dff8a] : id === 'take' ? [0x4a2a04, 0xc8902a, 0xffe070] : id === 'strength' ? [0x3a0e4a, 0x9a3ac0, 0xe08aff] : [0x0e2a4a, 0x2a6ac0, 0x8ac0ff];
-      const flash = on && (id === 'spin' ? Math.floor(t * 3) % 2 : id === 'take' && this.pos >= 0 ? Math.floor(t * 5) % 2 : 0);
-      r(x - 1, 187, w + 2, 18, FM_INK); r(x, 188 + pr, w, 16 - pr, on ? (flash ? col[2] : col[1]) : 0x2a2030); r(x, 188 + pr, w, 2, on ? 0xffffff : 0x3a3040, on ? 0.6 : 1);
-      for (let k = 0; k < w; k += 4) r(x + k, 187, 2, 1, on && (Math.floor(t * 12) + k / 4) % 4 === 0 ? 0xffffff : col[0]);
-      this.btnT[id][0].setY(G.oy + (194 + pr) * z); this.btnT[id][1].setY(G.oy + (200 + pr) * z);
+      const on = live[id], dn = this.press[id] > 0, col = id === 'spin' ? [0x0a3a14, 0x1c8a3a, 0x3ad060, 0xa8ffb8] : id === 'take' ? [0x4a2a04, 0x9a6a14, 0xe8b030, 0xfff0a0] : [0x0a2244, 0x1c52a8, 0x3a86e8, 0xa8d0ff];
+      const flash = on && id === 'spin' && Math.floor(t * 3) % 2, C = on ? col : [0x1a1622, 0x2a2434, 0x3a3446, 0x5a5468];
+      const y0 = 188, h = 15, wall = dn ? 0.8 : 3, cy = y0 + (dn ? 2.2 : 0);
+      const rr = (x2, y2, w2, h2, c2, a2) => { r(x2 + 1.5, y2, w2 - 3, h2, c2, a2); r(x2 + 0.5, y2 + 0.6, w2 - 1, h2 - 1.2, c2, a2); r(x2, y2 + 1.5, w2, h2 - 3, c2, a2); };   // a rounded slab
+      rr(x - 2.5, y0 - 1.5, w + 5, h + 4, FM_INK); rr(x - 1.8, y0 - 0.8, w + 3.6, h + 2.6, FM.chrome[2]); r(x - 0.5, y0 - 0.8, w + 1, 0.8, FM.chrome[4]); rr(x - 0.8, y0 + 0.2, w + 1.6, h + 0.8, FM_INK);   // the collar and the well
+      rr(x, cy + (h - wall - (h - 3)), w, h - 3 + wall, C[0]);                                              // the plunger's wall
+      rr(x, cy, w, h - 3, flash ? C[3] : C[2]); rr(x + 1, cy + (h - 3) * 0.55, w - 2, (h - 3) * 0.4, C[1], 0.55);   // the cap, darker toward the bottom
+      r(x + 2.5, cy + 1, w - 5, 1.2, 0xffffff, on ? 0.75 : 0.25); r(x + 2, cy + 2.2, 1.4, 2.2, 0xffffff, on ? 0.6 : 0.2);   // gloss
+      if (on && !dn) rr(x + 1, cy + 1, w - 2, h - 5, C[3], 0.12 + 0.1 * Math.sin(t * 5 + x));           // lit from inside
+      this.btnT[id][0].setY(G.oy + (cy + 6.2) * z); this.btnT[id][1].setY(G.oy + (cy + 9.6) * z);
     }
     this.glowSpin.setAlpha(live.spin ? 0.35 + 0.3 * Math.abs(Math.sin(t * 3)) : 0.05);
     // -- (v3.145) THE BURSTING UDDER: a window in the cabinet with Bessie's belly at the top and her udder underneath,
@@ -1083,8 +1135,7 @@ class FruityScene extends Phaser.Scene {
       // the field behind: a sky and a strip of grass, a chasing ring of pink bulbs on the frame
       for (let k = 0; k < 6; k++) r(x0, y0 + 9 + k * 12, w, 12, [0x3a7ad0, 0x4a8ade, 0x5a9ae6, 0x6aaaea, 0x7ab8ee, 0x8ac6f0][k]);
       r(x0, 138, w, y1 - 138, 0x3a8a3a); r(x0, 138, w, 2, 0x6ad06a); r(x0, y0, w, 9, 0x5a0e2a);
-      { const nb = 22; for (let k = 0; k < nb; k++) { const u = k / nb, side = u < 0.5, yy = y0 + 10 + (side ? u * 2 : (u - 0.5) * 2) * (y1 - y0 - 12), xx = side ? x0 - 1.5 : x0 + w + 0.5, on = (Math.floor(t * (near ? 16 : 6)) + k) % 3 === 0;
-        r(xx, yy, 1.5, 2, on ? 0xffffff : 0xff6aa0); } }
+      for (const [qx, qy] of [[x0 - 1, y0], [x0 + w + 1, y0], [x0 - 1, y1], [x0 + w + 1, y1]]) { circ(qx, qy, 1.8, FM_INK); circ(qx, qy, 1.2, near && Math.floor(t * 8) % 2 ? 0xffffff : 0xff6aa0); }   // (v3.157) four studs, not a ring of dots
       // (v3.154) Bessie, painted (makeCowTextures): her belly and legs over the window, the udder in 5 swelling stages
       const sw = Math.sin(t * 1.4) * 0.8;
       if (!this.cowIm || !this.cowIm.b.scene) { this.cowIm = { b: this.add.image(0, 0, 'cow_wbelly').setOrigin(0.5, 0).setDepth(1.02), u: this.add.image(0, 0, 'cow_udder0').setOrigin(0.5, 6 / 64).setDepth(1.03) }; }
@@ -1126,9 +1177,12 @@ class FruityScene extends Phaser.Scene {
       g.lineStyle(3 * z, FM.chrome[3], 1).lineBetween(G.ox + px * z, G.oy + py * z, G.ox + bx * z, G.oy + by * z);
       g.lineStyle(1 * z, 0xffffff, 0.8).lineBetween(G.ox + (px - 0.8) * z, G.oy + py * z, G.ox + (bx - 0.8) * z, G.oy + by * z);
       g.fillStyle(FM_INK, 1).fillCircle(G.ox + px * z, G.oy + py * z, 6 * z); g.fillStyle(FM.chrome[2], 1).fillCircle(G.ox + px * z, G.oy + py * z, 5 * z);
-      const idleHint = this.ph === 'idle' && Math.floor(t * 2) % 2;
-      g.fillStyle(FM_INK, 1).fillCircle(G.ox + bx * z, G.oy + by * z, 8.5 * z); g.fillStyle(idleHint ? 0xff4a4a : 0xd81a2a, 1).fillCircle(G.ox + bx * z, G.oy + by * z, 7.5 * z);
-      g.fillStyle(0x8a0a14, 1).fillCircle(G.ox + (bx + 2) * z, G.oy + (by + 2) * z, 4.5 * z); g.fillStyle(0xff8a8a, 1).fillCircle(G.ox + (bx - 2.5) * z, G.oy + (by - 2.5) * z, 2.2 * z); g.fillStyle(0xffffff, 1).fillRect(G.ox + (bx - 3.5) * z, G.oy + (by - 3.5) * z, 1.5 * z, 1.5 * z); }
+      // (v3.157) the knob is an EYEBALL: bloodshot, it watches the reels; the pupil pulses when it's waiting for a pull
+      const idleHint = this.ph === 'idle' ? 0.5 + 0.5 * Math.sin(t * 4) : 0, ex2 = bx, ey2 = by, kx = G.ox + ex2 * z, ky = G.oy + ey2 * z;
+      g.fillStyle(FM_INK, 1).fillCircle(kx, ky, 9 * z); g.fillStyle(0xfff6ec, 1).fillCircle(kx, ky, 8 * z); g.fillStyle(0xe8c8c8, 0.5).fillCircle(kx + 1.5 * z, ky + 2 * z, 6.4 * z);
+      for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.4; g.lineStyle(Math.max(1, 0.6 * z), 0xd82a3a, 0.8).lineBetween(kx + Math.cos(a) * 7.6 * z, ky + Math.sin(a) * 7.6 * z, kx + Math.cos(a + 0.35) * 3.6 * z, ky + Math.sin(a + 0.35) * 3.6 * z); }
+      const lx2 = (CW * 0.4 - ex2), ly2 = (112 - ey2), ll = Math.hypot(lx2, ly2) || 1, ix = kx + lx2 / ll * 3 * z, iy = ky + ly2 / ll * 3 * z;
+      g.fillStyle(0xc81a2a, 1).fillCircle(ix, iy, 4.2 * z); g.fillStyle(FM_INK, 1).fillCircle(ix, iy, (1.8 + idleHint * 1.2) * z); g.fillStyle(0xffffff, 1).fillCircle(ix - 1.4 * z, iy - 1.4 * z, 1 * z); }
     // -- Louise, left of the cabinet
     // (v3.145) she DANCES to the music (150 bpm: a beat every 0.4s), arms swapping on the beat, hips swinging; on a win
     // she goes wild (cheer and dance frames, double time); a wink still pops in now and then

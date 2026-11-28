@@ -2925,3 +2925,10 @@ machine in the STAR pose, turning a full 360 while rolling on hands and feet (th
 every frame; a glitter trail) -> crouch (TUCK) -> spring into a SPLIT LEAP and throw from her hand at the top ->
 LAND arms up with a squash -> cartwheel back home. ~3.1s, timed in update() (louAc). Thump on the hands, whooshes,
 a jump and a landing.
+
+## v3.157 – RIDIC LOUISE polish pass (neo-retro grotesque)
+- Lights: one tidy bulb system. Round bulbs in even rails down both sides and along the arch, chasing in order (no more scattered dots).
+- Grotesque dressing: cheese oozing and dripping off the marquee, two eyes on stalks that follow the rocket and blink, the reel window is a gummy mouth with crooked teeth, the lever knob is a bloodshot eyeball.
+- Deck: sloped console with chunky 3D push buttons (collar, well, plunger, glossy cap) that physically sink when pressed. Bigger labels; pad hints only show on a pad.
+- Name: RIDIC LOUISE letters bigger and higher so they fill the marquee; subtitle sits under it.
+- Playability: tap the reels to spin, bigger route labels, and after a dead spin the ticker says how many stars to the next bonus.
