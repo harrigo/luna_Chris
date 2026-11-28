@@ -1008,7 +1008,7 @@ class FruityScene extends Phaser.Scene {
     g.clear();
     // (v3.157) THE POLISH PASS. One lighting system: round bulbs in sockets, evenly spaced, a slow rainbow wave with a
     // white chaser running through it (they all strobe on a win). And the machine's a bit ALIVE: gums and teeth round
-    // the reels, eyes on stalks, cheese oozing over the marquee, an eyeball on the lever.
+    // the reels... (v3.158: the horror dressing came back off - no eyes, teeth or dripping cheese; it's a cheery machine.)
     const circ = (cx, cy, rr, col, a) => g.fillStyle(col, a === undefined ? 1 : a).fillCircle(G.ox + cx * z, G.oy + cy * z, rr * z);
     const bulb = (x, y, rad, k, chase) => {
       const on = strobe ? (Math.floor(t * 12) + k) % 2 === 0 : chase, col = RB(Math.floor(k * 0.5 + t * (strobe ? 8 : 1.2)));
@@ -1032,27 +1032,6 @@ class FruityScene extends Phaser.Scene {
       const u = k / (nb - 1), ang = Math.PI * (1 - u), bx = CW / 2 + Math.cos(ang) * (CW / 2 - 2.6), by = Math.max(2.6, 18 - Math.sin(ang) * 15.6);
       bulb(bx, by, 1.7, k, (Math.floor(t * 9) + k) % 8 < 2); }
       for (const sx of [2.6, CW - 2.6]) for (let k = 0; k < 3; k++) bulb(sx, 24 + k * 7, 1.7, k + 40, (Math.floor(t * 9) + k) % 3 === 0); }
-    // CHEESE oozing over the top of the marquee: a thick skin along the arch with fat drips that swell and stretch
-    { const CH = [0xfff2a0, 0xffd23f, 0xe0a020, 0xa86a10];
-      for (let x = 34; x <= CW - 34; x += 1) { const hw = Math.abs(x - CW / 2), yy = 18 - Math.sqrt(Math.max(0, 1 - Math.pow(hw / (CW / 2), 2))) * 18, th = 2.2 + Math.sin(x * 0.31) * 0.9 + Math.sin(x * 0.11 + 1) * 0.7; r(x, yy - 2.6, 1, th + 0.8, FM_INK); r(x, yy - 2.2, 1, th, CH[1]); r(x, yy - 2.2, 1, 0.8, CH[0]); }
-      [[52, 5, 0], [88, 8, 1.7], [131, 4, 3.1], [176, 7, 0.6], [214, 5, 2.2], [249, 8, 4]].forEach(([x, len, ph], k) => {
-        const hw = Math.abs(x - CW / 2), y0 = 18 - Math.sqrt(Math.max(0, 1 - Math.pow(hw / (CW / 2), 2))) * 18, L = len + Math.sin(t * 0.9 + ph) * 2.2 + (strobe ? 1.5 : 0);
-        for (let k = 0; k <= L; k += 0.5) { const wv = 2.6 - 1.2 * Math.sin(Math.min(1, k / L) * Math.PI * 0.9); r(x - wv - 0.7, y0 + k - 1, wv * 2 + 1.4, 0.6, FM_INK); }   // a fat neck that thins, then the bead
-        circ(x, y0 + L, 3.5, FM_INK); for (let k = 0; k <= L; k += 0.5) { const wv = 2.6 - 1.2 * Math.sin(Math.min(1, k / L) * Math.PI * 0.9); r(x - wv, y0 + k - 1, wv * 2, 0.6, CH[1]); r(x - wv, y0 + k - 1, 0.9, 0.6, CH[0]); }
-        circ(x, y0 + L, 2.8, CH[1]); circ(x + 0.8, y0 + L + 0.8, 1.6, CH[2], 0.6); circ(x - 0.9, y0 + L - 0.9, 0.9, CH[0]);
-      }); }
-    // EYES ON STALKS at the shoulders: bloodshot, they follow the rocket (and go wide and jittery on a win), and blink
-    { const tx = this.rkX !== undefined ? this.rkX : CW / 2, ty = 50;
-      this.eyeBl = (this.eyeBl || 0) - dt; if (this.eyeBl < -3.5 - Math.random() * 3) this.eyeBl = 0.14;
-      for (const [ex, ey, sd] of [[14, 9, -1], [CW - 14, 9, 1]]) {
-        const wob = Math.sin(t * 2.2 + sd) * 1.2, cx2 = ex + wob, cy2 = ey + Math.cos(t * 1.7 + sd) * 0.8, R2 = strobe ? 8 : 7;
-        g.lineStyle(4.4 * z, FM_INK, 1).lineBetween(G.ox + (ex + sd * 4) * z, G.oy + 30 * z, G.ox + cx2 * z, G.oy + (cy2 + 4) * z); g.lineStyle(2.6 * z, 0xd8607a, 1).lineBetween(G.ox + (ex + sd * 4) * z, G.oy + 30 * z, G.ox + cx2 * z, G.oy + (cy2 + 4) * z);
-        circ(cx2, cy2, R2 + 1, FM_INK); circ(cx2, cy2, R2, 0xfff6ec); circ(cx2 + 1.2, cy2 + 1.6, R2 * 0.8, 0xe8c8c8, 0.5);
-        for (let k = 0; k < 5; k++) { const a = k * 1.3 + sd, x1 = cx2 + Math.cos(a) * R2 * 0.95, y1 = cy2 + Math.sin(a) * R2 * 0.95; g.lineStyle(Math.max(1, 0.6 * z), 0xd82a3a, 0.75).lineBetween(G.ox + x1 * z, G.oy + y1 * z, G.ox + (cx2 + Math.cos(a + 0.3) * R2 * 0.45) * z, G.oy + (cy2 + Math.sin(a + 0.3) * R2 * 0.45) * z); }
-        const dx = tx - cx2, dy = ty - cy2, dl = Math.hypot(dx, dy) || 1, jx = strobe ? (Math.random() - 0.5) * 1.5 : 0, px2 = cx2 + dx / dl * R2 * 0.42 + jx, py2 = cy2 + dy / dl * R2 * 0.42;
-        circ(px2, py2, R2 * 0.5, 0x2a8a4a); circ(px2, py2, strobe ? R2 * 0.36 : R2 * 0.26, FM_INK); circ(px2 - 1, py2 - 1, 0.9, 0xffffff);
-        if (this.eyeBl > 0) { circ(cx2, cy2, R2, 0xd8607a); r(cx2 - R2, cy2 - 0.4, R2 * 2, 1, FM_INK); }
-      } }
     // the name: each letter bobs on a wave and cycles colour; on a win they jump and strobe
     this.nameL.forEach((L, i) => { const ph = t * (strobe ? 9 : 3) - i * 0.5, q = A(CW / 2 + (i - 5.5) * 18.5, 19.5 - Math.max(0, Math.sin(ph)) * (strobe ? 3 : 1.4));   // (v3.157: bigger, and it fills the marquee)
       L.setPosition(q.x, q.y).setColor('#' + (strobe ? RB(i + Math.floor(t * 14)) : [0xffd23f, 0xffe070, 0xffffff, 0xffd23f][Math.floor((t * 5 - i) % 4 + 4) % 4]).toString(16).padStart(6, '0')).setScale(strobe ? 1 + Math.max(0, Math.sin(ph)) * 0.18 : 1); });
@@ -1083,20 +1062,13 @@ class FruityScene extends Phaser.Scene {
       const rx2 = this.rkX - 3, ry2 = this.rkY + Math.sin(t * 5) * 0.4, fl = Math.floor(t * 20) % 2, moving = Math.abs(tx - this.rkX) > 0.3;
       r(rx2 - (moving ? 4 : 2) - fl, ry2 - 0.5, (moving ? 4 : 2) + fl, 1.6, fl ? 0xffd23f : 0xff7a2a); r(rx2 - 1, ry2 - 1.6, 1, 1, FM_INK); r(rx2 - 1, ry2 + 1.2, 1, 1, FM_INK);
       r(rx2, ry2 - 1.2, 5, 3, FM_INK); r(rx2 + 0.3, ry2 - 0.9, 4.4, 2.4, 0xf4f0f8); r(rx2 + 4.4, ry2 - 0.6, 1.4, 1.8, 0xff3a3a); r(rx2 + 1.6, ry2 - 0.5, 1.2, 1.2, 0x5ad8ff); r(rx2 - 1, ry2 - 2, 2, 1, 0xff3a3a); r(rx2 - 1, ry2 + 1.6, 2, 1, 0xff3a3a); }
-    // -- the reel window is a MOUTH: fleshy gums for a bezel, crooked teeth top and bottom (one gold, a couple missing),
-    // the gums throbbing when something's about to happen
-    const bz = 5, wx = (rx - G.ox) / z, wy = (ry - G.oy) / z, ww = rw / z, wh = rh / z, GUM = [0xffa8b8, 0xe8708a, 0xb8446a, 0x7a2448];
+    // -- (v3.158) the reel window: a chunky gold bezel with rivets (it flashes when something's about to happen)
+    const bz = 5, wx = (rx - G.ox) / z, wy = (ry - G.oy) / z, ww = rw / z, wh = rh / z, GD = [0xfff2a0, 0xffd23f, 0xd89a20, 0x9a6410];
     { const thr = strobe || this.R.some(q => q.ant) ? 0.5 + 0.5 * Math.sin(t * 14) : 0;
-      r(wx - bz - 1, wy - bz - 1, ww + 2 * bz + 2, wh + 2 * bz + 2, FM_INK); r(wx - bz, wy - bz, ww + 2 * bz, wh + 2 * bz, thr > 0.5 ? GUM[0] : GUM[1]);
-      r(wx - bz, wy - bz, ww + 2 * bz, 1.2, GUM[0]); r(wx - bz, wy + wh + bz - 1.6, ww + 2 * bz, 1.6, GUM[2]); r(wx - bz, wy - bz, 1.2, wh + 2 * bz, GUM[0]); r(wx + ww + bz - 1.4, wy - bz, 1.4, wh + 2 * bz, GUM[2]);
-      for (let k = 0; k < 9; k++) { const sx = wx - bz + 6 + k * (ww + 2 * bz - 12) / 8; r(sx, wy - bz + 1.5, 0.8, 1.6, GUM[2], 0.7); r(sx + 3, wy + wh + 1.4, 0.8, 1.6, GUM[3], 0.6); }     // little creases in the gum
-      r(wx - 1, wy - 1, ww + 2, wh + 2, FM_INK);
-      // teeth: a seeded, uneven row along the top and the bottom, sitting in the gum (they never cover the symbols)
-      let sd = 7; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      for (const top of [true, false]) { let x = wx + 1; let n = 0;
-        while (x < wx + ww - 4) { const tw = 5 + rn() * 5, th2 = 2.6 + rn() * 1.6, gapT = rn() < 0.1, gold = !gapT && rn() < 0.08, y = top ? wy - 1 - th2 : wy + wh + 1; n++;
-          if (!gapT) { r(x - 0.6, y - 0.6, tw + 1.2, th2 + 1.2, FM_INK); r(x, y, tw, th2, gold ? 0xffd23f : 0xfff6dc); r(x, top ? y : y + th2 - 0.9, tw, 0.9, gold ? 0xb8781a : 0xd8c8a0); r(x + 0.6, y + 0.5, 0.9, th2 - 1, 0xffffff, 0.8); }
-          x += tw + 0.8 + (gapT ? 1 : 0); } }
+      r(wx - bz - 1, wy - bz - 1, ww + 2 * bz + 2, wh + 2 * bz + 2, FM_INK); r(wx - bz, wy - bz, ww + 2 * bz, wh + 2 * bz, thr > 0.5 ? GD[0] : GD[1]);
+      r(wx - bz, wy - bz, ww + 2 * bz, 1.2, GD[0]); r(wx - bz, wy + wh + bz - 1.6, ww + 2 * bz, 1.6, GD[2]); r(wx - bz, wy - bz, 1.2, wh + 2 * bz, GD[0]); r(wx + ww + bz - 1.4, wy - bz, 1.4, wh + 2 * bz, GD[2]);
+      r(wx - 2, wy - 2, ww + 4, wh + 4, GD[3]); r(wx - 1, wy - 1, ww + 2, wh + 2, FM_INK);
+      for (let k = 0; k < 10; k++) { const sx = wx - bz + 5 + k * (ww + 2 * bz - 10) / 9; circ(sx, wy - bz + 2.3, 1.1, GD[3]); circ(sx - 0.3, wy - bz + 2, 0.6, 0xffffff, 0.9); }
     }
     for (let i = 0; i < 5; i++) { const x = rx + i * (cw + gap), R = this.R[i]; g.fillStyle(R.ant && R.stop ? (Math.floor(t * 10) % 2 ? 0xfff0b0 : 0xf4ecd8) : 0xf4ecd8, 1).fillRect(x, ry, cw, rh);
       for (let b = 0; b < 7; b++) { g.fillStyle(0x000000, 0.32 - b * 0.045).fillRect(x, ry + b * z, cw, z); g.fillStyle(0x000000, 0.32 - b * 0.045).fillRect(x, ry + rh - (b + 1) * z, cw, z); }
@@ -1177,12 +1149,10 @@ class FruityScene extends Phaser.Scene {
       g.lineStyle(3 * z, FM.chrome[3], 1).lineBetween(G.ox + px * z, G.oy + py * z, G.ox + bx * z, G.oy + by * z);
       g.lineStyle(1 * z, 0xffffff, 0.8).lineBetween(G.ox + (px - 0.8) * z, G.oy + py * z, G.ox + (bx - 0.8) * z, G.oy + by * z);
       g.fillStyle(FM_INK, 1).fillCircle(G.ox + px * z, G.oy + py * z, 6 * z); g.fillStyle(FM.chrome[2], 1).fillCircle(G.ox + px * z, G.oy + py * z, 5 * z);
-      // (v3.157) the knob is an EYEBALL: bloodshot, it watches the reels; the pupil pulses when it's waiting for a pull
-      const idleHint = this.ph === 'idle' ? 0.5 + 0.5 * Math.sin(t * 4) : 0, ex2 = bx, ey2 = by, kx = G.ox + ex2 * z, ky = G.oy + ey2 * z;
-      g.fillStyle(FM_INK, 1).fillCircle(kx, ky, 9 * z); g.fillStyle(0xfff6ec, 1).fillCircle(kx, ky, 8 * z); g.fillStyle(0xe8c8c8, 0.5).fillCircle(kx + 1.5 * z, ky + 2 * z, 6.4 * z);
-      for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.4; g.lineStyle(Math.max(1, 0.6 * z), 0xd82a3a, 0.8).lineBetween(kx + Math.cos(a) * 7.6 * z, ky + Math.sin(a) * 7.6 * z, kx + Math.cos(a + 0.35) * 3.6 * z, ky + Math.sin(a + 0.35) * 3.6 * z); }
-      const lx2 = (CW * 0.4 - ex2), ly2 = (112 - ey2), ll = Math.hypot(lx2, ly2) || 1, ix = kx + lx2 / ll * 3 * z, iy = ky + ly2 / ll * 3 * z;
-      g.fillStyle(0xc81a2a, 1).fillCircle(ix, iy, 4.2 * z); g.fillStyle(FM_INK, 1).fillCircle(ix, iy, (1.8 + idleHint * 1.2) * z); g.fillStyle(0xffffff, 1).fillCircle(ix - 1.4 * z, iy - 1.4 * z, 1 * z); }
+      // (v3.158) a classic glossy red ball knob; it glows a little when it's waiting for a pull
+      const idleHint = this.ph === 'idle' ? 0.5 + 0.5 * Math.sin(t * 4) : 0, kx = G.ox + bx * z, ky = G.oy + by * z;
+      g.fillStyle(FM_INK, 1).fillCircle(kx, ky, 9 * z); g.fillStyle(0xb81428, 1).fillCircle(kx, ky, 8 * z); g.fillStyle(0xff3a4a, 1).fillCircle(kx - 0.8 * z, ky - 0.8 * z, 6.6 * z);
+      g.fillStyle(0xff8a8a, 0.5 + idleHint * 0.4).fillCircle(kx - 2 * z, ky - 2 * z, 4 * z); g.fillStyle(0xffffff, 0.95).fillCircle(kx - 3.2 * z, ky - 3.2 * z, 1.7 * z); }
     // -- Louise, left of the cabinet
     // (v3.145) she DANCES to the music (150 bpm: a beat every 0.4s), arms swapping on the beat, hips swinging; on a win
     // she goes wild (cheer and dance frames, double time); a wink still pops in now and then

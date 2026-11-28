@@ -2932,3 +2932,8 @@ a jump and a landing.
 - Deck: sloped console with chunky 3D push buttons (collar, well, plunger, glossy cap) that physically sink when pressed. Bigger labels; pad hints only show on a pad.
 - Name: RIDIC LOUISE letters bigger and higher so they fill the marquee; subtitle sits under it.
 - Playability: tap the reels to spin, bigger route labels, and after a dead spin the ticker says how many stars to the next bonus.
+
+## v3.158 – Ridic Louise: horror dressing removed
+- Gone: the eyes on stalks, the dripping cheese over the marquee, the gum-and-teeth reel surround and the eyeball lever knob.
+- In their place: a chunky gold riveted bezel round the reels and a classic glossy red ball on the lever.
+- Kept from v3.157: tidy bulb rails, 3D buttons, bigger name, tap-reels-to-spin, stars-to-next-bonus ticker.
