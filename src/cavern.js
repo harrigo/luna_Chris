@@ -63,7 +63,7 @@ function makeCavernTextures(scene) {
 const CavernMixin = {
   cavernInit(data) {
     this.levelId = 8; this.def = makeCavernDef(data.cavern); R = this.def.radius || 420; this.waves = [];
-    this.cvCrumbs = 0; this.cvDone = false; this.cvChest = null; this.cvGold = []; this.cvLbl = false; this.cvEntered = false; this.cvHomeBtn = null;
+    this.cvCrumbs = 0; this.cvDone = false; this.cvChest = null; this.cvGold = []; this.cvLbl = false; this.cvEntered = false; this.cvHomeBtn = null; this.cvHint = false; this.cvLeaving = false;
   },
   // a gold pile found: crumbs straight into the jar (they're yours even if you get knocked out)
   cavernLoot(L) {
@@ -87,6 +87,12 @@ const CavernMixin = {
     // (v3.43) the treasure chests: one or two on every level, the BIG one in the vault. None of them ends the visit.
     if (C.ring > 0) this.cvEntered = true;
     if (this.cvEntered && C.ring === 0 && !this.cvLeaving) { this.banner('BACK UP TOP!'); this.cavernLeave(false); return; }   // jetted out of the hole: home
+    // (v3.152) or just JUMP out of the hole you came in by: under it on the top level, going up, and you're home
+    { const P = this.pl;
+      if (C.ring === 1 && !this.cvLeaving && this.caveHoleAt(0, P.theta)) {
+        if (!this.cvHint) { this.cvHint = true; this.popup(P.theta, 90, 'JUMP UP THE HOLE TO GO HOME', '#ffd23f', true); }
+        if (this.cvEntered && P.vh > 0 && P.h > 12) { this.banner('BACK UP TOP!'); Sound.sfx('whoosh'); this.cavernLeave(false); return; }
+      } }
     for (const L of C.loot) {
       if (L.kind !== 'chest') continue;
       if (!L.spr) { L.spr = this.add.image(0, 0, 'cv_chest0').setOrigin(0.5, 1).setDepth(5.7); L.spr.bsx = L.spr.bsy = L.big ? 1.8 : 1.2; }

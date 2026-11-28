@@ -2883,3 +2883,10 @@ a ring and a shake; then she lands with a bounce.
   it's a station: stand on it and DROP IN (DOWN / tap). No more falling in by accident; you can walk or jump over it.
   Dropping in: Chris sinks into the hole while the camera dives after him, then the fade.
 - Camp HUD (testing): +500 CRUMBS and UNLOCK ALL buttons, always on for now.
+
+## v3.152
+- Drinking: from the SECOND pint on, Chris's rear arm came round in front of his chest (a second arm). The rear arm was
+  sent "below its fist", and after a drink the fist had been moved in front of the torso. Now it goes behind the torso
+  itself (and is checked every frame); the resting fist sits just above the arm.
+- The Secret Cavern: jump up through the hole you came in by (on the top level, under it, going up) and you're home -
+  same as BACK TO CAMP. A hint pops up the first time you're under it.

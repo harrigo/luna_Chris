@@ -729,12 +729,15 @@ class ChrisRig {
     }
     const kF = this.limbJoint(sF, tF, 16, 16, front ? 1 : (aF < 0 ? -1 : 1)); kF[0] += E.x * 1.3; kF[1] += E.y * 1.3;
     this.bendLimb(this.fArm, sF, kF, tF, LIMB.armI0, LIMB.armIK);
-    if (front !== this.fArmFront) { this.fArmFront = front; if (front) this.root.moveAbove(this.fArm, this.torso); else this.root.moveBelow(this.fArm, this.fFist); }
+    // (v3.152) the rear arm goes BEHIND THE TORSO, by the torso - not "below its fist": after a drink the fist had been
+    // moved in front of the chest, so from the second pint on the whole rear arm came round in front (a second arm)
+    if (front !== this.fArmFront) { this.fArmFront = front; if (front) this.root.moveAbove(this.fArm, this.torso); else this.root.moveBelow(this.fArm, this.torso); }
+    else if (!front && this.root.getIndex(this.fArm) > this.root.getIndex(this.torso)) this.root.moveBelow(this.fArm, this.torso);
     for (const o of [this.fHand, this.fFist, this.fOpen]) o.setVisible(o === hand);
     if (hand) hand.setPosition(tF[0], tF[1]).setRotation(hand === this.fHand ? aF : hand === this.fOpen ? aF + Math.sin(t * 20) * 0.15 : aF - 0.4);
     const sc0 = this.root.scene;
     if (glass && !this.pint && sc0.textures.exists('br_pint0')) { this.pint = sc0.add.image(0, 0, 'br_pint0').setOrigin(1.5 / 12, 2.5 / 14); this.root.add(this.pint); }
-    if ((dW > 0) !== !!this.fistFront) { this.fistFront = dW > 0; if (this.fistFront) this.root.moveAbove(this.fFist, this.torso); else this.root.moveAbove(this.fFist, this.bootF); }
+    if ((dW > 0) !== !!this.fistFront) { this.fistFront = dW > 0; if (this.fistFront) this.root.moveAbove(this.fFist, this.torso); else this.root.moveAbove(this.fFist, this.fArm); }
     if (this.pint) { this.pint.setVisible(!!glass); if (glass) { this.root.moveAbove(this.pint, this.fFist); this.pint.setTexture('br_pint' + glass.lv).setScale(glass.SC).setPosition(glass.x, glass.y).setRotation(glass.rot); } }
   }
 
