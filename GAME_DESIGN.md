@@ -2907,3 +2907,13 @@ patches; the udder is ONE heavy bag (flat where it hangs, swelling at the sides,
 lopsided) with a crease, veins when full, and four tapered teats found on its lower edge. Window: belly image + the
 udder in 5 swelling stages (cow_udder0-4; teat tips stored for the drips), boinging/jiggling/flushing by scale and tint.
 Milking: cow_bbody (four legs), cow_budder, and cow_teat images that stretch when squeezed, with a glow on the selected one.
+
+## v3.155: route readable, stars anywhere, bigger cheeses, the milk bottle, the pickled onion
+- A STAR ANYWHERE on the reels moves the rocket (was the centre line only); stars only on reels 1 and 5 to keep the pace.
+- Route (mature, the only one used now): 13 planets - C C C COLLECT C C FREE C C C COLLECT C JACKPOT. Fewer bonus
+  planets, so each one's worth more; COLLECT weighted x2.6 in the tuner (kindW). COLLECT ~1 in 27 spins, avg x5.4.
+- COLLECT cheeses: fewer of them (starts with 2+, respin chance 3.5% a space) but chunkier values (2..25 units): at
+  bet 5 they run ~2-19 (median 4); x6 at bet 30.
+- The milk filler is a MILK BOTTLE in the udder window: glass, red foil cap, a label with squirts n/N, milk level
+  wobbling; drips land in its neck; full bottle = milking time. (The pail and the segment meter are gone.)
+- The gold "+" coin symbol is now a PICKLED ONION (painted; just a low-paying symbol, it always was).
