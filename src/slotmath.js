@@ -27,7 +27,7 @@ const SLOT = (() => {
     mature: {
       name: 'MATURE', col: 0xf0c030, desc: 'Balanced. A longer trail and bigger bonuses.',
       counts: { wedge: [8, 8, 8, 8, 8], coin: [7, 7, 7, 7, 7], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 1, 2, 1, 1] },
-      trail: ['C', 'COLLECT', 'C', 'FREE', 'C', 'CHAIN', 'RAT', 'C', 'FREE', 'MARCH', 'C', 'RESPIN', 'C', 'MEGA', 'C', 'JACKPOT'], slip: 0.1, split: [0.47, 0.43], jackK: 10,
+      trail: ['C', 'COLLECT', 'C', 'FREE', 'C', 'CHAIN', 'RAT', 'C', 'FREE', 'MARCH', 'C', 'COLLECT', 'C', 'MEGA', 'C', 'JACKPOT'], slip: 0.1, split: [0.47, 0.43], jackK: 10,
       free: { spins: 10, mult: 1 }, rat: [1, 2, 2, 3, 4, 5, 8, 10, 15, 25], rats: 2, respin: { start: 6, p: 0.07, vals: [1, 1, 2, 2, 3, 5, 10], grand: 200 }
     },
     extra: {
@@ -42,7 +42,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":0.96831,"val":[1.386,1.863,3.387,3.762,5.257,5.483,5.263,6.586,6.549,6.04,7.279,7.006,8.475],"fx":[0,0.11221,0,0.10939,0,0.06624,0.12823,0,0.0569,0.09483,0,0.03768,0],"gift":{"COLLECT":0.10686,"FREE":0.09512,"CHAIN":0.05299,"RAT":0.09864,"MARCH":0.04064,"RESPIN":0.0654,"MEGA":0.02431}},"mature":{"line":0.79638,"val":[2.258,3.375,6.152,7.33,10.135,11.136,11.179,13.456,13.921,13.423,15.449,15.51,17.797,17.794,20.05,23.624],"fx":[0,0.18634,0,0.12292,0,0.10672,0.11167,0,0.14487,0.09268,0,0.09872,0,0.06204,0,0],"gift":{"COLLECT":0.17917,"FREE":0.10975,"CHAIN":0.08893,"RAT":0.09006,"MARCH":0.06814,"RESPIN":0.06855,"MEGA":0.04082}},"extra":{"line":0.70596,"val":[3.373,6.086,11.969,16.811,24.661,31.105,36.025,43.949,49.996,58.962,65.711,70.151,77.63,82.469,90.316,95.201,103.687],"fx":[0,0.32573,0,0.37164,0,0.08184,0.19042,0,0.08153,0,0.16417,0.47186,0,0.10582,0,0.12121,0],"gift":{"COLLECT":0.31395,"FREE":0.33406,"RAT":0.06892,"CHAIN":0.15544,"RESPIN":0.06271,"MARCH":0.11939,"MEGA":0.07114,"SUPER":0.07757}}};
+  const TUNE = {"mild":{"line":0.96966,"val":[0.199,0,0.219,0,0.239,0,0,0.269,0,0,0.299,0,7.979],"fx":[0,0.03746,0,0.10287,0,0.06195,0.12085,0,0.05365,0.08944,0,0.03529,0],"gift":{"COLLECT":0.03567,"FREE":0.08945,"CHAIN":0.04956,"RAT":0.09296,"MARCH":0.03832,"RESPIN":0.06169,"MEGA":0.02277}},"mature":{"line":0.79987,"val":[0.326,0,0.353,0,0.379,0,0,0.418,0,0,0.457,0,0.483,0,0.509,21.761],"fx":[0,0.0607,0,0.11317,0,0.09733,0.10263,0,0.13338,0.08527,0,0.08405,0,0.05659,0,0],"gift":{"COLLECT":0.05837,"FREE":0.10105,"CHAIN":0.08111,"RAT":0.08277,"MARCH":0.0627,"MEGA":0.03723}},"extra":{"line":0.7157,"val":[0.573,0,0.616,0,0.659,0,0,0.723,0,0.766,0,0,0.831,0,0.874,0,95.468],"fx":[0,0.10606,0,0.34311,0,0.07603,0.17539,0,0.07457,0,0.15085,0.43563,0,0.09719,0,0.11236,0],"gift":{"COLLECT":0.10222,"FREE":0.30841,"RAT":0.06402,"CHAIN":0.14318,"RESPIN":0.05736,"MARCH":0.10971,"MEGA":0.06534,"SUPER":0.07191}}};
   // @@END@@
   // reel strips: the counts, spread out so stars and wilds never bunch (a star at most once in any 3-high window)
   function strips(sk) {
@@ -164,7 +164,19 @@ const SLOT = (() => {
     const V = [1, 1, 1, 1, 2, 2, 2, 3, 3, 5, 5, 10, 20], val = () => V[Math.floor(rnd() * V.length)];
     const board = (p, min) => { const c = Array(15).fill(0); let n = 0; for (let i = 0; i < 15; i++) if (rnd() < p) { c[i] = val(); n++; } while (n < min) { const i = Math.floor(rnd() * 15); if (!c[i]) { c[i] = val(); n++; } } return c; };
     const sum = c => c.reduce((a, v) => a + v, 0);
-    if (kind === 'COLLECT') { const c = board(0.1, 3); return { kind: 'collect', x: sum(c), frames: [{ cells: c, mult: 1, got: sum(c) }] }; }
+    // (v3.153) COLLECT is a HOLD AND SPIN now: a few cheeses land and stick, the empty spaces respin, and every new
+    // cheese resets you to 3 respins; when 3 go by with nothing (or the board's full) the grater collects the lot.
+    // Fill all 15 for the GRAND (x50 of the cheese unit on top).
+    if (kind === 'COLLECT') {
+      const c = board(0.16, 3), frames = [{ cells: c.slice(), add: c.map((v, i) => v ? i : -1).filter(i => i >= 0), lives: 3 }]; let lives = 3;
+      while (lives > 0 && c.some(v => !v)) {
+        lives--; const add = []; for (let i = 0; i < 15; i++) if (!c[i] && rnd() < 0.07) { c[i] = val(); add.push(i); }
+        if (add.length) lives = 3;
+        frames.push({ cells: c.slice(), add, lives });
+      }
+      const full = c.every(v => v);
+      return { kind: 'collect', hold: true, x: sum(c) + (full ? 50 : 0), full, frames };
+    }
     if (kind === 'MEGA') { const c = board(0.15, 3), m = [2, 2, 3, 3, 4, 5, 10][Math.floor(rnd() * 7)]; return { kind: 'mega', x: sum(c) * m, frames: [{ cells: c, mult: m, got: sum(c) * m }] }; }
     if (kind === 'CHAIN') {
       const frames = []; let c = board(0.1, 3), link = 1, x = 0;
@@ -217,6 +229,8 @@ const SLOT = (() => {
     let x = wins.reduce((a, q) => a + q.x, 0), np = pos, feat = null, slipped = false, gift = B0.gift || null;
     if (st > 0) np = climb(sk, pos, st);
     else if (pos >= 0 && rnd() < T.slip) { np = pos - 1; slipped = true; }
+    // (v3.153) no more TAKE: land on a cash planet and its prize is paid there and then
+    let cash = 0; if (st > 0 && np !== pos && np >= 0 && np < top && T.trail[np] === 'C') { cash = TUNE[sk].val[np] || 0; x += cash; }
     if (np === top) { feat = take(sk, top); np = -1; }
     else if (np !== pos && np >= 0 && st > 0 && isBonus(T.trail[np])) feat = bonusAt(sk, np, rnd);
     // (v3.150) LOUISE'S BONUS GIFT: only when nothing else is going on this spin
@@ -226,7 +240,7 @@ const SLOT = (() => {
       const b = bonusRaw(sk, kind, rnd), k = TUNE[sk].gift[kind] || 0; b.k = k; b.x *= k; b.step = step; b.gift = true; feat = b;
       gift = { kind: 'bonus', name: kind };
     }
-    return { stops, grid, wins, stars: st, x, pos: np, feat, slipped, bone, gift };
+    return { stops, grid, wins, stars: st, x, pos: np, feat, slipped, bone, gift, cash };
   }
   const valAt = (sk, pos) => pos >= 0 ? (TUNE[sk].val[pos] || 0) : 0;
   return { LINES, SYMS, PAYS, STRENGTHS, TUNE, STRIPS, WILD, STAR, spin, baseSpin, closeCall, collectGame, lineWins, stars, freeSpins, ratTrap, respins, bonusRaw, bonusAt, take, play, climb, isBonus, valAt, GIFT_BONUS_P };

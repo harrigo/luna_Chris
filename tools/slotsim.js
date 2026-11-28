@@ -29,6 +29,7 @@ function tune(SLOT) {
     console.log(sk, 'bone respins ' + (100 * bones / N).toFixed(2) + '% of spins');
     // (v3.111) each bonus game's raw average, and its weight (higher lamps pay a bit more)
     const ev = {}, M = 150000, w = T.trail.map((s, p) => 1 + 0.6 * p / top);
+    const CW = 0.15;   // (v3.153) a cash planet's prize, as a fraction of a bonus's worth
     for (const s of T.trail) if (SLOT.isBonus(s) && ev[s] === undefined) { let a = 0; for (let i = 0; i < M; i++) a += SLOT.bonusRaw(sk, s, rnd).x; ev[s] = a / M; }
     const evs = Object.values(ev), Jb = evs.reduce((a, b) => a + b, 0) / evs.length, Jraw = T.jackK * Jb;   // every bonus is worth the same on average (times its lamp's weight)
     // the chain, never taking: states -1..top-1 (index +1); stopping on a bonus lamp plays it; the top pays J and resets
@@ -39,13 +40,13 @@ function tune(SLOT) {
         if (k === 0) { if (p >= 0) { row[idx(p - 1)] += pk * T.slip; row[idx(p)] += pk * (1 - T.slip); } else row[0] += pk; return; }
         const q = SLOT.climb(sk, p, k);
         if (q === top) { rew += pk * Jraw; row[0] += pk; }
-        else { if (SLOT.isBonus(T.trail[q])) rew += pk * Jb * w[q]; row[idx(q)] += pk; }
+        else { if (SLOT.isBonus(T.trail[q])) rew += pk * Jb * w[q]; else if (q !== p && T.trail[q] === 'C') rew += pk * Jb * CW * w[q]; row[idx(q)] += pk; }   // (v3.153) cash planets pay on landing
       });
       P.push(row); Rw.push(rew);
     }
     const solve = () => { let h = Array(S).fill(0), g = 0; for (let it = 0; it < 30000; it++) { const nh = Rw.map((r, i) => r + P[i].reduce((a, pij, j) => a + pij * h[j], 0)); g = nh[0]; h = nh.map(v => v - g); } return { h, g }; };
     const { h, g: g1 } = solve(), f = T.split[1] / g1;
-    const val = T.trail.map((s, p) => p === top ? Jraw * f : f * (h[idx(p)] - h[0]));
+    const val = T.trail.map((s, p) => p === top ? Jraw * f : s === 'C' ? f * Jb * CW * w[p] : 0);   // (v3.153) what landing on it pays
     const fx = T.trail.map((s, p) => SLOT.isBonus(s) ? +(f * w[p] * Jb / ev[s]).toFixed(5) : 0);
     // (v3.150) Louise's bonus gift is worth one plain bonus (f * Jb) and comes 1 spin in 1/GIFT_BONUS_P - paid out of the lines' share
     const gift = {}; for (const s of Object.keys(ev)) gift[s] = +(f * Jb / ev[s]).toFixed(5);

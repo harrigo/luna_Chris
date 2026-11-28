@@ -2890,3 +2890,12 @@ a ring and a shake; then she lands with a bounce.
   itself (and is checked every frame); the resting fist sits just above the arm.
 - The Secret Cavern: jump up through the hole you came in by (on the top level, under it, going up) and you're home -
   same as BACK TO CAMP. A hint pops up the first time you're under it.
+
+## v3.153: simpler machine, COLLECT is a hold and spin
+- No TAKE, no strength button: the machine is MATURE only; the deck is BET-, BET+, SPIN (and MEGA when you've bought
+  mega spins). Bets can change any time you're idle.
+- Cash planets pay when you land on them ("PLANET PRIZE! +n"). Tuner: each landing pays Jb * 0.15 * w[step] (scaled).
+- COLLECT is a HOLD AND SPIN: 3+ cheeses drop in and stick, the empty spaces respin, every new cheese resets you to 3
+  respins (lamps over the grater), 3 dead respins or a full board and the grater takes the lot; full board = THE GRAND
+  (+50 cheese units). The old COINS respin bonus on the mature route is now a second COLLECT.
+- Name: BURSTING UDDER MAX CHEESE GRATER 9000 (no EDITION), subtitle bigger (3.6 -> 5), RIDIC LOUISE moved up.
