@@ -2917,3 +2917,11 @@ Milking: cow_bbody (four legs), cow_budder, and cow_teat images that stretch whe
 - The milk filler is a MILK BOTTLE in the udder window: glass, red foil cap, a label with squirts n/N, milk level
   wobbling; drips land in its neck; full bottle = milking time. (The pail and the segment meter are gone.)
 - The gold "+" coin symbol is now a PICKLED ONION (painted; just a low-paying symbol, it always was).
+
+## v3.156: Louise the acrobat
+Her gift throw is a proper routine now, not one sprite spun round: five new poses (LOU_AC, 100x100 canvas, limbs as
+two-segment arms and legs, shut-eyed effort / open grin): LUNGE (arms up, front leg stepping) -> CARTWHEEL toward the
+machine in the STAR pose, turning a full 360 while rolling on hands and feet (the lowest limb tip stays on the floor
+every frame; a glitter trail) -> crouch (TUCK) -> spring into a SPLIT LEAP and throw from her hand at the top ->
+LAND arms up with a squash -> cartwheel back home. ~3.1s, timed in update() (louAc). Thump on the hands, whooshes,
+a jump and a landing.

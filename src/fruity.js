@@ -635,21 +635,19 @@ class FruityScene extends Phaser.Scene {
   // her gifts in high arcs with glittering trails - each one lands with a flash, a ring and a stamp - then she lands
   // with a little bounce and takes a bow. targets: [{ cell: [reel, row] }] (a Bessie for each) or [{ planet: step }].
   louiseThrow(targets, line, banner, done) {
-    const G = this.geom(), z = G.z, L = this.lou, F = this.louFx = { dy: 0, rot: 0, sx: 1, sy: 1 };
+    const G = this.geom(), z = G.z, L = this.lou;
     const dim = this.add.rectangle(0, 0, G.W, G.H, 0x05020a, 0).setOrigin(0).setDepth(0.6), spot = this.add.image(L.x, L.y - 20 * z, 'blob').setDepth(0.65).setTint(0xfff0d0).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(0.5);
     L.setDepth(9);
     this.tweens.add({ targets: dim, fillAlpha: 0.55, duration: 300 }); this.tweens.add({ targets: spot, alpha: 0.55, scale: 4.5 * z / 2, duration: 420, ease: 'Cubic.easeOut' });
     this.louise('cheer', 3, line); Sound.sfx('reveal');
-    const tl = this.tweens.chain({ tweens: [
-      { targets: F, sy: 0.84, sx: 1.12, duration: 220, ease: 'Quad.easeOut' },                                          // crouch
-      { targets: F, sy: 1.1, sx: 0.94, dy: -70 * z, rot: Math.PI * 2, duration: 520, ease: 'Cubic.easeOut', onStart: () => Sound.sfx('zing'),
-        onComplete: () => fling() },                                                                                        // spring up into a twirl
-      { targets: F, sy: 1, sx: 1, dy: 0, duration: 380, ease: 'Quad.easeIn', delay: 260 },                                  // fall
-      { targets: F, sy: 0.88, sx: 1.1, duration: 90, yoyo: true, onStart: () => Sound.sfx('clunk') }                        // land, bounce
-    ] });
+    // (v3.156) the acrobatics are timed in update() (louAc): lunge, CARTWHEEL toward the machine, crouch, spring into a
+    // split leap and throw at the top, land arms up, cartwheel back home
+    this.louAc = { t0: this.time.now, spot }; Sound.sfx('zing');
+    this.time.delayedCall(290, () => Sound.sfx('whoosh')); this.time.delayedCall(640, () => Sound.sfx('clunk')); this.time.delayedCall(1310, () => Sound.sfx('jump'));
+    this.time.delayedCall(1630, () => fling()); this.time.delayedCall(2070, () => Sound.sfx('clunk')); this.time.delayedCall(2280, () => Sound.sfx('whoosh'));
     let landed = 0;
     const fling = () => {
-      const hand = { x: L.x + 14 * z, y: L.y - 12 * z };
+      const hand = this.louHand || { x: L.x + 14 * z, y: L.y - 12 * z };
       targets.forEach((tg, n) => this.time.delayedCall(n * 140, () => {
         let to, tex, col;
         if (tg.cell) { to = this.cell(tg.cell[0], tg.cell[1]); tex = 'fm_bessie'; col = 0xff6ad0; }
@@ -669,7 +667,7 @@ class FruityScene extends Phaser.Scene {
             if (++landed === targets.length) {
               this.bigBanner(banner, 0xff6ad0, 1.4); Sound.sfx('bells');
               this.time.delayedCall(900, () => { this.tweens.add({ targets: dim, fillAlpha: 0, duration: 300, onComplete: () => dim.destroy() }); this.tweens.add({ targets: spot, alpha: 0, duration: 300, onComplete: () => spot.destroy() });
-                this.time.delayedCall(320, () => { L.setDepth(1.5); this.louFx = null; done(); }); });
+                this.time.delayedCall(320, () => { if (!this.louAc) L.setDepth(1.5); done(); }); });
             }
           } });
       }));
@@ -1142,7 +1140,26 @@ class FruityScene extends Phaser.Scene {
         const tex = this.louPose === 'wink' ? 'lou_wink' : wild ? (k % 3 === 0 ? 'lou_cheer' : 'lou_dance' + (k % 2)) : 'lou_dance' + (k % 2);
         const bob = Math.abs(Math.sin(ph * Math.PI)) * (wild ? 4 : 1.6) * sc, sway = Math.sin(beat * Math.PI) * (wild ? 0.09 : 0.05);
         this.lou.setVisible(true).setTexture(tex).setScale(sc * (1 + (wild ? 0.03 * Math.sin(ph * Math.PI) : 0))).setRotation(sway).setPosition(Math.round((G.ox - 10 * z) / 2 + Math.sin(beat * Math.PI) * 2 * sc), Math.round(Math.min(G.H + 4, G.oy + 206 * z) - bob));
-        if (this.louFx) { const F = this.louFx; this.lou.setOrigin(0.5, 0.55); this.lou.y += F.dy - this.lou.displayHeight * 0.45; this.lou.setRotation(F.rot).setScale(this.lou.scaleX * F.sx, this.lou.scaleY * F.sy); } else this.lou.setOrigin(0.5, 1);   // (v3.150) the throw
+        if (this.louAc) {                                       // (v3.156) LOUISE THE ACROBAT
+          const A = this.louAc, u = (this.time.now - A.t0) / 1000, floorY = Math.round(Math.min(G.H + 4, G.oy + 206 * z)), x0 = Math.round((G.ox - 10 * z) / 2);
+          const D = Math.max(0, Math.min(150 * sc / 1.1, G.ox - 34 * sc - x0)), stand = floorY - 42 * sc, sm = q => q * q * (3 - 2 * q), cl = q => Math.max(0, Math.min(1, q));
+          // a star rolling on its hands and feet: the body's lowest point stays on the floor as it turns
+          const TIPS = [[-30, -35], [30, -35], [-17, 44], [17, 44]], low = th => Math.max(...TIPS.map(([px, py]) => px * Math.sin(th) + py * Math.cos(th)));
+          let tex = 'lou_ac_tuck', x = x0, y = stand, rot = 0, sx = 1, sy = 1;
+          if (u < 0.25) { const q = sm(u / 0.25); tex = 'lou_ac_lunge'; rot = 0.22 * q; y = stand + 3 * sc * q; }
+          else if (u < 1.15) { const q = sm((u - 0.25) / 0.9), th = q * Math.PI * 2; tex = 'lou_ac_star'; rot = th; x = x0 + D * q; y = floorY - low(th) * sc; }
+          else if (u < 1.3) { const q = (u - 1.15) / 0.15; tex = 'lou_ac_tuck'; x = x0 + D; sy = 1 - 0.14 * Math.sin(q * Math.PI); sx = 1 + 0.08 * Math.sin(q * Math.PI); y = stand + 6 * sc * Math.sin(q * Math.PI); }
+          else if (u < 2.06) { const q = (u - 1.3) / 0.76, hgt = 4 * q * (1 - q) * 46 * sc; tex = u < 1.59 ? 'lou_ac_tuck' : 'lou_ac_throw'; x = x0 + D; y = stand - hgt; rot = u < 1.59 ? -0.1 : -0.06 + 0.12 * cl((u - 1.59) / 0.4); sy = u < 1.43 ? 1.08 : 1; }
+          else if (u < 2.25) { const q = (u - 2.06) / 0.19; tex = 'lou_ac_land'; x = x0 + D; sy = 1 - 0.12 * Math.sin(q * Math.PI); sx = 1 + 0.07 * Math.sin(q * Math.PI); y = stand + 5 * sc * Math.sin(q * Math.PI); }
+          else if (u < 3.1) { const q = sm((u - 2.25) / 0.85), th = (1 - q) * Math.PI * 2; tex = 'lou_ac_star'; rot = th; x = x0 + D * (1 - q); y = floorY - low(th) * sc; }
+          else { this.louAc = null; tex = null; }
+          if (tex) {
+            this.lou.setVisible(true).setTexture(tex).setOrigin(0.5, 0.52).setScale(sc * sx, sc * sy).setRotation(rot).setPosition(Math.round(x), Math.round(y)).setDepth(9);
+            this.louHand = { x: x + 26 * sc, y: y - 39 * sc };
+            if (A.spot && A.spot.scene) A.spot.setPosition(x, y);
+            if (u > 0.25 && u < 1.15 && Math.random() < 0.5) this.sparks.push({ x: x + (Math.random() - 0.5) * 30 * sc, y: y + (Math.random() - 0.5) * 30 * sc, vx: 0, vy: 30, life: 0.35, col: Math.random() < 0.5 ? 0xffe070 : 0xfff4c0 });   // a glittering trail
+          } else { this.lou.setOrigin(0.5, 1).setDepth(1.5); }
+        } else this.lou.setOrigin(0.5, 1);   // (v3.156: the old twirl is gone)
       } }
   }
   // the reel glass over the symbols: scanlines and a glare that sweeps across now and then
@@ -1322,7 +1339,58 @@ class FruityScene extends Phaser.Scene {
 // ---- LOUISE (v3.106): the machine's hostess, standing beside the cabinet. A 1950s casino girl with a red bob and a
 // sparkly gold dress. Three poses: 'idle' (hand on hip, presenting the machine), 'cheer' (both arms up), 'wink'
 // (a thumbs-up and a wink). 44 x 96 art pixels, lit from the left, with a dark outline.
+// (v3.156) LOUISE THE ACROBAT: poses for a proper cartwheel - drawn on a bigger square canvas (100 x 100) so arms and legs
+// can reach out wide, with her waist at (50, 52) so she can turn about it. Arms and legs are two-segment limbs (shoulder/
+// hip -> elbow/knee -> hand/foot), the dress, head and hair as in her standing sprite.
+const LOU_AC = {
+  //          left arm                      right arm                      left leg (back)              right leg (front)
+  lunge: { a: [[[13, 30], [11, 17], [10, 5]], [[31, 30], [33, 17], [34, 5]]], l: [[[19, 70], [14, 80], [9, 90]], [[25, 70], [31, 78], [33, 90]]], lean: 0 },
+  star:  { a: [[[13, 30], [4, 24], [-6, 17]], [[31, 30], [40, 24], [50, 17]]], l: [[[19, 70], [12, 80], [5, 91]], [[25, 70], [32, 80], [39, 91]]] },
+  tuck:  { a: [[[13, 30], [8, 19], [12, 8]], [[31, 30], [36, 19], [32, 8]]], l: [[[19, 70], [17, 80], [19, 89]], [[25, 70], [27, 80], [25, 89]]] },
+  throw: { a: [[[13, 30], [5, 37], [-2, 44]], [[31, 30], [40, 21], [48, 11]]], l: [[[19, 70], [10, 75], [1, 80]], [[25, 70], [35, 72], [45, 75]]], open: true },
+  land:  { a: [[[13, 30], [4, 20], [-1, 9]], [[31, 30], [40, 20], [45, 9]]], l: [[[19, 70], [15, 80], [16, 90]], [[25, 70], [29, 80], [28, 90]]], open: true }
+};
+function makeLouiseAcro(scene) {
+  if (scene.textures.exists('lou_ac_star')) return;
+  const N = 100, OX = 28, OY = 2, INK = 0x1a1020;
+  const SK = [0xa8604a, 0xd88a6a, 0xf4b490, 0xffd8bc], HR = [0x5a0e1a, 0x9a1a2a, 0xd83a3a, 0xff7a6a], GD = [0x7a4a0a, 0xb8781a, 0xe8b030, 0xffe070, 0xfffad0], RD = [0x5a0e1a, 0x9a1a2a, 0xd83a2a, 0xff6a5a];
+  const segD = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+  for (const [pose, P] of Object.entries(LOU_AC)) pixTex(scene, 'lou_ac_' + pose, N, N, put => {
+    const g = []; for (let y = 0; y < N; y++) g.push(Array(N).fill(null));
+    const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = c; };
+    const sh = (Rm, v, x, y) => { const f = Math.max(0, Math.min(Rm.length - 1, v * (Rm.length - 1))), i = Math.floor(f); return Rm[Math.min(Rm.length - 1, i + ((f - i) * 16 > bay(x, y) ? 1 : 0))]; };
+    const rnd = rng(31);
+    const limb = (A, rad, ramp, end) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + 0.5 - OX, Y = y + 0.5 - OY, d = Math.min(segD(X, Y, A[0], A[1]), segD(X, Y, A[1], A[2])); if (d < rad) set(x, y, sh(ramp, 0.74 - d * 0.1, x, y)); if (end && Math.hypot(X - A[2][0], Y - A[2][1]) < end[0]) set(x, y, end[1](X, Y)); } };
+    // legs first (behind the skirt): skin, with a red shoe at the end
+    for (const A of P.l) limb(A, 2.0, SK, [2.7, (X, Y) => Y < A[2][1] - 0.5 ? RD[3] : RD[2]]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const X = x + 0.5 - OX, Y = y + 0.5 - OY;
+      // the dress (a little shorter and flared out when she's flying, so the legs read)
+      const flare = P.open ? 1.25 : 1, hem = P.open ? 69 : 74;
+      const hw = Y < 28 ? -1 : Y < 42 ? 9.5 - (Y - 28) * 0.18 : Y < hem ? 7 + (Y - 42) * 0.25 * flare : -1;
+      if (hw > 0 && Math.abs(X - 22) < hw) { let c = sh(GD, 0.72 - (X - 22) / hw * 0.3 - (Y > 42 ? Math.abs(Math.sin((X - 22) * 0.9 + Y * 0.05)) * 0.25 : 0), x, y); if (rnd() < 0.05) c = GD[4]; if (Y > 41 && Y < 44) c = Y < 42.5 ? RD[3] : RD[2]; if (Y > hem - 2) c = GD[1]; set(x, y, c); }
+      if (Math.abs(X - 23) < 2.5 && Y > 22 && Y < 29) set(x, y, sh(SK, 0.55, x, y));
+      if (Math.hypot((X - 23) / 7, (Y - 16) / 8) <= 1) set(x, y, sh(SK, 0.78 - (X - 18) * 0.03 - (Y - 10) * 0.01, x, y));
+      const hair = (Math.hypot((X - 22) / 10.5, (Y - 13) / 10) <= 1 && (Y < 11.5 || X < 16.5 || X > 29.5 || Y < 9 + Math.abs(X - 26) * 0.25)) || (Y > 19 && Y < 25 && (Math.abs(X - 13.5) < 3 || Math.abs(X - 31.5) < 2.5));
+      if (hair) set(x, y, Math.hypot(X - 17, Y - 7) < 2.2 ? HR[3] : sh(HR, 0.75 - (X - 12) * 0.03 - (Y - 3) * 0.015, x, y));
+    }
+    // arms over the dress, with hands and the little gold sleeves
+    for (const A of P.a) { limb(A, 1.7, SK, [2.3, () => SK[2]]); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + 0.5 - OX, Y = y + 0.5 - OY; if (segD(X, Y, A[0], A[1]) < 2.4 && Math.hypot(X - A[0][0], Y - A[0][1]) < 4) set(x, y, GD[2]); } }
+    // the face: eyes shut tight with effort in the star, a big open grin when she lands and throws
+    const F = (x, y, c) => set(x + OX, y + OY, c);
+    if (pose === 'star' || pose === 'lunge') { F(18, 16, INK); F(19, 15, INK); F(20, 16, INK); F(25, 16, INK); F(26, 15, INK); F(27, 16, INK); }
+    else { F(19, 15, INK); F(19, 16, INK); F(18, 14, INK); F(26, 15, INK); F(26, 16, INK); F(27, 14, INK); }
+    F(18, 19, 0xff8a8a); F(28, 19, 0xff8a8a);
+    for (const x of [22, 23, 24]) F(x, 21, RD[2]); if (pose !== 'star') { F(22, 22, RD[1]); F(23, 22, 0x5a0e1a); F(24, 22, RD[1]); }
+    F(15, 20, GD[3]); F(15, 21, GD[2]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (g[y][x] != null) { put(x, y, g[y][x]); continue; }
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] != null)) put(x, y, INK);
+    }
+  });
+}
 function makeLouiseTextures(scene) {
+  makeLouiseAcro(scene);
   if (scene.textures.exists('lou_idle')) return;
   const Wd = 44, Ht = 96, INK = 0x1a1020;
   const SK = [0xa8604a, 0xd88a6a, 0xf4b490, 0xffd8bc], HR = [0x5a0e1a, 0x9a1a2a, 0xd83a3a, 0xff7a6a], GD = [0x7a4a0a, 0xb8781a, 0xe8b030, 0xffe070, 0xfffad0], RD = [0x5a0e1a, 0x9a1a2a, 0xd83a2a, 0xff6a5a];
