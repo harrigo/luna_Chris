@@ -3,7 +3,23 @@
 // Each attempt: the level, Chris's kit on arrival (gun levels, chips, hearts, armour, boots, tank...), and for each wave
 // and the boss: time taken, hearts and armour plates lost, kills, cheddar picked up, how many enemies and enemy shots
 // were on screen on average and at worst, gun level before and after. EXPORT copies/downloads it all as JSON.
+// (v3.193) ...and every attempt is also posted to onlimey.com when it ends (or the page is left), from everyone who
+// plays, so the levels can be balanced from real play: see /api/scores/telemetry/summary. A random id per device
+// (no names), plus whether cheat mode or Run Mode was on.
 const Tel = {
+  API: (window.LC_SCORES_API || 'https://www.onlimey.com/api/scores') + '/telemetry',
+  dev() { try { let d = localStorage.getItem('lc_dev'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('lc_dev', d); } return d; } catch (e) { return 'nostorage00'; } },
+  send(run, beacon) {
+    if (!run || run.sent === run.result) return;
+    try {
+      const body = JSON.stringify({ game: 'luna-chris', dev: this.dev(), run: Object.assign({}, run, { sent: undefined }) });
+      if (body.length > 23000) return;
+      run.sent = run.result;
+      // text/plain so it's a 'simple' cross-site request (no preflight, and sendBeacon can carry it)
+      if (beacon && navigator.sendBeacon) navigator.sendBeacon(this.API, new Blob([body], { type: 'text/plain' }));
+      else fetch(this.API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body, keepalive: true }).catch(() => {});
+    } catch (e) { /* never get in the way of the game */ }
+  },
   K: 'lc_tel_v1', run: null, seg: null, sc: null, sampleT: 0, saveT: 0,
   load() { try { return JSON.parse(localStorage.getItem(this.K)) || []; } catch (e) { return []; } },
   store(runs) { try { localStorage.setItem(this.K, JSON.stringify(runs.slice(-80))); } catch (e) {} },
@@ -21,7 +37,9 @@ const Tel = {
     if (!sc.def || sc.def.cave) { this.run = null; return; }
     this.sc = sc; this.seg = null; this.hpPrev = null; this.armPrev = null;
     this.run = { build: typeof BUILD !== 'undefined' ? BUILD : '?', at: new Date().toISOString(), level: sc.def.id, name: sc.def.short || sc.def.name,
-      diff: (typeof Settings !== 'undefined' && Settings.diff) || 'normal', kit: null, segs: [], result: null, t: 0 };
+      diff: (typeof Settings !== 'undefined' && Settings.diff) || 'normal', kit: null, segs: [], result: null, t: 0,
+      mode: typeof Run !== 'undefined' && Run.on ? 'run' : 'story', strength: typeof Run !== 'undefined' && Run.on && Run.str ? Run.str().name : undefined,
+      cheat: typeof Cheat !== 'undefined' && Cheat.on ? true : undefined, device: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'desktop' };
     this.push();
   },
   label(sc) { const n = sc.waves ? sc.waves.length : 0; return sc.waveIdx >= n - 1 ? 'BOSS' : 'W' + (sc.waveIdx + 1); },
@@ -66,7 +84,7 @@ const Tel = {
     if (sc && this.seg) this.close(sc, result === 'won' ? 'clear' : result);
     this.run.result = result; this.run.t = +this.run.t.toFixed(2);
     if (sc && sc.pl) this.run.kitOut = this.kit(sc);
-    this.push(); this.hud(sc, true);
+    this.push(); this.hud(sc, true); this.send(this.run);
   },
   push() {                                                 // (re)write this attempt into the device log
     if (!this.run) return;
@@ -113,3 +131,6 @@ const Tel = {
 };
 // cheddar picked up: counted where it lands in the shop's purse
 if (typeof Shop !== 'undefined') { const earn0 = Shop.earn; Shop.earn = function (reg, n) { Tel.coins(n); return earn0.call(this, reg, n); }; }
+
+// (v3.193) leaving mid-attempt (closing the tab, switching away for good): post what there is so far, marked 'left'
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { const r = Tel.run; if (r && !r.result && r.t > 5) { r.result = 'left'; Tel.push(); Tel.send(r, true); r.result = null; r.sent = null; } });

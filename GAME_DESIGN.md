@@ -3209,3 +3209,8 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Camp noticeboard: the TIP card is gone; the tallies say less.
 - Trophies were already one line; the Golden Bessie one no longer gives away where it's hidden.
 - Boss cards were already just WARNING! BOSS APPROACHING and the name: left alone.
+
+## v3.193 – Baron eased again; every attempt recorded to onlimey.com
+- Baron von Blue: health 149 -> 120. The rat-claw punch: wind-up 1.4s (1.05 angry; was 1.15 / 0.86), punch out 0.46s (was 0.36), reach 280 (was 320), aims less far ahead (0.2s lead, was 0.35), rests 4.2s / 3.0s angry between punches (was 3.4 / 2.4).
+- Telemetry (telemetry.js): every level attempt from every player is posted to onlimey.com when it ends ('won', 'died', 'quit') or when the page is left mid-attempt ('left'): POST /api/scores/telemetry (text/plain, sendBeacon on pagehide). Carries the existing wave-by-wave record plus mode (story/run), Run strength, cheat flag, phone/desktop and a random per-device id. No names.
+- Read it at https://www.onlimey.com/api/scores/telemetry/summary (?since=v3.193 for one build onwards): per level attempts, players, clears, deaths, average time and hits taken, and per wave / boss: tries, clears, deaths, time, hits, kills, how busy, and how much boss health was left when a fight was lost. Raw attempts at /raw?key=TELEMETRY_KEY.
