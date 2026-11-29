@@ -3122,3 +3122,20 @@ long play RTP 200.9% (reels+route, the udder adds ~10%), a full route every 110 
 
 ## v3.182 – Fix: the milking udder was missing
 - v3.179's wobble put a comment on the same line as the code that positions the big udder, so it never moved from the corner (off screen). Comment moved to its own line. (Checked the recent changes for any other code swallowed by a comment: none.)
+
+## v3.183 – The machine reined in: tops out ~115-120%
+- Powers softened: BOTH pays right to left only for 4 or 5 in a row, and only in the base game (free spins pay left to right). LOU 2/70, WALK 1/20, WALK+ 1/12, STACK 1.5%.
+- Line scale 1.12, scatter k 0.24, route bonuses halved (FREE fx 0.125/0.15, COLLECT 0.1, gift 0.12/0.1), jackpot 10x.
+- Per planet (base game with powers on, route bonuses aside) and long play (reels + route bonuses). The milking bonus is NOT included and was left as it is.
+```
+at start     RTP 71.9%  sd 5.1  max x518
+at LOU       RTP 72.6%  sd 4.7  max x462
+at FREE      RTP 73.6%  sd 5.1  max x646
+at WALK      RTP 79.8%  sd 4.9  max x379
+at BOTH      RTP 93.0%  sd 5.3  max x502
+at COLLECT   RTP 96.6%  sd 4.9  max x613
+at STACK     RTP 101.7%  sd 4.8  max x353
+at WALK2     RTP 102.8%  sd 4.6  max x343
+at FREE      RTP 102.3%  sd 5.1  max x706
+long play RTP 113.9% (reels+route, the udder adds ~10%), a full route every 109 spins
+```

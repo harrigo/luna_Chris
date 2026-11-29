@@ -582,7 +582,7 @@ class FruityScene extends Phaser.Scene {
     else body([
       'EVERY MILK PAIL THAT LANDS ON A PAID SPIN FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
       'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. EVERY SQUIRT ADDS TO YOUR MULTIPLIER (x2 THEN x10 = x12) OF YOUR BET (UP TO x300 IN THE TANKER - x20 AT A BET OF 5 PAYS 100). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
-      'IT STARTS TIGHT AND GETS RIDICULOUS: AT THE START OF THE ROUTE IT PAYS BACK UNDER 100%, BY THE END NEARER 200%. LOUISE IS FEELING GENEROUS!']);
+      'IT STARTS TIGHT AND LOOSENS UP: AT THE START OF THE ROUTE IT PAYS BACK ABOUT 75%, BY THE END A BIT OVER 100%, AND THE BONUSES ON THE WAY TAKE IT PAST THAT.']);
     // the buttons
     const btn = (label, x, fn, col) => { const t = this.add.text(x, y0 + ph - 12 * s, label, f(5.4, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: col || '#ffd23f', padding: { x: 8, y: 5 } })).setOrigin(0.5); c.add(t); R.boxes.push({ x: t.x - t.width / 2, y: t.y - t.height / 2, w: t.width, h: t.height, fn }); };
     if (R.page > 0) btn('< BACK', x0 + 50 * s, () => this.rulesPage(-1));

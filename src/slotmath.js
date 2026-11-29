@@ -47,7 +47,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":1.25,"val":[0,0,0,0,0,0,0,0,25],"fx":[0,0.25,0,0,0.2,0,0,0.3,0],"gift":{"FREE":0.25,"COLLECT":0.2},"scat":0.29},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":1.12,"val":[0,0,0,0,0,0,0,0,10],"fx":[0,0.125,0,0,0.1,0,0,0.15,0],"gift":{"FREE":0.12,"COLLECT":0.1},"scat":0.24},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
   // @@END@@
   // (v3.164) THE POWER ROUTE (MATURE): most planets switch on a POWER that stays on until the jackpot resets the route,
   // so the further the rocket gets, the more broken the machine plays (it heads for ~200% near the end):
@@ -63,8 +63,8 @@ const SLOT = (() => {
     const T = STRENGTHS[sk].trail, m = Object.assign({}, NOMODS);
     for (let p = 0; p <= pos && p < T.length; p++) {
       const q = T[p];
-      if (q === 'BOTH') m.both = true; else if (q === 'LOU') m.louP = 3 / 70; else if (q === 'WALK') m.walkP = 1 / 9; else if (q === 'WALK2') m.walkP = 1 / 5;   // (v3.179) how often a WALKER stack shows (full ~30% of those)
-      else if (q === 'WX2') m.wildX = 2; else if (q === 'WX3') m.wildX = 3; else if (q === 'STACK') m.stack = 0.04;
+      if (q === 'BOTH') m.both = true; else if (q === 'LOU') m.louP = 2 / 70; else if (q === 'WALK') m.walkP = 1 / 20; else if (q === 'WALK2') m.walkP = 1 / 12;   // (v3.179) how often a WALKER stack shows (full ~30% of those)
+      else if (q === 'WX2') m.wildX = 2; else if (q === 'WX3') m.wildX = 3; else if (q === 'STACK') m.stack = 0.015;
     }
     return m;
   }
@@ -148,7 +148,7 @@ const SLOT = (() => {
     LINES.forEach((L, li) => {
       const syms = L.map((row, r) => grid[r][row]), a = evalLine(syms);
       if (a) wins.push(Object.assign({ line: li, dir: 'L' }, a));
-      if (mods && mods.both && !(a && a.n === 5)) { const b2 = evalLine(syms.slice().reverse()); if (b2) wins.push(Object.assign({ line: li, dir: 'R' }, b2)); }
+      if (mods && mods.both && !(a && a.n === 5)) { const b2 = evalLine(syms.slice().reverse()); if (b2 && b2.n >= 4) wins.push(Object.assign({ line: li, dir: 'R' }, b2)); }   // (v3.183) right to left pays 4 or 5 in a row
     });
     if (mods && mods.wildX > 1) wins.forEach(w => { if (w.wild) { w.x *= mods.wildX; w.wx = mods.wildX; } });
     return wins;
@@ -162,7 +162,7 @@ const SLOT = (() => {
   // free spins: sticky Bessies; (v3.164) Louise throws 1-3 more (sticky) in now and then (F.louT a spin), and the
   // route's powers count (both ways, x2/x3). Each log entry's w is the spin's win, all multipliers in (raw: x k to pay).
   function freeSpins(sk, rnd, cfg, mods) {
-    let F = cfg || STRENGTHS[sk].free; const M = mods || NOMODS, sticky = []; let tot = 0, log = [];
+    let F = cfg || STRENGTHS[sk].free; const M = Object.assign({}, mods || NOMODS, { both: false }), sticky = []; let tot = 0, log = [];   // (v3.183) both-ways is a base-game power: free spins pay left to right
     for (let i = 0; i < F.spins; i++) {
       const pre = sticky.map(q => q.slice()), { grid, stops } = spin(sk, rnd, sticky);
       for (let r = 1; r < 4; r++) for (let k = 0; k < 3; k++) if (grid[r][k] === WILD && !sticky.some(q => q[0] === r && q[1] === k)) sticky.push([r, k]);
