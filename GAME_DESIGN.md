@@ -3119,3 +3119,6 @@ long play RTP 200.9% (reels+route, the udder adds ~10%), a full route every 110 
 
 ## v3.181 – The Big Udder cow's sides are rounded
 - The tall body was a slab the width of the texture, so its sides were the texture's straight edges. Now it's a big rounded barrel (a tall ellipse) with lumpy flanks bulging out each side and the haunches rounding into the legs.
+
+## v3.182 – Fix: the milking udder was missing
+- v3.179's wobble put a comment on the same line as the code that positions the big udder, so it never moved from the corner (off screen). Comment moved to its own line. (Checked the recent changes for any other code swallowed by a comment: none.)

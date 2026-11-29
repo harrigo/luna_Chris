@@ -1495,7 +1495,8 @@ class FruityScene extends Phaser.Scene {
     // BESSIE (v3.154, painted): the body with its four legs, the udder jiggling, and four teats that stretch when squeezed
     const sw = Math.sin(t * 1.3) * 3 * S + (M.gone ? Math.sin(t * 9) * 4 * S : 0), cx = Gm.cx + sw, CW = this.mkCow, { uy } = Gm;
     CW.b.setPosition(cx, 16 * S).setScale(S).setRotation(M.gone ? Math.sin(t * 9) * 0.01 : 0);
-    M.wob = Math.max(0, (M.wob || 0) - dt * 0.9); const jig = Math.sin(t * 3) * 0.025 + Math.sin(t * 17) * 0.09 * M.wob;   // (v3.179) a big squirt sets her wobbling CW.u.setPosition(cx, uy).setScale(S * (1 + jig), S * (1 - jig)).setRotation(Math.sin(t * 2.1) * 0.03);
+    // (v3.179) a big squirt sets her wobbling
+    M.wob = Math.max(0, (M.wob || 0) - dt * 0.9); const jig = Math.sin(t * 3) * 0.025 + Math.sin(t * 17) * 0.09 * M.wob; CW.u.setPosition(cx, uy).setScale(S * (1 + jig), S * (1 - jig)).setRotation(Math.sin(t * 2.1) * 0.03);
     Gm.teats.forEach((tp, k) => {
       const T = M.teats[k] || {}, sq = M.sq[k] = Math.max(0, M.sq[k] - dt * 2.5), ang = (tp.k - 1.5) * 0.2 + Math.sin(t * 2.2 + k) * 0.12, x0 = tp.x + sw, y0 = tp.y;
       const len = (30 + sq * 14) * S, x1 = x0 + Math.sin(ang) * len, y1 = y0 + Math.cos(ang) * len, sel = !M.busy && !T.open && M.sel === k && !M.gone;
