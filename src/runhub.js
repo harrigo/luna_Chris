@@ -762,13 +762,13 @@ const CampMixin = {
   },
   campFire() {
     this.pl.duck = true;
-    this.campOpen({ title: 'BY THE FIRE', sub: 'HOW A RUN WORKS', cols: 3, cards: [
-      { icon: 'c_head', name: 'ONE LIFE', desc: 'No checkpoints, no extra lives. Get grated and it\'s back to camp.', col: 0x6a2a3a, tag: '1' },
-      { planet: 4, name: 'SHORT PLANETS', desc: 'Three waves and a boss each. Pick your path at the forks.', col: 0x2a4a8a, tag: '2' },
-      { icon: 'pu_sauce', name: 'PERKS', desc: 'Beat a boss: pick one of three perks. They last the run.', col: 0x7a3a1a, tag: '3' },
-      { icon: 'cheddar', name: 'CHEDDAR', desc: 'Spend it in the ship shop between planets. Run only.', col: 0x8a6a0a, tag: '4' },
-      { icon: 'cr_crumb', name: 'GOLDEN CRUMBS', desc: '8 a planet, 1 per 10 rats, 1 per 50 cheddar. Kept for good.', col: 0x8a5a0a, tag: '5', tagCol: '#ffd23f' },
-      { icon: runGun().gunTex, name: 'YOUR GUNS', desc: 'Every gun you\'ve found in the campaign comes too.', col: 0x2a6a5a, tag: '6' }
+    this.campOpen({ title: 'BY THE FIRE', sub: 'THE RUN', cols: 3, cards: [
+      { icon: 'c_head', name: 'ONE LIFE', desc: 'No checkpoints. No extra lives.', col: 0x6a2a3a, tag: '1' },
+      { planet: 4, name: 'SHORT PLANETS', desc: 'Three waves and a boss.', col: 0x2a4a8a, tag: '2' },
+      { icon: 'pu_sauce', name: 'PERKS', desc: 'Beat a boss, pick a perk.', col: 0x7a3a1a, tag: '3' },
+      { icon: 'cheddar', name: 'CHEDDAR', desc: 'For the ship shop.', col: 0x8a6a0a, tag: '4' },
+      { icon: 'cr_crumb', name: 'GOLDEN CRUMBS', desc: 'Kept for good.', col: 0x8a5a0a, tag: '5', tagCol: '#ffd23f' },
+      { icon: runGun().gunTex, name: 'YOUR GUNS', desc: 'Every gun you\'ve found.', col: 0x2a6a5a, tag: '6' }
     ], buttons: [{ label: 'BACK', act: () => this.campPanel.close() }], onClose: () => { this.pl.duck = false; } });
   },
   campLarder() {
