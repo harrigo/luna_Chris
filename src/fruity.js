@@ -368,8 +368,9 @@ const FM_ICON = 1.28;   // (v3.120) symbols drawn 28% bigger on the upright mach
 const FM_RAINBOW = [0xff4a6a, 0xff9a2a, 0xffe040, 0x7dff8a, 0x2ad8e8, 0x6a8aff, 0xc86aff, 0xff6ad0];
 const FM = { red: [0x3a0810, 0x5a0e1a, 0x8a1a2a, 0xb83040, 0xe05a5a], gold: [0x5a3a0a, 0x8a5a12, 0xc8902a, 0xffd23f, 0xfff0a0], chrome: [0x3a3448, 0x6a7088, 0x9aa4b8, 0xc8ccd8, 0xf4f8ff] };
 const FM_LAMP = { C: [0x2a2440, 0x6a5aa0], FREE: [0x0e3a44, 0x2ad8e8], SUPER: [0x0e3a44, 0x7af0ff], RAT: [0x4a1a08, 0xff8a2a], RESPIN: [0x4a3a08, 0xffd23f], JACKPOT: [0x5a3a0a, 0xfff0a0],
-  COLLECT: [0x0a3a1a, 0x4ae86a], CHAIN: [0x3a0a3a, 0xe85ae8], MARCH: [0x0a2a4a, 0x5aa8ff], MEGA: [0x4a0a1a, 0xff4a6a] };
-const FM_SHORT = { FREE: 'FREE', SUPER: 'SUPER', RAT: 'RAT', RESPIN: 'COINS', JACKPOT: 'JACKPOT', COLLECT: 'COLLECT', CHAIN: 'CHAIN COLLECT', MARCH: 'MARCH COLLECT', MEGA: 'MEGA COLLECT' };
+  COLLECT: [0x0a3a1a, 0x4ae86a], CHAIN: [0x3a0a3a, 0xe85ae8], MARCH: [0x0a2a4a, 0x5aa8ff], MEGA: [0x4a0a1a, 0xff4a6a],
+  LOU: [0x4a0a3a, 0xff6ad0], WALK: [0x2a3a0a, 0xb8ec4a], BOTH: [0x3a2a0a, 0xffb43a], STACK: [0x1a3a2a, 0x6affc0], WALK2: [0x2a3a0a, 0xd8ff6a], WX2: [0x3a0a0a, 0xff5a5a], WX3: [0x3a0a0a, 0xff8a5a] };   // (v3.164) the POWERS
+const FM_SHORT = { LOU: 'LOUISE GOES WILD', WALK: 'WALKING WILDS', BOTH: 'PAYS BOTH WAYS', STACK: 'STACKED BESSIES', WALK2: 'MORE WALKERS', WX2: 'BESSIE WINS x2', WX3: 'BESSIE WINS x3', FREE: 'FREE', SUPER: 'SUPER', RAT: 'RAT', RESPIN: 'COINS', JACKPOT: 'JACKPOT', COLLECT: 'COLLECT', CHAIN: 'CHAIN COLLECT', MARCH: 'MARCH COLLECT', MEGA: 'MEGA COLLECT' };
 
 class FruityScene extends Phaser.Scene {
   constructor() { super('fruity'); }
@@ -390,7 +391,7 @@ class FruityScene extends Phaser.Scene {
     Sound.init(); Sound.music('slots');   // (v3.145) its own tune
     const sv = this.registry.get('slot_' + this.from) || {};
     // (v3.153) one strength (mature): the cheese button's gone - too complicated
-    this.sk = 'mature'; this.betI = sv.betI !== undefined ? sv.betI : 1; this.pos = sv.pos !== undefined ? sv.pos : -1; this.dispPos = this.pos;
+    this.sk = 'mature'; this.betI = sv.betI !== undefined ? sv.betI : 1; this.pos = sv.pos !== undefined ? Math.min(sv.pos, SLOT.STRENGTHS.mature.trail.length - 2) : -1; this.dispPos = this.pos;
     this.carry = 0; this.going = false; this.ph = 'idle'; this.t = 0; this.free = 0; this.lastWin = 0; this.winLines = []; this.coins = []; this.sparks = []; this.flyers = []; this.banner = null;
     // (v3.146) sess0: the balance you walked up with, for this session's win/loss
     this.shownBal = this.bal(); this.sess0 = this.bal(); this.sessN = 0; this.press = {}; this.R = [0, 1, 2, 3, 4].map(() => ({ pos: Math.floor(Math.random() * 30), stop: null, v: 0, ant: false })); this.sticky = [];
@@ -555,16 +556,14 @@ class FruityScene extends Phaser.Scene {
         c.add(this.add.text(x + 40 * ic, y + rh2 / 2 + 5 * s, line, f(5, '#ffffff')).setOrigin(0, 0.5));
       });
     } else if (R.page === 2) body([
-      'THE ROCKET (MARKED BONUS) IS HOW YOU GET TO THE BONUSES: EVERY ROCKET THAT LANDS, ANYWHERE ON THE REELS, FLIES YOUR ROCKET ONE PLANET ALONG THE ROUTE ABOVE THE REELS. A SPIN WITH NO ROCKET MIGHT SLIP YOU BACK ONE.',
-      'LAND ON A SMALL PLANET AND ITS PRIZE IS PAID THERE AND THEN. LAND ON A RINGED PLANET AND ITS BONUS PLAYS STRAIGHT AWAY:',
-      'FREE SPINS - EVERY BESSIE THAT LANDS STAYS PUT FOR THE REST OF THEM.   COLLECT - CHEESES STICK, THE REST RESPINS; EVERY NEW CHEESE RESETS YOUR 3 RESPINS; THE GRATER TAKES THE LOT. FILL ALL 15 FOR THE GRAND.',
-      'THE ROUTE: SMALL PLANETS PAY A LITTLE, TWO COLLECTS AND A FREE SPINS ON THE WAY, AND THE CHEESE MOON JACKPOT AT THE END.',
-      'FLY THE ROCKET ALL THE WAY TO THE CHEESE MOON FOR THE JACKPOT.',
+      'THE ROCKET (MARKED BONUS) FLIES YOU ONE PLANET ALONG THE ROUTE ABOVE THE REELS. MOST PLANETS SWITCH ON A POWER THAT STAYS ON TILL YOU HIT THE JACKPOT - THE FURTHER YOU GET, THE MORE BROKEN THE MACHINE PLAYS:',
+      'LOU - LOUISE THROWS IN WILDS 4x AS OFTEN.   WALK - A WHOLE REEL OF BESSIES LANDS ON REEL 5 AND WALKS LEFT, A FREE RESPIN EVERY STEP.   BOTH - WINS PAY LEFT TO RIGHT AND RIGHT TO LEFT.   STACK - REELS 2-4 CAN LAND ALL WILD.   WALK+ - WALKERS TWICE AS OFTEN.',
+      'FREE AND COLLECT PLANETS PLAY THEIR BONUS STRAIGHT AWAY (WITH YOUR POWERS ON). IN FREE SPINS BESSIES STICK AND LOUISE KEEPS THROWING MORE IN. THE CHEESE MOON AT THE END PAYS THE JACKPOT AND STARTS THE ROUTE AGAIN.',
       'LOUISE IS THE SCATTER: 3 OR MORE OF HER ANYWHERE PAYS AND STARTS RIDIC SPINS - 8, 12 OR 20 FREE SPINS, EVERY WIN x2, BESSIES STICK. LAND 3 MORE LOUISES DURING THEM FOR +5 SPINS.']);
     else body([
       'EVERY MILK PAIL THAT LANDS ON A PAID SPIN FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
       'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. A SQUIRT SETS YOUR MULTIPLIER (UP TO x300 IN THE TANKER). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
-      'IT\'S WILD: LONG QUIET SPELLS, THEN BIG HITS. OVER TIME IT PAYS BACK ABOUT 110% OF WHAT GOES IN - LOUISE IS FEELING GENEROUS!']);
+      'IT STARTS TIGHT AND GETS RIDICULOUS: AT THE START OF THE ROUTE IT PAYS BACK UNDER 100%, BY THE END NEARER 200%. LOUISE IS FEELING GENEROUS!']);
     // the buttons
     const btn = (label, x, fn, col) => { const t = this.add.text(x, y0 + ph - 12 * s, label, f(5.4, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: col || '#ffd23f', padding: { x: 8, y: 5 } })).setOrigin(0.5); c.add(t); R.boxes.push({ x: t.x - t.width / 2, y: t.y - t.height / 2, w: t.width, h: t.height, fn }); };
     if (R.page > 0) btn('< BACK', x0 + 50 * s, () => this.rulesPage(-1));
@@ -583,7 +582,7 @@ class FruityScene extends Phaser.Scene {
     const bet = this.bet(), freeSpin = this.free > 0;
     if (!freeSpin && this.bal() < bet) { Sound.sfx('clunk'); this.say('NOT ENOUGH ' + this.unit() + ' - BET LOWER', '#ff4a2a'); this.cameras.main.shake(100, 0.004); return; }
     if (freeSpin) this.free--; else { this.addBal(-bet); this.sessN++; }
-    this.leverT = 0.5; this.coinDrop = freeSpin ? null : true;   // (v3.163) a paid spin: every milk pail that lands feeds the udder
+    this.leverT = 0.5; this.coinDrop = true;   // (v3.164) every milk pail that lands feeds the udder, free spins too
     this.lastWin = 0; this.winLines = []; this.res = SLOT.play(this.sk, Math.random, this.pos);
     this.boneStage = this.res.bone ? 1 : 0; this.showGrid = this.res.bone ? this.res.bone.grid : null;   // (v3.145) a close call first...
     this.giftStage = 0; if (this.res.gift && this.res.gift.kind === 'wilds') { this.giftStage = 1; this.showGrid = this.res.gift.pre.map(c => c.slice()); }   // (v3.150) Louise will throw wilds in
@@ -622,8 +621,10 @@ class FruityScene extends Phaser.Scene {
       return;
     }
     this.boneStage = 0; this.giftStage = 0; this.showGrid = null;
-    if (this.coinDrop) { let d = 0; r.grid.forEach((col, i) => col.forEach((q, k) => { if (q === 'slow') { const c = { v: this.bet() * UDDER_PAIL * (0.5 + Math.random()), reel: i, row: k }; this.time.delayedCall(d, () => this.bcFly(c)); d += 160; } }));   // (v3.163) EVERY milk pail on the reels feeds her
-      this.coinDrop = null; }
+    if (this.coinDrop) { this.feedPails(r.grid); this.coinDrop = null; }
+    { const T = SLOT.STRENGTHS[this.sk].trail, gained = []; for (let p = this.pos + 1; p <= r.pos; p++) if (SLOT.POWERS[T[p]]) gained.push(T[p]);   // (v3.164) a POWER switched on
+      gained.forEach((q, n) => { this.comic(SLOT.POWERS[q] + '!', '#' + FM_LAMP[q][1].toString(16).padStart(6, '0'), { big: true, delay: 300 + n * 1400, sub: 'POWER ON - TILL THE JACKPOT', burst: FM_LAMP[q][0] }); this.time.delayedCall(300 + n * 1400, () => { Sound.sfx('power'); this.cameras.main.flash(200, 255, 255, 255); }); });
+      if (gained.length) this.louise('cheer', 2, gained.length > 1 ? 'POWERS! IT\'S GOING RIDIC!' : ['OOH, ' + SLOT.POWERS[gained[0]] + '!', 'THAT\'S A POWER, CHRIS!', 'NOW WE\'RE COOKING!'][Math.floor(Math.random() * 3)]); }
     this.winLines = r.wins; let win = r.x * bet; this.pos = r.pos;
     if (r.stars > 1) { this.louise('cheer', 1, 'TWO ROCKETS!'); this.comic('DOUBLE ROCKET!', '#ffd23f', { sub: '2 PLANETS ON', burst: 0x1a3a8a }); }
     if (r.cash > 0) { const c = Math.max(1, Math.round(r.cash * bet)); this.say('PLANET PRIZE! +' + c, '#ffd23f'); this.comic('PLANET PRIZE!', '#ffd23f', { sub: '+' + c + ' ' + this.unit(), burst: 0x1a3a8a }); Sound.sfx('coin'); const LG = this.lampGeo(), q = this.geom().A(LG.x(r.pos) + LG.lw / 2, LG.y + 4); this.burstAt(q.x, q.y, 0xffd23f, 14); }
@@ -646,7 +647,7 @@ class FruityScene extends Phaser.Scene {
     this.streak = win > 0 ? (this.streak || 0) + 1 : 0;   // (v3.159) win streaks get called out like multi-kills
     if (this.streak >= 2) { const s2 = Math.min(7, this.streak); this.comic(['', '', 'DOUBLE WIN!', 'TRIPLE WIN!', 'QUAD WIN!', 'ON FIRE!', 'UNSTOPPABLE!', 'RIDICULOUS!'][s2], ['', '', '#7dc8ff', '#7dff8a', '#ffd23f', '#ff9d3a', '#ff5a8a', '#ff5a8a'][s2], { delay: 350, size: 0.9 + s2 * 0.06, sub: this.streak > 7 ? this.streak + ' IN A ROW' : null }); this.time.delayedCall(350, () => Sound.sfx('multi', Math.min(6, s2))); }
     if (r.wins.length >= 3) this.comic(r.wins.length + ' LINES!', '#5ce1ff', { delay: 650, size: 0.9 });
-    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && SLOT.isBonus(q)); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' ROCKETS' : ' ROCKET') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' ROCKETS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
+    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && q !== 'JACKPOT'); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' ROCKETS' : ' ROCKET') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' ROCKETS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
     this.saveTrail(); this.refresh();
     if (this.free > 0 && this.ph === 'idle') this.time.delayedCall(500, () => { if (this.ph === 'idle' && this.free > 0) this.spin(); });
   }
@@ -697,7 +698,7 @@ class FruityScene extends Phaser.Scene {
   }
   fountain(n, at) { const G = this.geom(); for (let k = 0; k < n; k++) this.coins.push({ x: (at ? at.x : G.ox + G.CWa / 2 * G.z) + (Math.random() - 0.5) * 60, y: at ? at.y : G.oy + 176 * G.z, vx: (Math.random() - 0.5) * 420, vy: -260 - Math.random() * 420, r: Math.random() * 6, d: Math.random() < 0.5 }); }
   burstAt(x, y, col, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; this.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.4, col }); } }
-  jackpot() { Sound.jingle('slotbig', 'slots'); this.louise('cheer', 4, 'JACKPOT! THAT IS TOTALLY RIDIC!'); this.comic('JACKPOT!!!', '#ffd23f', { big: true, size: 1.3, dur: 3.2, burst: 0x8a1a4a }); this.comic('TOTALLY RIDIC!', '#ff6ad0', { delay: 900, dur: 2 }); this.cameras.main.flash(500, 255, 240, 150); this.cameras.main.shake(900, 0.014); this.fountain(140); Sound.sfx('achieve'); this.time.delayedCall(400, () => Sound.sfx('power')); this.time.delayedCall(900, () => Sound.sfx('achieve')); }
+  jackpot() { Sound.jingle('slotbig', 'slots'); this.louise('cheer', 4, 'JACKPOT! THAT IS TOTALLY RIDIC!'); this.comic('JACKPOT!!!', '#ffd23f', { big: true, size: 1.3, dur: 3.2, burst: 0x8a1a4a }); this.comic('TOTALLY RIDIC!', '#ff6ad0', { delay: 900, dur: 2 }); this.comic('BACK TO THE START', '#ffffff', { delay: 3000, sub: 'POWERS RESET - GO AGAIN!' }); this.cameras.main.flash(500, 255, 240, 150); this.cameras.main.shake(900, 0.014); this.fountain(140); Sound.sfx('achieve'); this.time.delayedCall(400, () => Sound.sfx('power')); this.time.delayedCall(900, () => Sound.sfx('achieve')); }
   // ---------------------------------------------------------------- (v3.150) LOUISE'S THROW
   // The room dims and a spotlight finds her; she crouches, springs up into a full twirl, and at the top of it flings
   // her gifts in high arcs with glittering trails - each one lands with a flash, a ring and a stamp - then she lands
@@ -759,19 +760,26 @@ class FruityScene extends Phaser.Scene {
       const p = Math.round(f.pay * f.k * this.bet()); this.freeTot = p; this.addBal(p);
       this.comic('RIDIC SPINS!', '#ffd23f', { big: true, size: 1.15, dur: 2, sub: f.scatter + ' LOUISES - ' + this.freeN + ' SPINS AT x2', burst: 0x8a1a4a });
       this.comic('+' + p + ' ' + this.unit(), '#7dff8a', { delay: 700 }); Sound.jingle('slotbig', 'slots');
-    } else this.comic(f.kind === 'super' ? 'SUPER SPINS!' : 'FREE SPINS!', '#5ce1ff', { big: true, sub: f.log.length + ' SPINS' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 220, 255);
-    this.say(f.log.length + ' SPINS - BESSIES STICK' + (f.log[0].mult > 1 ? ' - WINS x' + f.log[0].mult : ''), '#5ce1ff');
+    } else if (f.walk) this.comic('WALKING WILDS!', '#b8ec4a', { big: true, sub: 'A REEL OF BESSIES WALKS ACROSS', burst: 0x2a3a0a });
+    else this.comic(f.kind === 'super' ? 'SUPER SPINS!' : 'FREE SPINS!', '#5ce1ff', { big: true, sub: f.log.length + ' SPINS' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 220, 255);
+    this.say(f.walk ? 'FREE RESPINS TILL THE BESSIES WALK OFF THE END' : f.log.length + ' SPINS - BESSIES STICK - LOUISE THROWS IN MORE' + (f.scatter ? ' - WINS x2' : ''), '#5ce1ff');
     this.time.delayedCall(1500, () => this.freeNext());
   }
   freeNext() {
     const f = this.feat; if (!f) return;
     if (this.fi >= f.log.length) { const amt = this.freeTot; this.bigBanner('FREE SPINS WON ' + Math.round(amt), 0x5ce1ff, 1.6); this.sticky = []; this.feat = null; this.lastWin = Math.round(amt); if (amt > 0) this.countWin(amt, amt / this.bet()); else this.ph = 'idle'; this.refresh(); return; }
-    const L = f.log[this.fi]; this.res = { grid: L.grid, stops: L.stops }; this.freeEntry = L;
-    this.startReels(L.stops); this.ph = 'freespin'; Sound.sfx('clang'); this.say((f.scatter ? 'RIDIC SPIN ' : 'FREE SPIN ') + (this.fi + 1) + ' OF ' + this.freeN, '#5ce1ff');
+    const L = f.log[this.fi]; this.res = { grid: L.grid, stops: L.stops }; this.freeEntry = L; if (L.pre) this.sticky = L.pre;
+    if (f.walk && this.fi > 0) { Sound.sfx('jump'); this.cameras.main.shake(100, 0.003); }
+    this.startReels(L.stops); this.ph = 'freespin'; Sound.sfx('clang'); this.say((f.walk ? 'WALKING WILD ' : f.scatter ? 'RIDIC SPIN ' : 'FREE SPIN ') + (this.fi + 1) + ' OF ' + this.freeN, '#5ce1ff');
   }
   freeSettle() {
     const L = this.freeEntry, f = this.feat, bet = this.bet();
-    this.sticky = L.sticky; this.winLines = SLOT.lineWins(L.grid);
+    if (L.thrown && L.thrown.length && !L.shown) {   // (v3.164) Louise throws more Bessies in (and they stick)
+      L.shown = true; this.ph = 'gift'; this.sticky = L.sticky.filter(q => !L.thrown.some(c => c[0] === q[0] && c[1] === q[1]));
+      this.louiseThrow(L.thrown.map(c => ({ cell: c })), ['MORE BESSIES!', 'HAVE SOME WILDS, CHRIS!', 'CATCH!'][Math.floor(Math.random() * 3)], 'LOUISE\'S WILDS!', () => { this.ph = 'freespin'; this.freeSettle(); }); return;
+    }
+    this.feedPails(L.grid);
+    this.sticky = L.sticky; this.winLines = SLOT.lineWins(L.grid, f.mods);
     const w = L.w * L.mult * f.k * bet; this.freeTot += w; this.addBal(w);
     if (w > 0) { Sound.sfx('pickup'); this.fountain(Math.min(30, 6 + Math.round(w / bet))); this.say('+' + Math.round(w) + '  (TOTAL ' + Math.round(this.freeTot) + ')', '#7dff8a'); }
     if (L.more) { this.freeN += L.more; this.comic('+' + L.more + ' SPINS!', '#ffd23f', { big: true, sub: 'LOUISE IS BACK!' }); Sound.sfx('reveal'); this.louise('cheer', 1.5); }   // (v3.162) retrigger
@@ -1034,7 +1042,7 @@ class FruityScene extends Phaser.Scene {
         im.setVisible(true).setCrop(0, (v0 - y0) / sy * q, 22 * q, (v1 - v0) / sy * q);
       });
     });
-    this.stickyIm.forEach((im, k) => { const s = this.sticky[k]; if (!s || !(this.ph === 'free' || this.ph === 'freespin')) { im.setVisible(false); return; } const c = this.cell(s[0], s[1]); im.setVisible(true).setPosition(c.x, c.y).setScale(z * FM_ICON * (1 + Math.sin(t * 6 + k) * 0.06)); });
+    this.stickyIm.forEach((im, k) => { const s = this.sticky[k]; if (!s || !(this.ph === 'free' || this.ph === 'freespin' || (this.ph === 'gift' && this.feat))) { im.setVisible(false); return; } const c = this.cell(s[0], s[1]); im.setVisible(true).setPosition(c.x, c.y).setScale(z * FM_ICON * (1 + Math.sin(t * 6 + k) * 0.06)); });
     // ---- the win lines
     const fg = this.fg; fg.clear(); this.drawGlass(G, t);
     fg.fillStyle(0xff3a3a, 0.8).fillRect(rx - 6 * z, ry + rh / 2 - z, 3 * z, 2 * z).fillRect(rx + rw + 3 * z, ry + rh / 2 - z, 3 * z, 2 * z);
@@ -1263,7 +1271,7 @@ class FruityScene extends Phaser.Scene {
     for (let y = 0; y < rh; y += 3 * z) fg.fillStyle(0x000000, 0.12).fillRect(rx, ry + y, rw, Math.max(1, z * 0.8));
     const u = (t * 0.25) % 1.6; if (u < 1) { const x = rx - rh + u * (rw + rh * 2); fg.fillStyle(0xffffff, 0.12).fillTriangle(x, ry, x + 18 * z, ry, x - rh + 18 * z, ry + rh).fillTriangle(x, ry, x - rh, ry + rh, x - rh + 18 * z, ry + rh); }
   }
-  lampName(p) { const s2 = SLOT.STRENGTHS[this.sk].trail[p]; return s2 === 'C' ? String(Math.max(1, Math.round(SLOT.TUNE[this.sk].val[p] * this.bet()))) : { FREE: 'FREE', SUPER: 'SUPR', RAT: 'RAT', RESPIN: 'COIN', JACKPOT: 'JACK', COLLECT: 'COLL', CHAIN: 'CHAIN', MARCH: 'MRCH', MEGA: 'MEGA' }[s2]; }
+  lampName(p) { const s2 = SLOT.STRENGTHS[this.sk].trail[p]; return s2 === 'C' ? String(Math.max(1, Math.round(SLOT.TUNE[this.sk].val[p] * this.bet()))) : { LOU: 'LOU', WALK: 'WALK', BOTH: 'BOTH', STACK: 'STACK', WALK2: 'WALK+', WX2: 'Wx2', WX3: 'Wx3', FREE: 'FREE', SUPER: 'SUPR', RAT: 'RAT', RESPIN: 'COIN', JACKPOT: 'JACK', COLLECT: 'COLL', CHAIN: 'CHAIN', MARCH: 'MRCH', MEGA: 'MEGA' }[s2]; }
   // ---------------------------------------------------------------- (v3.120) THE BIG CHEESE: an American-style builder
   // About one base spin in five drops a cheese coin (worth 0.1x-1x the bet) on a reel; it flies up into the dome and
   // the pot grows. The dome MUST POP by a hidden-ish count (shown as the meter, 18-30 coins): then the whole pot pays.
@@ -1271,6 +1279,7 @@ class FruityScene extends Phaser.Scene {
   bcLoad() { let B = null; try { B = JSON.parse(localStorage.getItem('lc_bigcheese_' + this.from) || 'null'); } catch (e) { /* */ } this.bc = B && B.N ? B : { pot: 0, n: 0, N: 18 + Math.floor(Math.random() * 13) }; }
   bcSave() { try { localStorage.setItem('lc_bigcheese_' + this.from, JSON.stringify(this.bc)); } catch (e) { /* */ } }
   bcRefresh() { if (!this.bcT || !this.bc) return; this.bcT[1].setText(''); this.bcT[2].setText('SHE COULD BURST ANY TIME!'); }   // (v3.160) no count: her size is the only tell
+  feedPails(grid) { let d = 0; grid.forEach((col, i) => col.forEach((q, k) => { if (q === 'slow') { const c = { v: this.bet() * UDDER_PAIL * (0.5 + Math.random()), reel: i, row: k }; this.time.delayedCall(d, () => this.bcFly(c)); d += 160; } })); }   // (v3.163) EVERY milk pail on the reels feeds her
   bcDrop() {                                           // called as a paid spin settles: maybe a coin lands
     if (Math.random() >= 0.2) return null;
     const vs = [[0.1, 0.35], [0.2, 0.3], [0.3, 0.2], [0.5, 0.1], [1, 0.05]]; let u = Math.random(), v = 0.1; for (const [x, p] of vs) { if ((u -= p) <= 0) { v = x; break; } }
@@ -1451,7 +1460,7 @@ class FruityScene extends Phaser.Scene {
       g.fillStyle(MILK, 1).fillRoundedRect(x - w / 2 + 20 * S, y - h + 26 * S, (w * 0.75 - 40 * S) * fill, 6 * S, 3 * S);
       for (const wx of [x - w / 2 + 26 * S, x - w / 2 + 56 * S, x + w * 0.1, x + w * 0.4]) { g.fillStyle(K, 1).fillCircle(wx, y - 8 * S, 12 * S); g.fillStyle(0x8a8a9a, 1).fillCircle(wx, y - 8 * S, 5 * S); } }
   }
-  winCell(rr, row) { return this.winLines.some(w => rr < w.n && SLOT.LINES[w.line][rr] === row); }
+  winCell(rr, row) { return this.winLines.some(w => (w.dir === 'R' ? rr >= 5 - w.n : rr < w.n) && SLOT.LINES[w.line][rr] === row); }
 }
 
 // ---- LOUISE (v3.106): the machine's hostess, standing beside the cabinet. A 1950s casino girl with a red bob and a

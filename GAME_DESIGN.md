@@ -2968,3 +2968,23 @@ a jump and a landing.
 - Pails are rarer on the reels to match (2 per reel, ~0.87 a spin; low symbols padded). Each squirt is 0.115 x bet (x0.5-1.5) = ~10% RTP into the udder.
 - Burst odds per pail: min(50%, 1% x 1.15^n) - median ~18 pails (~20 spins), 10% by 7, 90% by 25. Udder size = n/22.
 - Reels+route+scatter retuned to ~100% (split 0.32 / 0.54, scatter 0.14), so the total stays ~110%.
+
+## v3.164 – The POWER ROUTE (the machine gets more broken the further you fly)
+- MATURE trail is now: LOU, FREE, WALK, BOTH, COLLECT, STACK, WALK+, FREE, JACKPOT. Power planets switch on a power that stays on until the jackpot resets the route:
+  - LOU: Louise's wild gift 4x as often. WALK: 1 in 30 spins a full reel of Bessies lands on reel 5 and walks left, a free respin per step (walkGame). BOTH: pays both ways (lineWins(grid, mods), win.dir 'R'). STACK: reels 2-4 can land fully wild (4% each). WALK+: walkers 1 in 15.
+  - (WX2/WX3 "Bessie wins x2/x3" exist in modsAt but are off the route: they pushed it way past 200%.)
+- Rockets (stars) only on reel 5 now, so the route takes ~100 spins. No slip.
+- Free spins: Louise throws 1-3 sticky Bessies in on ~22% of spins; route powers apply in free spins too. Every milk pail feeds the udder, free spins included.
+- MATURE is hand-tuned (manual: true, slotsim skips it); tools/powersim.js reports RTP per planet. Current:
+```
+at start     RTP 64.1%  sd 5.1  max x385
+at LOU       RTP 76.3%  sd 6.5  max x894
+at FREE      RTP 77.7%  sd 6.1  max x746
+at WALK      RTP 90.9%  sd 6.2  max x745
+at BOTH      RTP 131.0%  sd 7.3  max x513
+at COLLECT   RTP 136.0%  sd 7.4  max x426
+at STACK     RTP 150.8%  sd 7.5  max x836
+at WALK2     RTP 171.6%  sd 7.9  max x618
+at FREE      RTP 171.8%  sd 8.4  max x621
+long play RTP 204.6% (reels+route, the udder adds ~10%), a full route every 102 spins
+```

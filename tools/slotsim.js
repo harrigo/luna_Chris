@@ -18,6 +18,7 @@ const load = () => { delete require.cache[require.resolve(FILE)]; return require
 function tune(SLOT) {
   const out = {};
   for (const sk of Object.keys(SLOT.STRENGTHS)) {
+    if (SLOT.STRENGTHS[sk].manual) continue;   // (v3.164) MATURE's power route is hand-set (tools/powersim.js reports it)
     const T = SLOT.STRENGTHS[sk], Lr = T.trail.length, top = Lr - 1;
     SLOT.TUNE[sk] = { line: 1, val: [], fx: [] };
     // raw line RTP
