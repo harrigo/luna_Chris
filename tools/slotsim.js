@@ -22,8 +22,11 @@ function tune(SLOT) {
     SLOT.TUNE[sk] = { line: 1, val: [], fx: [] };
     // raw line RTP
     // (v3.145) the base spin includes Louise's bone respin, so lines AND stars are measured from it
-    let lx = 0, bones = 0; const sc = Array(6).fill(0);
-    for (let i = 0; i < N; i++) { const b = SLOT.baseSpin(sk, rnd); if (b.bone) bones++; lx += SLOT.lineWins(b.grid).reduce((a, q) => a + q.x, 0); sc[SLOT.stars(b.grid)]++; }
+    let lx = 0, bones = 0, scx = 0, scn = 0; const sc = Array(6).fill(0);
+    for (let i = 0; i < N; i++) { const b = SLOT.baseSpin(sk, rnd); if (b.bone) bones++; lx += SLOT.lineWins(b.grid).reduce((a, q) => a + q.x, 0); const nS = SLOT.scats(b.grid); if (nS >= 3) { scn++; scx += SLOT.scatBonus(sk, nS, rnd).x; } else sc[SLOT.stars(b.grid)]++; }
+    sc[0] += scn;   // (v3.162) a scatter spin doesn't move the rocket
+    const scatK = T.scatShare && scx > 0 ? +(T.scatShare / (scx / N)).toFixed(5) : 0;
+    if (scn) console.log(sk, 'scatter bonus 1 in ' + Math.round(N / scn) + ', raw avg x' + (scx / scn).toFixed(1) + ', k ' + scatK);
     const lineRaw = lx / N, dist = sc.map(v => v / N);
     const pr = SLOT.STRIPS[sk].map(st => st.filter(q => q === SLOT.STAR).length / st.length);
     console.log(sk, 'bone respins ' + (100 * bones / N).toFixed(2) + '% of spins');
@@ -51,7 +54,7 @@ function tune(SLOT) {
     // (v3.150) Louise's bonus gift is worth one plain bonus (f * Jb) and comes 1 spin in 1/GIFT_BONUS_P - paid out of the lines' share
     const gift = {}; for (const s of Object.keys(ev)) gift[s] = +(f * Jb / ev[s]).toFixed(5);
     const giftEV = SLOT.GIFT_BONUS_P * f * Jb * 0.85;   // (it can't come on a spin with a bonus, a bone respin or a wild gift: ~15% of spins)
-    SLOT.TUNE[sk] = { line: +((T.split[0] - giftEV) / lineRaw).toFixed(5), val: val.map(v => +v.toFixed(3)), fx, gift };
+    SLOT.TUNE[sk] = { line: +((T.split[0] - giftEV) / lineRaw).toFixed(5), val: val.map(v => +v.toFixed(3)), fx, gift, scat: scatK };
     out[sk] = { lineRaw, topRate: 0, ev, starsPerSpin: pr.reduce((a, b) => a + b, 0) };
   }
   return out;

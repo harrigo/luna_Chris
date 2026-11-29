@@ -2956,3 +2956,9 @@ a jump and a landing.
 ## v3.161 – Rocket symbol, cheese-wheel collect cheese
 - The STAR symbol (fm_star) is now a ROCKET: white body, red nose and fins, porthole, flame, pointing up-right. All text says ROCKET(S).
 - The collect cheese is now a red-waxed cheese WHEEL with a wedge cut out (fm_gouda, its own pink tile), used in hold and spin, the collect bonuses and the rules. The plain cheese stays a wedge.
+
+## v3.162 – Louise scatter: RIDIC SPINS
+- New symbol `scatter` (one per reel on MATURE): Louise winking (portrait cut from lou_wink via FM_BOSS), gold tile, cyan SCATTER flag.
+- 3 / 4 / 5 anywhere pays 2 / 10 / 50 x total bet (x TUNE.scat) and starts RIDIC SPINS: 8 / 12 / 20 free spins, wins x2, sticky Bessies, 3+ Louises during them = +5 spins (cap 60).
+- A scatter spin takes the spin's bonus slot (the rocket doesn't move that spin).
+- Tuning: split lines 0.34 / trail 0.57 / scatter 0.14 (= 105%, + udder ~5% = ~110%). Sim: scatter 1 in ~200 spins, avg ~28x bet; sd 5.8; max ~x860.

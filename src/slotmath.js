@@ -10,8 +10,11 @@
 // simulator so the whole thing returns 95%: every payout constant is multiplied by it.
 const SLOT = (() => {
   const LINES = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1]];
-  const SYMS = ['wedge', 'coin', 'slow', 'plate', 'power', 'heart', 'wheel', 'bessie', 'star'];
-  const WILD = 'bessie', STAR = 'star';
+  const SYMS = ['wedge', 'coin', 'slow', 'plate', 'power', 'heart', 'wheel', 'bessie', 'star', 'scatter'];
+  const WILD = 'bessie', STAR = 'star', SCAT = 'scatter';
+  // (v3.162) THE SCATTER: Louise winking. 3, 4 or 5 of her ANYWHERE pay (total-bet multiples, scaled by TUNE.scat) and
+  // start RIDIC SPINS - free spins at x2 with sticky Bessies; 3 more Louises during them add 5 spins
+  const SCAT_PAY = [0, 0, 0, 2, 10, 50], SCAT_SPINS = [0, 0, 0, 8, 12, 20], SCAT_MULT = 2, SCAT_RETRIG = 5;
   // line pays, in LINE-BET multiples, for 3 / 4 / 5 in a row from the left
   const PAYS = {
     // (v3.160) HIGH VOLATILITY: the little ones pay less, the bosses and Bessies a LOT more
@@ -28,8 +31,8 @@ const SLOT = (() => {
     },
     mature: {
       name: 'MATURE', col: 0xf0c030, desc: 'Balanced. A longer trail and bigger bonuses.',
-      counts: { wedge: [11, 8, 8, 8, 11], coin: [9, 7, 7, 7, 9], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1] },
-      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.40, 0.65], jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
+      counts: { wedge: [11, 8, 8, 8, 11], coin: [9, 7, 7, 7, 9], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1], scatter: [1, 1, 1, 1, 1] },
+      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.34, 0.57], scatShare: 0.14, jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
       free: { spins: 10, mult: 1 }, rat: [1, 2, 2, 3, 4, 5, 8, 10, 15, 25], rats: 2, respin: { start: 6, p: 0.07, vals: [1, 1, 2, 2, 3, 5, 10], grand: 200 }
     },
     extra: {
@@ -44,7 +47,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089}},"mature":{"line":0.98097,"val":[0.126,0.133,0.139,0,0.152,0.158,0,0.17,0.177,0.183,0,0.196,37.888],"fx":[0,0,0,0.07749,0,0,0.52862,0,0,0,0.10108,0,0],"gift":{"COLLECT":0.02106,"FREE":0.10166}},"extra":{"line":1.32683,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.55],"fx":[0,0.00729,0,0.08391,0,0.01397,0.0064,0,0.01378,0,0.00552,0.10654,0,0.00195,0,0.02581,0],"gift":{"COLLECT":0.00703,"FREE":0.07543,"RAT":0.01176,"CHAIN":0.00522,"RESPIN":0.0106,"MARCH":0.00402,"MEGA":0.00131,"SUPER":0.01652}}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":0.91349,"val":[0.115,0.121,0.126,0,0.138,0.144,0,0.155,0.161,0.166,0,0.178,34.448],"fx":[0,0,0,0.07047,0,0,0.52827,0,0,0,0.09192,0,0],"gift":{"COLLECT":0.01915,"FREE":0.10159},"scat":1.03079},"extra":{"line":1.32452,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.547],"fx":[0,0.00729,0,0.08413,0,0.01396,0.0064,0,0.01377,0,0.00552,0.10682,0,0.00196,0,0.02611,0],"gift":{"COLLECT":0.00703,"FREE":0.07562,"RAT":0.01176,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01671},"scat":0}};
   // @@END@@
   // reel strips: the counts, spread out so stars and wilds never bunch (a star at most once in any 3-high window)
   function strips(sk) {
@@ -55,7 +58,7 @@ const SLOT = (() => {
       for (let tries = 0; tries < 400; tries++) {
         for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
         const n = bag.length; let ok = true;
-        for (let i = 0; i < n && ok; i++) if (bag[i] === STAR || bag[i] === WILD) for (const d of [1, 2]) if (bag[(i + d) % n] === bag[i]) ok = false;
+        for (let i = 0; i < n && ok; i++) if (bag[i] === STAR || bag[i] === WILD || bag[i] === SCAT) for (const d of [1, 2]) if (bag[(i + d) % n] === bag[i]) ok = false;
         if (ok) break;
       }
       out.push(bag.slice());
@@ -87,7 +90,7 @@ const SLOT = (() => {
   const GIFT_WILD_P = 1 / 45, GIFT_BONUS_P = 1 / 90;
   function giftWilds(sk, rnd, first) {
     const grid = first.grid.map(c => c.slice()), spots = [];
-    for (let r = 1; r <= 3; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== STAR && grid[r][k] !== WILD) spots.push([r, k]);
+    for (let r = 1; r <= 3; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== STAR && grid[r][k] !== WILD && grid[r][k] !== SCAT) spots.push([r, k]);
     const n = Math.min(spots.length, 2 + Math.floor(rnd() * 3)), cells = [];
     for (let i = 0; i < n; i++) { const j = Math.floor(rnd() * spots.length), c = spots.splice(j, 1)[0]; grid[c[0]][c[1]] = WILD; cells.push(c); }
     return { stops: first.stops, grid, gift: { kind: 'wilds', cells, pre: first.grid } };
@@ -105,10 +108,10 @@ const SLOT = (() => {
     const wins = [];
     LINES.forEach((L, li) => {
       const syms = L.map((row, r) => grid[r][row]);
-      let base = null; for (const s of syms) { if (s === STAR) break; if (s !== WILD) { base = s; break; } }
+      let base = null; for (const s of syms) { if (s === STAR || s === SCAT) break; if (s !== WILD) { base = s; break; } }
       if (base === null) base = syms[0] === WILD ? WILD : null;
       if (!base) return;
-      let n = 0; for (const s of syms) { if (s === base || (s === WILD && base !== STAR)) n++; else break; }
+      let n = 0; for (const s of syms) { if (s === base || (s === WILD && base !== STAR && base !== SCAT)) n++; else break; }
       // an all-wild run that's longer than the paying symbol's run pays as wilds instead
       let nw = 0; for (const s of syms) { if (s === WILD) nw++; else break; }
       let best = n >= 3 && PAYS[base] ? PAYS[base][n - 3] : 0, bs = base, bn = n;
@@ -117,17 +120,22 @@ const SLOT = (() => {
     });
     return wins;
   }
+  const scats = grid => grid.reduce((a, col) => a + col.filter(q => q === SCAT).length, 0);
+  // a scatter bonus, raw: the scatter pay plus the RIDIC SPINS (scaled by TUNE.scat in play)
+  function scatBonus(sk, n, rnd) { const f = freeSpins(sk, rnd, { spins: SCAT_SPINS[Math.min(5, n)], mult: SCAT_MULT, retrig: SCAT_RETRIG }); return Object.assign({ kind: 'free', scatter: n, pay: SCAT_PAY[Math.min(5, n)] }, f, { x: f.x + SCAT_PAY[Math.min(5, n)] }); }
   const stars = grid => grid.reduce((a, col) => a + col.filter(q => q === STAR).length, 0);   // (v3.155) a star ANYWHERE on the reels moves the rocket (was: only the centre line)
 
   // ---- the bonuses (all return total-bet multiples before scale; rnd is a 0..1 random source)
   function freeSpins(sk, rnd, cfg) {
-    const F = cfg || STRENGTHS[sk].free, sticky = []; let tot = 0, mult = F.mult, log = [];
+    let F = cfg || STRENGTHS[sk].free; const sticky = []; let tot = 0, mult = F.mult, log = [];
     for (let i = 0; i < F.spins; i++) {
       const { grid, stops } = spin(sk, rnd, sticky);
       for (let r = 1; r < 4; r++) for (let k = 0; k < 3; k++) if (grid[r][k] === WILD && !sticky.some(q => q[0] === r && q[1] === k)) sticky.push([r, k]);
       const w = lineWins(grid).reduce((a, q) => a + q.x, 0);
       if (w > 0) tot += w * mult;
-      log.push({ grid, stops, w, mult, sticky: sticky.map(q => q.slice()) });
+      const sc = F.retrig ? scats(grid) : 0, more = sc >= 3 && F.spins < 60 ? F.retrig : 0;
+      if (more) F = Object.assign({}, F, { spins: F.spins + more });
+      log.push({ grid, stops, w, mult, sticky: sticky.map(q => q.slice()), more });
     }
     return { x: tot, log };
   }
@@ -229,6 +237,9 @@ const SLOT = (() => {
     const T = STRENGTHS[sk], B0 = baseSpin(sk, rnd), { stops, grid, bone } = B0, wins = lineWins(grid), st = stars(grid), L = TUNE[sk].line, top = T.trail.length - 1;
     wins.forEach(w => { w.x *= L; });
     let x = wins.reduce((a, q) => a + q.x, 0), np = pos, feat = null, slipped = false, gift = B0.gift || null;
+    // (v3.162) 3+ Louises anywhere: RIDIC SPINS - it takes the spin's bonus slot (the rocket stays put this spin)
+    const scN = scats(grid);
+    if (scN >= 3 && TUNE[sk].scat) { const b = scatBonus(sk, scN, rnd), k = TUNE[sk].scat; b.k = k; b.x *= k; return { stops, grid, wins, stars: 0, x, pos, feat: b, slipped: false, bone, gift, cash: 0 }; }
     if (st > 0) np = climb(sk, pos, st);
     else if (pos >= 0 && rnd() < T.slip) { np = pos - 1; slipped = true; }
     // (v3.153) no more TAKE: land on a cash planet and its prize is paid there and then
@@ -245,6 +256,6 @@ const SLOT = (() => {
     return { stops, grid, wins, stars: st, x, pos: np, feat, slipped, bone, gift, cash };
   }
   const valAt = (sk, pos) => pos >= 0 ? (TUNE[sk].val[pos] || 0) : 0;
-  return { LINES, SYMS, PAYS, STRENGTHS, TUNE, STRIPS, WILD, STAR, spin, baseSpin, closeCall, collectGame, lineWins, stars, freeSpins, ratTrap, respins, bonusRaw, bonusAt, take, play, climb, isBonus, valAt, GIFT_BONUS_P };
+  return { LINES, SYMS, PAYS, STRENGTHS, TUNE, STRIPS, WILD, STAR, SCAT, scats, scatBonus, SCAT_PAY, spin, baseSpin, closeCall, collectGame, lineWins, stars, freeSpins, ratTrap, respins, bonusRaw, bonusAt, take, play, climb, isBonus, valAt, GIFT_BONUS_P };
 })();
 if (typeof module !== 'undefined') module.exports = SLOT;
