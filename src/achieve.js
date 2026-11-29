@@ -18,7 +18,7 @@ const ACH_LIST = [
   { id: 'ko1', name: 'HOME RUN', desc: 'Smash 15 rats clean off the screen', stat: 'kos', at: 15 },
   { id: 'ko25', name: 'OUT OF THE PARK', desc: 'Smash 100 rats off the screen', stat: 'kos', at: 100 },
   { id: 'snug', name: 'SNUG AS A BUG', desc: 'Crawl into the tent at camp' },
-  { id: 'skyhigh', name: 'SECRET OF THE SKIES', desc: 'Find the Golden Bessie, hidden high above the camp' },
+  { id: 'skyhigh', name: 'SECRET OF THE SKIES', desc: 'Find the Golden Bessie' },
   { id: 'legless', name: 'LEGLESS LUNATIC', desc: 'Blast off after a pint and clear a level seeing double' },
   { id: 'fruity', name: 'ONE-ARMED BANDIT', desc: 'Take a prize off Ridic Louise\'s trail' },
   { id: 'jackpot', name: 'JACKPOT!', desc: 'Climb Ridic Louise\'s trail to the jackpot' },

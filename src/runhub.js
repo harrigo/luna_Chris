@@ -745,10 +745,9 @@ const CampMixin = {
     this.campOpen({ title: 'NOTICEBOARD', sub: 'THE CAMP RECORDS', cols: 3, cards: [
       { icon: 'goldwheel', name: 'BEST RUN', desc: b ? b.planets + ' planet' + (b.planets === 1 ? '' : 's') + ' cleared\nscore ' + b.score + '\nstrongest: ' + STRENGTHS[Run.tierMax()].name : 'None yet.', col: 0x8a5a0a, tag: 'RECORD', tagCol: '#ffd23f' },
       { icon: 'c_head', name: 'RUNS: ' + st.runs, desc: 'Wins: ' + st.wins + '\nPlanets cleared: ' + st.planets, col: 0x2a4a8a, tag: 'STATS' },
-      { icon: 'wi_rat', name: 'RATS: ' + st.kills, desc: 'Squashed, zapped and grated over all your runs.', col: 0x6a2a3a, tag: 'TALLY' },
+      { icon: 'wi_rat', name: 'RATS: ' + st.kills, desc: 'Over all your runs.', col: 0x6a2a3a, tag: 'TALLY' },
       { planet: last && last.at ? last.at : 1, name: 'LAST RUN', desc: lastTxt, col: 0x3a2a6a, tag: 'LOG' },
-      { icon: 'cr_crumb', name: 'CRUMBS: ' + Meta.crumbs(), desc: 'Spend them at the Larder. They never go stale.', col: 0x7a5a0a, tag: 'WALLET', tagCol: '#ffd23f' },
-      { icon: 'hud_cheese', name: 'NEW LUNCHES', desc: 'More packed lunches unlock as your best run gets further.', col: 0x2a6a4a, tag: 'TIP' }
+      { icon: 'cr_crumb', name: 'CRUMBS: ' + Meta.crumbs(), desc: 'They never go stale.', col: 0x7a5a0a, tag: 'WALLET', tagCol: '#ffd23f' }
     ], buttons: [{ label: 'BACK', act: () => this.campPanel.close() }] });
   },
   campLunch() {

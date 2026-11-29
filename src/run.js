@@ -16,13 +16,13 @@ const RUN_START_CHEDDAR = 60;
 // the perk pool. can(s) = is it on offer, given the run's shop state s; act(s, reg) applies it (s = shop object, saved after)
 const RUN_PERKS = [
   { id: 'boots',  name: 'ROCKET BOOTS', sub: 'FOREVER', icon: 'pu_boots', desc: 'The Rocket Boots power-up never wears off.', once: true },
-  { id: 'sauce',  name: 'HOT SAUCE', sub: 'FOREVER', icon: 'pu_sauce', desc: 'Shots set rats alight and your gun barely runs dry.', once: true },
-  { id: 'magnet', name: 'MAGNET FORK', sub: 'FOR KEEPS', icon: 'pu_magnet', desc: 'Cheddar flies to you from anywhere.', can: s => !s.magnet, act: s => { s.magnet = true; } },
+  { id: 'sauce',  name: 'HOT SAUCE', sub: 'FOREVER', icon: 'pu_sauce', desc: 'Flaming shots, bottomless gun.', once: true },
+  { id: 'magnet', name: 'MAGNET FORK', sub: 'FOR KEEPS', icon: 'pu_magnet', desc: 'Cheddar comes to you.', can: s => !s.magnet, act: s => { s.magnet = true; } },
   { id: 'heart',  name: '+1 HEART', sub: 'BIGGER BELLY', icon: 'hud_cheese', desc: 'One more cheese heart to lose.', can: (s, sc) => sc.hp < CFG.heartCap, act: s => { s.hearts = (s.hearts || 0) + 1; } },
-  { id: 'armour', name: 'BLACK RIND', sub: '+1 MARK', icon: 'si_armour', desc: 'Armour plates that soak hits first. Fully mended.', can: s => (s.armMk || 0) < 4, act: s => { s.armMk = (s.armMk || 0) + 1; s.armHp = SHOP.armHp[s.armMk]; } },
-  { id: 'mboots', name: 'MOON BOOTS', sub: '+1 LEVEL', icon: 'si_boots', desc: 'Run faster, jump higher, and a jetpack that burns slower and refills faster.', can: s => (s.boots || 0) < SHOP.bootMax, act: s => { s.boots = (s.boots || 0) + 1; } },
+  { id: 'armour', name: 'BLACK RIND', sub: '+1 MARK', icon: 'si_armour', desc: 'Armour up a mark.', can: s => (s.armMk || 0) < 4, act: s => { s.armMk = (s.armMk || 0) + 1; s.armHp = SHOP.armHp[s.armMk]; } },
+  { id: 'mboots', name: 'MOON BOOTS', sub: '+1 LEVEL', icon: 'si_boots', desc: 'Faster, higher, more jetpack.', can: s => (s.boots || 0) < SHOP.bootMax, act: s => { s.boots = (s.boots || 0) + 1; } },
   { id: 'chip',   name: 'GUN CHIP', sub: 'YOUR GUN +1', icon: null, desc: 'Your current gun starts a level higher.', can: s => !!runGun() && ((s.chips || {})[runGun().id] || 0) < 3 && Run.idx >= 2 && (Run.perks.chip || 0) < Math.floor(Run.idx / 2), act: s => { const w = runGun(); s.chips = Object.assign({}, s.chips || {}); s.chips[w.id] = (s.chips[w.id] || 0) + 1; } },
-  { id: 'wallet', name: 'FAT WALLET', sub: 'CHEDDAR x1.5', icon: 'cheddar', desc: 'Every bit of cheddar is worth half as much again.', once: true },
+  { id: 'wallet', name: 'FAT WALLET', sub: 'CHEDDAR x1.5', icon: 'cheddar', desc: 'Cheddar x1.5.', once: true },
   { id: 'glass',  name: 'GLASS CHEESE', sub: 'RISKY', icon: 'wedge', desc: 'Hit 50% harder... but one heart fewer.', once: true, can: (s, sc) => sc.hp > 2 },
   { id: 'vamp',   name: 'CHEESE VAMPIRE', sub: 'MUNCH', icon: 'pu_ears', desc: 'Every 10 rats you squash mends a heart.', once: true },
 ];
@@ -65,14 +65,14 @@ const PERK_KIND = { boots: 'MOVE', mboots: 'MOVE', sauce: 'ATTACK', glass: 'ATTA
 const KIND_COL = { MOVE: 0x2a5aaa, ATTACK: 0xaa3a1a, DEFENCE: 0x2a8a5a, LOOT: 0xa8801a };
 // LEGENDARY perks (v3.11): only from winning a BONUS STOP on a run - bigger versions and combos
 const RUN_GOLD = [
-  { id: 'g_hearts', name: 'BIG BREAKFAST', sub: '+2 HEARTS', icon: 'hud_cheese', desc: 'Two more cheese hearts, and they\'re full.', act: s => { s.hearts = (s.hearts || 0) + 2; } },
+  { id: 'g_hearts', name: 'BIG BREAKFAST', sub: '+2 HEARTS', icon: 'hud_cheese', desc: 'Two more hearts.', act: s => { s.hearts = (s.hearts || 0) + 2; } },
   { id: 'g_rind', name: 'DRAGON RIND', sub: '+2 ARMOUR MARKS', icon: 'si_armour', desc: 'Black Rind up two marks, fully mended.', can: s => (s.armMk || 0) < 4, act: s => { s.armMk = Math.min(4, (s.armMk || 0) + 2); s.armHp = SHOP.armHp[s.armMk]; } },
   { id: 'g_toque', name: 'GOLDEN TOQUE', sub: 'CHEAT DEATH', icon: 'c_head', desc: 'Once this run, a fatal hit leaves you on half hearts.', act: () => { Run.toques = (Run.toques || 0) + 1; } },
   { id: 'g_chips', name: 'ARMOURER', sub: 'ALL GUNS +1', icon: 'si_chip', desc: 'Every gun you own starts a level higher this run.', act: s => { s.chips = Object.assign({}, s.chips || {}); for (const w of WEAPONS) if (weaponUnlocked(w, 99)) s.chips[w.id] = Math.min(3, (s.chips[w.id] || 0) + 1); } },
   { id: 'g_combo', name: 'SPICY BOOTS', sub: 'TWO FOREVERS', icon: 'pu_sauce', desc: 'Hot Sauce AND Rocket Boots, all run long.', can: () => !(Run.perks.sauce && Run.perks.boots), act: () => { Run.perks.sauce = 1; Run.perks.boots = 1; } },
   { id: 'g_vamp', name: 'NOSFERATU', sub: 'BIG MUNCH', icon: 'pu_ears', desc: 'Every 5 rats you squash mends a heart.', once: true, act: () => { Run.perks.vamp = 1; Run.vampN = 5; } },
-  { id: 'g_cash', name: 'JACKPOT', sub: '+300 CHEDDAR', icon: 'cheddar', desc: 'A wheelbarrow of cheddar for the ship shop.', act: s => { s.coins += 300; } },
-  { id: 'g_glass', name: 'DIAMOND CHEESE', sub: 'HIT x1.5, NO DOWNSIDE', icon: 'wedge', desc: 'Glass Cheese without the missing heart.', can: () => !Run.perks.glass, once: true, act: () => { Run.perks.diamond = 1; } }
+  { id: 'g_cash', name: 'JACKPOT', sub: '+300 CHEDDAR', icon: 'cheddar', desc: 'A wheelbarrow of cheddar.', act: s => { s.coins += 300; } },
+  { id: 'g_glass', name: 'DIAMOND CHEESE', sub: 'HIT x1.5, NO DOWNSIDE', icon: 'wedge', desc: 'No downside.', can: () => !Run.perks.glass, once: true, act: () => { Run.perks.diamond = 1; } }
 ];
 function runGun() { let i = 0; try { i = +(localStorage.getItem('lc_weapon') || 0); } catch (e) { /* ignore */ } return WEAPONS[i] || WEAPONS[0]; }
 

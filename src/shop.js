@@ -338,29 +338,29 @@ class ShopScene extends Phaser.Scene {
     const mk = ['', 'Mk I', 'Mk II', 'Mk III', 'Mk IV'];
     if (s.armMk > 0 && s.armHp <= 0) {
       const c = 80 + s.armMk * 30;
-      L.push({ name: 'RE-FORGE BLACK RIND ' + mk[s.armMk], label: 'RE-FORGE', icon: 'si_armour', pips: [s.armMk, 4], desc: 'It shattered. Forge it again: ' + SHOP.armHp[s.armMk] + ' plates.', cost: c, act: q => { q.armHp = SHOP.armHp[q.armMk]; } });
+      L.push({ name: 'RE-FORGE BLACK RIND ' + mk[s.armMk], label: 'RE-FORGE', icon: 'si_armour', pips: [s.armMk, 4], desc: SHOP.armHp[s.armMk] + ' plates.', cost: c, act: q => { q.armHp = SHOP.armHp[q.armMk]; } });
     } else if (s.armMk < 4) {
       const n = s.armMk + 1;
-      L.push({ name: (s.armMk ? 'UPGRADE TO ' : 'FORGE ') + 'BLACK RIND ' + mk[n], label: 'BLACK RIND', icon: 'si_armour', pips: [s.armMk, 4], desc: SHOP.armHp[n] + ' armour plates that soak hits before your cheese does.', cost: SHOP.armCost[n], act: q => { q.armMk = n; q.armHp = SHOP.armHp[n]; } });
+      L.push({ name: (s.armMk ? 'UPGRADE TO ' : 'FORGE ') + 'BLACK RIND ' + mk[n], label: 'BLACK RIND', icon: 'si_armour', pips: [s.armMk, 4], desc: SHOP.armHp[n] + ' armour plates.', cost: SHOP.armCost[n], act: q => { q.armMk = n; q.armHp = SHOP.armHp[n]; } });
     } else L.push({ name: 'BLACK RIND Mk IV', label: 'BLACK RIND', icon: 'si_armour', pips: [4, 4], desc: 'The best there is.', cost: 0, max: true });
     const miss = s.armMk > 0 && s.armHp > 0 ? SHOP.armHp[s.armMk] - s.armHp : 0;
     L.push({ name: 'PATCH UP ARMOUR', label: 'PATCH UP', icon: 'si_patch', desc: miss > 0 ? 'Weld on the ' + miss + ' missing plate' + (miss > 1 ? 's' : '') + '.' : (s.armHp > 0 ? 'Not a scratch on it.' : 'Nothing to patch.'), cost: miss * SHOP.patchCost, max: miss <= 0, act: q => { q.armHp = SHOP.armHp[q.armMk]; } });
     { const k = s.boots || 0, M = SHOP.bootMax;                      // (v3.26) MOON BOOTS: legs AND jetpack in one
-      if (k < M) L.push({ name: 'MOON BOOTS LV ' + (k + 1), label: 'MOON BOOTS', icon: 'si_boots', pips: [k, M], desc: 'Run faster, jump higher, and the jetpack burns ' + (10 * (k + 1)) + '% slower and refills faster.', cost: SHOP.bootCost[k + 1], act: q => { q.boots = (q.boots || 0) + 1; } });
-      else L.push({ name: 'MOON BOOTS LV ' + M, label: 'MOON BOOTS', icon: 'si_boots', pips: [M, M], desc: 'Fully sprung, and the jetpack sips half the fuel.', cost: 0, max: true }); }
+      if (k < M) L.push({ name: 'MOON BOOTS LV ' + (k + 1), label: 'MOON BOOTS', icon: 'si_boots', pips: [k, M], desc: 'Faster, higher, more jetpack.', cost: SHOP.bootCost[k + 1], act: q => { q.boots = (q.boots || 0) + 1; } });
+      else L.push({ name: 'MOON BOOTS LV ' + M, label: 'MOON BOOTS', icon: 'si_boots', pips: [M, M], desc: 'Fully sprung.', cost: 0, max: true }); }
     { const k = s.slowmo || 0;                                        // (v3.24) SLOW-MO CHEESE: CHEESE TIME, one at a time
-      L.push({ name: 'SLOW-MO CHEESE', label: 'SLOW-MO', icon: 'pu_slowmo', pips: [k, 3], desc: k >= 3 ? 'Your pockets are full (3).' : 'C / pad RB / SLOW: 6 seconds where everything but you crawls. Carry up to 3.', cost: k >= 3 ? 0 : CT.cost, max: k >= 3, act: q => { q.slowmo = (q.slowmo || 0) + 1; } }); }
-    if (!s.magnet) L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Cheddar flies up to you, even from below. Spare forks pay 40.', cost: SHOP.magnetCost, act: q => { q.magnet = true; } });
-    else L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Yours. Spare forks you find pay 40 cheddar.', cost: 0, max: true });
+      L.push({ name: 'SLOW-MO CHEESE', label: 'SLOW-MO', icon: 'pu_slowmo', pips: [k, 3], desc: k >= 3 ? 'Your pockets are full (3).' : 'Everything but you slows down. Carry 3.', cost: k >= 3 ? 0 : CT.cost, max: k >= 3, act: q => { q.slowmo = (q.slowmo || 0) + 1; } }); }
+    if (!s.magnet) L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Cheddar comes to you.', cost: SHOP.magnetCost, act: q => { q.magnet = true; } });
+    else L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Yours.', cost: 0, max: true });
     for (const w of WEAPONS) {
-      if (!weaponUnlocked(w, Progress.best + 1)) { L.push({ name: 'LOCKED', label: 'LOCKED', icon: w.gunTex, chip: true, desc: 'A gun you haven\'t found yet. Keep your eyes open out there.', cost: 0, max: true, locked: true }); continue; }   // (v3.04)
+      if (!weaponUnlocked(w, Progress.best + 1)) { L.push({ name: 'LOCKED', label: 'LOCKED', icon: w.gunTex, chip: true, desc: 'Not found yet.', cost: 0, max: true, locked: true }); continue; }   // (v3.04)
       const c = Math.max((s.chips || {})[w.id] || 0, this.gunLvOf(w) - 1);   // (v2.49: a level won on the Lucky Wheel counts too, so you can't buy it again)
-      if (c < 3) L.push({ name: w.short + ' START CHIP ' + (c + 1), label: w.short + ' CHIP', icon: w.gunTex, chip: true, pips: [c, 3], desc: 'Starts at LEVEL ' + (c + 2) + ', and falls back to it when a life is lost.', cost: Math.round(SHOP.chipCost[c + 1] * (typeof Run !== 'undefined' && Run.on ? 1.6 : 1)), act: q => { q.chips = Object.assign({}, q.chips); q.chips[w.id] = c + 1; } });
+      if (c < 3) L.push({ name: w.short + ' START CHIP ' + (c + 1), label: w.short + ' CHIP', icon: w.gunTex, chip: true, pips: [c, 3], desc: 'Starts at LEVEL ' + (c + 2) + '.', cost: Math.round(SHOP.chipCost[c + 1] * (typeof Run !== 'undefined' && Run.on ? 1.6 : 1)), act: q => { q.chips = Object.assign({}, q.chips); q.chips[w.id] = c + 1; } });
       else L.push({ name: w.short + ' START CHIP 3', label: w.short + ' CHIP', icon: w.gunTex, chip: true, pips: [3, 3], desc: 'Always starts at LEVEL 4.', cost: 0, max: true });
     }
     { const hN = s.hearts || 0;
-      if (hN < 2) L.push({ name: 'EXTRA HEART ' + (hN + 1), label: 'EXTRA HEART', icon: 'hud_cheese', pips: [hN, 2], desc: 'You have ' + (CFG.maxHp + hN + (s.burgers || 0)) + '. This makes it ' + (CFG.maxHp + hN + (s.burgers || 0) + 1) + '. (Cheeseburgers add more.)', cost: SHOP.heartCost[hN + 1], act: q => { q.hearts = hN + 1; } });
-      else L.push({ name: 'EXTRA HEART 2', label: 'EXTRA HEART', icon: 'hud_cheese', pips: [2, 2], desc: 'Sold out. Eat cheeseburgers for more.', cost: 0, max: true }); }
+      if (hN < 2) L.push({ name: 'EXTRA HEART ' + (hN + 1), label: 'EXTRA HEART', icon: 'hud_cheese', pips: [hN, 2], desc: (CFG.maxHp + hN + (s.burgers || 0)) + ' > ' + (CFG.maxHp + hN + (s.burgers || 0) + 1) + '.', cost: SHOP.heartCost[hN + 1], act: q => { q.hearts = hN + 1; } });
+      else L.push({ name: 'EXTRA HEART 2', label: 'EXTRA HEART', icon: 'hud_cheese', pips: [2, 2], desc: 'Sold out.', cost: 0, max: true }); }
     if (!(typeof Run !== 'undefined' && Run.on)) L.push({ name: 'EXTRA LIFE', label: 'EXTRA LIFE', icon: 'c_head', desc: 'You have ' + lives + '. (' + CFG.maxLives + ' at most.)', cost: SHOP.lifeCost, max: lives >= CFG.maxLives, act: () => { reg.set('lives', Math.min(CFG.maxLives, (reg.get('lives') || 0) + 1)); } });
     return L;
   }

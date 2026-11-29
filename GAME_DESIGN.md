@@ -3202,3 +3202,10 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Day and night: no HUD tag at all. The light, the green good-side popups and the tougher rats do the talking; golden hour just happens.
 - Slot: no explanation lines on bonus starts (the ticker just names it), no POWER ON - TILL THE JACKPOT, no LOUISE RESPINS FOR THE THIRD.
 - Kept: real reward numbers (+40 CHEDDAR, 2 / 3 FOUND), story beats, the RASP! JUMP / DUCK telegraph, the cavern's jump-out hint, the slot's RULES pages, menu blurbs.
+
+## v3.192 – Less explaining, part 2: shop, perks, camp, trophies
+- Shop item lines cut to what you get (e.g. MOON BOOTS: 'Faster, higher, more jetpack.'; EXTRA HEART: '5 > 6.'; MAGNET FORK: 'Cheddar comes to you.'; SLOW-MO: no button list).
+- Run perks and big gifts trimmed the same way (HOT SAUCE 'Flaming shots, bottomless gun.', FAT WALLET 'Cheddar x1.5.', etc). The strengths list keeps its numbers.
+- Camp noticeboard: the TIP card is gone; the tallies say less.
+- Trophies were already one line; the Golden Bessie one no longer gives away where it's hidden.
+- Boss cards were already just WARNING! BOSS APPROACHING and the name: left alone.
