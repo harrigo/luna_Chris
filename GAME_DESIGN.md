@@ -3049,3 +3049,7 @@ at WALK2     RTP 218.6%  sd 8.7  max x496
 at FREE      RTP 218.4%  sd 8.9  max x546
 long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 spins
 ```
+
+## v3.171 – Louise's respin is a coin flip
+- BONE_P 0.5 (was 0.35): on a two-Louise spin that won nothing, it's 50/50 whether she respins. Respin ~1 in 23 spins, lands the third ~31% of the time.
+- RIDIC SPINS ~1 in 35 spins; scatter k 0.17 (avg ~16.5x bet); start of the route ~93%.

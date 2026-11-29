@@ -47,7 +47,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":0.97,"val":[0,0,0,0,0,0,0,0,25],"fx":[0,0.25,0,0,0.2,0,0,0.3,0],"gift":{"FREE":0.25,"COLLECT":0.2},"scat":0.19},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":0.97,"val":[0,0,0,0,0,0,0,0,25],"fx":[0,0.25,0,0,0.2,0,0,0.3,0],"gift":{"FREE":0.25,"COLLECT":0.2},"scat":0.17},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
   // @@END@@
   // (v3.164) THE POWER ROUTE (MATURE): most planets switch on a POWER that stays on until the jackpot resets the route,
   // so the further the rocket gets, the more broken the machine plays (it heads for ~200% near the end):
@@ -96,7 +96,7 @@ const SLOT = (() => {
   // (v3.145) LOUISE THROWS YOU A BONE: a dead spin (no win, no star) that was CLOSE - two of a good symbol (shield, chilli, heart,
   // golden wheel or Bessie) lined up from the left on any line - and 80% of the time she gives reels 3-5 another spin.
   // It's part of the base game, so the simulator tunes the RTP with it in (it stays 95%).
-  const PREMIUM = { plate: 1, power: 1, heart: 1, wheel: 1, bessie: 1 }, BONE_P = 0.35;
+  const PREMIUM = { plate: 1, power: 1, heart: 1, wheel: 1, bessie: 1 }, BONE_P = 0.5;
   function closeCall(grid) {
     return LINES.some(L => { const a = grid[0][L[0]], b = grid[1][L[1]]; return (PREMIUM[a] && (b === a || b === WILD)); });
   }
