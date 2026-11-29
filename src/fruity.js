@@ -86,11 +86,16 @@ function cowUdder(cx, top, g, teats, k) {
 }
 function makeCowTextures(scene) {
   if (scene.textures.exists('cow_wbelly') || typeof BA === 'undefined') return;
-  // the window cow (66 x 86): her belly from below, patches, two legs
-  BA.paint(scene, 'cow_wbelly', 66, 86, [
-    ...cowLeg([12, 22], [9, 50], [11, 74], 5.2, 3), ...cowLeg([54, 22], [58, 49], [55, 74], 5.2, 4),
-    { e: [33, 14, 33, 15], r: COW_W, g: 5 }, { e: [14, 20, 13, 10], rot: 0.2, r: COW_W, g: 5 }, { e: [52, 20, 14, 10], rot: -0.2, r: COW_W, g: 5 },
-    { e: [19, 10, 10, 6], rot: 0.35, r: COW_K }, { e: [47, 17, 8, 5], rot: -0.3, r: COW_K }, { e: [35, 5, 6, 3], r: COW_K }, { e: [8, 22, 4, 3], r: COW_K }
+  // the window cow (66 x 116): (v3.180) a DEEP body that carries on up out of the top of the window (the drawing
+  // crops it at the frame), her belly rounding off at the bottom, patches, two legs. Everything sits 30px lower than
+  // the old shallow one, so the belly, legs and udder land in the same places.
+  const D = 30;
+  BA.paint(scene, 'cow_wbelly', 66, 86 + D, [
+    ...cowLeg([12, 22 + D], [9, 50 + D], [11, 74 + D], 5.2, 3), ...cowLeg([54, 22 + D], [58, 49 + D], [55, 74 + D], 5.2, 4),
+    { p: [[-2, 0], [68, 0], [68, 16 + D], [62, 26 + D], [4, 26 + D], [-2, 16 + D]], r: COW_W, bulge: 0.05 },
+    { e: [33, 14 + D, 33, 15], r: COW_W, g: 5 }, { e: [14, 20 + D, 13, 10], rot: 0.2, r: COW_W, g: 5 }, { e: [52, 20 + D, 14, 10], rot: -0.2, r: COW_W, g: 5 },
+    { e: [16, 12, 13, 11], rot: 0.4, r: COW_K }, { e: [54, 26, 10, 14], rot: -0.2, r: COW_K }, { e: [30, 32, 7, 4], r: COW_K },
+    { e: [19, 10 + D, 10, 6], rot: 0.35, r: COW_K }, { e: [47, 17 + D, 8, 5], rot: -0.3, r: COW_K }, { e: [35, 5 + D, 6, 3], r: COW_K }, { e: [8, 22 + D, 4, 3], r: COW_K }
   ]);
   for (let i = 0; i < 5; i++) { const U = cowUdder(32, 6, i / 4, true); BA.paint(scene, 'cow_udder' + i, 64, 64, U.shapes); scene.registry.set('cowTips' + i, U.tips); }
   // the big cow for the Milking (in Milking units; drawn scaled by S): belly, patches, four legs
@@ -1280,7 +1285,7 @@ class FruityScene extends Phaser.Scene {
       // (v3.154) Bessie, painted (makeCowTextures): her belly and legs over the window, the udder in 5 swelling stages
       const sw = Math.sin(t * 1.4) * 0.8;
       if (!this.cowIm || !this.cowIm.b.scene) { this.cowIm = { b: this.add.image(0, 0, 'cow_wbelly').setOrigin(0.5, 0).setDepth(1.02), u: this.add.image(0, 0, 'cow_udder0').setOrigin(0.5, 6 / 64).setDepth(1.03) }; }
-      { const q = G.A(cxj + sw, y0 + 8); this.cowIm.b.setPosition(q.x, q.y).setScale(z); }
+      { const q = G.A(cxj + sw, y0 + 8 - 30); this.cowIm.b.setPosition(q.x, q.y).setScale(z).setCrop(0, 30 + 1, 66, 86); }   // (v3.180) her deep body, cut off at the top of the window (under its band)
       // the udder: grows stage by stage; boings when a coin lands; jiggles; throbs and flushes near the end
       this.udderBoing = Math.max(0, (this.udderBoing || 0) - dt); this.udderPop = Math.max(0, (this.udderPop || 0) - dt * 0.7);
       const grow = this.udderPop > 0 ? 0.15 : frac, boing = Math.sin(this.udderBoing * 30) * this.udderBoing * 0.5, throb = near ? 1 + Math.sin(t * 14) * 0.05 : 1;

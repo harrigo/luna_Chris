@@ -3113,3 +3113,6 @@ at WALK2     RTP 193.0%  sd 8.6  max x812
 at FREE      RTP 190.8%  sd 8.5  max x912
 long play RTP 200.9% (reels+route, the udder adds ~10%), a full route every 110 spins
 ```
+
+## v3.180 – The Big Udder cow has a proper body
+- cow_wbelly is now 66 x 116: a deep body (a slab plus extra patches) that carries on up out of the window, everything else 30px lower so the belly, legs and udder sit where they did. It's drawn 30px higher and cropped at the window's top band, so she reads as a big cow standing over the window instead of a shallow belly floating in it.
