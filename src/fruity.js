@@ -37,11 +37,11 @@ const MILK_EM = (() => {             // the expected final multiplier, starting 
   return E(0, 1);
 })();
 // (v3.147) little WILD / BONUS flags baked in pixels, stuck on the bottom of those symbols on the reels
-const FM_GLYPH = { C: ['111', '100', '100', '100', '111'], A: ['010', '101', '111', '101', '101'], T: ['111', '010', '010', '010', '010'], E: ['111', '100', '110', '100', '111'], R: ['110', '101', '110', '101', '101'], W: ['101', '101', '101', '111', '101'], I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'], D: ['110', '101', '101', '101', '110'],
+const FM_GLYPH = { K: ['101', '101', '110', '101', '101'], C: ['111', '100', '100', '100', '111'], A: ['010', '101', '111', '101', '101'], T: ['111', '010', '010', '010', '010'], E: ['111', '100', '110', '100', '111'], R: ['110', '101', '110', '101', '101'], W: ['101', '101', '101', '111', '101'], I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'], D: ['110', '101', '101', '101', '110'],
   B: ['110', '101', '110', '101', '110'], O: ['111', '101', '101', '101', '111'], N: ['101', '111', '111', '111', '101'], U: ['101', '101', '101', '101', '111'], S: ['111', '100', '111', '001', '111'] };
 function makeFruityFlags(scene) {
-  if (scene.textures.exists('fm_lbl_free')) return;
-  for (const [key, word, bg, fg] of [['wild', 'WILD', 0xff2a8a, 0xffffff], ['bonus', 'BONUS', 0xffd23f, 0x1a1020], ['free', 'SCATTER', 0x2ad8ff, 0x1a1020]]) {
+  if (scene.textures.exists('fm_lbl_walk')) return;
+  for (const [key, word, bg, fg] of [['wild', 'WILD', 0xff2a8a, 0xffffff], ['bonus', 'BONUS', 0xffd23f, 0x1a1020], ['free', 'SCATTER', 0x2ad8ff, 0x1a1020], ['walk', 'WALK', 0xffd23f, 0x1a1020]]) {
     const w = word.length * 4 + 3, h = 9;
     pixTex(scene, 'fm_lbl_' + key, w, h, put => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1; if ((x === 0 || x === w - 1) && (y === 0 || y === h - 1)) continue; put(x, y, edge ? 0x1a1020 : y === 1 ? 0xffffff : bg, 255); }
@@ -109,7 +109,7 @@ function makeCowTextures(scene) {
 }
 // (v3.145) every symbol sits on its own bright tile (like the bosses: loud, saturated, never the same colour twice)
 const FM_TILE = { wedge: [0xd8581a, 0xffb43a], coin: [0x0a6a7a, 0x2ad8c8], slow: [0x4a1aa0, 0xa07af6], plate: [0x123ab0, 0x4a9aff], power: [0x127a32, 0x6ade5a],
-  heart: [0xa0105a, 0xff5ab0], wheel: null, bessie: [0x4a8a12, 0xb8ec4a], star: [0x140c48, 0x7a3ad0], gouda: [0x6a0a3a, 0xe8408a], scatter: [0x8a5a0a, 0xffd23f] };
+  heart: [0xa0105a, 0xff5ab0], wheel: null, bessie: [0x4a8a12, 0xb8ec4a], star: [0x140c48, 0x7a3ad0], gouda: [0x6a0a3a, 0xe8408a], scatter: [0x8a5a0a, 0xffd23f], walker: [0x6a0a4a, 0xff6ad0] };
 function makeFruityTiles(scene) {
   if (scene.textures.exists('fm_t_star')) return;
   const TW = 36, TH = 28;
@@ -143,6 +143,17 @@ function makeBossSyms(scene) {
       if ((xx > 0 && a(i - 1)) || (xx < N - 1 && a(i + 1)) || (y > 0 && a(i - N)) || (y < N - 1 && a(i + N))) { out[i * 4] = 26; out[i * 4 + 1] = 16; out[i * 4 + 2] = 32; out[i * 4 + 3] = 255; } else out[i * 4 + 3] = 0; }
     im.data.set(out); x.putImageData(im, 0, 0); scene.textures.addCanvas(key, c);
   }
+}
+// (v3.179) the WALKER: a Bessie with a thick gold outline (she struts), on a hot pink tile with a WALK tag
+function makeWalkerSym(scene) {
+  const T = scene.textures; if (T.exists('fm_walker') || !T.exists('fm_bessie')) return;
+  const fr = T.getFrame('fm_bessie'), src = fr.source.image, c = T.createCanvas('fm_walker', 22, 22), x = c.getContext(), tmp = document.createElement('canvas');
+  tmp.width = 22; tmp.height = 22; const tx = tmp.getContext('2d'); tx.imageSmoothingEnabled = false; x.imageSmoothingEnabled = false;
+  tx.drawImage(src, fr.cutX, fr.cutY, 22, 22, 0, 0, 22, 22); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#1a1020'; tx.fillRect(0, 0, 22, 22);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) x.drawImage(tmp, dx, dy);
+  tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 22, 22); tx.drawImage(src, fr.cutX, fr.cutY, 22, 22, 0, 0, 22, 22); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#ffd23f'; tx.fillRect(0, 0, 22, 22);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) x.drawImage(tmp, dx, dy);
+  x.drawImage(src, fr.cutX, fr.cutY, 22, 22, 0, 0, 22, 22); c.refresh();
 }
 const fmSym = k => FM_BOSS[k] ? 'fm_boss_' + k : k === 'coin' ? 'fm_onion' : 'fm_' + k;   // the texture a symbol draws with ((v3.155) the plain gold coin is a PICKLED ONION now)
 function makeFruityTextures(scene) {
@@ -387,7 +398,7 @@ class FruityScene extends Phaser.Scene {
   bet() { return SLOT_BETS[this.from][this.betI]; }
   saveTrail() { this.registry.set('slot_' + this.from, { sk: this.sk, betI: this.betI, pos: this.pos }); }
   create() {
-    makeTextures(this); makeFruityTextures(this); makeLouiseTextures(this); makeBossSyms(this);   // (v3.162) again, now Louise exists: her scatter portrait
+    makeTextures(this); makeFruityTextures(this); makeLouiseTextures(this); makeBossSyms(this); makeWalkerSym(this);   // (v3.162) again, now Louise exists: her scatter portrait
     this.cameras.main.setBackgroundColor('#0e0810'); this.cameras.main.fadeIn(220, 0, 0, 0);
     Sound.init(); Sound.music('slots');   // (v3.145) its own tune
     const sv = this.registry.get('slot_' + this.from) || {};
@@ -558,12 +569,12 @@ class FruityScene extends Phaser.Scene {
       });
     } else if (R.page === 2) body([
       'THE ROCKET (MARKED BONUS) FLIES YOU ONE PLANET ALONG THE ROUTE ABOVE THE REELS. MOST PLANETS SWITCH ON A POWER THAT STAYS ON TILL YOU HIT THE JACKPOT - THE FURTHER YOU GET, THE MORE BROKEN THE MACHINE PLAYS:',
-      'LOU - LOUISE THROWS IN WILDS 4x AS OFTEN.   WALK - A WHOLE REEL OF BESSIES LANDS ON REEL 5 AND WALKS LEFT, A FREE RESPIN EVERY STEP.   BOTH - WINS PAY LEFT TO RIGHT AND RIGHT TO LEFT.   STACK - REELS 2-4 CAN LAND ALL WILD.   WALK+ - WALKERS TWICE AS OFTEN.',
+      'LOU - LOUISE THROWS IN WILDS MORE OFTEN.   WALK - A STACK OF 3 WALKERS CAN DROP ON REELS 2-5: ALL 3 AND THEY SLIDE LEFT A REEL EVERY FREE RESPIN TILL THEY WALK OFF (1 OR 2 = JUST WILDS).   BOTH - WINS PAY LEFT TO RIGHT AND RIGHT TO LEFT.   STACK - REELS 2-4 CAN LAND ALL WILD.   WALK+ - WALKERS TWICE AS OFTEN.',
       'FREE AND COLLECT PLANETS PLAY THEIR BONUS STRAIGHT AWAY (WITH YOUR POWERS ON). IN FREE SPINS BESSIES STICK AND LOUISE KEEPS THROWING MORE IN. THE CHEESE MOON AT THE END PAYS THE JACKPOT AND STARTS THE ROUTE AGAIN.',
       'LOUISE IS THE SCATTER: 3 OR MORE OF HER ANYWHERE PAYS AND STARTS RIDIC SPINS - 8, 12 OR 20 FREE SPINS, EVERY WIN x2, BESSIES STICK. LAND 3 MORE LOUISES DURING THEM FOR +5 SPINS.']);
     else body([
       'EVERY MILK PAIL THAT LANDS ON A PAID SPIN FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
-      'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. A SQUIRT SETS YOUR MULTIPLIER OF YOUR BET (UP TO x300 IN THE TANKER - x20 AT A BET OF 5 PAYS 100). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
+      'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. EVERY SQUIRT ADDS TO YOUR MULTIPLIER (x2 THEN x10 = x12) OF YOUR BET (UP TO x300 IN THE TANKER - x20 AT A BET OF 5 PAYS 100). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
       'IT STARTS TIGHT AND GETS RIDICULOUS: AT THE START OF THE ROUTE IT PAYS BACK UNDER 100%, BY THE END NEARER 200%. LOUISE IS FEELING GENEROUS!']);
     // the buttons
     const btn = (label, x, fn, col) => { const t = this.add.text(x, y0 + ph - 12 * s, label, f(5.4, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: col || '#ffd23f', padding: { x: 8, y: 5 } })).setOrigin(0.5); c.add(t); R.boxes.push({ x: t.x - t.width / 2, y: t.y - t.height / 2, w: t.width, h: t.height, fn }); };
@@ -587,6 +598,7 @@ class FruityScene extends Phaser.Scene {
     this.lastWin = 0; this.winLines = []; this.res = SLOT.play(this.sk, Math.random, this.pos);
     this.boneStage = this.res.bone ? 1 : 0; this.showGrid = this.res.bone ? this.res.bone.grid : null;   // (v3.145) a close call first...
     this.giftStage = 0; if (this.res.gift && this.res.gift.kind === 'wilds') { this.giftStage = 1; this.showGrid = this.res.gift.pre.map(c => c.slice()); }   // (v3.150) Louise will throw wilds in
+    if (this.res.walker) this.showGrid = this.walkerShow(this.res);   // (v3.179) the walker stack lands looking like walkers
     this.startReels(this.res.bone ? this.res.bone.stops : this.res.stops); this.ph = 'spin'; this.say(freeSpin ? 'FREE SPIN - ' + this.free + ' LEFT' : 'GOOD LUCK!', '#ff5a3a'); Sound.sfx('clang'); this.refresh();
     if (Math.random() < 0.25) this.louise('wink', 0.9);
   }
@@ -600,6 +612,7 @@ class FruityScene extends Phaser.Scene {
     });
     this.spinT = 0;
   }
+  walkerShow(r) { const g = r.grid.map(c => c.slice()); for (const [i, k] of r.walker.cells) g[i][k] = 'walker'; return g; }
   reelsMoving() { return this.R.some(R => R.stop); }
   onReelStop(i) {
     Sound.sfx('clunk');
@@ -674,6 +687,11 @@ class FruityScene extends Phaser.Scene {
       return;
     }
     this.boneStage = 0; this.giftStage = 0; this.showGrid = null;
+    if (r.walker) {                                   // (v3.179) the walkers stay walkers on screen; a partial stack is a near miss
+      this.showGrid = this.walkerShow(r); this.walkGlow = { c: r.walker.c, cells: r.walker.cells, t: 0 };
+      if (!r.walker.full) { this.comic('SO CLOSE!', '#ff6ad0', { sub: r.walker.cells.length + ' OF 3 WALKERS', burst: 0x6a0a4a, size: 0.85 }); Sound.sfx('slotaww'); this.louise('wink', 1.4, ['ONE MORE AND SHE\'D HAVE WALKED!', 'OOH, NEARLY A WALKER!', 'SO CLOSE, CHRIS!'][Math.floor(Math.random() * 3)]); }
+      else { this.comic('WALKERS!', '#ffd23f', { sub: 'ALL THREE - SHE\'S OFF!', burst: 0x6a0a4a }); Sound.sfx('reveal'); for (const [i, k] of r.walker.cells) { const c = this.cell(i, k); this.burstAt(c.x, c.y, 0xff6ad0, 14); } }
+    } else this.walkGlow = null;
     if (this.coinDrop) { this.feedPails(r.grid); this.coinDrop = null; }
     { const T = SLOT.STRENGTHS[this.sk].trail, gained = []; for (let p = this.pos + 1; p <= r.pos; p++) if (SLOT.POWERS[T[p]]) gained.push(T[p]);   // (v3.164) a POWER switched on
       gained.forEach((q, n) => { this.comic(SLOT.POWERS[q] + '!', '#' + FM_LAMP[q][1].toString(16).padStart(6, '0'), { big: true, delay: 300 + n * 1400, sub: 'POWER ON - TILL THE JACKPOT', burst: FM_LAMP[q][0] }); this.time.delayedCall(300 + n * 1400, () => { Sound.sfx('power'); this.cameras.main.flash(200, 255, 255, 255); }); });
@@ -813,17 +831,17 @@ class FruityScene extends Phaser.Scene {
       const p = Math.round(f.pay * f.k * this.bet()); this.freeTot = p; this.addBal(p);
       this.comic('RIDIC SPINS!', '#ffd23f', { big: true, size: 1.15, dur: 2, sub: f.scatter + ' LOUISES - ' + this.freeN + ' SPINS AT x2', burst: 0x8a1a4a });
       this.comic('+' + p + ' ' + this.unit(), '#7dff8a', { delay: 700 }); Sound.jingle('slotbig', 'slots');
-    } else if (f.walk) this.comic('WALKING WILDS!', '#b8ec4a', { big: true, sub: 'A REEL OF BESSIES WALKS ACROSS', burst: 0x2a3a0a });
+    } else if (f.walk) this.comic('WALKING WILDS!', '#ff6ad0', { big: true, sub: f.log.length + (f.log.length > 1 ? ' FREE RESPINS' : ' FREE RESPIN') + ' - THEY WALK LEFT', burst: 0x6a0a4a });
     else this.comic(f.kind === 'super' ? 'SUPER SPINS!' : 'FREE SPINS!', '#5ce1ff', { big: true, sub: f.log.length + ' SPINS' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 220, 255);
-    this.say(f.walk ? 'FREE RESPINS TILL THE BESSIES WALK OFF THE END' : f.log.length + ' SPINS - BESSIES STICK - LOUISE THROWS IN MORE' + (f.scatter ? ' - WINS x2' : ''), '#5ce1ff');
+    this.say(f.walk ? 'THE WALKERS SLIDE LEFT A REEL EVERY FREE RESPIN' : f.log.length + ' SPINS - BESSIES STICK - LOUISE THROWS IN MORE' + (f.scatter ? ' - WINS x2' : ''), '#5ce1ff');
     this.time.delayedCall(1500, () => this.freeNext());
   }
   freeNext() {
     const f = this.feat; if (!f) return;
     if (this.fi >= f.log.length) { const amt = this.freeTot; this.bigBanner('FREE SPINS WON ' + Math.round(amt), 0x5ce1ff, 1.6); this.sticky = []; this.feat = null; this.lastWin = Math.round(amt); if (amt > 0) this.countWin(amt, amt / this.bet()); else this.ph = 'idle'; this.refresh(); return; }
-    const L = f.log[this.fi]; this.res = { grid: L.grid, stops: L.stops }; this.freeEntry = L; if (L.pre) this.sticky = L.pre;
+    const L = f.log[this.fi]; this.res = { grid: L.grid, stops: L.stops }; this.freeEntry = L; if (L.pre) this.sticky = f.walk ? L.sticky : L.pre;
     this.showGrid = L.thrown && L.thrown.length && L.shown ? L.shown.map(c => c.slice()) : null;   // (v3.178) the reels land on what was there BEFORE Louise throws, so her Bessies arrive on empty cells
-    if (f.walk && this.fi > 0) { Sound.sfx('jump'); this.cameras.main.shake(100, 0.003); }
+    if (f.walk) { this.walkSlide = { t: 0, dur: 0.45 }; Sound.sfx('whoosh'); this.time.delayedCall(380, () => { Sound.sfx('jump'); this.cameras.main.shake(100, 0.003); }); }   // (v3.179) the walkers SLIDE one reel left
     this.startReels(L.stops); this.ph = 'freespin'; Sound.sfx('clang'); this.say((f.walk ? 'WALKING WILD ' : f.scatter ? 'RIDIC SPIN ' : 'FREE SPIN ') + (this.fi + 1) + ' OF ' + this.freeN, '#5ce1ff');
   }
   freeSettle() {
@@ -1101,14 +1119,20 @@ class FruityScene extends Phaser.Scene {
         im.setTexture(fmSym(key)).setPosition(Math.round(cx), Math.round(y)).setScale(z * FM_ICON * (1 + wob) / q, sy / q).setAlpha(blur ? 0.75 : 1);
         const ti = this.tile[i][j], ts = z * (blur ? 1.15 : 1), th = 14 * ts, t0 = y - th, t1 = y + th, w0 = Math.max(t0, ry), w1 = Math.min(t1, ry + rh);
         if (w1 <= w0 || !FM_TILE.hasOwnProperty(key)) ti.setVisible(false); else ti.setVisible(true).setTexture('fm_t_' + key).setPosition(Math.round(cx), Math.round(y)).setScale(z, ts).setAlpha(blur ? 0.8 : 1).setCrop(0, (w0 - t0) / ts, 36, (w1 - w0) / ts);
-        { const fl = this.flag[i][j], fk = key === SLOT.WILD ? 'wild' : key === SLOT.STAR ? 'bonus' : key === SLOT.SCAT ? 'free' : null, fy = y + 10 * sy, fh = 4.5 * sy;
+        { const fl = this.flag[i][j], fk = key === SLOT.WILD ? 'wild' : key === SLOT.STAR ? 'bonus' : key === SLOT.SCAT ? 'free' : key === 'walker' ? 'walk' : null, fy = y + 10 * sy, fh = 4.5 * sy;
           if (!fk || blur || fy - fh < ry || fy + fh > ry + rh) fl.setVisible(false); else fl.setVisible(true).setTexture('fm_lbl_' + fk).setPosition(Math.round(cx), Math.round(fy)).setScale(z * 0.95, sy * 0.95); }
         const hh = 11 * sy, y0 = y - hh, y1 = y + hh, v0 = Math.max(y0, ry), v1 = Math.min(y1, ry + rh);
         if (v1 <= v0) { im.setVisible(false); return; }
         im.setVisible(true).setCrop(0, (v0 - y0) / sy * q, 22 * q, (v1 - v0) / sy * q);
       });
     });
-    this.stickyIm.forEach((im, k) => { const s = this.sticky[k]; if (!s || !(this.ph === 'free' || this.ph === 'freespin' || (this.ph === 'gift' && this.feat))) { im.setVisible(false); return; } const c = this.cell(s[0], s[1]); im.setVisible(true).setPosition(c.x, c.y).setScale(z * FM_ICON * (1 + Math.sin(t * 6 + k) * 0.06)); });
+    const walking = this.feat && this.feat.walk, WS = this.walkSlide;
+    if (WS) { WS.t += 1 / 60; if (WS.t >= WS.dur) this.walkSlide = null; }
+    this.stickyIm.forEach((im, k) => { const s = this.sticky[k]; if (!s || !(this.ph === 'free' || this.ph === 'freespin' || (this.ph === 'gift' && this.feat))) { im.setVisible(false); return; }
+      let c = this.cell(s[0], s[1]);
+      if (walking && WS) { const fl = this.freeEntry && this.freeEntry.walkCol, u = Math.min(1, WS.t / WS.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // (v3.179) a smooth slide from the reel it was on
+        if (fl !== undefined) { const to = this.cell(fl, s[1]), from = this.cell(Math.min(4, fl + 1), s[1]); c = { x: from.x + (to.x - from.x) * e, y: to.y - Math.sin(u * Math.PI) * 6 * z }; } }
+      im.setTexture(walking ? 'fm_walker' : 'fm_bessie').setVisible(true).setPosition(c.x, c.y).setScale(z * FM_ICON * (1 + Math.sin(t * 6 + k) * 0.06) * (walking ? 1.08 : 1)); });
     // ---- the win lines
     const fg = this.fg; fg.clear(); this.drawGlass(G, t);
     fg.fillStyle(0xff3a3a, 0.8).fillRect(rx - 6 * z, ry + rh / 2 - z, 3 * z, 2 * z).fillRect(rx + rw + 3 * z, ry + rh / 2 - z, 3 * z, 2 * z);
@@ -1370,13 +1394,13 @@ class FruityScene extends Phaser.Scene {
   // ---------------------------------------------------------------- (v3.147) THE MILKING
   milkStart(stake) {
     const W = this.scale.width, H = this.scale.height;
-    this.mk = { lvl: 0, mult: 1, stake, sel: 1, busy: false, teats: [], sq: [0, 0, 0, 0], off: 0, gone: false, fill: 0.15, msg: 'PICK A TEAT TO SQUEEZE', t: 0, fly: null, drops: [] };
+    this.mk = { lvl: 0, mult: 0, wob: 0, gush: null, stake, sel: 1, busy: false, teats: [], sq: [0, 0, 0, 0], off: 0, gone: false, fill: 0.15, msg: 'PICK A TEAT TO SQUEEZE', t: 0, fly: null, drops: [] };
     this.mkC = this.add.container(0, 0).setDepth(15); this.mkG = this.add.graphics(); this.mkC.add(this.mkG);
     const f = (sz, col, o) => Object.assign({ fontFamily: PIXEL, fontSize: Math.round(sz) + 'px', color: col, stroke: '#1a1020', strokeThickness: 4 }, o || {});
     const S = Math.min(W / 420, H / 240); this.mk.S = S;
     this.mkT = {
       title: this.add.text(W * 0.4, 6 * S, 'MILK HER FOR ALL SHE\'S WORTH', f(9 * S, '#ffd0dc')).setOrigin(0.5, 0),
-      mult: this.add.text(0, 0, 'x1', f(22 * S, '#ffffff', { strokeThickness: 6 })).setOrigin(0.5),
+      mult: this.add.text(0, 0, 'x0', f(22 * S, '#ffffff', { strokeThickness: 6 })).setOrigin(0.5),
       win: this.add.text(0, 0, '', f(7 * S, '#ffd23f')).setOrigin(0.5),
       msg: this.add.text(W * 0.4, 20 * S, '', f(6 * S, '#ffd23f')).setOrigin(0.5, 0),
       teat: [0, 1, 2, 3].map(() => this.add.text(0, 0, '', f(9 * S, '#ffffff', { strokeThickness: 5 })).setOrigin(0.5)),
@@ -1412,21 +1436,31 @@ class FruityScene extends Phaser.Scene {
         for (let q = 0; q < 14; q++) M.drops.push({ x: tp.x, y: tp.y + 24 * Gm.S, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 60, life: 0.7, col: 0xc8a878, r: 3 + Math.random() * 3 });
         M.fly = { x: tp.x, y: tp.y + 20 * Gm.S, t: 0 };
         M.teats.forEach((q, i) => { if (!q.open) { const p = Gm.teats[i]; this.mkT.teat[i].setText(q.v ? 'x' + q.v : 'DRY').setColor(q.v ? '#a0a0b8' : '#8a7a60').setAlpha(0.7).setPosition(p.x, p.y + 40 * Gm.S); } });
-        this.louise('wink', 2, 'BESSIE\'S HAD ENOUGH!'); this.comic('DRY!', '#c8a878', { sub: 'YOU KEEP x' + M.mult, at: { x: this.scale.width * 0.66, y: this.scale.height * 0.38 }, burst: 0x4a3a2a }); M.msg = 'DRY! BESSIE\'S HAD ENOUGH - YOU KEEP x' + M.mult;
+        this.louise('wink', 2, 'BESSIE\'S HAD ENOUGH!'); this.comic('DRY!', '#c8a878', { sub: 'YOU KEEP x' + Math.max(1, M.mult), at: { x: this.scale.width * 0.66, y: this.scale.height * 0.38 }, burst: 0x4a3a2a }); M.msg = 'DRY! BESSIE\'S HAD ENOUGH - YOU KEEP x' + M.mult;
       });
       this.time.delayedCall(1500, () => { Sound.sfx('moo'); this.tweens.add({ targets: M, off: 1.4, duration: 2200, ease: 'Sine.easeIn' }); M.gone = true; });
       this.time.delayedCall(3600, () => this.milkEnd());
       return;
     }
-    // a squirt: milk arcs into the vessel, the multiplier jumps
+    // a squirt: milk arcs into the vessel and the multiplier ADDS UP (v3.179: x2 then x10 = x12). The bigger the teat's
+    // number, the bigger the show: a longer, thicker gush, a harder squeeze, the udder wobbling, the screen shaking, a
+    // camera punch, a flash, more noise
     this.time.delayedCall(180, () => {
-      Sound.sfx('splash'); M.mult = T.v; M.fill = Math.min(1, 0.25 + Math.random() * 0.5);
-      for (let q = 0; q < 26; q++) M.drops.push({ x: tp.x, y: tp.y + 24 * Gm.S, vx: (Gm.cx - tp.x) * (0.6 + Math.random() * 0.6) + (Math.random() - 0.5) * 40, vy: 40 + Math.random() * 80, life: 1.2, col: 0xffffff, r: 2 + Math.random() * 2.5, milk: true });
-      this.mkT.teat[k].setText('x' + T.v).setColor('#7dff8a').setPosition(tp.x, tp.y + 40 * Gm.S);
-      this.tweens.add({ targets: this.mkT.mult, scale: 1.5, yoyo: true, duration: 140 }); Sound.sfx(M.lvl >= 3 ? 'bells' : 'ding');
-      M.msg = ['LOVELY!', 'GET IN!', 'UDDERLY BRILLIANT!', 'THE CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl] + '  x' + T.v;
-      this.comic(['SQUIRT!', 'GET IN!', 'UDDERLY BRILLIANT!', 'CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl], '#ffffff', { sub: 'x' + T.v + '!', at: { x: this.scale.width * (0.62 + Math.random() * 0.12), y: this.scale.height * (0.3 + Math.random() * 0.2) }, size: 0.9 + M.lvl * 0.08 });
-      this.louise('cheer', 1.2);
+      const I = Math.max(0, Math.min(1, Math.log(T.v) / Math.log(300))), was = M.mult;
+      M.mult += T.v; M.fill = Math.min(1, 0.25 + Math.random() * 0.5); M.sq[k] = 1 + 1.6 * I; M.wob = 0.3 + 1.4 * I;
+      M.gush = { k, t: 0.35 + 1.9 * I, I };
+      Sound.sfx('splash'); if (I > 0.35) this.time.delayedCall(120, () => Sound.sfx('splash')); if (I > 0.5) Sound.sfx('moo'); if (I > 0.8) { Sound.sfx('honk'); this.time.delayedCall(300, () => Sound.sfx('bells')); }
+      for (let q = 0; q < 26 + Math.round(120 * I); q++) M.drops.push({ x: tp.x, y: tp.y + 24 * Gm.S, vx: (Gm.cx - tp.x) * (0.6 + Math.random() * 0.6) + (Math.random() - 0.5) * (40 + 260 * I), vy: 40 + Math.random() * (80 + 200 * I) - 160 * I * Math.random(), life: 1.2, col: 0xffffff, r: (2 + Math.random() * 2.5) * (1 + I), milk: true });
+      this.cameras.main.shake(120 + 600 * I, 0.003 + 0.014 * I);
+      if (I > 0.45) { this.cameras.main.flash(120 + 200 * I, 255, 255, 255); this.tweens.add({ targets: this.cameras.main, zoom: 1 + 0.07 * I, duration: 140, yoyo: true, ease: 'Sine.easeOut' }); }
+      this.mkT.teat[k].setText('+x' + T.v).setColor('#7dff8a').setPosition(tp.x, tp.y + 40 * Gm.S);
+      this.mkT.mult.setText('x' + was); this.tweens.add({ targets: this.mkT.mult, scale: 1.5 + 1.6 * I, angle: (Math.random() < 0.5 ? -1 : 1) * 10 * I, yoyo: true, duration: 160 + 220 * I, ease: 'Back.easeOut' });
+      // the total counts up to its new value
+      const o = { v: was }; this.tweens.add({ targets: o, v: M.mult, duration: 350 + 600 * I, ease: 'Cubic.easeOut', onUpdate: () => { M.showMult = Math.round(o.v); } });
+      Sound.sfx(M.lvl >= 3 ? 'bells' : 'ding');
+      M.msg = ['LOVELY!', 'GET IN!', 'UDDERLY BRILLIANT!', 'THE CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl] + '  +x' + T.v + ' = x' + M.mult;
+      this.comic(['SQUIRT!', 'GET IN!', 'UDDERLY BRILLIANT!', 'CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl], '#ffffff', { sub: '+x' + T.v + ' = x' + M.mult + '!', at: { x: this.scale.width * (0.62 + Math.random() * 0.12), y: this.scale.height * (0.3 + Math.random() * 0.2) }, size: 0.85 + 0.5 * I, dur: 1.1 + 0.8 * I });
+      this.louise('cheer', 1.2 + I);
     });
     this.time.delayedCall(1100, () => {
       M.teats.forEach((q, i) => { if (!q.open) { const p = Gm.teats[i]; this.mkT.teat[i].setText(q.v ? 'x' + q.v : 'DRY').setColor(q.v ? '#a0a0b8' : '#8a7a60').setAlpha(0.7).setPosition(p.x, p.y + 40 * Gm.S); } });
@@ -1439,7 +1473,7 @@ class FruityScene extends Phaser.Scene {
   }
   milkEnd() {
     const M = this.mk; if (!M || M.ended) return; M.ended = true;
-    const amt = Math.max(1, Math.round(M.stake * M.mult));
+    const amt = Math.max(1, Math.round(M.stake * Math.max(1, M.mult)));
     this.tweens.add({ targets: this.mkC, alpha: 0, duration: 300, onComplete: () => { this.mkC.destroy(); this.mkC = null; this.mk = null; } });
     this.addBal(amt); this.lastWin = amt; this.countWin(amt, Math.max(M.mult, amt / this.bet()));
     if (M.mult >= 50) Sound.jingle('slotbig', 'slots');
@@ -1454,7 +1488,7 @@ class FruityScene extends Phaser.Scene {
     // BESSIE (v3.154, painted): the body with its four legs, the udder jiggling, and four teats that stretch when squeezed
     const sw = Math.sin(t * 1.3) * 3 * S + (M.gone ? Math.sin(t * 9) * 4 * S : 0), cx = Gm.cx + sw, CW = this.mkCow, { uy } = Gm;
     CW.b.setPosition(cx, 16 * S).setScale(S).setRotation(M.gone ? Math.sin(t * 9) * 0.01 : 0);
-    const jig = Math.sin(t * 3) * 0.025; CW.u.setPosition(cx, uy).setScale(S * (1 + jig), S * (1 - jig)).setRotation(Math.sin(t * 2.1) * 0.03);
+    M.wob = Math.max(0, (M.wob || 0) - dt * 0.9); const jig = Math.sin(t * 3) * 0.025 + Math.sin(t * 17) * 0.09 * M.wob;   // (v3.179) a big squirt sets her wobbling CW.u.setPosition(cx, uy).setScale(S * (1 + jig), S * (1 - jig)).setRotation(Math.sin(t * 2.1) * 0.03);
     Gm.teats.forEach((tp, k) => {
       const T = M.teats[k] || {}, sq = M.sq[k] = Math.max(0, M.sq[k] - dt * 2.5), ang = (tp.k - 1.5) * 0.2 + Math.sin(t * 2.2 + k) * 0.12, x0 = tp.x + sw, y0 = tp.y;
       const len = (30 + sq * 14) * S, x1 = x0 + Math.sin(ang) * len, y1 = y0 + Math.cos(ang) * len, sel = !M.busy && !T.open && M.sel === k && !M.gone;
@@ -1467,8 +1501,11 @@ class FruityScene extends Phaser.Scene {
     const V = MILK_LV[M.lvl].name, vx = W * 0.4, vy = Gm.vy, fill = M.fill = Math.min(1, M.fill + dt * 0.02);
     this.milkVessel(g, V, vx, vy, S * 0.78, fill, t);
     // the multiplier + what it's worth
-    this.mkT.mult.setText('x' + M.mult).setPosition(W * 0.4 - 118 * S, H * 0.42); this.mkT.win.setText('x' + M.mult + ' YOUR BET = ' + Math.max(1, Math.round(M.stake * M.mult))).setPosition(W * 0.4 - 118 * S, H * 0.42 + 22 * S);
+    const shm = M.showMult !== undefined ? M.showMult : M.mult; this.mkT.mult.setText('x' + shm).setPosition(W * 0.4 - 118 * S, H * 0.42); this.mkT.win.setText('x' + shm + ' YOUR BET = ' + Math.max(1, Math.round(M.stake * Math.max(1, shm)))).setPosition(W * 0.4 - 118 * S, H * 0.42 + 22 * S);
     // milk and dust in flight, the fly
+    if (M.gush) { const Gg = M.gush, tp = Gm.teats[Gg.k]; Gg.t -= dt; M.sq[Gg.k] = Math.max(M.sq[Gg.k], 0.6 + Gg.I);   // (v3.179) the GUSH: a stream that keeps coming, thicker for bigger numbers
+      for (let q = 0; q < 2 + Math.round(10 * Gg.I); q++) M.drops.push({ x: tp.x + sw + (Math.random() - 0.5) * 6 * S, y: tp.y + 30 * S, vx: (Gm.cx - tp.x) * (0.8 + Math.random() * 0.3) + (Math.random() - 0.5) * 30, vy: 80 + Math.random() * 60, life: 1.2, col: Math.random() < 0.85 ? 0xffffff : 0xfff2d8, r: (2.5 + Math.random() * 2) * (1 + 1.2 * Gg.I) * S / 2, milk: true });
+      if (Gg.t <= 0) M.gush = null; }
     for (const d of M.drops) { d.vy += 300 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; g.fillStyle(d.col, Math.min(1, d.life * 2)).fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); if (d.milk && d.y > vy - 30 * S) d.life = 0; }
     M.drops = M.drops.filter(d => d.life > 0);
     if (M.fly) { const F = M.fly; F.t += dt; const fx = F.x + Math.sin(F.t * 7) * 30 * S + F.t * 40 * S, fy = F.y - F.t * 30 * S + Math.cos(F.t * 11) * 10 * S; g.fillStyle(0x1a1020, 1).fillCircle(fx, fy, 3 * S); g.fillStyle(0xffffff, 0.7).fillEllipse(fx - 2 * S, fy - 3 * S, 4 * S, 3 * S).fillEllipse(fx + 2 * S, fy - 3 * S, 4 * S, 3 * S); }

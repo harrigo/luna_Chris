@@ -3094,3 +3094,22 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - The zoom and pan ease slower, and the cameras stop rounding to whole pixels while it moves (no 1px judder); rounding comes back after.
 - Free spins: the reels used to land already showing the Bessies Louise was about to throw, so they looked like they landed on wilds. The log now keeps `shown` (the grid before her throw) and the reels show that until her Bessies arrive.
 - How many she throws: free spins mostly 1 (1,1,1,2,2,3 of 6); base game 1-4 (1,1,2,2,2,3,3,4 of 8). Still never onto a wild, star or scatter.
+
+## v3.179 – Walkers, milking that adds up, fewer Louise wilds
+- WALKING WILDS (WALK power): a stack of three WALKERS (gold-outlined Bessie, pink tile, WALK tag: makeWalkerSym) can drop on reels 2-5 (walkP 1/9, WALK+ 1/5). It lands offset: all three show ~30% of the time and it walks; 1 or 2 showing are just wilds for that spin and get a SO CLOSE! (x OF 3 WALKERS).
+- walkGame(sk, rnd, mods, c): from reel c it slides one reel left per free respin until it walks off reel 1 (reel 5 = 4 respins, reel 2 = 1). On screen the walkers glide from the old reel to the new one (walkSlide, 0.45s ease) before each respin.
+- Milking: squirts ADD (x2 then x10 = x12; starts at x0, pays at least x1). The show scales with the number (I = log v / log 300): a gush stream for up to ~2s, harder squeeze, udder wobble, shake, flash and camera punch, more splashes/moo/honk, the total counts up.
+- Fewer Louise wilds: base 1/70 (was 1/45), LOU power 3/70, free spins 14% of spins (was 22%).
+- Retuned: line 1.25, scatter k 0.29.
+```
+at start     RTP 87.2%  sd 6.2  max x626
+at LOU       RTP 88.2%  sd 5.3  max x314
+at FREE      RTP 91.9%  sd 6.5  max x780
+at WALK      RTP 106.2%  sd 5.9  max x458
+at BOTH      RTP 158.6%  sd 8.0  max x533
+at COLLECT   RTP 164.1%  sd 8.1  max x672
+at STACK     RTP 181.4%  sd 8.4  max x469
+at WALK2     RTP 193.0%  sd 8.6  max x812
+at FREE      RTP 190.8%  sd 8.5  max x912
+long play RTP 200.9% (reels+route, the udder adds ~10%), a full route every 110 spins
+```
