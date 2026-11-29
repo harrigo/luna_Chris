@@ -65,8 +65,8 @@
       el.querySelector('.box').appendChild(info); el.querySelector('.box').appendChild(retry);
       var dog = setInterval(function () {
         if (done) return; var idle = (Date.now() - last) / 1000; if (idle < 12) { info.textContent = ''; retry.style.display = 'none'; return; }
-        var P = window.LCPending ? Object.keys(window.LCPending) : null;
-        info.textContent = 'STILL WAITING' + (P && P.length ? ' FOR ' + P.join(', ').toUpperCase() : '') + ' (' + Math.round(idle) + 'S)';
+        var P = window.LCPending ? Object.keys(window.LCPending).map(function (k) { var f = window.LCPending[k]; return k + (f && f.bytesTotal ? ' ' + Math.round(100 * f.bytesLoaded / f.bytesTotal) + '%' : ''); }) : null;
+        info.textContent = 'STILL WAITING' + (P && P.length ? ' FOR ' + P.join(', ').toUpperCase() : '') + ' [' + (window.LCStage || '?') + '] (' + Math.round(idle) + 'S)';
         retry.style.display = 'block';
         if (idle > 25 && !/[?&]autoretried/.test(location.search) && !/[?&]r=/.test(location.search)) { done = true; location.replace(location.pathname + '?r=' + Date.now() + '&autoretried'); }
       }, 1000);
@@ -90,7 +90,24 @@
       window.addEventListener('unhandledrejection', function (e) { show('PROMISE: ' + (e.reason && e.reason.message || e.reason)); });
     })();
   </script>
-  <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js" onload="LCBoot.set(0.2, 'UNPACKING THE SHOPPING')"></script>
+  <script>
+    // (v3.173) Phaser comes from our own site now (src/vendor/phaser.min.js), with the jsDelivr CDN as a fallback if
+    // that fails or takes over 12s. Then src/boot.js loads the game scripts.
+    (function () {
+      var tries = ['src/vendor/phaser.min.js?v=3.80.1', 'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js'], n = 0, ok = false;
+      function go() {
+        if (n >= tries.length) { var b = document.getElementById('err'); b.style.display = 'block'; b.textContent += 'Could not load the game engine (Phaser)\n'; return; }
+        var s = document.createElement('script'), mine = n++, timer = setTimeout(function () { if (!ok) { s.onload = s.onerror = null; go(); } }, 12000);
+        if (mine) s.crossOrigin = 'anonymous';
+        s.src = tries[mine];
+        s.onload = function () { if (ok || typeof Phaser === 'undefined') return; ok = true; clearTimeout(timer); LCBoot.set(0.2, 'UNPACKING THE SHOPPING'); window.LCPhaserReady && window.LCPhaserReady(); };
+        s.onerror = function () { clearTimeout(timer); if (!ok) go(); };
+        window.LCStage = 'PHASER ' + (mine ? 'CDN' : 'LOCAL');
+        document.head.appendChild(s);
+      }
+      go();
+    })();
+  </script>
   <script>
     // Tapping the rotate prompt is a user gesture, so the title tune can start before the phone is even turned.
     document.getElementById('rotate').addEventListener('pointerup', function () {
@@ -103,12 +120,14 @@
   <script>
     // Load src/boot.js fresh every time (with a cache-busting timestamp); it loads the game scripts.
     // The file list lives there so a cached copy of this page can never miss a new script.
-    (function () {
+    window.LCPhaserReady = function () {
+      window.LCPhaserReady = null;
       var s = document.createElement('script');
       s.src = 'src/boot.js?t=' + Date.now();
       s.onerror = function () { var b = document.getElementById('err'); b.style.display = 'block'; b.textContent += 'Failed to load src/boot.js\n'; };
       document.body.appendChild(s);
-    })();
+    };
+    if (typeof Phaser !== 'undefined') window.LCPhaserReady();
   </script>
 </body>
 </html>

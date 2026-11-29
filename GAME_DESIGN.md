@@ -3060,3 +3060,8 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - index.html watchdog: if the bar hasn't moved for 12s it shows STILL WAITING FOR <file> and a TAP TO TRY AGAIN button; after 25s it reloads itself once (cache-busted).
 - sw.js no longer handles fetches (it passed every request through respondWith(fetch()), which added nothing and is a known way for requests to stall on phones). It only exists to keep the game installable.
 - game config loader.timeout 15000 (belt and braces).
+
+## v3.173 – Loading, part 2: our own copy of Phaser, script retries, better diagnostics
+- Phaser is served from the site itself (src/vendor/phaser.min.js, 3.80.1) instead of the jsDelivr CDN; the CDN is only a fallback if ours fails or takes over 12s. src/boot.js only starts once Phaser is in (window.LCPhaserReady).
+- boot.js: each game script that hasn't arrived in 10s is requested again with a fresh URL; a second failure shows on screen.
+- The watchdog line now names the stage too ([PHASER LOCAL], [FRUITY.JS], [ASSETS], [COOKING]) and each pending download's progress %.

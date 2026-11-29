@@ -7,10 +7,15 @@
   (function next(i) {
     if (window.LCBoot) LCBoot.set(0.2 + 0.4 * i / files.length, i < files.length / 2 ? 'UNPACKING THE SHOPPING' : 'SHARPENING THE MAC-GRINDER');
     if (i >= files.length) return;
-    var s = document.createElement('script');
-    s.src = files[i] + q;
-    s.onload = function () { next(i + 1); };
-    s.onerror = function () { var b = document.getElementById('err'); b.style.display = 'block'; b.textContent += 'Failed to load ' + files[i] + '\n'; };
-    document.body.appendChild(s);
+    // (v3.173) a script that hasn't arrived in 10s is asked for again (fresh URL); a second failure is shown on screen
+    (function load(attempt) {
+      window.LCStage = files[i].replace('src/', '').toUpperCase() + (attempt ? ' (RETRY)' : '');
+      var s = document.createElement('script'), fin = false, timer = setTimeout(function () { if (fin) return; fin = true; if (attempt) fail(); else load(1); }, 10000);
+      function fail() { var b = document.getElementById('err'); b.style.display = 'block'; b.textContent += 'Failed to load ' + files[i] + '\n'; }
+      s.src = files[i] + q + (attempt ? '&r=' + Date.now() : '');
+      s.onload = function () { if (fin) return; fin = true; clearTimeout(timer); next(i + 1); };
+      s.onerror = function () { if (fin) return; fin = true; clearTimeout(timer); if (attempt) fail(); else load(1); };
+      document.body.appendChild(s);
+    })(0);
   })(0);
 })();

@@ -395,7 +395,8 @@ class IntroScene extends Phaser.Scene {
     if (window.LCBoot) { LCBoot.set(0.62, 'FINDING BESSIE'); this.load.on('progress', f => LCBoot.set(0.62 + 0.2 * f)); }
     // (v3.172) what's still downloading, for the loading screen's watchdog (index.html) to show if it stalls
     window.LCPending = {};
-    this.load.on('addfile', key => { window.LCPending[key] = 1; });
+    window.LCStage = 'ASSETS';
+    this.load.on('addfile', (key, type, ld, file) => { window.LCPending[key] = file || 1; });
     this.load.on('filecomplete', key => { delete window.LCPending[key]; });
     this.load.on('loaderror', file => { delete window.LCPending[file.key]; });
     // (v3.172) A STALLED DOWNLOAD NEVER HANGS THE GAME: Phaser's loader has no working timeout, so every 10s anything
@@ -480,7 +481,7 @@ class IntroScene extends Phaser.Scene {
 
   create() {
     // building every sprite takes a moment and blocks the page, so let the loading bar show 'cooking' first
-    if (window.LCBoot && !this.bootPainted) { this.bootPainted = true; LCBoot.set(0.86, 'COOKING THE SPRITES'); setTimeout(() => this.create(), 60); return; }
+    if (window.LCBoot && !this.bootPainted) { this.bootPainted = true; window.LCStage = 'COOKING'; LCBoot.set(0.86, 'COOKING THE SPRITES'); setTimeout(() => this.create(), 60); return; }
     const sheet = this.cache.json.get('spriteSheet'), idx = this.cache.json.get('spriteIndex');
     if (sheet && sheet.frames) for (const k in sheet.frames) { const [p, x, y, w, h] = sheet.frames[k]; if (Atlas.adopt(this.textures, k, '__sprites' + p, x, y, w, h)) SPRITE_FILES.add(k); }
     else for (const k of ((idx && idx.sprites) || [])) if (this.textures.exists(k)) SPRITE_FILES.add(k);   // loaded one by one
