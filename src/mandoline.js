@@ -239,7 +239,7 @@ const MandolineMixin = {
     Sound.sfx('growl'); Sound.sfx('crash'); buzz([80, 40, 160]);
     this.cameras.main.shake(500, 0.016); this.camPunch(0.05); this.hitStop = Math.max(this.hitStop || 0, 0.12);
     this.burst(e.theta, e.h, 'spark', 30, 1.6); this.bang(e.theta, e.h, 30);
-    this.banner(want === 2 ? 'ITS EYE IS CHARGING!\nJUMP THE LASER WHERE IT HITS!' : 'IT\'S SHREDDING ITSELF APART!\nTHE BEAM COMES BACK!');
+    this.banner(want === 2 ? 'ITS EYE IS CHARGING!' : 'IT\'S SHREDDING ITSELF APART!');
     if (want === 2 && !e.healed) {
       e.healed = true;
       this.pickups.push({ kind: 'heal', theta: wrap(P.theta + 0.12), h: 320, vh: 0, life: 14, spr: this.add.image(0, 0, 'wedge').setDepth(6) });

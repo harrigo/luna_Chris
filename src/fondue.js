@@ -257,7 +257,7 @@ const FondueMixin = {
           const dir = P.facing || 1;
           P.zip = { L, th: P.theta, dir, held: !!inp.jump };
           Sound.sfx('clunk'); this.burst(P.theta, L.h - 4, 'spark', 6, 0.6);
-          if (!this.zipTip) { this.zipTip = true; this.banner('SKEWER ZIPLINE!\nJUMP TO LET GO'); }
+          if (!this.zipTip) { this.zipTip = true; this.banner('SKEWER ZIPLINE!'); }
           break;
         }
       }
@@ -268,7 +268,7 @@ const FondueMixin = {
       P.vh = Math.min(820, CFG.jumpV * 1.05 + Math.abs(F.lastVh) * 0.3); P.h += 1; P.springT = 0.6; P.jetArmed = false; P.holdT = 0;
       onCrouton.soak += 0.32; onCrouton.squash = 1; Sound.sfx('bonk'); Sound.sfx('squish');
       this.burst(P.theta, onCrouton.h, 'crumb', 6, 0.7);
-      if (!this.bounceTip) { this.bounceTip = true; this.banner('BOUNCY CROUTONS!\nHOLD DOWN TO LAND SOFTLY'); }
+      if (!this.bounceTip) { this.bounceTip = true; this.banner('BOUNCY CROUTONS!'); }
     }
     F.lastVh = P.vh;
     for (const L of (this.def.ledges || [])) if (L.squash) L.squash = Math.max(0, L.squash - dt * 4);
@@ -303,7 +303,7 @@ const FondueMixin = {
     if (F.lastTh === null) F.lastTh = P.theta;
     const dTh = angDiff(P.theta, F.lastTh);
     for (let i = F.puddles.length - 1; i >= 0; i--) { const D = F.puddles[i]; D.life -= dt; if (D.life <= 0) F.puddles.splice(i, 1); }
-    if (grounded && P.floor === 0 && F.puddles.some(D => Math.abs(angDiff(P.theta, D.theta)) < D.half)) { P.theta = wrap(F.lastTh + dTh * 0.45); if (!this.stickyTip) { this.stickyTip = true; this.banner('STICKY! JUMP OUT!'); } }
+    if (grounded && P.floor === 0 && F.puddles.some(D => Math.abs(angDiff(P.theta, D.theta)) < D.half)) { P.theta = wrap(F.lastTh + dTh * 0.45); if (!this.stickyTip) { this.stickyTip = true; this.banner('STICKY!'); } }
     // wading through a fondue pool: ripples spread out from Chris's legs
     F.ripples = F.ripples || [];
     F.ripT = (F.ripT || 0) - dt;

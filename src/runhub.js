@@ -431,13 +431,7 @@ const CampMixin = {
   dnMech(dt) {
     if (this.camp || !this.dnLightAt || this.state !== 'play') { if (this.dnTag) this.dnTag.setVisible(false); return; }
     const P = this.pl, L = this.dnLightAt(P.theta), g = this.dnGood(P.theta), fav = this.def.dn.fav === 'night', golden = L.gold > 0.55 && L.dark < 0.75;
-    if (!this.dnTag) this.dnTag = this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: '7px', color: '#b8a8ff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(20).setScrollFactor(0);
-    this.dnTag.setPosition(this.scale.width / 2, 50);
-    if (golden) this.dnTag.setVisible(true).setText('GOLDEN HOUR - CHASE THE SUNSET').setColor(Math.floor(this.time.now / 300) % 2 ? '#ffd23f' : '#ffb04a');
-    else if (g > 0.6 || g < 0.4) { const good = g > 0.6, side = (good === fav) ? 'NIGHT SIDE' : 'SUNNY SIDE', hint = this.def.dn.hint;   // (v3.190) which side you're on, and the level's own rule the first few seconds
-      if (hint && !this.dnHintT) this.dnHintT = 6; if (this.dnHintT > 0) this.dnHintT -= dt;
-      this.dnTag.setVisible(true).setText(hint && this.dnHintT > 0 ? hint : side + (good ? ' - PAYS x' + (1 + 0.2 * g).toFixed(1) : ' - TOUGHER RATS')).setColor(good ? '#7dff8a' : '#ff8a6a'); }
-    else this.dnTag.setVisible(false);
+    // (v3.191) no HUD tag: the light, the green popups and the tougher rats say it
     // golden hour: a spill of golden cheddar on the sunset (or sunrise) line, every couple of seconds, if it's on screen
     if (golden && !this.enemies.some(q => q.type === 'boss')) {
       this.dnGoldT = (this.dnGoldT || 0) - dt;

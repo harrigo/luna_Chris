@@ -110,7 +110,12 @@ const SkillFoeMixin = {
   sfTip(type) {
     this.sfTips = this.sfTips || {};
     if (this.sfTips[type] || this.training || this.camp) return;
-    this.sfTips[type] = true; this.banner(SF_TIPS[type]);
+    this.sfTips[type] = true;
+    // (v3.191) the special-move tip only ever shows once (they're the one thing you can't guess); after that just the name
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem('lc_sftips') || '{}'); } catch (e) { /* */ }
+    if (seen[type]) { this.banner(SF_TIPS[type].split('\n')[0]); return; }
+    seen[type] = 1; try { localStorage.setItem('lc_sftips', JSON.stringify(seen)); } catch (e) { /* */ }
+    this.banner(SF_TIPS[type]);
   },
   // ---- shots: what gets through
   sfHitK(e) {

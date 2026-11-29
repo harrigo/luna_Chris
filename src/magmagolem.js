@@ -162,7 +162,7 @@ const MagmaMixin = {
       }
       case 'wave': {                                                            // rears back, then heaves ONE great rolling wave of molten cheese along the crust: JUMP it
         const dir = e.dir || 1, tell = 0.8;
-        if (S.t < 0.05 && !this.mgWaveTip) { this.mgWaveTip = true; this.banner('JUMP THE LAVA WAVE!'); }
+        if (S.t < 0.05 && !this.mgWaveTip) { this.mgWaveTip = true; this.banner('LAVA WAVE!'); }
         if (S.t < tell) { S.mouth = 0.2; S.lean = -0.2 * Math.min(1, S.t / 0.4); G.flare = 0.6; if (Math.random() < 0.5) { const m = this.mPt(e, MG.mouth[0], MG.mouth[1]); this.burst(m.theta, m.h, 'spark', 1, 0.3); } }
         else if (S.n < (S.p2 ? 2 : 1) && S.t > tell + S.n * 0.7) {
           S.mouth = 0.5; S.lean = 0.16; G.sqv += 3;
@@ -197,7 +197,7 @@ const MagmaMixin = {
     const S = e.mgS; if (!S || S.st === 'grab' || S.st === 'roar') return false;
     S.st = 'grab'; S.t = 0; S.n = 0; S.lean = 0; S.throwDir = this.pl.facing || 1;
     Sound.sfx('squelch'); this.cameras.main.shake(120, 0.008);
-    if (!this.mgGrabTip) { this.mgGrabTip = true; this.banner('GRABBED! DON\'T JUMP ON HIS HEAD!'); }
+    if (!this.mgGrabTip) { this.mgGrabTip = true; this.banner('GRABBED!'); }
     return true;
   },
   mgWalk(e, cd) { const S = e.mgS; S.st = 'walk'; S.t = 0; S.cd = cd !== undefined ? cd : (S.p2 ? rnd(0.9, 1.4) : rnd(1.4, 2)); S.lean = 0; },
@@ -208,7 +208,7 @@ const MagmaMixin = {
     this.burst(w.theta, w.h, 'spark', 10, 1); Sound.sfx('crash');
     if (pl.im) { pl.im.destroy(); pl.im = null; }
     const left = e.mgS.plates.filter(q => q.hp > 0).length;
-    if (!quiet) this.banner(left ? 'CRUST CRACKED! ' + left + ' TO GO' : 'CORE EXPOSED!\nBLAST IT!');
+    if (!quiet) this.banner(left ? 'CRUST CRACKED! ' + left + ' TO GO' : 'CORE EXPOSED!');
   },
   // where a shot landed: a crust plate soaks it (and chips away); once they're gone the core takes the lot
   mgHitK(e, th, h) {

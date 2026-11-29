@@ -306,10 +306,10 @@ const MozzMixin = {
         const t = first + k * each;
         z.rings.push({ theta: wrap(P.theta + dir * (k - (n - 1) / 2) * sp / R), t, max: t, bomb: true });
       }
-      this.banner('MAD ERUPTION!\nFIND THE GAP, OR GET CLEAR!'); Sound.sfx('alarm');
+      this.banner('MAD ERUPTION!'); Sound.sfx('alarm');
       return;
     }
-    if (!this.eruptTip) { this.eruptTip = true; this.banner('ERUPTION!\nWATCH FOR THE RINGS AND THE BOULDERS!'); }
+    if (!this.eruptTip) { this.eruptTip = true; this.banner('ERUPTION!'); }
     if (z.eruptN++ % 2 === 0) { const side = Math.random() < 0.5 ? -1 : 1; z.erupt.boulder = side; z.warn = { side, t: 1.6 }; }
     else {
       const ahead = Math.sign(P.vx || 0) || (Math.random() < 0.5 ? -1 : 1);

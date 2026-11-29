@@ -174,7 +174,7 @@ const MilkmaidMixin = {
     S.t += dt; S.wide = Math.max(0, S.wide - dt); S.scream = Math.max(0, S.scream - dt); S.hsCd -= dt; S.critCd -= dt;
     S.tilt += (S.tiltGoal - S.tilt) * Math.min(1, dt * 5);
     // ACT 2 begins
-    if (phase2 && !S.p2 && S.st !== 'rage') { this.mmEnd(e); S.p2 = true; S.st = 'rage'; S.t = 0; e.mmLock = true; S.h0 = e.h; this.banner('THE SOUR STAMPEDE!\nSHOOT HER GLOWING HEART!'); Sound.sfx('wail'); }
+    if (phase2 && !S.p2 && S.st !== 'rage') { this.mmEnd(e); S.p2 = true; S.st = 'rage'; S.t = 0; e.mmLock = true; S.h0 = e.h; this.banner('THE SOUR STAMPEDE!'); Sound.sfx('wail'); }
     const arenaOn = M.arena && M.arena.st !== 'break';
     // (v3.39) TOO CLOSE: she swings the milk churn at you - a quick wind-up (churn back, a flash), then WHACK
     S.whackCd = (S.whackCd || 0) - dt;

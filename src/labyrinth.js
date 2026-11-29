@@ -267,7 +267,7 @@ const LabMixin = {
     if (this.labRoomsBuild) this.labRoomsBuild(to); else if (to === 0) for (const q of this.labFurn || []) q.im.setVisible(false);
     if (from === 0 && to === 1 && !C.musicOn) { C.musicOn = true; Sound.music(this.def.music); }
     Sound.sfx(to > from ? 'whoosh' : 'jump');
-    if (to > from && !C['seen' + to]) { C['seen' + to] = true; this.banner(this.def.cavern ? (to === CV.rings.length - 1 ? 'THE TREASURE VAULT!\nFIND THE CHEST' : (to === 1 ? 'IT\'S DARK DOWN HERE...' : 'DEEPER...')) : CV.rings[to].core ? 'SHE\'S RIGHT BELOW US...\nFIND THE HATCH TO THE CORE!' : (to === 1 ? 'IT\'S DARK DOWN HERE...\nFOLLOW THE PIPES' : 'DEEPER...')); }
+    if (to > from && !C['seen' + to]) { C['seen' + to] = true; this.banner(this.def.cavern ? (to === CV.rings.length - 1 ? 'THE TREASURE VAULT!' : (to === 1 ? 'IT\'S DARK DOWN HERE...' : 'DEEPER...')) : CV.rings[to].core ? 'SHE\'S RIGHT BELOW US...' : (to === 1 ? 'IT\'S DARK DOWN HERE...' : 'DEEPER...')); }
   },
   labSpawn(ri) {
     const RG = this.caveRing(ri), C = this.cave;

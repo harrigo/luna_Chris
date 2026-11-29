@@ -3194,3 +3194,11 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
   - Good by NIGHT: Brie-muda (ghosts solid in moonlight), Mount Mozzarella (lava crusts over), the Fondue Fountain, Astro-Rat Armada, Parmesan Prime.
 - dnGood(theta) 0..1 (allowing for gloomy levels). Good side: kills score and spill up to x1.2 (green popup). Bad side: rats spawn up to 20% tougher. Replaces v3.188's night x1.5 / +30%.
 - HUD tag: SUNNY SIDE - PAYS x1.2 (green) / NIGHT SIDE - TOUGHER RATS (red), or GOLDEN HOUR.
+
+## v3.191 – Less explaining
+- Banners keep the shout and drop the instructions (36 of them: ACID! not ACID! JETPACK OVER IT!; THE TAXMAN! not ...SPLAT HIM FOR A REFUND!; GORED!, STUCK IN THE GOOP!, the boss phase calls, the cave levels, the gun power-up line, etc).
+- No level tip on the opening banner (def.tip is no longer shown).
+- The three special-move tips (shield rat uppercut, rind beetle spike, sniper parry) show their how-to once ever (localStorage lc_sftips); after that just the name.
+- Day and night: no HUD tag at all. The light, the green good-side popups and the tougher rats do the talking; golden hour just happens.
+- Slot: no explanation lines on bonus starts (the ticker just names it), no POWER ON - TILL THE JACKPOT, no LOUISE RESPINS FOR THE THIRD.
+- Kept: real reward numbers (+40 CHEDDAR, 2 / 3 FOUND), story beats, the RASP! JUMP / DUCK telegraph, the cavern's jump-out hint, the slot's RULES pages, menu blurbs.

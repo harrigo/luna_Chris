@@ -343,7 +343,7 @@ const ParmMixin = {
         e.noTouch = true; e.dir = side; e.theta = wrap(e.theta + side * 175 / R * dt);
         if (distP < 26 && P.h < 40) {
           const sh = Shop.get(this.registry), take = Math.min(40, sh.coins || 0);
-          if (take >= 5) { sh.coins -= take; Shop.set(this.registry, sh); e.loot = take; this.popup(P.theta, P.h + 70, 'TAXED! -' + take, '#ff9a5a'); Sound.sfx('cackle'); this.banner('THE TAXMAN!\nSPLAT HIM FOR A REFUND!'); }
+          if (take >= 5) { sh.coins -= take; Shop.set(this.registry, sh); e.loot = take; this.popup(P.theta, P.h + 70, 'TAXED! -' + take, '#ff9a5a'); Sound.sfx('cackle'); this.banner('THE TAXMAN!'); }
           else { this.hurt(); Sound.sfx('cackle'); }
           set('flee'); e.fleeDir = -side;
         }
@@ -674,7 +674,7 @@ Object.assign(ParmMixin, {
       if (C.t > 2.2) { C.st = 'fight'; e.spr.setTexture('colossus'); Sound.sfx('growl'); this.banner('IT\'S ALIVE!'); this.cameras.main.shake(400, 0.012); }
       return;
     }
-    if (C.ph === 1 && frac < 0.65) { C.ph = 2; e.spr.setTexture('colossus_b'); this.cameras.main.shake(500, 0.02); Sound.sfx('crash'); this.banner('IT\'S CRACKING!\nSHOOT THE GLOWING CRYSTALS!'); for (let k = 0; k < 10; k++) this.burst(e.theta, rnd(20, 190), 'crumb', 3, 1); }
+    if (C.ph === 1 && frac < 0.65) { C.ph = 2; e.spr.setTexture('colossus_b'); this.cameras.main.shake(500, 0.02); Sound.sfx('crash'); this.banner('IT\'S CRACKING!'); for (let k = 0; k < 10; k++) this.burst(e.theta, rnd(20, 190), 'crumb', 3, 1); }
     if (C.ph === 2 && frac < 0.3 && C.st !== 'snap') {
       C.st = 'snap'; C.t = 0; this.clearEBullets(); this.pp.beams = [];
       Sound.sfx('crash'); Sound.sfx('boom'); this.cameras.main.shake(700, 0.025); this.banner('ITS HEAD CAME OFF!\n...AND IT\'S STILL COMING!');

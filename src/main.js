@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.190';
+const BUILD = 'v3.191';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1287,7 +1287,7 @@ class Level1 extends Phaser.Scene {
       this.cp = { wave: this.waveIdx, score: this.score, power: this.gotPower };
       Sound.sfx('shine');
     }
-    this.banner((Run.on && this.waveIdx === 0 ? (this.def.short || this.def.name) + ' (' + Run.str().name + ')\n' : '') + (this.waveIdx === 0 && this.def.tip ? w.name + '\n' + this.def.tip : w.name) + (isCp && !this.resumed && !Run.on ? '\nCHECKPOINT!' : ''));
+    this.banner((Run.on && this.waveIdx === 0 ? (this.def.short || this.def.name) + ' (' + Run.str().name + ')\n' : '') + w.name + (isCp && !this.resumed && !Run.on ? '\nCHECKPOINT!' : ''));
     if (this.waveIdx > 0 && this.waveIdx < this.waves.length - 1) Sound.sfx('wave');
     if (this.waveIdx > 0 && this.pl.hp < this.maxHp && Settings.diff !== 'hard' && !(Run.on && (Run.str().noHeal || Math.random() < 0.6))) {      // (v3.136: in a run, only 4 breaks in 10) a breather: a cheese wedge drops in between waves when you're hurt
       this.pickups.push({ kind: 'heal', theta: wrap(this.pl.theta + 0.14), h: 330, vh: 0, life: 16, spr: this.add.image(0, 0, 'wedge').setDepth(6) });
@@ -1558,7 +1558,7 @@ class Level1 extends Phaser.Scene {
         this.burst(P.theta, P.h + 28, 'spark', 8, 1);
         for (let k = 0; k < (ar === 'broke' ? 16 : 5); k++) { const im = this.add.image(0, 0, 'crumb').setDepth(9).setTintFill(k % 3 ? 0x4a5268 : 0x9aa6c0); im.bsx = im.bsy = rnd(0.8, 1.7);
           this.parts.push({ theta: P.theta, h: P.h + rnd(10, 50), vt: rnd(-260, 260), vh: rnd(120, 460), life: rnd(0.5, 0.9), spr: im, rot: 0, rv: rnd(-14, 14) }); }
-        if (ar === 'broke') { this.rig.setArmour(false); Sound.sfx('crash'); this.cameras.main.flash(160, 200, 210, 255); this.hitStop = Math.max(this.hitStop || 0, 0.1); this.banner('BLACK RIND SHATTERED!\nRE-FORGE IT AT THE SHOP'); }
+        if (ar === 'broke') { this.rig.setArmour(false); Sound.sfx('crash'); this.cameras.main.flash(160, 200, 210, 255); this.hitStop = Math.max(this.hitStop || 0, 0.1); this.banner('BLACK RIND SHATTERED!'); }
         return;
       } }
     if (false) {                           // (v2.46: Parmesan no longer soaks a hit - it's just the gun level now)
@@ -2013,8 +2013,8 @@ class Level1 extends Phaser.Scene {
       P.stuck = 2; Sound.sfx('squelch'); this.goopSplash(P.theta); buzz(30);
       if (stringy && P.cheeseFree <= 0) {                // molten mozzarella: stretchy strands GRAB you. Mash jump x3 before it burns.
         P.cheese = { pool, burnT: 1.3, ph: rnd(0, 6) }; P.mash = 0; Sound.sfx('stretch');
-        if (!this.goopTip) { this.goopTip = true; this.banner('STRING CHEESE! MASH JUMP\nBEFORE YOU BURN!'); }
-      } else if (!this.goopTip && !stringy) { this.goopTip = true; this.banner('STUCK IN THE GOOP!\nJUMP JUMP - OR JET OUT!'); }
+        if (!this.goopTip) { this.goopTip = true; this.banner('STRING CHEESE!'); }
+      } else if (!this.goopTip && !stringy) { this.goopTip = true; this.banner('STUCK IN THE GOOP!'); }
     }
     if (P.cheese) {
       P.vx = 0; P.vh = Math.min(P.vh, 0);
@@ -2386,7 +2386,7 @@ class Level1 extends Phaser.Scene {
     if (this.lastInp && this.lastInp.down && !P.spikeArm && this.uppercutStart) this.uppercutStart();
     Sound.sfx('swish');
     if (this.def.fondue) this.fondueBash();                                           // L5.5: a swipe parts a curtain of cheese
-    if (P.overheat && !this.bashTipShown) { this.bashTipShown = true; this.banner('OUT OF PASTA - BASH \'EM!'); }
+    if (P.overheat && !this.bashTipShown) { this.bashTipShown = true; this.banner('OUT OF PASTA!'); }
   }
 
   // how much damage a hit does: rat-frogs are slime-shielded (0) except when attacking / pouncing / stunned (x2)
@@ -2423,7 +2423,7 @@ class Level1 extends Phaser.Scene {
     ring.lineStyle(3, 0x9fffb0, 0.9).strokeEllipse(0, 0, rr * 2.2, rr * 1.9); ring.lineStyle(1, 0xffffff, 0.8).strokeEllipse(0, 0, rr * 1.9, rr * 1.6);
     ring.setPosition(sp.x, sp.y);
     this.tweens.add({ targets: ring, alpha: 0, scale: 1.25, duration: 260, onComplete: () => ring.destroy() });
-    if (!this.slimeTip) { this.slimeTip = true; this.banner('SLIME SHIELD!\nHIT THEM WHILE THEY ATTACK - OR BASH!'); }
+    if (!this.slimeTip) { this.slimeTip = true; this.banner('SLIME SHIELD!'); }
   }
   // Chris tears free: the tongue snaps back and yanks the rat clean off its feet: it's flung up, somersaults, and
   // lands flat on its back with its legs kicking in the air, dizzy, before it rolls back over (1.7 s: free hits)
@@ -2501,7 +2501,7 @@ class Level1 extends Phaser.Scene {
       const pc = P.h + (P.duck ? 10 : 22), pr = P.duck ? 9 : 12;
       if (e.tongueT < ext + hold && along > 0 && along < e.tongue + 6 && Math.abs(th - pc) < pr + 3 && P.invuln <= 0 && !P.grabbed && this.state === 'play') {
         e.state = 'grab'; P.grabbed = e; P.mash = 0; e.grabHp = e.hp; Sound.sfx('squelch'); buzz([40, 30, 40]);
-        this.banner('GRABBED! DOUBLE JUMP!');
+        this.banner('GRABBED!');
       }
       if (e.tongueT >= ext + hold + back) { e.state = 'sit'; e.lashCd = rnd(1.4, 2.2); e.tongue = 0; }
     } else if (e.state === 'grab') {
@@ -2546,7 +2546,7 @@ class Level1 extends Phaser.Scene {
       const pool = this.goops.find(g => Math.abs(angDiff(e.theta, g.theta)) < g.half * 0.9);
       if (pool) {
         const fleeing = e.state === 'approach' && Math.sign(e.lastHop || 0) === side;
-        if (fleeing && (P.firing > 0 || P.beamOn)) { e.state = 'goop'; e.goopT = 1.3; e.pool = pool; e.tongue = 0; e.spr.setFlipY(false); Sound.sfx('squelch'); this.burst(e.theta, 4, 'spark', 6, 0.6); if (!this.goopTip) { this.goopTip = true; this.banner('STUCK IN THE GOOP!\nNO SHIELD - LET IT HAVE IT!'); } }
+        if (fleeing && (P.firing > 0 || P.beamOn)) { e.state = 'goop'; e.goopT = 1.3; e.pool = pool; e.tongue = 0; e.spr.setFlipY(false); Sound.sfx('squelch'); this.burst(e.theta, 4, 'spark', 6, 0.6); if (!this.goopTip) { this.goopTip = true; this.banner('STUCK IN THE GOOP!'); } }
         else if (e.state !== 'stun') { e.vh = 380; e.leapV = (Math.sign(angDiff(e.theta, pool.theta)) || 1) * 220; Sound.sfx('squeak'); }   // hop clear
       }
     }
@@ -2623,7 +2623,7 @@ class Level1 extends Phaser.Scene {
           for (let k = 0; k < (st >= 3 ? 6 : 4); k++) { const a = (k - (st >= 3 ? 2.5 : 1.5)) * 0.42; this.addEBullet('bspore', e.theta, 70, 250 * Math.sin(a), 380 * Math.cos(a) * 0.8, 10, 3).grav = 480; }
         }
       } else if (SL.st === 'land') {                          // DAZED in the muck, spore crown squashed flat: STOMP HIM NOW
-        if (!SL.told && !this.baronDazeTip) { SL.told = this.baronDazeTip = true; this.banner('HE\'S DAZED - STOMP HIM!'); }
+        if (!SL.told && !this.baronDazeTip) { SL.told = this.baronDazeTip = true; this.banner('HE\'S DAZED!'); }
         if (SL.t > (st >= 3 ? 1.7 : 2.0)) SL.st = 'up';
       } else if (SL.st === 'up') {
         e.h += 190 * dt;
@@ -2811,7 +2811,7 @@ class Level1 extends Phaser.Scene {
     for (const q of this.ledgeSprs || []) { if (q.spr) q.spr.setVisible(!under); for (const x of (q.extras || [])) if (x.setVisible) x.setVisible(!under); }
     if (!this.caveBessie) { this.caveBessie = this.add.image(0, 0, 'bessie').setOrigin(0.5, 1).setDepth(6.2); this.caveBessie.bsx = this.caveBessie.bsy = 0.9; }
     Sound.sfx(to > from ? 'whoosh' : 'jump');
-    if (to > from && !C['seen' + to]) { C['seen' + to] = true; this.banner(CV.rings[to].core ? 'THE CORE!\nGET TO BESSIE!' : (to === 1 ? 'JUMP THE LOW WAVES, DUCK THE HIGH!\nFIND THE WAY DOWN!' : 'DEEPER...\nFIND THE NEXT HOLE!')); }
+    if (to > from && !C['seen' + to]) { C['seen' + to] = true; this.banner(CV.rings[to].core ? 'THE CORE!' : (to === 1 ? 'IT\'S DARK DOWN HERE...' : 'DEEPER...')); }
   }
   caveWave(kind, dir) {
     const RG = this.caveRing(this.cave.ring), o = this.caveAbs(RG.outlet);
@@ -2948,7 +2948,7 @@ class Level1 extends Phaser.Scene {
     const boss = this.enemies.find(e => e.type === 'boss'), st = (boss && boss.stage) || 1;
     this.acidPools.push({ theta, half: 32 / R, life: st >= 3 ? 6 : 5, max: st >= 3 ? 6 : 5, t: 0 });
     this.burst(theta, 6, 'spark', 10, 0.9); this.bang(theta, 6, 12); Sound.sfx('squelch'); this.cameras.main.shake(80, 0.004);
-    if (!this.acidTip) { this.acidTip = true; this.banner('ACID! JETPACK OVER IT!'); }
+    if (!this.acidTip) { this.acidTip = true; this.banner('ACID!'); }
   }
   updateAcid(dt) {
     const P = this.pl;
@@ -3672,7 +3672,7 @@ class Level1 extends Phaser.Scene {
     Sound.sfx('growl'); Sound.sfx('crash'); buzz([80, 40, 160]);
     this.cameras.main.shake(500, 0.016); this.camPunch(0.05); this.hitStop = Math.max(this.hitStop || 0, 0.12);
     this.burst(e.theta, e.h, 'crumb', 30, 1.6); this.bang(e.theta, e.h, 30);
-    this.banner(baron ? (want === 2 ? 'THE BARON IS FURIOUS!\nDON\'T LET HIM GET OVER YOU!' : 'HE\'S ROTTING AWAY!\nSHOOT DOWN THE MOULD ROCKETS!')
+    this.banner(baron ? (want === 2 ? 'THE BARON IS FURIOUS!' : 'HE\'S ROTTING AWAY!')
       : (want === 2 ? 'THE CROQUE IS FURIOUS!\nDON\'T LET IT GET OVER YOU!' : 'IT\'S FALLING APART!\nSHOOT DOWN THE MISSILES!'));
     if (want === 2 && !e.healed) {                                        // a cheese wedge drops in to help
       e.healed = true;
@@ -4462,7 +4462,7 @@ class Level1 extends Phaser.Scene {
         } else if (e.ai === 'wheel') {                   // L6: the giant Pepper Jack rolls at Chris, overshoots, turns and comes again
           if (!e.core && e.hp < e.maxHp * 0.45) {          // the rind breaks open: now only a CHARGED shot into the eye does real damage
             e.core = true; this.burst(e.theta, e.h, 'crumb', 30, 1.6); this.cameras.main.shake(300, 0.012); Sound.sfx('crash');
-            this.banner('THE RIND CRACKED!\nCHARGE A SWISS-SHOT INTO ITS EYE!');
+            this.banner('THE RIND CRACKED!');
           }
           const top = (phase2 ? 290 : 240) * (e.core ? 0.75 : 1);
           const want = (Math.abs(toP) * R > 30 || Math.abs(e.v) < 60) ? dirP * top : e.v;
@@ -4557,8 +4557,8 @@ class Level1 extends Phaser.Scene {
             const horns = e.mmS && e.mmS.p2;
             P.vh = horns ? 440 : 360; P.h = top + 1; P.jetArmed = false;
             P.vx = (Math.sign(angDiff(P.theta, e.theta)) || P.facing || 1) * 240;
-            if (horns) { this.hurt(true); this.burst(P.theta, top, 'spark', 14, 1.2); Sound.sfx('zing'); this.cameras.main.shake(120, 0.008); if (!this.hornTip) { this.hornTip = true; this.banner('GORED! MIND THE HORNS\nSHOOT HER HEART INSTEAD'); } }
-            else { this.burst(P.theta, top, 'spark', 6, 0.8); Sound.sfx('whoosh'); if (!this.ghostTip) { this.ghostTip = true; this.banner("YOU CAN'T STOMP A GHOST\nSHOOT HER"); } }
+            if (horns) { this.hurt(true); this.burst(P.theta, top, 'spark', 14, 1.2); Sound.sfx('zing'); this.cameras.main.shake(120, 0.008); if (!this.hornTip) { this.hornTip = true; this.banner('GORED!'); } }
+            else { this.burst(P.theta, top, 'spark', 6, 0.8); Sound.sfx('whoosh'); if (!this.ghostTip) { this.ghostTip = true; this.banner('BOO!'); } }
             continue;
           }
           if (e.ai === 'baron' && !(e.slam && e.slam.st === 'land')) {     // BARON's SPORE CROWN: it bursts in your face and throws you off
@@ -4566,14 +4566,14 @@ class Level1 extends Phaser.Scene {
             P.vx = (Math.sign(angDiff(P.theta, e.theta)) || P.facing || 1) * 230;
             for (let k = 0; k < 14; k++) this.parts.push({ theta: wrap(P.theta + rnd(-24, 24) / R), h: top + rnd(0, 20), vt: rnd(-120, 120), vh: rnd(40, 200), life: rnd(0.6, 1.1), noGrav: true, grow: 1.2, spr: (() => { const im = this.add.image(0, 0, 'puff').setDepth(6.4).setTint(0x7dff9a).setAlpha(0.6); im.bsx = im.bsy = rnd(0.25, 0.45); return im; })() });
             Sound.sfx('squelch'); Sound.sfx('hiss'); e.crownPuff = 0.4;
-            if (!this.crownTip) { this.crownTip = true; this.banner('SPORE CROWN! SHOOT HIM...\nSTOMP ONLY WHEN HE\'S DAZED'); }
+            if (!this.crownTip) { this.crownTip = true; this.banner('SPORE CROWN!'); }
             continue;
           }
           if (e.ai === 'grandfromage' && !(e.gfS && e.gfS.p2)) {          // a pot of boiling fondue: OUCH
             P.vh = 460; P.h = top + 1; P.jetArmed = false; this.hurt();
             P.vx = (Math.sign(angDiff(P.theta, e.theta)) || P.facing || 1) * 230;
             this.burst(P.theta, top, 'fdrop', 14, 1.3); Sound.sfx('splat');
-            if (!this.potTip) { this.potTip = true; this.banner('THAT POT\'S BOILING!\nSHOOT HIM OFF IT!'); }
+            if (!this.potTip) { this.potTip = true; this.banner('THAT POT\'S BOILING!'); }
             continue;
           }
           if (e.ai === 'magmagolem') { this.mgGrab(e); continue; }       // (v3.03) jump on the Magma Golem's head and he grabs you and throws you
@@ -5088,7 +5088,7 @@ class Level1 extends Phaser.Scene {
           Sound.sfx('power');
           buzz([20, 30, 20, 30, 60]);
           this.bang(P.theta, P.h + 24, 26);
-          this.banner(up ? this.weapon.short + ' LEVEL ' + this.lv + ' FOR ' + CFG.powerT + 's!\n' + this.weapon.lv[this.lv] : 'MAX LEVEL! +1500');
+          this.banner(up ? this.weapon.short + ' LEVEL ' + this.lv + '!' : 'MAX LEVEL! +1500');
         } else {
           if (P.hp < this.maxHp) { P.hp = Math.min(this.maxHp, P.hp + 1); this.updateHearts(); }
           this.addScore(50);

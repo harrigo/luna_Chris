@@ -342,7 +342,7 @@ const ArmadaMixin = {
     if (P.air === undefined) P.air = 1;
     if (!P.swim) { P.air = Math.min(1, P.air + dt / 2.5); P.drownT = 0; return; }
     P.air = Math.max(0, P.air - dt / 15);
-    if (P.air < 0.34 && (P.airBeep = (P.airBeep || 0) - dt) <= 0) { P.airBeep = P.air > 0 ? 0.6 : 0.3; Sound.sfx('blip'); if (!this.airTip) { this.airTip = true; this.banner('AIR! GET TO THE SURFACE!'); } }
+    if (P.air < 0.34 && (P.airBeep = (P.airBeep || 0) - dt) <= 0) { P.airBeep = P.air > 0 ? 0.6 : 0.3; Sound.sfx('blip'); if (!this.airTip) { this.airTip = true; this.banner('AIR!'); } }
     if (P.air <= 0 && this.state === 'play') { P.drownT = (P.drownT || 0) - dt; if (P.drownT <= 0) { P.drownT = 1.4; P.invuln = 0; this.hurt(); this.burst(P.theta, P.h + 50, 'bubl', 14, 1.2); } }
     P.thrusting = false; if (this.jetOn) { this.jetOn = false; Sound.jet(false); }
     P.fuel = Math.min(1, P.fuel + CFG.jetRegen * 0.6 * dt);
