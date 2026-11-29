@@ -3015,3 +3015,19 @@ long play RTP 240.0% (reels+route, the udder adds ~10%), a full route every 103 
 ## v3.168 – Udder odds: 1 in 1000, climbing to a dice roll
 - Burst chance per pail = min(166/1000, n/1000): 1 in 1000 for the first, +1/1000 each pail, capped at 1 in 6 from pail 166.
 - Median ~37 pails (~40 spins), 1 in 10 by 14, 9 in 10 by 67. The udder looks full at 55 pails.
+
+## v3.169 – More Louise scatters, fewer pails
+- MATURE strips: pails [2,1,2,1,2] (was 2 each), Louise scatter [1,2,1,2,1] (was 1 each). RIDIC SPINS now ~1 in 65 spins (was ~1 in 165); pails ~0.7 a spin (udder median ~50 spins).
+- Scatter value k 0.27 (was 0.7) so the start of the route stays ~85%: a RIDIC SPINS round averages ~24x bet.
+```
+at start     RTP 87.5%  sd 6.1  max x351
+at LOU       RTP 98.1%  sd 6.3  max x447
+at FREE      RTP 99.2%  sd 6.6  max x677
+at WALK      RTP 116.1%  sd 6.8  max x611
+at BOTH      RTP 173.1%  sd 9.3  max x738
+at COLLECT   RTP 178.5%  sd 9.8  max x833
+at STACK     RTP 198.3%  sd 9.3  max x551
+at WALK2     RTP 215.5%  sd 10.2  max x801
+at FREE      RTP 214.3%  sd 9.6  max x881
+long play RTP 240.8% (reels+route, the udder adds ~10%), a full route every 103 spins
+```
