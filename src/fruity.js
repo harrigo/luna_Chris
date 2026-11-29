@@ -106,7 +106,7 @@ function makeCowTextures(scene) {
 }
 // (v3.145) every symbol sits on its own bright tile (like the bosses: loud, saturated, never the same colour twice)
 const FM_TILE = { wedge: [0xd8581a, 0xffb43a], coin: [0x0a6a7a, 0x2ad8c8], slow: [0x4a1aa0, 0xa07af6], plate: [0x123ab0, 0x4a9aff], power: [0x127a32, 0x6ade5a],
-  heart: [0xa0105a, 0xff5ab0], wheel: null, bessie: [0x4a8a12, 0xb8ec4a], star: [0x140c48, 0x7a3ad0] };
+  heart: [0xa0105a, 0xff5ab0], wheel: null, bessie: [0x4a8a12, 0xb8ec4a], star: [0x140c48, 0x7a3ad0], gouda: [0x6a0a3a, 0xe8408a] };
 function makeFruityTiles(scene) {
   if (scene.textures.exists('fm_t_star')) return;
   const TW = 36, TH = 28;
@@ -252,13 +252,29 @@ function makeFruityTextures(scene) {
     if (disc(x, y, 14, 5.5, 3) || disc(x, y, 6, 13, 1.8)) return 0x2a2438;                                // patches
     return shade(WH, 0.85 - (y - 3) * 0.02 - (x - 4) * 0.012, px, py);
   });
-  // the STAR (moves the trail): a fat five-point golden star with a glint
+  // (v3.161) the STAR is a ROCKET now (it flies the rocket along the route): white body, red nose and fins, a porthole,
+  // a flame out the back, pointing up and to the right
+  const RK = [0x6a7488, 0xa8b2c8, 0xdfe6f2, 0xffffff], RR = [0x7a0e18, 0xc8202a, 0xff4a4a, 0xff9a8a];
   icon('fm_star', (x, y, px, py) => {
-    const dx = x - c, dy = y - 11.5, a = Math.atan2(dy, dx) + Math.PI / 2, rr = Math.hypot(dx, dy);
-    const k = Math.cos(((a / (Math.PI * 2 / 5)) % 1 + 1) % 1 * Math.PI * 2 / 5 - Math.PI / 5), lim = 4.6 / Math.max(0.42, k * 1.05) * (0.55 + 0.45 * k);
-    if (rr > Math.min(10, lim + 1)) return null;
-    if (disc(x, y, c - 2.5, 8, 1.2)) return 0xffffff;
-    return shade(GOLD, 0.85 - (dy + dx * 0.5) / 22 - rr / 40, px, py);
+    const dx = x - c, dy = y - 11, u = (dx - dy) * 0.7071, v = (dx + dy) * 0.7071, av = Math.abs(v);
+    if (u > 3.5 && u < 9.5 && av < 3.4 * (9.5 - u) / 6) return shade(RR, 0.85 - v / 8 - (9.5 - u) * 0.02, px, py);           // the nose cone
+    if (u >= -4.5 && u <= 3.5 && av < 3.4) {
+      if (Math.hypot(u - 0.8, v) < 1.9) return Math.hypot(u - 0.8, v) < 1.2 ? (u > 1 && v < 0 ? 0xc8f4ff : 0x3a9ae0) : RR[1];   // the porthole
+      if (Math.abs(u + 3) < 0.6) return RR[1];                                                                                     // a red band
+      return shade(RK, 0.85 - v / 7, px, py); }
+    if (u > -7.5 && u < -2 && av >= 3.4 && av < 3.4 + (u + 7.5) * 0.0 + Math.min(3.6, (-2 - u) * 0.9)) return shade(RR, 0.7 - v / 10, px, py);   // the fins
+    if (u <= -4.5 && u > -10 && av < 2.6 * (u + 10) / 5.5) return u > -6.5 ? 0xfff2a0 : av < 0.9 ? 0xffd23f : 0xff7a2a;            // the flame
+    return null;
+  });
+  // (v3.161) the COLLECT CHEESE: a round red-waxed cheese wheel with a wedge cut out (the plain cheese is a wedge), so they never look alike
+  const WX = [0x6a0a12, 0xa8141e, 0xe0303a, 0xff7a6a];
+  icon('fm_gouda', (x, y, px, py) => {
+    const dx = x - c, dy = y - 11, d = Math.hypot(dx, dy); if (d > 9.6) return null;
+    const a = Math.atan2(dy, dx); if (a > -1.15 && a < -0.05 && d > 1.2) return null;                                    // the wedge cut out
+    if (d > 7.4) return shade(WX, 0.8 - (dx + dy) / 24, px, py);                                                           // the wax rind
+    if (Math.abs(a + 1.15) < 0.18 && d > 1.2 || Math.abs(a + 0.05) < 0.18 && d > 1.2) return CH[1];                       // the cut faces
+    for (const [hx, hy, hr] of [[-3, 2.5, 1.5], [2.5, 3.5, 1.2], [-4, -2.5, 1], [0.5, -0.5, 0.9]]) if (Math.hypot(dx - hx, dy - hy) < hr) return CH[1];
+    return shade(CH, 0.9 - (dx + dy) / 26, px, py);
   });
 }
 
@@ -525,18 +541,18 @@ class FruityScene extends Phaser.Scene {
       // (v3.149) every symbol, what it is and what it pays at your bet (3 / 4 / 5 on a line); the star and the collect cheese too
       const T = SLOT.STRENGTHS[this.sk].trail, ci = T.indexOf('COLLECT'), unit = ci >= 0 ? (SLOT.TUNE[this.sk].fx[ci] || 0) * this.bet() : 0;
       const keys = ['wheel', 'heart', 'power', 'plate', 'bessie', 'slow', 'coin', 'wedge', 'star', 'cheese'], cols = 2, cw2 = (pw - 32 * s) / cols, rh2 = (ph - 52 * s) / 5;
-      const NM = Object.assign({ bessie: 'BESSIE - WILD', slow: 'MILK PAIL - FEEDS THE UDDER', coin: 'PICKLED ONION', wedge: 'CHEESE', star: 'STAR - BONUS', cheese: 'COLLECT CHEESE' }, FM_BOSS_NAME);
+      const NM = Object.assign({ bessie: 'BESSIE - WILD', slow: 'MILK PAIL - FEEDS THE UDDER', coin: 'PICKLED ONION', wedge: 'CHEESE', star: 'ROCKET - BONUS', cheese: 'COLLECT CHEESE' }, FM_BOSS_NAME);
       keys.forEach((k, i) => {
-        const x = x0 + 16 * s + (i % cols) * cw2, y = y0 + 30 * s + Math.floor(i / cols) * rh2, ic = rh2 * 0.82 / 28, sym = k === 'cheese' ? 'wedge' : k;
+        const x = x0 + 16 * s + (i % cols) * cw2, y = y0 + 30 * s + Math.floor(i / cols) * rh2, ic = rh2 * 0.82 / 28, sym = k === 'cheese' ? 'gouda' : k;
         c.add(this.add.image(x + 18 * ic, y + rh2 / 2, 'fm_t_' + sym).setScale(ic)); c.add(this.add.image(x + 18 * ic, y + rh2 / 2, fmSym(sym)).setScale(ic * 1.1 / (FM_BOSS[sym] ? 2 : 1)));
         const pay = n => { const v = SLOT.PAYS[k][n] / 10 * SLOT.TUNE[this.sk].line * this.bet(); return v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''); };
         const top = k === 'wheel' || k === 'bessie' ? '#ffd23f' : FM_BOSS[k] ? '#ff9ad0' : '#ffffff';
-        const line = k === 'star' ? 'FLIES THE ROCKET 1 PLANET (ANYWHERE)' : k === 'cheese' ? 'IN THE COLLECTS: ' + Math.max(1, Math.round(unit * 2)) + ' TO ' + Math.max(2, Math.round(unit * 100)) : (k === 'bessie' ? 'SUBS ALL  ' : '') + (SLOT.PAYS[k][0] ? '3: ' + pay(0) + '  ' : '') + '4: ' + pay(1) + '  5: ' + pay(2);
+        const line = k === 'star' ? 'FLIES 1 PLANET ALONG THE ROUTE (ANYWHERE)' : k === 'cheese' ? 'IN THE COLLECTS: ' + Math.max(1, Math.round(unit * 2)) + ' TO ' + Math.max(2, Math.round(unit * 100)) : (k === 'bessie' ? 'SUBS ALL  ' : '') + (SLOT.PAYS[k][0] ? '3: ' + pay(0) + '  ' : '') + '4: ' + pay(1) + '  5: ' + pay(2);
         c.add(this.add.text(x + 40 * ic, y + rh2 / 2 - 5 * s, NM[k], f(4.4, top)).setOrigin(0, 0.5));
         c.add(this.add.text(x + 40 * ic, y + rh2 / 2 + 5 * s, line, f(5, '#ffffff')).setOrigin(0, 0.5));
       });
     } else if (R.page === 2) body([
-      'THE STAR (MARKED BONUS) IS HOW YOU GET TO THE BONUSES: EVERY STAR THAT LANDS, ANYWHERE ON THE REELS, FLIES YOUR ROCKET ONE PLANET ALONG THE ROUTE ABOVE THE REELS. A SPIN WITH NO STAR MIGHT SLIP YOU BACK ONE.',
+      'THE ROCKET (MARKED BONUS) IS HOW YOU GET TO THE BONUSES: EVERY ROCKET THAT LANDS, ANYWHERE ON THE REELS, FLIES YOUR ROCKET ONE PLANET ALONG THE ROUTE ABOVE THE REELS. A SPIN WITH NO ROCKET MIGHT SLIP YOU BACK ONE.',
       'LAND ON A SMALL PLANET AND ITS PRIZE IS PAID THERE AND THEN. LAND ON A RINGED PLANET AND ITS BONUS PLAYS STRAIGHT AWAY:',
       'FREE SPINS - EVERY BESSIE THAT LANDS STAYS PUT FOR THE REST OF THEM.   COLLECT - CHEESES STICK, THE REST RESPINS; EVERY NEW CHEESE RESETS YOUR 3 RESPINS; THE GRATER TAKES THE LOT. FILL ALL 15 FOR THE GRAND.',
       'THE ROUTE: SMALL PLANETS PAY A LITTLE, TWO COLLECTS AND A FREE SPINS ON THE WAY, AND THE CHEESE MOON JACKPOT AT THE END.',
@@ -605,10 +621,10 @@ class FruityScene extends Phaser.Scene {
     if (this.coinDrop) { const P = []; r.grid.forEach((col, i) => col.forEach((q, k) => { if (q === 'slow') P.push([i, k]); }));   // (v3.160) it squirts out of a MILK PAIL on the reels
       if (P.length) { const [i, k] = P[Math.floor(Math.random() * P.length)]; this.coinDrop.reel = i; this.coinDrop.row = k; this.bcFly(this.coinDrop); } this.coinDrop = null; }
     this.winLines = r.wins; let win = r.x * bet; this.pos = r.pos;
-    if (r.stars > 1) { this.louise('cheer', 1, 'TWO STARS!'); this.comic('DOUBLE STAR!', '#ffd23f', { sub: 'ROCKET BOOST', burst: 0x1a3a8a }); }
+    if (r.stars > 1) { this.louise('cheer', 1, 'TWO ROCKETS!'); this.comic('DOUBLE ROCKET!', '#ffd23f', { sub: '2 PLANETS ON', burst: 0x1a3a8a }); }
     if (r.cash > 0) { const c = Math.max(1, Math.round(r.cash * bet)); this.say('PLANET PRIZE! +' + c, '#ffd23f'); this.comic('PLANET PRIZE!', '#ffd23f', { sub: '+' + c + ' ' + this.unit(), burst: 0x1a3a8a }); Sound.sfx('coin'); const LG = this.lampGeo(), q = this.geom().A(LG.x(r.pos) + LG.lw / 2, LG.y + 4); this.burstAt(q.x, q.y, 0xffd23f, 14); }
-    else if (r.stars > 0) this.say(r.stars > 1 ? r.stars + ' STARS - ' + r.stars + ' PLANETS ON!' : 'A STAR - ONE PLANET ON!', '#ffd23f');
-    else if (r.slipped) { this.say('NO STAR - THE TRAIL SLIPS', '#ffb04a'); Sound.sfx('zing'); }
+    else if (r.stars > 0) this.say(r.stars > 1 ? r.stars + ' ROCKETS - ' + r.stars + ' PLANETS ON!' : 'A ROCKET - ONE PLANET ON!', '#ffd23f');
+    else if (r.slipped) { this.say('NO ROCKET - THE TRAIL SLIPS', '#ffb04a'); Sound.sfx('zing'); }
     if (r.feat && r.feat.kind === 'jackpot') { win += r.feat.x * bet; this.jackpot(); if (typeof Ach !== 'undefined') Ach.unlock('jackpot'); }
     else if (r.feat) {                                   // (v3.111) landed on a bonus lamp: it plays now, straight after the line wins
       this.lastWin = this.addBal(win); this.saveTrail(); this.refresh();
@@ -625,7 +641,7 @@ class FruityScene extends Phaser.Scene {
     this.streak = win > 0 ? (this.streak || 0) + 1 : 0;   // (v3.159) win streaks get called out like multi-kills
     if (this.streak >= 2) { const s2 = Math.min(7, this.streak); this.comic(['', '', 'DOUBLE WIN!', 'TRIPLE WIN!', 'QUAD WIN!', 'ON FIRE!', 'UNSTOPPABLE!', 'RIDICULOUS!'][s2], ['', '', '#7dc8ff', '#7dff8a', '#ffd23f', '#ff9d3a', '#ff5a8a', '#ff5a8a'][s2], { delay: 350, size: 0.9 + s2 * 0.06, sub: this.streak > 7 ? this.streak + ' IN A ROW' : null }); this.time.delayedCall(350, () => Sound.sfx('multi', Math.min(6, s2))); }
     if (r.wins.length >= 3) this.comic(r.wins.length + ' LINES!', '#5ce1ff', { delay: 650, size: 0.9 });
-    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && SLOT.isBonus(q)); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' STARS' : ' STAR') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' STARS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
+    if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && SLOT.isBonus(q)); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' ROCKETS' : ' ROCKET') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' ROCKETS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
     this.saveTrail(); this.refresh();
     if (this.free > 0 && this.ph === 'idle') this.time.delayedCall(500, () => { if (this.ph === 'idle' && this.free > 0) this.spin(); });
   }
@@ -784,7 +800,7 @@ class FruityScene extends Phaser.Scene {
     this.comic(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'), { big: true, sub: 'BONUS!' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 255, 160); this.say(NAMES[2], '#' + NAMES[1].toString(16).padStart(6, '0'));
     this.overlay(o => {
       const G = this.geom(); this.colCells = [];
-      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_wedge').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); o.add([g, im, t]); this.colCells.push({ c, G, g, im, t, v: 0, ox: 0 }); }
+      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); o.add([g, im, t]); this.colCells.push({ c, G, g, im, t, v: 0, ox: 0 }); }
       // the collector: a cheese grater over the udder window, with what it's holding and its multiplier
       const gx = G.A(G.TX + G.TW / 2, 100); this.colGr = this.add.graphics(); this.colGrT = this.add.text(gx.x, gx.y + 26 * G.z, '0', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5);
       this.colMT = this.add.text(gx.x, gx.y - 30 * G.z, '', { fontFamily: PIXEL, fontSize: Math.round(7 * G.z) + 'px', color: '#ff4a6a', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5);
@@ -867,7 +883,7 @@ class FruityScene extends Phaser.Scene {
     } } });
   }
   colFly(C, v, mult) {
-    const G = this.geom(), from = { x: C.c.x + C.ox, y: C.c.y }, to = this.colGrAt, im = this.add.image(from.x, from.y, 'fm_wedge').setDepth(8).setScale(G.z * 1.2);
+    const G = this.geom(), from = { x: C.c.x + C.ox, y: C.c.y }, to = this.colGrAt, im = this.add.image(from.x, from.y, 'fm_gouda').setDepth(8).setScale(G.z * 1.2);
     if (v >= 10) { Sound.sfx('bells'); this.burstAt(from.x, from.y, 0xffd23f, 18); }
     C.v = 0; this.colDraw();
     this.tweens.add({ targets: im, x: to.x, y: to.y, scale: G.z * 0.6, duration: 380, ease: 'Cubic.easeIn', onComplete: () => { im.destroy(); this.colTot += v * mult; this.colDraw(); Sound.sfx('coin'); this.burstAt(to.x, to.y, 0xffd23f, 6); } });

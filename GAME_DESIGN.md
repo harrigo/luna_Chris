@@ -2952,3 +2952,7 @@ a jump and a landing.
   - Hold-and-spin cheeses now 2-100 (was 2-25); MEGA multipliers up to x25.
 - The stopwatch symbol is now a MILK PAIL (fm_slow). The udder feed flies out of a pail on the reels.
 - The udder has no count. Each pail that feeds her might burst her: udderOdds(n) = min(50%, 1% x 1.22^n) (1%, ~2% by the 4th, 50/50 from ~20 on). Her size (n/20) is the only tell.
+
+## v3.161 – Rocket symbol, cheese-wheel collect cheese
+- The STAR symbol (fm_star) is now a ROCKET: white body, red nose and fins, porthole, flame, pointing up-right. All text says ROCKET(S).
+- The collect cheese is now a red-waxed cheese WHEEL with a wedge cut out (fm_gouda, its own pink tile), used in hold and spin, the collect bonuses and the rules. The plain cheese stays a wedge.
