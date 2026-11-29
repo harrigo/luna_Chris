@@ -547,7 +547,7 @@ class FruityScene extends Phaser.Scene {
   // ---------------------------------------------------------------- spinning
   mega() {
     Shop.useMega(); this.free = 10; Sound.sfx('reveal'); this.cameras.main.flash(250, 255, 220, 120);
-    this.bigBanner('10 FREE SPINS!', 0x5ce1ff, 1.4); this.say('MEGA SPIN - 10 FREE SPINS AT ' + this.bet(), '#5ce1ff'); this.refresh();
+    this.comic('MEGA SPIN!', '#5ce1ff', { big: true, sub: '10 FREE SPINS' }); this.say('MEGA SPIN - 10 FREE SPINS AT ' + this.bet(), '#5ce1ff'); this.refresh();
     this.time.delayedCall(1400, () => { if (this.ph === 'idle' && this.free > 0) this.spin(); });
   }
   spin() {
@@ -583,7 +583,7 @@ class FruityScene extends Phaser.Scene {
     if (this.boneStage === 1) {                      // (v3.145) ...so close! Louise gives reels 3-5 another spin on her
       this.boneStage = 2; this.ph = 'bone';
       this.louise('cheer', 1.6, ['SO CLOSE! HAVE ANOTHER GO ON ME!', 'OOH NEARLY! LET ME NUDGE THAT...', 'GO ON THEN, CHRIS - ONE MORE!'][Math.floor(Math.random() * 3)]);
-      Sound.sfx('reveal'); this.boneFlash = 1.1; for (const i of [2, 3, 4]) { const c = this.cell(i, 1); this.burstAt(c.x, c.y, 0xff6ad0, 10); }
+      Sound.sfx('reveal'); this.boneFlash = 1.1; this.comic('SO CLOSE!', '#ff6ad0', { sub: 'LOUISE RESPINS IT', burst: 0x5a1a8a }); for (const i of [2, 3, 4]) { const c = this.cell(i, 1); this.burstAt(c.x, c.y, 0xff6ad0, 10); }
       this.time.delayedCall(1100, () => { this.showGrid = null; this.startReels(r.stops, [2, 3, 4]); this.ph = 'spin'; Sound.sfx('clang'); this.leverT = 0.5; });
       return;
     }
@@ -595,8 +595,8 @@ class FruityScene extends Phaser.Scene {
     this.boneStage = 0; this.giftStage = 0; this.showGrid = null;
     if (this.coinDrop) { this.bcFly(this.coinDrop); this.coinDrop = null; }
     this.winLines = r.wins; let win = r.x * bet; this.pos = r.pos;
-    if (r.stars > 1) this.louise('cheer', 1, 'TWO STARS!');
-    if (r.cash > 0) { const c = Math.max(1, Math.round(r.cash * bet)); this.say('PLANET PRIZE! +' + c, '#ffd23f'); Sound.sfx('coin'); const LG = this.lampGeo(), q = this.geom().A(LG.x(r.pos) + LG.lw / 2, LG.y + 4); this.burstAt(q.x, q.y, 0xffd23f, 14); }
+    if (r.stars > 1) { this.louise('cheer', 1, 'TWO STARS!'); this.comic('DOUBLE STAR!', '#ffd23f', { sub: 'ROCKET BOOST', burst: 0x1a3a8a }); }
+    if (r.cash > 0) { const c = Math.max(1, Math.round(r.cash * bet)); this.say('PLANET PRIZE! +' + c, '#ffd23f'); this.comic('PLANET PRIZE!', '#ffd23f', { sub: '+' + c + ' ' + this.unit(), burst: 0x1a3a8a }); Sound.sfx('coin'); const LG = this.lampGeo(), q = this.geom().A(LG.x(r.pos) + LG.lw / 2, LG.y + 4); this.burstAt(q.x, q.y, 0xffd23f, 14); }
     else if (r.stars > 0) this.say(r.stars > 1 ? r.stars + ' STARS - ' + r.stars + ' PLANETS ON!' : 'A STAR - ONE PLANET ON!', '#ffd23f');
     else if (r.slipped) { this.say('NO STAR - THE TRAIL SLIPS', '#ffb04a'); Sound.sfx('zing'); }
     if (r.feat && r.feat.kind === 'jackpot') { win += r.feat.x * bet; this.jackpot(); if (typeof Ach !== 'undefined') Ach.unlock('jackpot'); }
@@ -612,6 +612,9 @@ class FruityScene extends Phaser.Scene {
       return;
     }
     this.lastWin = this.addBal(win);
+    this.streak = win > 0 ? (this.streak || 0) + 1 : 0;   // (v3.159) win streaks get called out like multi-kills
+    if (this.streak >= 2) { const s2 = Math.min(7, this.streak); this.comic(['', '', 'DOUBLE WIN!', 'TRIPLE WIN!', 'QUAD WIN!', 'ON FIRE!', 'UNSTOPPABLE!', 'RIDICULOUS!'][s2], ['', '', '#7dc8ff', '#7dff8a', '#ffd23f', '#ff9d3a', '#ff5a8a', '#ff5a8a'][s2], { delay: 350, size: 0.9 + s2 * 0.06, sub: this.streak > 7 ? this.streak + ' IN A ROW' : null }); this.time.delayedCall(350, () => Sound.sfx('multi', Math.min(6, s2))); }
+    if (r.wins.length >= 3) this.comic(r.wins.length + ' LINES!', '#5ce1ff', { delay: 650, size: 0.9 });
     if (win > 0) { this.countWin(win, win / bet); if (r.wins.length) Sound.sfx('pickup'); } else { this.ph = 'idle'; if (!r.stars && !r.slipped) { const T = SLOT.STRENGTHS[this.sk].trail, nb = T.findIndex((q, i) => i > this.pos && SLOT.isBonus(q)); this.say(nb >= 0 ? (nb - this.pos) + (nb - this.pos > 1 ? ' STARS' : ' STAR') + ' TO ' + FM_SHORT[T[nb]] : (T.length - 1 - this.pos) + ' STARS TO THE JACKPOT', '#c8a0ff'); } }   // (v3.157) always know how close you are
     this.saveTrail(); this.refresh();
     if (this.free > 0 && this.ph === 'idle') this.time.delayedCall(500, () => { if (this.ph === 'idle' && this.free > 0) this.spin(); });
@@ -619,10 +622,42 @@ class FruityScene extends Phaser.Scene {
   countWin(amount, x) {
     const tier = SLOT_TIERS.find(q => x >= q[0]);
     this.ph = 'show'; this.count = { v: 0, to: amount, dur: tier ? 1.6 + SLOT_TIERS.length - SLOT_TIERS.indexOf(tier) : Math.min(1.2, 0.3 + x * 0.12), t: 0 };
+    { const N = Math.round(amount), U = this.unit();   // (v3.159) a comic call-out for every win
+      if (tier) this.comic('WON ' + N + ' ' + U + '!', '#ffd23f', { delay: 500, size: 1.1, dur: 1.8, burst: 0x8a1a4a });
+      else if (x >= 2) this.comic(['NICE!', 'TASTY!', 'GRATE!', 'CHEESY!', 'LOVELY!', 'GET IN!'][Math.floor(Math.random() * 6)], ['#7dff8a', '#ffd23f', '#5ce1ff', '#ff9d3a'][Math.floor(Math.random() * 4)], { sub: 'WON ' + N + ' ' + U });
+      else if (x > 0) this.comic('+' + N, '#7dff8a', { size: 0.75, dur: 0.8 }); }
     if (tier) { this.louise('cheer', this.count.dur + 0.6, ['THAT\'S RIDIC!', 'OOH, CHRIS!', 'WHAT A SPIN!'][Math.floor(Math.random() * 3)]); this.bigBanner(tier[1], tier[2], this.count.dur); this.cameras.main.shake(400, 0.008); Sound.jingle('slotbig', 'slots'); this.time.delayedCall(300, () => Sound.sfx('bells')); this.fountain(tier[0] >= 50 ? 90 : tier[0] >= 25 ? 60 : 36); }
     else if (x >= 2) { this.fountain(8 + Math.round(x * 2)); this.louise('cheer', 1.4); Sound.sfx('bells'); }
     else if (x > 0) Sound.sfx('ding');
     this.refresh();
+  }
+  // (v3.159) COMIC CALL-OUTS, like the rest of the game's DOUBLE KILL!s: a fat word on a jagged starburst that slams
+  // in with a tilt, wobbles, then floats off. They find a free spot over the reels so several can pile up at once.
+  // o: { sub: a smaller line under it, big: centre stage, size: scale, at: {x,y}, dur: seconds, burst: colour, delay }
+  comic(text, col, o) {
+    o = o || {}; if (o.delay) { this.time.delayedCall(o.delay, () => this.comic(text, col, Object.assign({}, o, { delay: 0 }))); return; }
+    const G = this.geom(), z = G.z; this.comics = (this.comics || []).filter(c => c.scene);
+    let at = o.at;
+    if (!at && o.big) at = { x: G.rx + G.rw / 2, y: G.ry + G.rh * 0.45 };
+    if (!at) { let bd = -1; for (let k = 0; k < 10; k++) { const p = { x: G.rx + G.rw * (0.2 + Math.random() * 0.6), y: G.ry + G.rh * (0.18 + Math.random() * 0.64) };
+      const d = this.comics.length ? Math.min(...this.comics.map(c => Math.hypot(c.x - p.x, (c.y - p.y) * 1.8))) : 999; if (d > bd) { bd = d; at = p; } } }
+    const sz = (o.size || 1) * (o.big ? 12 : 8) * z, PX = typeof PIXEL !== 'undefined' ? PIXEL : 'monospace';
+    const c = this.add.container(at.x, at.y).setDepth(20);
+    const tx = this.add.text(0, 0, text, { fontFamily: PX, fontSize: Math.round(sz) + 'px', color: col, stroke: '#1a1020', strokeThickness: Math.max(4, Math.round(sz * 0.24)), align: 'center' }).setOrigin(0.5);
+    const sb = o.sub ? this.add.text(0, tx.height * 0.5, o.sub, { fontFamily: PX, fontSize: Math.round(sz * 0.55) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: Math.max(3, Math.round(sz * 0.16)), align: 'center' }).setOrigin(0.5, 0.1) : null;
+    const bw = Math.max(tx.width, sb ? sb.width : 0) * 0.62 + sz * 0.7, bh = (tx.height + (sb ? sb.height : 0)) * 0.72 + sz * 0.5, cyb = sb ? sb.height * 0.4 : 0;
+    const jit = []; for (let i = 0; i < 36; i++) jit.push(1 + Math.random() * 0.28);
+    const pts = k => { const P = []; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, j = i % 2 ? 0.74 : jit[i]; P.push({ x: Math.cos(a) * bw * j * k, y: cyb + Math.sin(a) * bh * j * k }); } return P; };
+    const bc = o.burst !== undefined ? o.burst : [0x5a1a8a, 0x1a3a8a, 0x8a1a4a, 0x1a6a5a][Math.floor(Math.random() * 4)];
+    const g = this.add.graphics(); g.fillStyle(0x1a1020, 1).fillPoints(pts(1.1), true); g.fillStyle(bc, 1).fillPoints(pts(1), true); g.fillStyle(0xffffff, 0.18).fillPoints(pts(0.72), true);
+    for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28; g.fillStyle(0xffffff, 0.9).fillCircle(Math.cos(a) * bw * 1.1, cyb + Math.sin(a) * bh * 1.1, (1 + Math.random() * 1.4) * z); }   // a few speck flecks
+    c.add(sb ? [g, tx, sb] : [g, tx]); this.comics.push(c);
+    const ang = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 7), dur = (o.dur || (o.big ? 1.6 : 1.1)) * 1000;
+    c.setScale(0.15).setAngle(-ang * 2.5);
+    this.tweens.add({ targets: c, scale: 1, angle: ang, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: c, scale: 1.08, duration: 180, delay: 260, yoyo: true, repeat: Math.max(0, Math.floor(dur / 360) - 1), ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: g, angle: 14, duration: dur + 600 });
+    this.tweens.add({ targets: c, alpha: 0, y: at.y - 22 * z, scale: 1.2, delay: dur, duration: 340, ease: 'Sine.easeIn', onComplete: () => c.destroy() });
   }
   bigBanner(text, col, dur) {
     if (this.banner) this.banner.t.destroy();
@@ -631,7 +666,7 @@ class FruityScene extends Phaser.Scene {
   }
   fountain(n, at) { const G = this.geom(); for (let k = 0; k < n; k++) this.coins.push({ x: (at ? at.x : G.ox + G.CWa / 2 * G.z) + (Math.random() - 0.5) * 60, y: at ? at.y : G.oy + 176 * G.z, vx: (Math.random() - 0.5) * 420, vy: -260 - Math.random() * 420, r: Math.random() * 6, d: Math.random() < 0.5 }); }
   burstAt(x, y, col, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; this.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.4, col }); } }
-  jackpot() { Sound.jingle('slotbig', 'slots'); this.louise('cheer', 4, 'JACKPOT! THAT IS TOTALLY RIDIC!'); this.bigBanner('JACKPOT!!!', 0xffd23f, 3.5); this.cameras.main.flash(500, 255, 240, 150); this.cameras.main.shake(900, 0.014); this.fountain(140); Sound.sfx('achieve'); this.time.delayedCall(400, () => Sound.sfx('power')); this.time.delayedCall(900, () => Sound.sfx('achieve')); }
+  jackpot() { Sound.jingle('slotbig', 'slots'); this.louise('cheer', 4, 'JACKPOT! THAT IS TOTALLY RIDIC!'); this.comic('JACKPOT!!!', '#ffd23f', { big: true, size: 1.3, dur: 3.2, burst: 0x8a1a4a }); this.comic('TOTALLY RIDIC!', '#ff6ad0', { delay: 900, dur: 2 }); this.cameras.main.flash(500, 255, 240, 150); this.cameras.main.shake(900, 0.014); this.fountain(140); Sound.sfx('achieve'); this.time.delayedCall(400, () => Sound.sfx('power')); this.time.delayedCall(900, () => Sound.sfx('achieve')); }
   // ---------------------------------------------------------------- (v3.150) LOUISE'S THROW
   // The room dims and a spotlight finds her; she crouches, springs up into a full twirl, and at the top of it flings
   // her gifts in high arcs with glittering trails - each one lands with a flash, a ring and a stamp - then she lands
@@ -689,7 +724,7 @@ class FruityScene extends Phaser.Scene {
   }
   freeStart(f) {
     this.ph = 'free'; this.fi = 0; this.sticky = []; this.freeTot = 0;
-    this.bigBanner(f.kind === 'super' ? 'SUPER SPINS!' : 'FREE SPINS!', 0x5ce1ff, 1.4); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 220, 255);
+    this.comic(f.kind === 'super' ? 'SUPER SPINS!' : 'FREE SPINS!', '#5ce1ff', { big: true, sub: f.log.length + ' SPINS' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 220, 255);
     this.say(f.log.length + ' SPINS - BESSIES STICK' + (f.log[0].mult > 1 ? ' - WINS x' + f.log[0].mult : ''), '#5ce1ff');
     this.time.delayedCall(1500, () => this.freeNext());
   }
@@ -708,7 +743,7 @@ class FruityScene extends Phaser.Scene {
   }
   ratStart(f) {
     this.ph = 'rat'; this.ratN = 0; this.ratTot = 0; this.ratDone = false; this.ratSel = 0;
-    this.bigBanner('RAT TRAP!', 0xff9a2a, 1.2); Sound.sfx('reveal'); this.say('PICK CHEESES - FIND A RAT AND IT\'S OVER', '#ff9a2a');
+    this.comic('RAT TRAP!', '#ff9a2a', { big: true, sub: 'PICK A CHEESE' }); Sound.sfx('reveal'); this.say('PICK CHEESES - FIND A RAT AND IT\'S OVER', '#ff9a2a');
     this.overlay(o => {
       const G = this.geom(), n = f.cards.length, cols = Math.ceil(n / 3), cw = Math.min(G.rw / cols - 4, 30 * G.z), ch = G.chh - 3, x0 = G.rx + G.rw / 2 - (cols * (cw + 4) - 4) / 2, y0 = G.ry + 2;
       this.ratCells = [];
@@ -733,10 +768,10 @@ class FruityScene extends Phaser.Scene {
   // ---------------------------------------------------------------- (v3.148) THE COLLECTS: a board of cheese coins with
   // values over the reels, and THE COLLECTOR - a big cheese grater on the right of the reels - that scoops them up
   colStart(f) {
-    const NAMES = { collect: ['COLLECT!', 0x4ae86a, 'CHEESES STICK - EVERY NEW ONE RESETS 3 RESPINS'], chain: ['CHAIN COLLECT!', 0xe85ae8, 'COLLECT, RESPIN, COLLECT AGAIN - EACH LINK PAYS ONE TIMES MORE'],
+    const NAMES = { collect: ['HOLD AND SPIN!', 0x4ae86a, 'CHEESES STICK - EVERY NEW ONE RESETS 3 RESPINS'], chain: ['CHAIN COLLECT!', 0xe85ae8, 'COLLECT, RESPIN, COLLECT AGAIN - EACH LINK PAYS ONE TIMES MORE'],
       march: ['MARCH COLLECT!', 0x5aa8ff, 'THE COINS MARCH RIGHT INTO THE GRATER, ONE REEL A STEP'], mega: ['MEGA COLLECT!', 0xff4a6a, 'A BIG BOARD - AND THE GRATER\'S GOT A MULTIPLIER'] }[f.kind];
     this.ph = 'collect'; this.colTot = 0; this.colI = 0; this.colName = NAMES; this.colMult = 1;
-    this.bigBanner(NAMES[0], NAMES[1], 1.3); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 255, 160); this.say(NAMES[2], '#' + NAMES[1].toString(16).padStart(6, '0'));
+    this.comic(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'), { big: true, sub: 'BONUS!' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 255, 160); this.say(NAMES[2], '#' + NAMES[1].toString(16).padStart(6, '0'));
     this.overlay(o => {
       const G = this.geom(); this.colCells = [];
       for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_wedge').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); o.add([g, im, t]); this.colCells.push({ c, G, g, im, t, v: 0, ox: 0 }); }
@@ -785,13 +820,13 @@ class FruityScene extends Phaser.Scene {
     this.colSpin = empty; Sound.sfx('clang');
     this.time.addEvent({ delay: 55, repeat: 11, callback: () => { if (++k < 12) return;
       this.colSpin = null; show();
-      if (F.add.length) { F.add.forEach(i => { const C = this.colCells[i]; this.burstAt(C.c.x, C.c.y, 0xffd23f, 14); const fl = this.add.rectangle(C.c.x, C.c.y, G.cw, G.chh, 0xffffff, 0.9).setDepth(7); this.tweens.add({ targets: fl, alpha: 0, duration: 260, onComplete: () => fl.destroy() }); }); Sound.sfx('bells'); this.say('CHEESE! BACK TO 3 RESPINS', '#7dff8a'); }
+      if (F.add.length) { F.add.forEach(i => { const C = this.colCells[i]; this.burstAt(C.c.x, C.c.y, 0xffd23f, 14); const fl = this.add.rectangle(C.c.x, C.c.y, G.cw, G.chh, 0xffffff, 0.9).setDepth(7); this.tweens.add({ targets: fl, alpha: 0, duration: 260, onComplete: () => fl.destroy() }); }); Sound.sfx('bells'); this.say('CHEESE! BACK TO 3 RESPINS', '#7dff8a'); this.comic(F.add.length > 1 ? F.add.length + ' CHEESES!' : ['CHEESE!', 'SPLAT!', 'BOOM!', 'KERCHING!'][Math.floor(Math.random() * 4)], '#ffd23f', { sub: 'RESPINS RESET', size: 0.85 }); }
       else { Sound.sfx('clunk'); this.say(F.lives ? F.lives + (F.lives > 1 ? ' RESPINS LEFT' : ' RESPIN LEFT') : 'NO MORE RESPINS - GRATE IT!', F.lives ? '#ffb04a' : '#ff5a3a'); }
       this.colI++;
       if (this.colI < f.frames.length) { this.time.delayedCall(F.add.length ? 750 : 520, () => this.colHold()); return; }
       // the end: every cheese into the grater (and the GRAND if the board's full)
       let d = 600; F.cells.forEach((v, i) => { if (v) { this.time.delayedCall(d, () => this.colFly(this.colCells[i], v, 1)); d += 110; } });
-      if (f.full) this.time.delayedCall(d + 200, () => { this.colTot += 50; this.bigBanner('THE GRAND!', 0xffd23f, 2); this.jackpotFx && this.jackpotFx(); Sound.jingle('slotbig', 'slots'); this.colDraw(); });
+      if (f.full) this.time.delayedCall(d + 200, () => { this.colTot += 50; this.comic('THE GRAND!', '#ffd23f', { big: true, size: 1.2, dur: 2, sub: 'FULL BOARD +50x' }); this.jackpotFx && this.jackpotFx(); Sound.jingle('slotbig', 'slots'); this.colDraw(); });
       this.time.delayedCall(d + (f.full ? 1600 : 700), () => this.colEnd());
     } });
   }
@@ -1217,7 +1252,7 @@ class FruityScene extends Phaser.Scene {
     const B = this.bc, G = this.geom(), at = G.A(G.TX + G.TW / 2, 92); this.bcPending = false; this.ph = 'milk'; this.udderPop = 1;
     const stake = Math.max(1, B.pot / MILK_EM);
     this.bc = { pot: 0, n: 0, N: 18 + Math.floor(Math.random() * 13) }; this.bcSave(); this.bcRefresh();
-    Sound.sfx('moo'); this.bigBanner('MILKING TIME!', 0xffd0dc, 1.4); this.cameras.main.flash(300, 255, 240, 250); this.fountain(30, at);
+    Sound.sfx('moo'); this.comic('MILKING TIME!', '#ffd0dc', { big: true, sub: 'SHE\'S FULL!', burst: 0x8a1a4a }); this.cameras.main.flash(300, 255, 240, 250); this.fountain(30, at);
     this.louise('cheer', 2, 'SHE\'S FULL! GRAB A STOOL, CHRIS!');
     this.time.delayedCall(1500, () => this.milkStart(stake));
   }
@@ -1266,7 +1301,7 @@ class FruityScene extends Phaser.Scene {
         for (let q = 0; q < 14; q++) M.drops.push({ x: tp.x, y: tp.y + 24 * Gm.S, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 60, life: 0.7, col: 0xc8a878, r: 3 + Math.random() * 3 });
         M.fly = { x: tp.x, y: tp.y + 20 * Gm.S, t: 0 };
         M.teats.forEach((q, i) => { if (!q.open) { const p = Gm.teats[i]; this.mkT.teat[i].setText(q.v ? 'x' + q.v : 'DRY').setColor(q.v ? '#a0a0b8' : '#8a7a60').setAlpha(0.7).setPosition(p.x, p.y + 40 * Gm.S); } });
-        this.louise('wink', 2, 'BESSIE\'S HAD ENOUGH!'); M.msg = 'DRY! BESSIE\'S HAD ENOUGH - YOU KEEP x' + M.mult;
+        this.louise('wink', 2, 'BESSIE\'S HAD ENOUGH!'); this.comic('DRY!', '#c8a878', { sub: 'YOU KEEP x' + M.mult, at: { x: this.scale.width * 0.66, y: this.scale.height * 0.38 }, burst: 0x4a3a2a }); M.msg = 'DRY! BESSIE\'S HAD ENOUGH - YOU KEEP x' + M.mult;
       });
       this.time.delayedCall(1500, () => { Sound.sfx('moo'); this.tweens.add({ targets: M, off: 1.4, duration: 2200, ease: 'Sine.easeIn' }); M.gone = true; });
       this.time.delayedCall(3600, () => this.milkEnd());
@@ -1279,6 +1314,7 @@ class FruityScene extends Phaser.Scene {
       this.mkT.teat[k].setText('x' + T.v).setColor('#7dff8a').setPosition(tp.x, tp.y + 40 * Gm.S);
       this.tweens.add({ targets: this.mkT.mult, scale: 1.5, yoyo: true, duration: 140 }); Sound.sfx(M.lvl >= 3 ? 'bells' : 'ding');
       M.msg = ['LOVELY!', 'GET IN!', 'UDDERLY BRILLIANT!', 'THE CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl] + '  x' + T.v;
+      this.comic(['SQUIRT!', 'GET IN!', 'UDDERLY BRILLIANT!', 'CREAM OF THE CROP!', 'MOO-VELLOUS!'][M.lvl], '#ffffff', { sub: 'x' + T.v + '!', at: { x: this.scale.width * (0.62 + Math.random() * 0.12), y: this.scale.height * (0.3 + Math.random() * 0.2) }, size: 0.9 + M.lvl * 0.08 });
       this.louise('cheer', 1.2);
     });
     this.time.delayedCall(1100, () => {
@@ -1286,7 +1322,7 @@ class FruityScene extends Phaser.Scene {
     });
     this.time.delayedCall(2200, () => {
       this.mkT.teat.forEach(t => t.setAlpha(1));
-      if (M.lvl >= MILK_LV.length - 1) { M.msg = 'THE TANKER\'S FULL! x' + M.mult + '!!'; Sound.sfx('honk'); this.time.delayedCall(400, () => Sound.sfx('honk')); this.time.delayedCall(1400, () => this.milkEnd()); return; }
+      if (M.lvl >= MILK_LV.length - 1) { M.msg = 'THE TANKER\'S FULL! x' + M.mult + '!!'; this.comic('TANKER FULL!', '#ffd23f', { big: true, at: { x: this.scale.width * 0.5, y: this.scale.height * 0.4 }, sub: 'x' + M.mult + '!!' }); Sound.sfx('honk'); this.time.delayedCall(400, () => Sound.sfx('honk')); this.time.delayedCall(1400, () => this.milkEnd()); return; }
       M.lvl++; M.fill = 0.12; Sound.sfx('reveal'); this.milkRound();
     });
   }
@@ -1340,9 +1376,31 @@ class FruityScene extends Phaser.Scene {
   milkVessel(g, V, x, y, S, fill, t) {
     const K = 0x1a1020, ST = 0xb8c0cc, ST2 = 0x8a92a0, MILK = 0xfcfcff;
     const box = (x0, y0, w, h, col) => g.fillStyle(col, 1).fillRect(x0, y0, w, h);
-    if (V === 'PAIL') { const w = 46 * S, h = 40 * S; g.fillStyle(K, 1).fillPoints([{ x: x - w / 2 - 3 * S, y: y - h - 2 * S }, { x: x + w / 2 + 3 * S, y: y - h - 2 * S }, { x: x + w / 2 - 6 * S, y: y + 2 * S }, { x: x - w / 2 + 6 * S, y: y + 2 * S }], true);
-      g.fillStyle(ST, 1).fillPoints([{ x: x - w / 2, y: y - h }, { x: x + w / 2, y: y - h }, { x: x + w / 2 - 8 * S, y }, { x: x - w / 2 + 8 * S, y }], true); g.fillStyle(MILK, 1).fillEllipse(x, y - h + 4 * S, (w - 6 * S) * (0.6 + 0.4 * fill), 8 * S);
-      g.lineStyle(3 * S, K, 1).beginPath().arc(x, y - h, w / 2, Math.PI, 0).strokePath(); }
+    if (V === 'PAIL') {      // (v3.159) a proper galvanised milk pail: tapered tin with two pressed ribs, a seam, a shiny rolled rim, milk inside, a wire handle with a wooden grip
+      const wt = 58 * S, wb = 42 * S, h = 46 * S, yt = y - h, RAMP = [0x5a6472, 0x7a8492, 0x9ea8b6, 0xc8d0da, 0xeef2f6, 0xd2dae2, 0xaab4c0, 0x88929e, 0x68727e], n = 18;
+      const hwAt = f2 => wt / 2 + (wb / 2 - wt / 2) * f2;
+      g.fillStyle(K, 1).fillEllipse(x, y, wb + 6 * S, 10 * S);                                                                           // the base and its shadow
+      g.fillStyle(K, 1).fillPoints([{ x: x - wt / 2 - 2.5 * S, y: yt }, { x: x + wt / 2 + 2.5 * S, y: yt }, { x: x + wb / 2 + 2.5 * S, y: y + 1 * S }, { x: x - wb / 2 - 2.5 * S, y: y + 1 * S }], true);
+      for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n, col = RAMP[Math.min(RAMP.length - 1, Math.floor(u0 * RAMP.length))];      // the body in shaded slices
+        g.fillStyle(col, 1).fillPoints([{ x: x - wt / 2 + u0 * wt, y: yt }, { x: x - wt / 2 + u1 * wt + 0.5, y: yt }, { x: x - wb / 2 + u1 * wb + 0.5, y }, { x: x - wb / 2 + u0 * wb, y }], true); }
+      g.fillStyle(0x5a6472, 1).fillEllipse(x, y, wb, 5 * S);
+      for (const f2 of [0.34, 0.72]) { const yy = yt + h * f2, hw = hwAt(f2);                                                         // two pressed ribs
+        g.fillStyle(K, 0.55).fillRect(x - hw, yy + 1.5 * S, hw * 2, 1.5 * S); g.fillStyle(0xf4f8fc, 0.8).fillRect(x - hw, yy, hw * 2, 1.5 * S); }
+      g.fillStyle(K, 0.35).fillPoints([{ x: x + wt * 0.22, y: yt }, { x: x + wt * 0.22 + 1.5 * S, y: yt }, { x: x + wb * 0.22 + 1.5 * S, y }, { x: x + wb * 0.22, y }], true);   // the seam
+      g.fillStyle(K, 0.3).fillEllipse(x - wt * 0.18, yt + h * 0.55, 6 * S, 4 * S); g.fillStyle(0xffffff, 0.35).fillEllipse(x - wt * 0.19, yt + h * 0.53, 3 * S, 1.6 * S);   // a little dent
+      // the mouth: rolled rim, dark tin inside, the milk rising toward the rim (with a froth when it's nearly full)
+      g.fillStyle(K, 1).fillEllipse(x, yt, wt + 5 * S, 14 * S); g.fillStyle(0xe4eaf0, 1).fillEllipse(x, yt, wt, 11 * S); g.fillStyle(0x9aa4b0, 1).fillEllipse(x, yt + 1 * S, wt - 4 * S, 8 * S);
+      g.fillStyle(0x3a424e, 1).fillEllipse(x, yt + 1 * S, wt - 6 * S, 7 * S);
+      if (fill > 0) { const mrx = (wt - 6 * S) * (0.8 + 0.2 * fill), mry = 7 * S * (0.6 + 0.4 * fill), my = yt + 1 * S + (1 - fill) * 1.5 * S;
+        g.fillStyle(0xfcfcff, 1).fillEllipse(x, my, mrx, mry); g.fillStyle(0xfff6dc, 0.7).fillEllipse(x + 3 * S, my + 0.8 * S, mrx * 0.6, mry * 0.5); g.fillStyle(0xffffff, 1).fillEllipse(x - mrx * 0.2, my - mry * 0.15, mrx * 0.3, mry * 0.3);
+        if (fill > 0.7) for (let k = 0; k < 7; k++) { const a = k * 0.9 + t * 0.6; g.fillStyle(0xffffff, 0.95).fillCircle(x + Math.cos(a) * mrx * 0.38, my + Math.sin(a) * mry * 0.3, (1.2 + (k % 3) * 0.6) * S); } }
+      g.fillStyle(0xffffff, 0.9).fillRect(x - wt * 0.3, yt - 4.5 * S, wt * 0.22, 1.2 * S);                                            // shine on the rim
+      // the handle: a wire hoop from two lugs, a turned wooden grip at the top
+      const hp = []; for (let k = 0; k <= 20; k++) { const a = Math.PI + k / 20 * Math.PI; hp.push({ x: x + Math.cos(a) * (wt / 2 + 1 * S), y: yt + 4 * S + Math.sin(a) * h * 0.78 }); }
+      g.lineStyle(4.5 * S, K, 1).strokePoints(hp); g.lineStyle(2.2 * S, 0xb8c2ce, 1).strokePoints(hp);
+      for (const sd of [-1, 1]) { g.fillStyle(K, 1).fillCircle(x + sd * (wt / 2 + 1 * S), yt + 4 * S, 3.4 * S); g.fillStyle(0xc8d0da, 1).fillCircle(x + sd * (wt / 2 + 1 * S), yt + 4 * S, 2.2 * S); }
+      const gy = yt + 4 * S - h * 0.78; g.fillStyle(K, 1).fillRoundedRect(x - 9 * S, gy - 3.5 * S, 18 * S, 7 * S, 3.5 * S); g.fillStyle(0xa8682a, 1).fillRoundedRect(x - 8 * S, gy - 2.5 * S, 16 * S, 5 * S, 2.5 * S); g.fillStyle(0xd89a4a, 1).fillRect(x - 6 * S, gy - 2 * S, 12 * S, 1.2 * S);
+    }
     else if (V === 'CHURN') { const w = 44 * S, h = 70 * S; box(x - w / 2 - 2 * S, y - h - 2 * S, w + 4 * S, h + 4 * S, K); box(x - w / 2, y - h, w, h, ST); box(x - w / 2, y - h + 18 * S, w, 4 * S, ST2); box(x - w / 2, y - 14 * S, w, 4 * S, ST2);
       box(x - 14 * S, y - h - 14 * S, 28 * S, 14 * S, K); box(x - 12 * S, y - h - 12 * S, 24 * S, 12 * S, ST); box(x - 6 * S, y - h - 20 * S, 12 * S, 8 * S, ST2); box(x - w / 2 + 4 * S, y - h + 2 * S, 4 * S, h - 4 * S, 0xe8eef8);
       box(x - w / 2 + 10 * S, y - 6 * S - (h - 30 * S) * fill, 6 * S, 4 * S, MILK); }

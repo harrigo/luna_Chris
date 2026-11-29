@@ -2937,3 +2937,9 @@ a jump and a landing.
 - Gone: the eyes on stalks, the dripping cheese over the marquee, the gum-and-teeth reel surround and the eyeball lever knob.
 - In their place: a chunky gold riveted bezel round the reels and a classic glossy red ball on the lever.
 - Kept from v3.157: tidy bulb rails, 3D buttons, bigger name, tap-reels-to-spin, stars-to-next-bonus ticker.
+
+## v3.159 – Comic call-outs on the slot, a real milk pail
+- `comic(text, col, o)` in fruity.js: a fat pixel word on a jagged starburst that slams in tilted, wobbles and floats away (like DOUBLE KILL! in the levels). Finds a free spot over the reels so several can stack.
+- Fired for: every win (+N / NICE! WON N / WON N CRUMBS on big wins), win streaks (DOUBLE WIN! … RIDICULOUS!, with the multi-kill fanfare), 3+ lines, DOUBLE STAR!, PLANET PRIZE!, SO CLOSE! (Louise's bone), bonus starts (HOLD AND SPIN!, CHAIN/MARCH/MEGA COLLECT!, FREE SPINS!, RAT TRAP!, MEGA SPIN!), cheese landing in hold and spin (RESPINS RESET), THE GRAND!, JACKPOT!!!, MILKING TIME!, each squirt in the milking (SQUIRT! x3!), DRY!, TANKER FULL!.
+- The basic COLLECT bonus is now called HOLD AND SPIN!.
+- The milking's first vessel is a proper galvanised pail: tapered shaded tin, pressed ribs, seam, rolled rim with milk inside (froths when nearly full), wire hoop handle with a wooden grip.
