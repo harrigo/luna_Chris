@@ -3156,3 +3156,10 @@ at WALK2     RTP 91.2%  sd 4.1  max x650
 at FREE      RTP 89.8%  sd 3.7  max x239
 long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route every 142 spins
 ```
+
+## v3.185 – Hold and spin: doubled cheeses and the 50/50 peek
+- Hold-and-spin cheese values doubled (TUNE.mature fx for the COLLECT planet and Louise's COLLECT gift 0.2 -> 0.4).
+- colPeek(i, lands, v): a cheese slides down into its cell from the top (cropped at the cell edge), hangs there, then either drops in with a bounce (lands) or slips a touch further and springs back out (a tease). The first cheeses slide in this way too.
+- Each respin: every cheese that lands peeks first, and about as many more peek and don't land (one tease ~70% of the time even when nothing lands), shuffled and staggered.
+- The empty cells no longer flash random cheeses while they spin: a soft shimmer instead.
+- Long play: long play RTP 131.6% (reels+route; the milking bonus comes on top), a full route every 143 spins

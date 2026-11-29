@@ -916,7 +916,8 @@ class FruityScene extends Phaser.Scene {
         if (tier) { C.g.fillStyle(glow, 0.25 + 0.15 * Math.sin(this.t * 8 + c.x)).fillCircle(x, c.y, h * (0.5 + tier * 0.06)); }
         C.im.setVisible(true).setPosition(x, c.y - h * 0.08).setScale(G.z * (1.15 + tier * 0.08 + (tier === 3 ? 0.05 * Math.sin(this.t * 10) : 0)));
         C.t.setPosition(x, c.y + h * 0.22).setText(String(Math.max(1, Math.round(C.v * f.k * bet)))).setColor('#' + [0xffffff, 0xffb060, 0xffe070, glow][tier].toString(16).padStart(6, '0')).setFontSize(Math.round((5.5 + tier) * G.z));
-      } else if (this.colSpin && this.colSpin.includes(this.colCells.indexOf(C))) { C.im.setVisible(Math.random() < 0.35).setPosition(x, c.y + (Math.random() - 0.5) * h * 0.6).setScale(G.z * 1.1).setAlpha(0.5); C.t.setText(''); }
+      } else if (this.colSpin && this.colSpin.includes(this.colCells.indexOf(C))) { C.im.setVisible(false); C.t.setText('');   // (v3.185) the empties shimmer as they spin (no flashing cheese)
+        for (let q = 0; q < 3; q++) { const yy = c.y - h / 2 + (((this.t * 3.2 + q / 3 + c.x * 0.01) % 1) * h); C.g.fillStyle(0xffd23f, 0.1).fillRect(c.x - w / 2 + 3, yy - 2, w - 6, 4); } }
       else { C.im.setVisible(false); C.t.setText(''); }
       if (C.v) C.im.setAlpha(1); });
     if (f.hold) { const g2 = this.colGr; this.colLT = this.colLT || this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: Math.round(5 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(8);
@@ -935,14 +936,22 @@ class FruityScene extends Phaser.Scene {
     const f = this.feat, F = f.frames[this.colI], G = this.geom(); if (!F) return;
     const show = (last) => { this.colCells.forEach((C, i) => { C.v = F.cells[i]; }); this.colDraw(); this.colLives = F.lives; };
     if (this.colI === 0) {
-      F.add.forEach((i, n) => this.time.delayedCall(n * 140, () => { const C = this.colCells[i]; C.v = F.cells[i]; this.colDraw(); this.burstAt(C.c.x, C.c.y, 0xffd23f, 10); Sound.sfx('clang'); }));
-      this.colLives = 3; this.colI++; this.time.delayedCall(F.add.length * 140 + 700, () => this.colHold()); return;
+      F.add.forEach((i, n) => this.time.delayedCall(n * 160, () => this.colPeek(i, true, F.cells[i])));   // (v3.185) the first cheeses slide in
+      this.colLives = 3; this.colI++; this.time.delayedCall(F.add.length * 160 + 1500, () => this.colHold()); return;
     }
     // a respin: the empty spaces flicker, then stop
     const empty = this.colCells.map((C, i) => i).filter(i => !f.frames[this.colI - 1].cells[i]); let k = 0;
     this.colSpin = empty; Sound.sfx('clang');
     this.time.addEvent({ delay: 55, repeat: 11, callback: () => { if (++k < 12) return;
-      this.colSpin = null; show();
+      this.colSpin = null;
+      // (v3.185) the 50/50s: every cheese that lands peeks in first, and about as many more peek in that DON'T land
+      const fakes = empty.filter(i => !F.add.includes(i)).sort(() => Math.random() - 0.5), nf = Math.min(fakes.length, F.add.length ? F.add.length + (Math.random() < 0.4 ? 1 : 0) - (Math.random() < 0.3 ? 1 : 0) : (Math.random() < 0.7 ? 1 : 0));
+      const peeks = F.add.map(i => [i, true]).concat(fakes.slice(0, Math.max(0, nf)).map(i => [i, false])).sort(() => Math.random() - 0.5);
+      if (peeks.length) { let left = peeks.length; peeks.forEach(([i, ok], n) => this.time.delayedCall(n * 180, () => this.colPeek(i, ok, F.cells[i], () => { if (--left === 0) this.time.delayedCall(250, after); }))); }
+      else after();
+    } });
+    const after = () => {
+      show();
       if (F.add.length) { F.add.forEach(i => { const C = this.colCells[i]; this.burstAt(C.c.x, C.c.y, 0xffd23f, 14); const fl = this.add.rectangle(C.c.x, C.c.y, G.cw, G.chh, 0xffffff, 0.9).setDepth(7); this.tweens.add({ targets: fl, alpha: 0, duration: 260, onComplete: () => fl.destroy() }); }); Sound.sfx('bells'); this.say('CHEESE! BACK TO 3 RESPINS', '#7dff8a'); this.comic(F.add.length > 1 ? F.add.length + ' CHEESES!' : ['CHEESE!', 'SPLAT!', 'BOOM!', 'KERCHING!'][Math.floor(Math.random() * 4)], '#ffd23f', { sub: 'RESPINS RESET', size: 0.85 }); }
       else { Sound.sfx('clunk'); this.say(F.lives ? F.lives + (F.lives > 1 ? ' RESPINS LEFT' : ' RESPIN LEFT') : 'NO MORE RESPINS - GRATE IT!', F.lives ? '#ffb04a' : '#ff5a3a'); }
       this.colI++;
@@ -951,7 +960,7 @@ class FruityScene extends Phaser.Scene {
       let d = 600; F.cells.forEach((v, i) => { if (v) { this.time.delayedCall(d, () => this.colFly(this.colCells[i], v, 1)); d += 110; } });
       if (f.full) this.time.delayedCall(d + 200, () => { this.colTot += 50; this.comic('THE GRAND!', '#ffd23f', { big: true, size: 1.2, dur: 2, sub: 'FULL BOARD +50x' }); this.jackpotFx && this.jackpotFx(); Sound.jingle('slotbig', 'slots'); this.colDraw(); });
       this.time.delayedCall(d + (f.full ? 1600 : 700), () => this.colEnd());
-    } });
+    };
   }
   colFrame() {
     const f = this.feat; if (!f) return; if (f.hold) { this.colHold(); return; } const F = f.frames[this.colI];
@@ -978,6 +987,20 @@ class FruityScene extends Phaser.Scene {
       let d = 500; F.cells.forEach((v, i) => { if (v) { this.time.delayedCall(d, () => this.colFly(this.colCells[i], v, F.mult)); d += 110; } });
       this.colI++; this.time.delayedCall(d + (any ? 700 : 900), () => this.colFrame());
     } } });
+  }
+  // (v3.185) THE 50/50: a cheese peeks down into a cell from the top, hangs there a moment... then either drops all the
+  // way in (true: it lands with a bounce) or slips down a touch more and springs back up out of sight (false)
+  colPeek(i, lands, v, done) {
+    const G = this.geom(), C = this.colCells[i], c = C.c, h = G.chh - 2, top = c.y - h / 2, sc = G.z * 1.2, ih = 22 * sc;
+    const im = this.add.image(c.x, top - ih / 2, 'fm_gouda').setScale(sc).setDepth(7.5), st = { y: top - ih / 2 };
+    const crop = () => { im.setPosition(c.x, st.y); const cut = Math.max(0, Math.min(22, (top - (st.y - ih / 2)) / sc)); im.setCrop(0, cut, 22, 22 - cut); };
+    crop(); Sound.sfx('tink');
+    this.tweens.add({ targets: st, y: top + ih * 0.05, duration: 380, ease: 'Sine.easeOut', onUpdate: crop, onComplete: () => this.time.delayedCall(420 + Math.random() * 260, () => {
+      if (lands) this.tweens.add({ targets: st, y: c.y - h * 0.08, duration: 300, ease: 'Back.easeOut', onUpdate: crop, onComplete: () => { im.destroy(); C.v = v; this.colDraw(); this.burstAt(c.x, c.y, 0xffd23f, 14); Sound.sfx('ding');
+        const fl = this.add.rectangle(c.x, c.y, G.cw, G.chh, 0xffffff, 0.7).setDepth(7); this.tweens.add({ targets: fl, alpha: 0, duration: 240, onComplete: () => fl.destroy() }); done && done(); } });
+      else this.tweens.add({ targets: st, y: top + ih * 0.22, duration: 200, ease: 'Sine.easeOut', yoyo: false, onUpdate: crop, onComplete: () =>
+        this.tweens.add({ targets: st, y: top - ih / 2, duration: 340, ease: 'Back.easeIn', onUpdate: crop, onComplete: () => { im.destroy(); Sound.sfx('clunk'); done && done(); } }) });
+    }) });
   }
   colFly(C, v, mult) {
     const G = this.geom(), from = { x: C.c.x + C.ox, y: C.c.y }, to = this.colGrAt, im = this.add.image(from.x, from.y, 'fm_gouda').setDepth(8).setScale(G.z * 1.2);
