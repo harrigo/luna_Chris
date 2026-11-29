@@ -3053,3 +3053,10 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 ## v3.171 – Louise's respin is a coin flip
 - BONE_P 0.5 (was 0.35): on a two-Louise spin that won nothing, it's 50/50 whether she respins. Respin ~1 in 23 spins, lands the third ~31% of the time.
 - RIDIC SPINS ~1 in 35 spins; scatter k 0.17 (avg ~16.5x bet); start of the route ~93%.
+
+## v3.172 – The loading screen can't hang any more
+- Reports of the game sticking on FINDING BESSIE (the intro's preload). A download that stalls (never answers) hung Phaser's loader for good: it has no working timeout.
+- intro.js preload: every 10s anything still in flight is aborted and re-requested once with a fresh URL; if it stalls again it's dropped and the game carries on (missing sprites fall back to the drawn-in-code versions). window.LCPending lists what's still downloading.
+- index.html watchdog: if the bar hasn't moved for 12s it shows STILL WAITING FOR <file> and a TAP TO TRY AGAIN button; after 25s it reloads itself once (cache-busted).
+- sw.js no longer handles fetches (it passed every request through respondWith(fetch()), which added nothing and is a known way for requests to stall on phones). It only exists to keep the game installable.
+- game config loader.timeout 15000 (belt and braces).

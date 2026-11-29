@@ -393,6 +393,27 @@ class IntroScene extends Phaser.Scene {
 
   preload() {
     if (window.LCBoot) { LCBoot.set(0.62, 'FINDING BESSIE'); this.load.on('progress', f => LCBoot.set(0.62 + 0.2 * f)); }
+    // (v3.172) what's still downloading, for the loading screen's watchdog (index.html) to show if it stalls
+    window.LCPending = {};
+    this.load.on('addfile', key => { window.LCPending[key] = 1; });
+    this.load.on('filecomplete', key => { delete window.LCPending[key]; });
+    this.load.on('loaderror', file => { delete window.LCPending[file.key]; });
+    // (v3.172) A STALLED DOWNLOAD NEVER HANGS THE GAME: Phaser's loader has no working timeout, so every 10s anything
+    // still in flight is aborted and asked for again with a fresh URL (once); if it stalls again it's dropped and the
+    // game carries on (the sprites it would have brought are drawn in code instead)
+    const L = this.load, tries = {};
+    const kick = () => {
+      if (!L.isLoading()) return;
+      (L.inflight.getArray ? L.inflight.getArray().slice() : Array.from(L.inflight)).forEach(f => {
+        try { if (f.xhrLoader) f.xhrLoader.abort(); } catch (e) { /* */ }
+        const n = tries[f.key] = (tries[f.key] || 0) + 1;
+        if (n === 1) { f.url = String(f.url).replace(/([?&])r=\d+/, '') + (String(f.url).includes('?') ? '&' : '?') + 'r=' + Date.now(); try { f.load(); return; } catch (e) { /* fall through: give up on it */ } }
+        delete window.LCPending[f.key]; L.nextFile(f, false);
+      });
+      this.bootKick = setTimeout(kick, 10000);
+    };
+    this.bootKick = setTimeout(kick, 10000);
+    L.once('complete', () => clearTimeout(this.bootKick));
     // (v2.54: the painted cover art, assets/title.jpg, is kept in the repo but no longer used: TitleBackdrop draws the title in the game's own pixel style)
     this.load.image('portrait', 'assets/portrait.png?v=2');
     // the editable sprites (assets/sprites/*.png, see SPRITE_FILES in textures.js). On the live site the deploy packs

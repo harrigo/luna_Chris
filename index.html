@@ -54,9 +54,25 @@
     // LCBoot.set(fraction, message) moves the loading bar; LCBoot.done() fades the screen away (the title is ready)
     window.LCBoot = (function () {
       var el = document.getElementById('boot'), fill = el.querySelector('.fill'), msg = el.querySelector('.msg'), at = 0;
+      // (v3.172) A WATCHDOG: if the bar hasn't moved for 12s, say what it's still waiting for (window.LCPending, filled in
+      // by the intro's loader) and offer a retry; after 25s retry by itself once (a fresh, cache-busted load)
+      var last = Date.now(), done = false, info = document.createElement('div'), retry = document.createElement('div');
+      info.style.cssText = 'font-size:7px;color:#ff9db8;margin-top:12px;line-height:1.7;word-break:break-all;min-height:9px';
+      retry.style.cssText = 'display:none;margin:14px auto 0;padding:10px 14px;width:max-content;background:#ffd23f;color:#1a1020;font-size:9px;cursor:pointer;box-shadow:0 0 0 3px #1a1020';
+      retry.textContent = 'TAP TO TRY AGAIN';
+      var reload = function () { var u = location.pathname + '?r=' + Date.now() + (/[?&]autoretry/.test(location.search) ? '&autoretried' : ''); location.replace(u); };
+      retry.onclick = reload;
+      el.querySelector('.box').appendChild(info); el.querySelector('.box').appendChild(retry);
+      var dog = setInterval(function () {
+        if (done) return; var idle = (Date.now() - last) / 1000; if (idle < 12) { info.textContent = ''; retry.style.display = 'none'; return; }
+        var P = window.LCPending ? Object.keys(window.LCPending) : null;
+        info.textContent = 'STILL WAITING' + (P && P.length ? ' FOR ' + P.join(', ').toUpperCase() : '') + ' (' + Math.round(idle) + 'S)';
+        retry.style.display = 'block';
+        if (idle > 25 && !/[?&]autoretried/.test(location.search) && !/[?&]r=/.test(location.search)) { done = true; location.replace(location.pathname + '?r=' + Date.now() + '&autoretried'); }
+      }, 1000);
       return {
-        set: function (f, m) { at = Math.max(at, Math.min(1, f)); fill.style.width = Math.round(at * 100) + '%'; if (m) msg.textContent = m; },
-        done: function () { if (!el.parentNode) return; this.set(1); setTimeout(function () { el.classList.add('gone'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500); }, 150); }
+        set: function (f, m) { var nf = Math.max(at, Math.min(1, f)); if (nf !== at || m) last = Date.now(); at = nf; fill.style.width = Math.round(at * 100) + '%'; if (m) msg.textContent = m; },
+        done: function () { done = true; clearInterval(dog); if (!el.parentNode) return; this.set(1); setTimeout(function () { el.classList.add('gone'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500); }, 150); }
       };
     })();
     LCBoot.set(0.04);
