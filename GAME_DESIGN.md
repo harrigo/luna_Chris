@@ -3003,3 +3003,7 @@ at WALK2     RTP 214.5%  sd 13.5  max x2051
 at FREE      RTP 215.1%  sd 13.3  max x1257
 long play RTP 240.0% (reels+route, the udder adds ~10%), a full route every 103 spins
 ```
+
+## v3.166 – Milking pays multiplier x your bet
+- The milking stake is now the bet (was pot / E[multiplier]), so x20 at a bet of 5 pays 100. Readout: "x20 YOUR BET = 100".
+- This adds roughly +100-150% RTP on top (an average milking is ~x29 every ~20 spins). Play money, so fine for now.

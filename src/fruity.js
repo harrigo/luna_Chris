@@ -562,7 +562,7 @@ class FruityScene extends Phaser.Scene {
       'LOUISE IS THE SCATTER: 3 OR MORE OF HER ANYWHERE PAYS AND STARTS RIDIC SPINS - 8, 12 OR 20 FREE SPINS, EVERY WIN x2, BESSIES STICK. LAND 3 MORE LOUISES DURING THEM FOR +5 SPINS.']);
     else body([
       'EVERY MILK PAIL THAT LANDS ON A PAID SPIN FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
-      'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. A SQUIRT SETS YOUR MULTIPLIER (UP TO x300 IN THE TANKER). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
+      'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. A SQUIRT SETS YOUR MULTIPLIER OF YOUR BET (UP TO x300 IN THE TANKER - x20 AT A BET OF 5 PAYS 100). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
       'IT STARTS TIGHT AND GETS RIDICULOUS: AT THE START OF THE ROUTE IT PAYS BACK UNDER 100%, BY THE END NEARER 200%. LOUISE IS FEELING GENEROUS!']);
     // the buttons
     const btn = (label, x, fn, col) => { const t = this.add.text(x, y0 + ph - 12 * s, label, f(5.4, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: col || '#ffd23f', padding: { x: 8, y: 5 } })).setOrigin(0.5); c.add(t); R.boxes.push({ x: t.x - t.width / 2, y: t.y - t.height / 2, w: t.width, h: t.height, fn }); };
@@ -1295,7 +1295,7 @@ class FruityScene extends Phaser.Scene {
   }
   bcPop() {
     const B = this.bc, G = this.geom(), at = G.A(G.TX + G.TW / 2, 92); this.bcPending = false; this.ph = 'milk'; this.udderPop = 1;
-    const stake = Math.max(1, B.pot / MILK_EM);
+    const stake = this.bet();   // (v3.166) the milking pays its multiplier TIMES YOUR BET (x20 at a bet of 5 = 100)
     this.bc = { pot: 0, n: 0, N: 18 + Math.floor(Math.random() * 13) }; this.bcSave(); this.bcRefresh();
     Sound.sfx('moo'); this.comic('MILKING TIME!', '#ffd0dc', { big: true, sub: 'SHE\'S FULL!', burst: 0x8a1a4a }); this.cameras.main.flash(300, 255, 240, 250); this.fountain(30, at);
     this.louise('cheer', 2, 'SHE\'S FULL! GRAB A STOOL, CHRIS!');
@@ -1401,7 +1401,7 @@ class FruityScene extends Phaser.Scene {
     const V = MILK_LV[M.lvl].name, vx = W * 0.4, vy = Gm.vy, fill = M.fill = Math.min(1, M.fill + dt * 0.02);
     this.milkVessel(g, V, vx, vy, S * 0.78, fill, t);
     // the multiplier + what it's worth
-    this.mkT.mult.setText('x' + M.mult).setPosition(W * 0.4 - 118 * S, H * 0.42); this.mkT.win.setText('WORTH ' + Math.max(1, Math.round(M.stake * M.mult))).setPosition(W * 0.4 - 118 * S, H * 0.42 + 22 * S);
+    this.mkT.mult.setText('x' + M.mult).setPosition(W * 0.4 - 118 * S, H * 0.42); this.mkT.win.setText('x' + M.mult + ' YOUR BET = ' + Math.max(1, Math.round(M.stake * M.mult))).setPosition(W * 0.4 - 118 * S, H * 0.42 + 22 * S);
     // milk and dust in flight, the fly
     for (const d of M.drops) { d.vy += 300 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; g.fillStyle(d.col, Math.min(1, d.life * 2)).fillRect(d.x - d.r / 2, d.y - d.r / 2, d.r, d.r); if (d.milk && d.y > vy - 30 * S) d.life = 0; }
     M.drops = M.drops.filter(d => d.life > 0);
