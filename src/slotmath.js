@@ -31,7 +31,7 @@ const SLOT = (() => {
     },
     mature: {
       name: 'MATURE', col: 0xf0c030, desc: 'Balanced. A longer trail and bigger bonuses.',
-      counts: { wedge: [12, 9, 9, 9, 12], coin: [10, 8, 8, 8, 10], slow: [2, 1, 2, 1, 2], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 1, 1, 1, 0], star: [0, 0, 0, 0, 1], scatter: [1, 2, 1, 2, 1] },
+      counts: { wedge: [12, 9, 9, 9, 18], coin: [10, 8, 8, 8, 15], slow: [2, 1, 2, 1, 2], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 1, 1, 1, 0], star: [0, 0, 0, 0, 1], scatter: [1, 1, 1, 1, 1] },
       trail: ['LOU', 'FREE', 'WALK', 'BOTH', 'COLLECT', 'STACK', 'WALK2', 'FREE', 'JACKPOT'], slip: 0, manual: true, split: [0.32, 0.54], scatShare: 0.14, jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
       free: { spins: 10, mult: 1, louT: 0.14 }, rat: [1, 2, 2, 3, 4, 5, 8, 10, 15, 25], rats: 2, respin: { start: 6, p: 0.07, vals: [1, 1, 2, 2, 3, 5, 10], grand: 200 }
     },
@@ -47,7 +47,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":1.12,"val":[0,0,0,0,0,0,0,0,10],"fx":[0,0.125,0,0,0.1,0,0,0.15,0],"gift":{"FREE":0.12,"COLLECT":0.1},"scat":0.24},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":1.12,"val":[0,0,0,0,0,0,0,0,25],"fx":[0,0.25,0,0,0.2,0,0,0.3,0],"gift":{"FREE":0.25,"COLLECT":0.2},"scat":0.29},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
   // @@END@@
   // (v3.164) THE POWER ROUTE (MATURE): most planets switch on a POWER that stays on until the jackpot resets the route,
   // so the further the rocket gets, the more broken the machine plays (it heads for ~200% near the end):
@@ -106,7 +106,7 @@ const SLOT = (() => {
   //   BONUS  (1 in ~90)  one of the bonuses you've unlocked on the route (any bonus planet at or behind the rocket; the
   //                      first one if you're not that far yet), worth what a bonus is worth on average - budgeted by the
   //                      tuner out of the lines' share, so the RTP doesn't move
-  const GIFT_WILD_P = 1 / 45, GIFT_BONUS_P = 1 / 90;
+  const GIFT_WILD_P = 1 / 45, GIFT_BONUS_P = 1 / 160;   // (v3.184) Louise's bonus gift rarer (was 1/90)
   function giftWilds(sk, rnd, first) {
     const grid = first.grid.map(c => c.slice()), spots = [];
     for (let r = 1; r <= 3; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== STAR && grid[r][k] !== WILD && grid[r][k] !== SCAT) spots.push([r, k]);

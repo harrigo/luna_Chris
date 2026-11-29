@@ -11,4 +11,4 @@ for (let pos = -1; pos < T.length - 1; pos++) {
 }
 let pos = -1, paid = 0, laps = 0; const M = N * 5;
 for (let i = 0; i < M; i++) { const r = SLOT.play(sk, rnd, pos); paid += r.x + (r.feat ? r.feat.x : 0); if (r.feat && r.feat.kind === 'jackpot') laps++; pos = r.pos; }
-console.log('long play RTP ' + (paid / M * 100).toFixed(1) + '% (reels+route; the udder's milking comes on top), a full route every ' + Math.round(M / Math.max(1, laps)) + ' spins');
+console.log('long play RTP ' + (paid / M * 100).toFixed(1) + '% (reels+route; the milking bonus comes on top), a full route every ' + Math.round(M / Math.max(1, laps)) + ' spins');

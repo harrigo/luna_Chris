@@ -3139,3 +3139,20 @@ at WALK2     RTP 102.8%  sd 4.6  max x343
 at FREE      RTP 102.3%  sd 5.1  max x706
 long play RTP 113.9% (reels+route, the udder adds ~10%), a full route every 109 spins
 ```
+
+## v3.184 – Bonuses rarer, not smaller
+- Route bonus payouts back to full (FREE fx 0.25/0.3, COLLECT 0.2, gift 0.25/0.2, jackpot 25x) and RIDIC SPINS back to k 0.29.
+- Instead they come round less often: reel 5 is longer (more cheese and onions), so rockets land less and a full route takes ~142 spins (was ~110); Louise scatters back to one per reel (RIDIC SPINS ~1 in 94, was ~1 in 36); Louise's bonus gift 1/160 (was 1/90).
+- Long play (reels + route bonuses) ~116%. The milking bonus is on top and unchanged.
+```
+at start     RTP 55.1%  sd 3.6  max x397
+at LOU       RTP 54.5%  sd 2.9  max x250
+at FREE      RTP 55.7%  sd 3.1  max x230
+at WALK      RTP 62.6%  sd 3.6  max x543
+at BOTH      RTP 78.3%  sd 4.0  max x738
+at COLLECT   RTP 81.0%  sd 3.7  max x338
+at STACK     RTP 85.1%  sd 3.6  max x347
+at WALK2     RTP 91.2%  sd 4.1  max x650
+at FREE      RTP 89.8%  sd 3.7  max x239
+long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route every 142 spins
+```
