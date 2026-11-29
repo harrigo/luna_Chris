@@ -3011,3 +3011,7 @@ long play RTP 240.0% (reels+route, the udder adds ~10%), a full route every 103 
 ## v3.167 – Udder odds: 1 in 500, climbing
 - Burst chance per pail = min(125/500, n/500): 1 in 500 for the first, +1/500 each pail, capped at 1 in 4 from pail 125.
 - Median ~26 pails (~30 spins), 1 in 10 by 10 pails, 9 in 10 by 47. The udder looks full at 40 pails.
+
+## v3.168 – Udder odds: 1 in 1000, climbing to a dice roll
+- Burst chance per pail = min(166/1000, n/1000): 1 in 1000 for the first, +1/1000 each pail, capped at 1 in 6 from pail 166.
+- Median ~37 pails (~40 spins), 1 in 10 by 14, 9 in 10 by 67. The udder looks full at 55 pails.

@@ -28,9 +28,9 @@ const MILK_LV = [
 // first, about 2 in 100 by the fourth, rising faster and faster until it's a coin toss (50/50) from about the 20th
 // on, and it stays there. So she could go on the very first pail, or swell for ages. No count is shown: her size is the tell.
 // (v3.163) every pail that lands feeds her (pails are rarer on the reels now, ~0.8 a spin), so the odds climb gentler
-// (v3.167) 1 in 500 for the first pail, +1 in 500 each pail after, capped at 125 in 500 (1 in 4): usually ~27 pails
-const udderOdds = n => Math.min(0.25, n / 500);   // (n is the pail count after this one lands: 1 for the first)
-const udderSize = n => Math.min(1, n / 40);
+// (v3.168) 1 in 1000 for the first pail, +1 in 1000 each pail after, capped at 166 in 1000 (a dice roll, 1 in 6)
+const udderOdds = n => Math.min(0.166, n / 1000);   // (n is the pail count after this one lands: 1 for the first)
+const udderSize = n => Math.min(1, n / 55);
 const UDDER_PAIL = 0.115;   // each pail's squirt, in bets (x0.5-1.5): ~10% of the stakes go into the udder
 const MILK_EM = (() => {             // the expected final multiplier, starting from a splash (x1) in the pail
   const E = (i, c) => { if (i >= MILK_LV.length) return c; const L = MILK_LV[i], pd = L.dry / 4; return pd * c + (1 - pd) * L.m.reduce((a, m) => a + E(i + 1, m), 0) / L.m.length; };
