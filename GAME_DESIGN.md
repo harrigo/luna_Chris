@@ -3116,3 +3116,6 @@ long play RTP 200.9% (reels+route, the udder adds ~10%), a full route every 110 
 
 ## v3.180 – The Big Udder cow has a proper body
 - cow_wbelly is now 66 x 116: a deep body (a slab plus extra patches) that carries on up out of the window, everything else 30px lower so the belly, legs and udder sit where they did. It's drawn 30px higher and cropped at the window's top band, so she reads as a big cow standing over the window instead of a shallow belly floating in it.
+
+## v3.181 – The Big Udder cow's sides are rounded
+- The tall body was a slab the width of the texture, so its sides were the texture's straight edges. Now it's a big rounded barrel (a tall ellipse) with lumpy flanks bulging out each side and the haunches rounding into the legs.

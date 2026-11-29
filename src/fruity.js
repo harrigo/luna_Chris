@@ -92,7 +92,9 @@ function makeCowTextures(scene) {
   const D = 30;
   BA.paint(scene, 'cow_wbelly', 66, 86 + D, [
     ...cowLeg([12, 22 + D], [9, 50 + D], [11, 74 + D], 5.2, 3), ...cowLeg([54, 22 + D], [58, 49 + D], [55, 74 + D], 5.2, 4),
-    { p: [[-2, 0], [68, 0], [68, 16 + D], [62, 26 + D], [4, 26 + D], [-2, 16 + D]], r: COW_W, bulge: 0.05 },
+    // (v3.180b) no straight slab: a big rounded barrel of a body, with a lumpy flank bulging out on each side
+    { e: [33, 20, 30, 42], r: COW_W, g: 5 }, { e: [11, 33, 11, 24], rot: 0.18, r: COW_W, g: 5 }, { e: [55, 28, 11, 27], rot: -0.14, r: COW_W, g: 5 },
+    { e: [7, 44, 8, 9], rot: 0.3, r: COW_W, g: 5 }, { e: [59, 46, 8, 8], rot: -0.3, r: COW_W, g: 5 },
     { e: [33, 14 + D, 33, 15], r: COW_W, g: 5 }, { e: [14, 20 + D, 13, 10], rot: 0.2, r: COW_W, g: 5 }, { e: [52, 20 + D, 14, 10], rot: -0.2, r: COW_W, g: 5 },
     { e: [16, 12, 13, 11], rot: 0.4, r: COW_K }, { e: [54, 26, 10, 14], rot: -0.2, r: COW_K }, { e: [30, 32, 7, 4], r: COW_K },
     { e: [19, 10 + D, 10, 6], rot: 0.35, r: COW_K }, { e: [47, 17 + D, 8, 5], rot: -0.3, r: COW_K }, { e: [35, 5 + D, 6, 3], r: COW_K }, { e: [8, 22 + D, 4, 3], r: COW_K }
