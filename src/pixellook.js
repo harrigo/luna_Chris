@@ -175,7 +175,18 @@ const PixelLookMixin = {
     const ac = typeof Tweak !== 'undefined' ? Tweak.amb(X.amb) : X.amb;
     if (!this.textures.exists('pxamb')) this.textures.createCanvas('pxamb', 4, 4);
     if (X.ambC !== ac) { const T = this.textures.get('pxamb'), cx2 = T.getContext(); cx2.fillStyle = '#' + ac.toString(16).padStart(6, '0'); cx2.fillRect(0, 0, 4, 4); T.refresh(); X.ambC = ac; }
+    // (v3.177) DAY AND NIGHT: a level's dayNight() hands over a row of ambient colours (left to right across the screen);
+    // they're painted into a little strip as one smooth gradient and that strip is the ambient fill
+    let ambKey = 'pxamb';
+    if (X.ambGrad && !X.grid) {
+      const Gc = X.ambGrad.map(c => (typeof Tweak !== 'undefined' ? Tweak.amb(c) : c)), gk = Gc.join(',');
+      if (!this.textures.exists('pxambg')) this.textures.createCanvas('pxambg', 64, 4);
+      if (X.ambGK !== gk) { const T = this.textures.get('pxambg'), c2 = T.getContext(), gr = c2.createLinearGradient(0, 0, 64, 0);
+        Gc.forEach((c, i) => gr.addColorStop(i / (Gc.length - 1), '#' + c.toString(16).padStart(6, '0'))); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 4); T.refresh(); X.ambGK = gk; }
+      ambKey = 'pxambg';
+    }
     if (!X.base || !X.base.scene) X.base = this.make.image({ key: 'pxamb', add: false }).setOrigin(0, 0);
+    if (X.base.texture.key !== ambKey) X.base.setTexture(ambKey);
     X.base.setPosition(0, 0).setDisplaySize(rt.width, rt.height).setAlpha(1);
     rt.clear();                                                                  // (needed: without it the batch never lands)
     rt.beginDraw();

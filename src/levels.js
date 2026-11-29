@@ -57,6 +57,12 @@ const LEVELS = {
       ridges: [{ style: 'rolling', holes: true, shade: true, n: 22, off: 84, amp: 46, col: [96, 72, 168], top: [150, 128, 214], k: 0.4, depth: 0.33, seed: 5 },
                { style: 'rolling', holes: true, shade: true, n: 16, off: 40, amp: 38, col: [118, 72, 92], top: [214, 160, 104], k: 0.68, depth: 0.37, seed: 9 }],
       fg: { style: 'cheese', col: [44, 22, 84], glow: [255, 214, 120] } },
+    // (v3.177) DAY AND NIGHT (runhub.js dayNight): the Globe turns under a sun. Its night is the purple cosmic sky it
+    // always had (and the same moody ambient, so a fight reads as before); the day side is a bright periwinkle sky with
+    // the stars washed out; sunset and sunrise go magenta and peach. day/gold/dark = what the world is lit by.
+    dn: { skies: { day: [0x2a3aa8, 0x3d55c4, 0x5a72d8, 0x7a8ee6, 0xa0a8f0, 0xd0c0f4], dusk: [0x1a1460, 0x3a1c82, 0x6a2a9a, 0xa83a96, 0xe0607a, 0xf8a070],
+                 night: null, dawn: [0x141a5a, 0x2a2a86, 0x5a3aa0, 0xa85aa8, 0xe88aa0, 0xfcc8a0] },
+          day: 0xf6f2ff, gold: 0xffd4c4, dark: 0x9894b8, stars: 0.12, sunScale: 1.7 },
     geysers: { n: 7, idle: [3.5, 7], warn: 1.1, erupt: 1.3, height: 175 },
     planet: { fill: 0xf0cb52, inner: 0xe6bd45, rim: 0xffe58a, glow: 0xfff1b5 },
     dust: [0x6a4cff, 0xb04cff, 0x3aa0ff, 0xff6ab0], decorTint: 0xffffff, decorAlpha: 1,

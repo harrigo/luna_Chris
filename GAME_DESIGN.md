@@ -3082,3 +3082,9 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - They used to stop just above the ground and vanish. Now each rides an arc around the planet (orb(u, A, top, rad) in dayNight): an angle either side of straight up and a height that swells to the top and goes negative at each end, so it climbs out from behind the hills, crosses, and sinks back behind them. u runs -0.3..1.3 (well below the horizon both ends).
 - Sun near the horizon: swells ~16%, flattens a touch, warms to orange; the glow grows, then slides down onto the horizon as the sun goes under and lingers there fading (afterglow / pre-dawn glow).
 - The moon goes the same way round as the sun (up on the left, down on the right) and fades in as it clears the hills. Also fixed: its setScale(3) had been swallowed by a comment.
+
+## v3.177 – Day and night on a level: the Gruyère Globe (pilot)
+- dayNight() (runhub.js) is now shared: a level opts in with `dn` in its def (levels.js): its four skies, what the world is lit by (day / gold / dark), how much the stars fade by day, sun size. The camp keeps its defaults.
+- On a level the day and night drives the MOODY light map: dayNight hands pixellook a row of ambient colours (px.ambGrad) and pxLights paints them as one gradient strip ('pxambg') for the ambient fill, so it is still one multiply and Chris's lamp, shots and lava punch through as before. With CLASSIC lighting it falls back to the camp's gradient wash.
+- dnSetup() makes the sun, glow and moon for a level; dnTex() holds their textures; dnSkies() takes the level's skies.
+- Level 1: night = the purple cosmic sky and ambient it always had (fights read the same); day = bright periwinkle with the stars washed out; dusk/dawn magenta and peach. Same rules as camp: local time by where you stand, the planet turns by itself (240s), the terminator shows across the screen.

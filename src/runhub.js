@@ -315,15 +315,17 @@ const CampMixin = {
   // the sun (and at night a moon) arcs over, a multiply wash tints the whole world, stars and fireflies come out at night,
   // and the campfire, tent and bar throw warm light that shows most in the dark.
   dnSkies(sw, sh, arc) {
-    const K = [['day', [0x3a7ad0, 0x4a90dc, 0x62a6e2, 0x84bce6, 0xa8d2ea, 0xd2e8ea]], ['dusk', this.def.skyCols],
+    const C = this.def.dn, K = C ? ['day', 'dusk', 'night', 'dawn'].map(k => [k, C.skies[k] || this.def.skyCols]) :   // (v3.177) a level brings its own four skies
+      [['day', [0x3a7ad0, 0x4a90dc, 0x62a6e2, 0x84bce6, 0xa8d2ea, 0xd2e8ea]], ['dusk', this.def.skyCols],
       ['night', [0x101a3c, 0x18264e, 0x223462, 0x2c4276, 0x3a528a, 0x4a64a0]], ['dawn', [0x1c2a52, 0x3a4a7a, 0x7a6a9a, 0xd08a9a, 0xf2ae94, 0xfcd8a8]]];
-    for (const [k, cols] of K) makeSkyDither(this, 'dnsky_' + k, sw, sh, cols, true, arc);
+    for (const [k, cols] of K) { if (this.textures.exists('dnsky_' + k)) this.textures.remove('dnsky_' + k); makeSkyDither(this, 'dnsky_' + k, sw, sh, cols, true, arc); }
     if (this.skyB) this.skyB.destroy();
     this.skyB = this.add.image(0, 0, 'dnsky_dusk').setOrigin(0).setScale(3).setDepth(-0.99).setAlpha(0);
     this.dnLast = -1;
   },
   dayNight(dt) {
     if (!this.skyImg || !this.skyB || !this.duskSun) return;
+    const C = this.def.dn || {};   // (v3.177) a level's own day and night (levels.js: dn); the camp uses the defaults
     const W = this.scale.width, H = this.scale.height, gy = this.groundY, KEYS = ['day', 'dusk', 'night', 'dawn'];
     // (v3.175) THE PLANET HAS A DAY SIDE AND A NIGHT SIDE. The sun stays put while the little planet turns (a full turn
     // every CYCLE seconds), so the time of day depends on WHERE you are on it: run with the sun (to the right) and you
@@ -347,11 +349,14 @@ const CampMixin = {
     // (v3.175) the wash is a GRADIENT across the screen now: each strip of ground is lit for its own place on the planet,
     // so the dark creeps in from one side and the daylight hangs on at the other (the spread is stretched x3 so the
     // terminator reads on a small screen)
-    const washAt = ph => { const L = lightAt(ph); return mix(mix(0xffffff, 0xffd2b4, L.gold), 0x6a7ab4, L.dark); };   // (v3.144) a touch lighter: the moon and stars sit under it now
+    const washAt = ph => { const L = lightAt(ph); return mix(mix(C.day || 0xffffff, C.gold || 0xffd2b4, L.gold), C.dark || 0x6a7ab4, L.dark); };   // (v3.144) a touch lighter: the moon and stars sit under it now
     const SPREAD = 3, half = Math.min(0.9, (W / 2) / Math.max(1, R * (this.zoom || 1)) * PK * SPREAD), SEG = 8;
     this.dnSpan = half;
     this.dnWash.clear();
-    for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washAt(p - (u0 * 2 - 1) * half), c1 = washAt(p - (u1 * 2 - 1) * half);
+    // (v3.177) on a level with the moody light map on, the day and night IS the light map's ambient (pixellook.js paints
+    // this gradient into it) - one multiply, and Chris's lamp, shots and lava still punch through it
+    if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washAt(p - (k / SEG * 2 - 1) * half)); this.px.ambGrad = g; }
+    else for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washAt(p - (u0 * 2 - 1) * half), c1 = washAt(p - (u1 * 2 - 1) * half);
       const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
       this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
     // (v3.176) THE SUN AND MOON RISE AND SET PROPERLY: each rides an arc AROUND THE PLANET (an angle either side of
@@ -363,16 +368,16 @@ const CampMixin = {
       return { x: pcx + d * Math.sin(a), y: pcy - d * Math.cos(a), a, h, gx: pcx + (Rz + 6) * Math.sin(a), gy: pcy - (Rz + 6) * Math.cos(a) }; };
     const A = Math.min(0.62, Math.asin(Math.min(0.95, (W * 0.4) / Math.max(1, Rz))));       // the horizon points sit ~40% of the screen either side
     {
-      const su = wrapU(3.35, 2.5), SR = 86, o = orb(su, A, Math.max(120, gy * 0.6), SR), low = Math.max(0, Math.min(1, 1 - o.h / 130)), under = Math.max(0, Math.min(1, -o.h / (SR * 1.5)));
+      const SS = C.sunScale || 2.4, su = wrapU(3.35, 2.5), SR = 36 * SS, o = orb(su, A, Math.max(120, gy * 0.6), SR), low = Math.max(0, Math.min(1, 1 - o.h / 130)), under = Math.max(0, Math.min(1, -o.h / (SR * 1.5)));
       const on = su > -0.3 && su < 1.3;
       if (on) {
         // near the horizon it swells a little, flattens, and goes from white-gold to deep orange-red
-        const sw = 2.4 * (1 + 0.16 * low), sh2 = 2.4 * (1 + 0.16 * low) * (1 - 0.1 * low * low);
+        const sw = SS * (1 + 0.16 * low), sh2 = SS * (1 + 0.16 * low) * (1 - 0.1 * low * low);
         this.duskSun.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.6).setScale(sw, sh2).setTint(mix(0xffffff, 0xff8a58, low * low * 0.85)).setAlpha(1);
         this.dnDaySun.setVisible(true).setPosition(o.x, o.y).setScale(sw, sh2).setAlpha(Math.max(0, 1 - low * 1.5));
         // the glow: round the sun while it's up; as it goes under it slides down ONTO the horizon and lingers there, fading (the afterglow)
         const hx = o.x + (o.gx - o.x) * under, hy = o.y + (o.gy - o.y) * under;
-        this.duskHalo.setVisible(true).setPosition(hx, hy).setScale(13 + 9 * low, (13 + 9 * low) * (1 - 0.45 * under)).setTint(mix(0xfff0b0, 0xff6a30, low)).setAlpha((0.22 + 0.33 * low) * (1 - 0.75 * Math.max(0, Math.min(1, (-o.h - SR) / 110))));
+        this.duskHalo.setVisible(true).setPosition(hx, hy).setScale((13 + 9 * low) * SS / 2.4, (13 + 9 * low) * (1 - 0.45 * under) * SS / 2.4).setTint(mix(0xfff0b0, 0xff6a30, low)).setAlpha((0.22 + 0.33 * low) * (1 - 0.75 * Math.max(0, Math.min(1, (-o.h - SR) / 110))));
       } else { this.duskSun.setVisible(false); this.dnDaySun.setVisible(false); this.duskHalo.setVisible(false); }
     }
     {   // the moon: the other half of the turn, the same way round as the sun (up on the left, down on the right)
@@ -381,18 +386,21 @@ const CampMixin = {
       else this.dnMoon.setVisible(false);
     }
     // stars and fireflies come out in the dark; the clouds go grey-blue at night and white by day
-    for (const s of this.bgStars) {
+    if (C.stars) { const k = C.stars + (1 - C.stars) * dark;   // a level: its own stars just fade by day (twinklers through their ta, the rest by alpha)
+      for (const s of this.bgStars) { if (!s.s.texture || s.s.texture.key !== 'bgstar') continue;
+        if (s.tw !== undefined) { if (s.ta0 === undefined) s.ta0 = s.ta || 1; s.ta = Math.max(0.02, s.ta0 * k); } else { if (s.a0 === undefined) s.a0 = s.s.alpha; s.s.setAlpha(s.a0 * k); } } }
+    else for (const s of this.bgStars) {
       if (s.ff !== undefined) s.ta = Math.min(1, dark * 1.3);
       else if (s.s.texture && s.s.texture.key === 'bgstar') { if (s.a0 === undefined) s.a0 = s.s.alpha; s.s.setAlpha(Math.min(0.95, s.a0 * (0.1 + 2.2 * dark) + 0.5 * dark * dark)); }
       else if (s.flat) s.s.setTint(mix(mix(0xffffff, 0xe88aa0, gold), 0x56648e, dark));
     }
     // the hills: sage by day, mauve at sundown, blue-black at night
     const RT = [[0x9cc2a8, 0x6e927a], [0xa47890, 0x8a6c80], [0x6a78a8, 0x4a5478], [0xb48ca4, 0x8a7290]];
-    if (this.depthFx) this.depthFx.ridges.forEach((r, n) => { const c = RT[i][Math.min(1, n)], d = RT[j][Math.min(1, n)]; r.im.setTint(mix(c, d, e)); });
+    if (this.depthFx && !C.skies) this.depthFx.ridges.forEach((r, n) => { const c = RT[i][Math.min(1, n)], d = RT[j][Math.min(1, n)]; r.im.setTint(mix(c, d, e)); });
     {
     }
     // the warm lights: brightest at night
-    if (!this.dnGlows && this.campSt) {
+    if (!this.dnGlows && this.campSt && this.camp) {
       this.dnGlows = [];
       for (const st of this.campSt) {
         const G = { fire: [0xff9a40, 4.2, 18], tent: [0xffc060, 2.4, 26], bar: [0xffb050, 5.5, 60], lunch: [0xffd080, 2, 14] }[st.id];
@@ -405,6 +413,39 @@ const CampMixin = {
       g.spr.setAlpha(g.base * (0.15 + 0.85 * gd) * (g.base > 0.9 ? 0.9 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) : 1)); } }
   },
   // (v3.142) the sundown sky: a big low sun sinking behind the hills, long lit clouds drifting, fireflies, few stars yet
+  // (v3.177) the sun, its glow and the moon for a LEVEL's day and night (the camp's duskDecor makes its own with clouds and fireflies)
+  dnSetup() {
+    const T = this.textures, SS = (this.def.dn && this.def.dn.sunScale) || 2.4;
+    this.dnWash = this.dnGlows = null; this.dnLast = -1;
+    if (!T.exists('dusk_sun') || !T.exists('dn_sun')) this.dnTex();
+    this.duskHalo = this.add.image(0, 0, 'blob').setDepth(-0.95).setTint(0xff8a40).setScale(13).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+    this.duskSun = this.add.image(0, 0, 'dusk_sun').setDepth(-0.9).setScale(SS).setVisible(false);
+    this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(SS).setVisible(false);
+    this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(SS * 1.1).setVisible(false);
+  },
+  dnTex() {
+    const T = this.textures;
+    if (!T.exists('dusk_sun')) pixTex(this, 'dusk_sun', 72, 72, put => {
+      const B = [0xfff4c0, 0xffe08a, 0xffc060, 0xff9a4a, 0xff7a4a, 0xf05a5a];
+      for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) {
+        const d = Math.hypot(x - 35.5, y - 35.5); if (d > 34) continue;
+        if (y > 44 && (y - 44) % 7 < Math.min(3, 1 + Math.floor((y - 44) / 9))) continue;
+        const v = y / 71 * (B.length - 1), lo = Math.floor(v), f = v - lo;
+        put(x, y, B[Math.min(B.length - 1, lo + (f > bay(x, y) ? 1 : 0))]);
+      }
+    });
+    if (!T.exists('dn_sun')) {
+      pixTex(this, 'dn_sun', 72, 72, put => { for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d <= 34) put(x, y, d > 31 ? 0xffe890 : d > 26 && bay(x, y) > 0.5 ? 0xfff4c0 : 0xfffbe8); } });
+      pixTex(this, 'dn_moon', 40, 40, put => {
+        for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+          const d = Math.hypot(x - 19.5, y - 19.5); if (d > 18) continue;
+          const sh = Math.hypot(x - 27, y - 14) < 16;
+          if (sh && Math.hypot(x - 27, y - 14) < 14.5) continue;
+          put(x, y, sh ? 0xb8c4e0 : (Math.hypot(x - 11, y - 22) < 3 || Math.hypot(x - 15, y - 30) < 2) ? 0xc8d2ea : 0xeef2ff);
+        }
+      });
+    }
+  },
   duskDecor() {
     const T = this.textures;
     this.dnWash = this.dnGlows = null;   // (v3.144) a restart (back out of the tent) must not keep the last visit's dead wash and glows
