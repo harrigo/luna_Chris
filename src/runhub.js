@@ -354,19 +354,32 @@ const CampMixin = {
     for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washAt(p - (u0 * 2 - 1) * half), c1 = washAt(p - (u1 * 2 - 1) * half);
       const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
       this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
-    // the sun: up from the left at dawn, high at midday, down on the right at dusk (p 3.35 -> 1.85, wrapping)
-    const su = ((P4 - 3.35 + 4) % 4) / 2.5, sunUp = su <= 1;
-    const arcY = u => gy - 26 - Math.sin(Math.PI * u) * gy * 0.55;
-    if (sunUp) {
-      const x = W * (0.12 + 0.76 * su), y = arcY(su), low = 1 - Math.sin(Math.PI * su);
-      this.duskSun.setVisible(true).setPosition(x, y).setTint(mix(0xfff6dc, 0xffffff, low));
-      this.duskSun.setAlpha(1); this.dnDaySun.setVisible(true).setPosition(x, y).setAlpha(Math.max(0, 1 - low * 1.6));
-      this.duskHalo.setVisible(true).setPosition(x, y).setTint(mix(0xfff0b0, 0xff8a40, low)).setAlpha(0.25 + 0.25 * low);
-    } else { this.duskSun.setVisible(false); this.dnDaySun.setVisible(false); this.duskHalo.setVisible(false); }
-    // the moon: the other half of the turn (p 1.75 -> 3.45)
-    const mu = ((P4 - 1.75 + 4) % 4) / 1.7;
-    if (mu <= 1) this.dnMoon.setVisible(true).setPosition(W * (0.85 - 0.7 * mu), arcY(mu) - 10).setAlpha(Math.min(1, Math.sin(Math.PI * mu) * 1.6));
-    else this.dnMoon.setVisible(false);
+    // (v3.176) THE SUN AND MOON RISE AND SET PROPERLY: each rides an arc AROUND THE PLANET (an angle either side of
+    // straight up, a height above the ground that swells to the top of the arc and goes NEGATIVE at each end), so it
+    // climbs out from behind the hills, sails over, and sinks back behind them - no popping in or out. u: 0 = on the
+    // horizon rising, 0.5 = overhead, 1 = on the horizon setting; it carries on to -0.3 / 1.3, well below.
+    const Rz = R * (this.zoom || 1), pcx = this.cx, pcy = this.cy, wrapU = (ph0, len) => { let d = (((P4 - ph0) % 4) + 4) % 4; if (d > len + (4 - len) / 2) d -= 4; return d / len; };
+    const orb = (u, A, top, rad) => { const a = (2 * u - 1) * A, h = top * Math.sin(Math.PI * u) - (u < 0 || u > 1 ? rad * 0.4 * Math.min(1, Math.abs(u < 0 ? u : u - 1) / 0.1) : 0), d = Rz + h;
+      return { x: pcx + d * Math.sin(a), y: pcy - d * Math.cos(a), a, h, gx: pcx + (Rz + 6) * Math.sin(a), gy: pcy - (Rz + 6) * Math.cos(a) }; };
+    const A = Math.min(0.62, Math.asin(Math.min(0.95, (W * 0.4) / Math.max(1, Rz))));       // the horizon points sit ~40% of the screen either side
+    {
+      const su = wrapU(3.35, 2.5), SR = 86, o = orb(su, A, Math.max(120, gy * 0.6), SR), low = Math.max(0, Math.min(1, 1 - o.h / 130)), under = Math.max(0, Math.min(1, -o.h / (SR * 1.5)));
+      const on = su > -0.3 && su < 1.3;
+      if (on) {
+        // near the horizon it swells a little, flattens, and goes from white-gold to deep orange-red
+        const sw = 2.4 * (1 + 0.16 * low), sh2 = 2.4 * (1 + 0.16 * low) * (1 - 0.1 * low * low);
+        this.duskSun.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.6).setScale(sw, sh2).setTint(mix(0xffffff, 0xff8a58, low * low * 0.85)).setAlpha(1);
+        this.dnDaySun.setVisible(true).setPosition(o.x, o.y).setScale(sw, sh2).setAlpha(Math.max(0, 1 - low * 1.5));
+        // the glow: round the sun while it's up; as it goes under it slides down ONTO the horizon and lingers there, fading (the afterglow)
+        const hx = o.x + (o.gx - o.x) * under, hy = o.y + (o.gy - o.y) * under;
+        this.duskHalo.setVisible(true).setPosition(hx, hy).setScale(13 + 9 * low, (13 + 9 * low) * (1 - 0.45 * under)).setTint(mix(0xfff0b0, 0xff6a30, low)).setAlpha((0.22 + 0.33 * low) * (1 - 0.75 * Math.max(0, Math.min(1, (-o.h - SR) / 110))));
+      } else { this.duskSun.setVisible(false); this.dnDaySun.setVisible(false); this.duskHalo.setVisible(false); }
+    }
+    {   // the moon: the other half of the turn, the same way round as the sun (up on the left, down on the right)
+      const mu = wrapU(1.75, 1.7), MR = 34, o = orb(mu, A * 0.9, Math.max(110, gy * 0.56), MR), on = mu > -0.3 && mu < 1.3;
+      if (on) this.dnMoon.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.5).setAlpha(Math.max(0.35, Math.min(1, 0.35 + o.h / 70)));
+      else this.dnMoon.setVisible(false);
+    }
     // stars and fireflies come out in the dark; the clouds go grey-blue at night and white by day
     for (const s of this.bgStars) {
       if (s.ff !== undefined) s.ta = Math.min(1, dark * 1.3);
@@ -432,7 +445,8 @@ const CampMixin = {
       });
     }
     this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(2.4).setVisible(false);
-    this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9)   // (v3.144) behind everything: hills, planet, the camp.setScale(3).setVisible(false);
+    // (v3.144) behind everything: hills, planet, the camp
+    this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(3).setVisible(false);
     const rnd = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < 7; i++) {
       const s = this.add.image(0, 0, 'dusk_cl' + (i % 3)).setDepth(0.05).setScale(3).setAlpha(rnd(0.7, 0.95));

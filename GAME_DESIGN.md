@@ -3077,3 +3077,8 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - The world wash is a gradient across the screen (8 butted gradient strips on a MULTIPLY Graphics): each strip is lit for its own place on the planet, spread stretched x3 so the terminator reads on a phone.
 - Each camp light (fire, tent, bar, lunch) glows by the darkness at its own spot.
 - Sun, moon, sky, stars, hills all follow the local phase where Chris stands.
+
+## v3.176 – The sun and moon rise and set properly
+- They used to stop just above the ground and vanish. Now each rides an arc around the planet (orb(u, A, top, rad) in dayNight): an angle either side of straight up and a height that swells to the top and goes negative at each end, so it climbs out from behind the hills, crosses, and sinks back behind them. u runs -0.3..1.3 (well below the horizon both ends).
+- Sun near the horizon: swells ~16%, flattens a touch, warms to orange; the glow grows, then slides down onto the horizon as the sun goes under and lingers there fading (afterglow / pre-dawn glow).
+- The moon goes the same way round as the sun (up on the left, down on the right) and fades in as it clears the hills. Also fixed: its setScale(3) had been swallowed by a comment.
