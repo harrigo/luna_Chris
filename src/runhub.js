@@ -330,17 +330,21 @@ const CampMixin = {
     // (v3.175) THE PLANET HAS A DAY SIDE AND A NIGHT SIDE. The sun stays put while the little planet turns (a full turn
     // every CYCLE seconds), so the time of day depends on WHERE you are on it: run with the sun (to the right) and you
     // chase the daylight, run left and you walk into the night - a full lap is a full day. PK = phases per radian.
-    const CYCLE = 240, PK = 4 / (Math.PI * 2), vT = this.viewT ? this.viewT() : 0;
+    // (v3.187) LATITUDE: each level can set how its day works - cycle (seconds a full turn takes: little moons spin
+    // fast, huge ones slowly), tw (how long sunrise and sunset last: short at the equator, long and lingering near a
+    // pole), spread (how sharply day meets night across the screen), and floor / ceil (how dark the brightest day and
+    // the darkest night get: a gloomy pole never gets properly light)
+    const CYCLE = C.cycle || 240, TW = C.tw || 0.35, T0 = 1 - TW, FL = C.floor || 0, CE = C.ceil === undefined ? 1 : C.ceil, PK = 4 / (Math.PI * 2), vT = this.viewT ? this.viewT() : 0;
     const pAt = th => ((Date.now() / 1000) % CYCLE) / (CYCLE / 4) + (this.dnOff || 0) - th * PK;
     const p = pAt(vT);   // 0..4: day, dusk, night, dawn - where Chris is standing
-    const P4 = ((p % 4) + 4) % 4, i = Math.floor(P4), f = P4 - i, b = f < 0.65 ? 0 : (f - 0.65) / 0.35, e = b * b * (3 - 2 * b), j = (i + 1) % 4;
+    const P4 = ((p % 4) + 4) % 4, i = Math.floor(P4), f = P4 - i, b = f < T0 ? 0 : (f - T0) / TW, e = b * b * (3 - 2 * b), j = (i + 1) % 4;
     if (this.dnLast !== i) { this.skyImg.setTexture('dnsky_' + KEYS[i]); this.skyB.setTexture('dnsky_' + KEYS[j]); this.dnLast = i; }
     this.skyB.setAlpha(e);
     // how dark it is (0 day .. 1 night), and how golden (dusk/dawn)
-    const DARK = [0, 0.35, 1, 0.45], GOLD = [0, 1, 0, 0.8], dark = DARK[i] + (DARK[j] - DARK[i]) * e, gold = GOLD[i] + (GOLD[j] - GOLD[i]) * e;
+    const DARK = [0, 0.35, 1, 0.45].map(d => FL + d * (CE - FL)), GOLD = [0, 1, 0, 0.8].map(g => g * (1 - FL * 0.6)), dark = DARK[i] + (DARK[j] - DARK[i]) * e, gold = GOLD[i] + (GOLD[j] - GOLD[i]) * e;
     this.dnDark = dark;
     // how dark / golden it is at any phase (for the wash across the screen, and each camp light's own spot on the planet)
-    const lightAt = ph => { const q = ((ph % 4) + 4) % 4, a = Math.floor(q), ff = q - a, bb = ff < 0.65 ? 0 : (ff - 0.65) / 0.35, ee = bb * bb * (3 - 2 * bb), c = (a + 1) % 4;
+    const lightAt = ph => { const q = ((ph % 4) + 4) % 4, a = Math.floor(q), ff = q - a, bb = ff < T0 ? 0 : (ff - T0) / TW, ee = bb * bb * (3 - 2 * bb), c = (a + 1) % 4;
       return { dark: DARK[a] + (DARK[c] - DARK[a]) * ee, gold: GOLD[a] + (GOLD[c] - GOLD[a]) * ee }; };
     // the wash over the world: white by day, warm at the edges of it, deep blue at night
     if (!this.dnWash) this.dnWash = this.add.graphics().setDepth(9.5).setScrollFactor(0).setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -350,8 +354,8 @@ const CampMixin = {
     // so the dark creeps in from one side and the daylight hangs on at the other (the spread is stretched x3 so the
     // terminator reads on a small screen)
     const washAt = ph => { const L = lightAt(ph); return mix(mix(C.day || 0xffffff, C.gold || 0xffd2b4, L.gold), C.dark || 0x6a7ab4, L.dark); };   // (v3.144) a touch lighter: the moon and stars sit under it now
-    const SPREAD = 3, half = Math.min(0.9, (W / 2) / Math.max(1, R * (this.zoom || 1)) * PK * SPREAD), SEG = 8;
-    this.dnSpan = half;
+    const SPREAD = C.spread || 3, half = Math.min(0.9, (W / 2) / Math.max(1, R * (this.zoom || 1)) * PK * SPREAD), SEG = 8;
+    this.dnSpan = half; this.dnLightAt = th => lightAt(pAt(th));   // (v3.187) how dark it is anywhere on the planet (for the mechanics)
     this.dnWash.clear();
     // (v3.177) on a level with the moody light map on, the day and night IS the light map's ambient (pixellook.js paints
     // this gradient into it) - one multiply, and Chris's lamp, shots and lava still punch through it

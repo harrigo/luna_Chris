@@ -3169,3 +3169,9 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - No cheese grater over the cow any more: at the end each cheese flies into the WIN meter, which counts the total up (it pops as each arrives); the respins left show in the udder window.
 - Comic call-outs keep off the reels: small ones go in the strips above (the route) and below (the meters), big ones up over the route, and they're a little smaller.
 - Long play: long play RTP 120.6% (reels+route; the milking bonus comes on top), a full route every 143 spins
+
+## v3.187 – Day and night on every level, with latitude
+- Every level (1-10 and the Fondue Fountain) has a `dn` block: its own day, dusk, night and dawn skies (night = the sky it always had, so a night fight looks as before; Cheddar Gorge and Parmesan Prime, whose usual sky is a sunset, keep it as their dusk and get a new night), what the world is lit by (day / gold / dark = the level's usual moody ambient), how much the stars fade, sun size.
+- Levels 2-5 had only a two-colour sky; they now carry it as skyCols bands too (same colours).
+- LATITUDE (runhub.js dayNight): cycle (seconds per turn), tw (twilight length), spread (how sharp the terminator is across the screen), floor / ceil (darkest day / darkest night). Equator levels (Gruyere, Mozzarella, Parmesan, Cheddar Gorge) have short sharp sunsets and big contrast; Brie-muda (floor 0.55) and the Lactose Labyrinth (floor 0.7) never get properly light; little moons spin fast (Armada 100s, Cheddar Gorge 120s), huge ones slowly (Labyrinth 360s).
+- this.dnLightAt(theta) gives how dark it is anywhere on the planet (for the mechanics to come).

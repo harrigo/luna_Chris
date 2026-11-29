@@ -62,7 +62,7 @@ const LEVELS = {
     // the stars washed out; sunset and sunrise go magenta and peach. day/gold/dark = what the world is lit by.
     dn: { skies: { day: [0x2a3aa8, 0x3d55c4, 0x5a72d8, 0x7a8ee6, 0xa0a8f0, 0xd0c0f4], dusk: [0x1a1460, 0x3a1c82, 0x6a2a9a, 0xa83a96, 0xe0607a, 0xf8a070],
                  night: null, dawn: [0x141a5a, 0x2a2a86, 0x5a3aa0, 0xa85aa8, 0xe88aa0, 0xfcc8a0] },
-          day: 0xf6f2ff, gold: 0xffd4c4, dark: 0x9894b8, stars: 0.12, sunScale: 1.7 },
+          day: 0xf6f2ff, gold: 0xffd4c4, dark: 0x9894b8, stars: 0.12, sunScale: 1.7, cycle: 240, tw: 0.25, spread: 3.5 /* equator: sharp sunsets, big contrast */ },
     geysers: { n: 7, idle: [3.5, 7], warn: 1.1, erupt: 1.3, height: 175 },
     planet: { fill: 0xf0cb52, inner: 0xe6bd45, rim: 0xffe58a, glow: 0xfff1b5 },
     dust: [0x6a4cff, 0xb04cff, 0x3aa0ff, 0xff6ab0], decorTint: 0xffffff, decorAlpha: 1,
@@ -83,7 +83,11 @@ const LEVELS = {
   2: {
     id: 2, hpMul: 1.25, name: 'Gorgonzola Gulch', short: 'GORGONZOLA GULCH', blurb: 'Stinky blue-cheese swamp.\nSpores bend gravity. Quicksand goop.\nGerms, tongue-lashing rat-frogs, stink-flies.',
     music: 'level2', bossName: 'BARON VON BLUE', tip: 'SPORES BEND GRAVITY!',
-    radius: 580, sky: [0x000204, 0x021a16], bg: '#000204', starTint: 0xe8fff8, dustAlpha: 0.6, bgDecor: 'motes',
+    radius: 580, sky: [0x000204, 0x021a16], bg: '#000204', starTint: 0xe8fff8, dustAlpha: 0.6, bgDecor: 'motes', skyCols: [0x000204, 0x000708, 0x010c0b, 0x01100f, 0x021512, 0x021a16],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
+    // (v3.187) DAY AND NIGHT: the swamp by day: a murky, sickly green-teal haze; bile-yellow sunsets; night is the stinking dark it always was
+    dn: { skies: { day: [0x1a4a3a, 0x2a6a50, 0x3e8a62, 0x5aa874, 0x84c48a, 0xb8dca0], dusk: [0x041a12, 0x1a3a1a, 0x3a5a1a, 0x6a7a1a, 0xa8a02a, 0xd8c84a],
+                 night: null, dawn: [0x041612, 0x10302a, 0x2a4a3a, 0x5a6a4a, 0x8a8a5a, 0xb8b07a] },
+          day: 0xf0fff0, gold: 0xe8ffb0, dark: 0xa8c2b4, stars: 0.3, sunScale: 1.5, cycle: 240, tw: 0.4, floor: 0.1 /* mid-latitude, a touch of gloom even by day */ },
     surface: { pal: [0x04080e, 0x0a1220, 0x121e30, 0x1c2c42, 0x283c56, 0x3e5a74], seed: 2121, rim: [0x1d5a2a, 0x3a9a3a, 0x7ee05a], spot: [0x163a26, 0x2f7a3a], rimLight: [170, 255, 130], dark: [0, 4, 10] },
     // depth (depth.js) - a dark, stinking swamp: heavy shadow, a sickly green rim and a thick green fog round the planet;
     // glowing blue-cheese VEINS creeping slowly under the surface; tall mould spires lost in the murk behind, nearer
@@ -129,7 +133,11 @@ const LEVELS = {
   3: {
     id: 3, hpMul: 1.3, name: 'The Brie-muda Triangle', short: 'BRIE-MUDA TRIANGLE', blurb: 'A graveyard of lost ships and cows in a wheel of brie.\nPhantom pirates and poltergeist wedges.',
     music: 'level5', bossName: 'THE PHANTOM MILKMAID', tip: 'WEDGES ARE ONLY SOLID SOMETIMES - TIME YOUR SHOTS!',
-    bloom: 0.28, radius: 500, sky: [0x0c0618, 0x3a2058], bg: '#0c0618', starTint: 0xd8c8ff, dustAlpha: 0.9, bgDecor: 'haze',
+    bloom: 0.28, radius: 500, sky: [0x0c0618, 0x3a2058], bg: '#0c0618', starTint: 0xd8c8ff, dustAlpha: 0.9, bgDecor: 'haze', skyCols: [0x0c0618, 0x150b25, 0x1e1032, 0x28163e, 0x311b4b, 0x3a2058],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
+    // (v3.187) DAY AND NIGHT: the graveyard in daylight: a pale lavender fog; sickly pink sunsets; night is the ghostly violet dark
+    dn: { skies: { day: [0x221a3e, 0x2e264e, 0x3c3462, 0x4c4474, 0x5e5886, 0x746c98], dusk: [0x1a0a2a, 0x3a1640, 0x6a2a5a, 0x9a4a72, 0xc87a8a, 0xe8b0a0],
+                 night: null, dawn: [0x141020, 0x2a2440, 0x4a4062, 0x76688a, 0xa898aa, 0xd0c4c8] },
+          day: 0xf4f0ff, gold: 0xffd0e0, dark: 0x9890c0, stars: 0.25, sunScale: 1.4, cycle: 300, tw: 0.75, spread: 2, floor: 0.55 /* near a pole: the light lingers and it never really gets bright */ },
     // a wheel of brie: powdery white rind with grey fuzz, a creamy paste inside, bones of lost cows sunk into it
     surface: { pal: [0x9a8c78, 0xccc0a8, 0xe6dcc8, 0xf4eee2, 0xfcf8f0, 0xffffff], seed: 5151, brie: true, extra: [0x9a6a1c, 0xd49a30, 0xf2c85a, 0xfff0b0, 0x8a80a8, 0xbab2cc], rim: [0xd8d4e0, 0xf0eef6, 0xffffff], spot: [0xd8cca8, 0xece4cc], rimD: 0.93, rimLight: [230, 200, 255], dark: [30, 10, 50] },
     rimGlow: 0xb07aff, squish: true,
@@ -167,7 +175,11 @@ const LEVELS = {
   4: {
     id: 4, hpMul: 1.35, name: 'Mount Mozzarella', short: 'MOUNT MOZZARELLA', blurb: 'The Pizza Inferno: a charred crust planet\nwith molten mozzarella pools and an angry volcano.',
     music: 'level4', bloom: 0.28, bossName: 'THE MOZZARELLA MAGMA-GOLEM', tip: 'MOLTEN CHEESE GRABS YOU: MASH OR HOLD JUMP TO RIP FREE!',
-    radius: 440, sky: [0x22080a, 0x8e280a], bg: '#22080a', starTint: 0xffb080, dustAlpha: 0.8, bgDecor: 'oven', lava: 12, mozz: true,
+    radius: 440, sky: [0x22080a, 0x8e280a], bg: '#22080a', starTint: 0xffb080, dustAlpha: 0.8, bgDecor: 'oven', lava: 12, mozz: true, skyCols: [0x22080a, 0x380e0a, 0x4d150a, 0x631b0a, 0x78220a, 0x8e280a],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
+    // (v3.187) DAY AND NIGHT: the inferno by day: a smoky, ashen orange sky under a huge red sun; the night side is the dark red heat (the lava still lights it)
+    dn: { skies: { day: [0x3a1a14, 0x5a2a18, 0x7a3e1e, 0x9a5426, 0xb86e34, 0xd08c48], dusk: [0x220406, 0x4a0a08, 0x7a1a0a, 0xa83010, 0xd0501a, 0xf07a2a],
+                 night: null, dawn: [0x1a080a, 0x3a1210, 0x5a2014, 0x8a361a, 0xb85424, 0xd87a3a] },
+          day: 0xfff0e4, gold: 0xffb080, dark: 0xc09a8c, stars: 0.2, sunScale: 2.2, cycle: 200, tw: 0.2, spread: 4 /* equator: fierce days, quick sunsets */ },
     // the PIZZA INFERNO: a charred, cratered pizza crust (golden where it's baked, black where it's burnt), lava light on the rim
     surface: { pal: [0x1a0804, 0x4a200c, 0x8a4418, 0xc0782c, 0xe0a450, 0xf6d088], seed: 4444, rim: [0x120402, 0x4a1a08, 0xa04a18], spot: [0x0c0402, 0x2a1006], rimD: 0.925, rimLight: [255, 120, 40], dark: [40, 8, 2] },
     rimGlow: 0xff5a1a,
@@ -205,7 +217,11 @@ const LEVELS = {
   5: {
     id: 5, hpMul: 1.58, name: 'The Great Grater', short: 'THE GREAT GRATER', blurb: 'An industrial asteroid.\nThe floor is a giant grater!',
     music: 'levelmetal', bossName: 'THE MEGA-MANDOLINE',   // (v3.92: metal! was 'level3') tip: 'WATCH THE SKY: RED RINGS = INCOMING! JUMP THE LASER!',
-    radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory',
+    radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory', skyCols: [0x04050a, 0x080a11, 0x0d0e18, 0x11131e, 0x161725, 0x1a1c2c],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
+    // (v3.187) DAY AND NIGHT: the factory by day: a steely blue-grey sky; sodium-orange sunsets; night is the grey factory dark
+    dn: { skies: { day: [0x2a3448, 0x3e4a62, 0x56627c, 0x707c94, 0x8e98ac, 0xb0b8c6], dusk: [0x10101c, 0x2a1e2a, 0x5a3428, 0x9a5a28, 0xd08a30, 0xf0b44a],
+                 night: null, dawn: [0x0c0e18, 0x1e2232, 0x3a3a50, 0x625a6e, 0x8e7e88, 0xb8a8a8] },
+          day: 0xf0f4ff, gold: 0xffd8a8, dark: 0x9c9caa, stars: 0.25, sunScale: 1.6, cycle: 150, tw: 0.35 /* a small asteroid: it spins quickly */ },
     surface: { pal: [0x10141e, 0x2a3242, 0x4a5568, 0x76839a, 0xaab6c8, 0xeef4fc], seed: 3131, grater: true, rimLight: [230, 240, 255], dark: [4, 6, 14] },
     // depth (depth.js) - a grim industrial asteroid: hard cold floodlight from above, deep blue-black shadow, a steel-white
     // rim, a thin haze of sodium-orange smog; glowing seams in the deck plating; a factory city on the far horizon (lit
@@ -252,6 +268,10 @@ const LEVELS = {
                { style: 'gorge', n: 14, off: 30, amp: 46, col: [198, 96, 36], top: [255, 176, 70], strata: [150, 62, 24], k: 0.7, depth: 0.37, seed: 67 }],
       fg: { style: 'chips', col: [40, 10, 22], glow: [255, 150, 60] } },
     radius: 270, sky: [0x1a0a20, 0xd86a20], skyCols: [0x1a0a20, 0x3a1430, 0x6a2030, 0xa03a28, 0xd86a20, 0xf0a030], bg: '#1a0a20', starTint: 0xffd8a0, dustAlpha: 1.2, bgDecor: 'cosmic',
+    // (v3.187) DAY AND NIGHT: the canyon by day: a hot desert blue fading to dust; night is a deep indigo (its usual sunset sky becomes the dusk)
+    dn: { skies: { day: [0x3a6ab0, 0x4e80c0, 0x6a98cc, 0x8cb0d4, 0xb4c8d8, 0xe0d8c8], dusk: null,
+                 night: [0x060a20, 0x0c1230, 0x141a42, 0x1e2452, 0x2a2e60, 0x363a6c], dawn: [0x1a1a40, 0x3a2a5a, 0x6a3e6a, 0xa8566a, 0xe0806a, 0xf8b87a] },
+          day: 0xfff8ec, gold: 0xffc890, dark: 0xb8a290, stars: 0.2, sunScale: 2.0, cycle: 120, tw: 0.25, spread: 3.5 /* a tiny moon on the equator: short, sharp days */ },
     surface: { pal: [0x6a2a0a, 0xa84a10, 0xe07a1a, 0xf6a02a, 0xffc85a, 0xffe8a0], seed: 6262 },
     planet: { fill: 0xf6a02a, inner: 0xe07a1a, rim: 0xffe8a0, glow: 0xffb050 },
     dust: [0xff9a3a, 0xffd23f, 0xff6a3a, 0xffb0a0], decorTint: 0xffffff, decorAlpha: 1,
@@ -283,6 +303,10 @@ const LEVELS = {
     music: 'level7', bossName: 'THE RAT DREADNOUGHT', tip: 'THEIR IRON IS TOO THICK: DIVE UNDER AND HIT THE KEEL!',
     ocean: true, viewY: 1.3, jetCeil: 420,              // (v2.63) a rock core under a thick ocean (armada.js); v2.64: deeper
     radius: 170, sky: [0x02040c, 0x18265a], skyCols: [0x02040c, 0x060c1c, 0x0a1430, 0x101c44, 0x18265a, 0x22306a], bg: '#02040c', starTint: 0xffffff, dustAlpha: 1.2, bgDecor: 'cosmic',
+    // (v3.187) DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
+    dn: { skies: { day: [0x2a6ac0, 0x3a80d0, 0x52a0dc, 0x74bce4, 0x9ad2ea, 0xc8e6f0], dusk: [0x0a0c30, 0x2a1a50, 0x5a2a68, 0x9a4070, 0xe06a6a, 0xf8a07a],
+                 night: null, dawn: [0x060c26, 0x142a50, 0x2e5078, 0x6a80a0, 0xb0a8b8, 0xe8d0c0] },
+          day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
     surface: { pal: [0x14100c, 0x2a2018, 0x40301e, 0x5a4428, 0x7a5c34, 0x987640], seed: 7373 },
     planet: { fill: 0x5a4428, inner: 0x2a2018, rim: 0x987640, glow: 0x3ad0f0 },
     dust: [0x5ce1ff, 0x6a8cff, 0xff9a5a, 0xffffff], decorTint: 0xffffff, decorAlpha: 1,
@@ -316,6 +340,10 @@ const LEVELS = {
     id: 8, hpMul: 1.58, name: 'Lactose Labyrinth', short: 'LACTOSE LABYRINTH', blurb: 'A dead, quiet moon of Swiss.\nSomething is down there. In the dark.',
     music: 'level8', bossName: 'THE MILKMASTER', tip: 'YOUR SHOTS RICOCHET IN HERE!',
     radius: 1100, sky: [0x05040a, 0x2a2430], skyCols: [0x05040a, 0x0e0c14, 0x16131e, 0x1e1a28, 0x2a2430, 0x343040], bg: '#05040a', starTint: 0x8a8498, dustAlpha: 0.8, bgDecor: 'motes',
+    // (v3.187) DAY AND NIGHT: the dead moon barely changes: a dim grey 'day' under a small, weak sun; the night is the same quiet dark (and the stars stay out)
+    dn: { skies: { day: [0x18161e, 0x24202c, 0x302c3a, 0x3e3a48, 0x4c4858, 0x5c5868], dusk: [0x0a080e, 0x16121a, 0x241a24, 0x342630, 0x44343a, 0x544448],
+                 night: null, dawn: [0x08080e, 0x12121c, 0x1e1e2c, 0x2c2c3c, 0x3a3a4c, 0x4a4a5c] },
+          day: 0xf4f2f8, gold: 0xf0e0d8, dark: 0xb8b8c6, stars: 0.7, sunScale: 1.0, cycle: 360, tw: 0.8, spread: 2, floor: 0.7 /* a huge, dead polar moon: barely any day at all */ },
     surface: { pal: [0x3a3224, 0x54482e, 0x6e6040, 0x857652, 0x9c8e66, 0xb8ac88], seed: 8484 },
     depth: { light: [-0.5, -0.8, 0.4], dark: [10, 8, 20], shadeA: [0, 70, 125, 170], rim: [190, 184, 220], atmo: [120, 110, 160], atmoW: 0.09, atmoA: 40,
       ridges: [{ style: 'spires', n: 16, off: 110, amp: 80, col: [26, 22, 36], top: [52, 46, 66], k: 0.4, depth: 0.33, seed: 81 },
@@ -376,6 +404,10 @@ const LEVELS = {
     id: 9, hpMul: 1.58, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
     radius: 520, sky: [0x12040c, 0xe0782a], skyCols: [0x12040c, 0x2a0818, 0x4a1020, 0x7a1e1e, 0xb0401a, 0xe0782a], bg: '#12040c', starTint: 0xffd0b0, dustAlpha: 1.2, bgDecor: 'none',
+    // (v3.187) DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
+    dn: { skies: { day: [0x8a5a2a, 0xa8723a, 0xc08c4a, 0xd4a45e, 0xe4bc78, 0xf0d498], dusk: null,
+                 night: [0x0c0410, 0x1a0a1e, 0x2a1028, 0x3a1630, 0x4a1c36, 0x5a243c], dawn: [0x1a0a1a, 0x3a1a2a, 0x6a2a2a, 0xa8462a, 0xe0782a, 0xf8b05a] },
+          day: 0xfff8e8, gold: 0xffd0a0, dark: 0xbaa692, stars: 0.25, sunScale: 2.4, cycle: 240, tw: 0.2, spread: 4 /* equator: hot days, quick sunsets */ },
     surface: { pal: [0x5a4a2a, 0x8a7a4a, 0xc0b07a, 0xdcd0a0, 0xeee6c4, 0xfff8e0], seed: 9595, parm: true },          // (v2.80: painted in parmart.js)
     planet: { fill: 0xdcd0a0, inner: 0xc0b07a, rim: 0xfff8e0, glow: 0xffb070 },
     dust: [0xff6a3a, 0xffb03a, 0xd8c8a0, 0xff3a3a], decorTint: 0xc8a8a0, decorAlpha: 0.6,
@@ -410,6 +442,10 @@ const LEVELS = {
     id: 10, hpMul: 1.7, name: "The Rat King's Saucer", short: 'THE ROYAL SAUCER', blurb: 'The top deck of the Royal Saucer, high over Parmesan Prime.\nThe Rat King is at the wheel. Do not fall off.',
     music: 'level9', bossMusic: 'final', bossName: 'THE RAT KING', tip: 'HE STEERS, YOU SLIDE: WATCH THE DECK LIGHTS. MIND THE EDGE!', saucer: true,
     radius: 1100, sky: [0x03040e, 0x1a1238], skyCols: [0x03040e, 0x070a1c, 0x0c1030, 0x141440, 0x1e164a, 0x2a1a50], bg: '#03040e', starTint: 0xc8d8ff, dustAlpha: 0.5, bgDecor: 'cosmic',
+    // (v3.187) DAY AND NIGHT: high above the planet by day: a deep, bright blue with the sun glaring; violet sunsets; night is the starry dark it always was
+    dn: { skies: { day: [0x12205a, 0x1e3478, 0x2e4c96, 0x4466b0, 0x6084c4, 0x88a4d4], dusk: [0x0a0a2a, 0x1e1446, 0x3e1e62, 0x6e2a78, 0xa84a8a, 0xe07a96],
+                 night: null, dawn: [0x06102a, 0x0e2244, 0x1a3a5e, 0x2e5a78, 0x4e7e90, 0x7aa8a8] },
+          day: 0xf0f4ff, gold: 0xffd8e0, dark: 0x9696b6, stars: 0.3, sunScale: 1.8, cycle: 300, tw: 0.4 /* high and slow */ },
     planet: { fill: 0x4a5672, inner: 0x232a3e, rim: 0xb8c4e0, glow: 0x9fd8ff },
     dust: [0xffffff, 0x9fd8ff, 0xffd8a0, 0xc8d8ff], decorTint: 0x8a94a6, decorAlpha: 0.5,
     gravity: 1, ledgeTypes: ['energy', 'girder', 'energy'], ledgeTex: 'ledge3',
@@ -429,6 +465,10 @@ const LEVELS = {
     id: 5.5, secret: true, name: 'The Forbidden Fondue Fountain', short: 'FONDUE FOUNTAIN', blurb: 'A gilded fondue fountain in a party nebula.\nCurtains of hot cheese, soggy croutons -\nand a very posh rat.',
     music: 'level55', bloom: 0.42, bossName: 'LE GRAND FROMAGE', tip: 'DODGE THE CHEESE CURTAINS - OR BASH THEM APART!', fondue: true,
     radius: 460, sky: [0x0c0420, 0x4a1a6a], skyCols: [0x0a0418, 0x160830, 0x240c46, 0x34125a, 0x4a1a6a, 0x66247a], bg: '#0a0418', starTint: 0xffe0ff, dustAlpha: 1.3, bgDecor: 'cosmic', lava: 0,
+    // (v3.187) DAY AND NIGHT: the party nebula by day: candy pinks and lilacs; hot pink sunsets; night is the carnival dusk it always was
+    dn: { skies: { day: [0x4a2a7a, 0x6a3a9a, 0x8e52b4, 0xb070c8, 0xd096d8, 0xecc0e8], dusk: [0x1a0830, 0x3a1050, 0x6a1a6a, 0xa82a7a, 0xe04a8a, 0xff8aa0],
+                 night: null, dawn: [0x140828, 0x301650, 0x5a2a7a, 0x8a4a96, 0xc07aac, 0xf0b4c4] },
+          day: 0xfff0ff, gold: 0xffd0e8, dark: 0xac9cb4, stars: 0.25, sunScale: 1.6, cycle: 200, tw: 0.4 /* mid-latitude */ },
     // a polished gold fountain basin: bright gilt crust, darker brass beneath
     surface: { fountain: true, pal: [0x4a2a08, 0x8a5a14, 0xc08a24, 0xe8b83a, 0xffd860, 0xfff0b0], seed: 5555, rim: [0x2a1404, 0x6a4010, 0xc89030], spot: [0x3a2006, 0x6a4410], rimD: 0.93, rimLight: [255, 230, 150], dark: [30, 14, 40] },
     rimGlow: 0xffc040,
