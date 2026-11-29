@@ -748,10 +748,11 @@ class FruityScene extends Phaser.Scene {
     o = o || {}; if (o.delay) { this.time.delayedCall(o.delay, () => this.comic(text, col, Object.assign({}, o, { delay: 0 }))); return; }
     const G = this.geom(), z = G.z; this.comics = (this.comics || []).filter(c => c.scene);
     let at = o.at;
-    if (!at && o.big) at = { x: G.rx + G.rw / 2, y: G.ry + G.rh * 0.45 };
-    if (!at) { let bd = -1; for (let k = 0; k < 10; k++) { const p = { x: G.rx + G.rw * (0.2 + Math.random() * 0.6), y: G.ry + G.rh * (0.18 + Math.random() * 0.64) };
+    // (v3.186) out of the way of the reels: the big ones up over the route, the rest in the strips above and below the reels
+    if (!at && o.big) at = { x: G.rx + G.rw / 2, y: G.ry - 12 * z };
+    if (!at) { let bd = -1; for (let k = 0; k < 10; k++) { const up = Math.random() < 0.5, p = { x: G.rx + G.rw * (0.12 + Math.random() * 0.76), y: up ? G.ry - 15 * z : G.ry + G.rh + 16 * z };
       const d = this.comics.length ? Math.min(...this.comics.map(c => Math.hypot(c.x - p.x, (c.y - p.y) * 1.8))) : 999; if (d > bd) { bd = d; at = p; } } }
-    const sz = (o.size || 1) * (o.big ? 12 : 8) * z, PX = typeof PIXEL !== 'undefined' ? PIXEL : 'monospace';
+    const sz = (o.size || 1) * (o.big ? 11 : 7) * z, PX = typeof PIXEL !== 'undefined' ? PIXEL : 'monospace';
     const c = this.add.container(at.x, at.y).setDepth(20);
     const tx = this.add.text(0, 0, text, { fontFamily: PX, fontSize: Math.round(sz) + 'px', color: col, stroke: '#1a1020', strokeThickness: Math.max(4, Math.round(sz * 0.24)), align: 'center' }).setOrigin(0.5);
     const sb = o.sub ? this.add.text(0, tx.height * 0.5, o.sub, { fontFamily: PX, fontSize: Math.round(sz * 0.55) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: Math.max(3, Math.round(sz * 0.16)), align: 'center' }).setOrigin(0.5, 0.1) : null;
@@ -898,10 +899,9 @@ class FruityScene extends Phaser.Scene {
     this.overlay(o => {
       const G = this.geom(); this.colCells = [];
       for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); o.add([g, im, t]); this.colCells.push({ c, G, g, im, t, v: 0, ox: 0 }); }
-      // the collector: a cheese grater over the udder window, with what it's holding and its multiplier
-      const gx = G.A(G.TX + G.TW / 2, 100); this.colGr = this.add.graphics(); this.colGrT = this.add.text(gx.x, gx.y + 26 * G.z, '0', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5);
-      this.colMT = this.add.text(gx.x, gx.y - 30 * G.z, '', { fontFamily: PIXEL, fontSize: Math.round(7 * G.z) + 'px', color: '#ff4a6a', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5);
-      o.add([this.colGr, this.colGrT, this.colMT]); this.colGrAt = gx;
+      // (v3.186) no grater: the cheeses pay straight into the WIN meter (it counts the total up as they arrive);
+      // the respins left sit in the udder window
+      this.colGr = null; this.colGrAt = G.A(196, 165); this.colRespAt = G.A(G.TX + G.TW / 2, 96);
     });
     this.time.delayedCall(1200, () => this.colFrame());
   }
@@ -921,14 +921,8 @@ class FruityScene extends Phaser.Scene {
       else { C.im.setVisible(false); C.t.setText(''); }
       if (C.v) C.im.setAlpha(1); });
     if (f.hold) { const g2 = this.colGr; this.colLT = this.colLT || this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: Math.round(5 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(8);
-      const at = this.colGrAt; this.colLT.setPosition(at.x, at.y - 34 * G.z).setText('RESPINS ' + '* '.repeat(this.colLives || 0) + '- '.repeat(3 - (this.colLives || 0))).setVisible(true); }
+      const at = this.colRespAt; this.colLT.setPosition(at.x, at.y).setText('RESPINS ' + '* '.repeat(this.colLives || 0) + '- '.repeat(3 - (this.colLives || 0))).setVisible(true); }
     // the grater
-    const g = this.colGr, at = this.colGrAt; g.clear(); const gw = 34 * z, gh = 40 * z, wob = Math.sin(this.t * 6) * z;
-    g.fillStyle(FM_INK, 1).fillRect(at.x - gw / 2 - 2 * z, at.y - gh / 2 - 2 * z + wob, gw + 4 * z, gh + 4 * z); g.fillStyle(0xc8ccd8, 1).fillRect(at.x - gw / 2, at.y - gh / 2 + wob, gw, gh);
-    g.fillStyle(0xe8ecf4, 1).fillRect(at.x - gw / 2, at.y - gh / 2 + wob, 4 * z, gh); g.fillStyle(FM_INK, 1).fillRect(at.x - 8 * z, at.y - gh / 2 - 10 * z + wob, 16 * z, 4 * z).fillRect(at.x - 8 * z, at.y - gh / 2 - 10 * z + wob, 3 * z, 10 * z).fillRect(at.x + 5 * z, at.y - gh / 2 - 10 * z + wob, 3 * z, 10 * z);
-    for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 4; xx++) g.fillStyle(0x3a3a4a, 1).fillRect(at.x - gw / 2 + 7 * z + xx * 7 * z, at.y - gh / 2 + 5 * z + yy * 7 * z + wob, 4 * z, 2 * z);
-    this.colGrT.setText(String(Math.round(this.colTot * f.k * bet)));
-    this.colMT.setText(this.colMult > 1 ? 'x' + this.colMult : '');
   }
   // (v3.153) COLLECT as a HOLD AND SPIN: the first cheeses drop in and stick; then the empty spaces spin; any cheese that
   // lands sticks too and resets you to 3 respins; 3 dead spins (or a full board) and the grater takes the lot
@@ -1004,9 +998,9 @@ class FruityScene extends Phaser.Scene {
   }
   colFly(C, v, mult) {
     const G = this.geom(), from = { x: C.c.x + C.ox, y: C.c.y }, to = this.colGrAt, im = this.add.image(from.x, from.y, 'fm_gouda').setDepth(8).setScale(G.z * 1.2);
-    if (v >= 10) { Sound.sfx('bells'); this.burstAt(from.x, from.y, 0xffd23f, 18); }
+    if (v >= 20) { Sound.sfx('bells'); this.burstAt(from.x, from.y, 0xffd23f, 18); }
     C.v = 0; this.colDraw();
-    this.tweens.add({ targets: im, x: to.x, y: to.y, scale: G.z * 0.6, duration: 380, ease: 'Cubic.easeIn', onComplete: () => { im.destroy(); this.colTot += v * mult; this.colDraw(); Sound.sfx('coin'); this.burstAt(to.x, to.y, 0xffd23f, 6); } });
+    this.tweens.add({ targets: im, x: to.x, y: to.y, scale: G.z * 0.6, duration: 380, ease: 'Cubic.easeIn', onComplete: () => { im.destroy(); this.colTot += v * mult; this.colDraw(); Sound.sfx('coin'); this.burstAt(to.x, to.y, 0xffd23f, 8); const p2 = this.metT[2]; if (p2) { p2.setScale(1.35); this.tweens.add({ targets: p2, scale: 1, duration: 160 }); } } });
   }
   colEnd() {
     const f = this.feat, amt = f.x * this.bet();
@@ -1176,7 +1170,7 @@ class FruityScene extends Phaser.Scene {
     }
     // ---- the numbers and the LED ticker
     const bal = this.bal(); this.shownBal += (bal - this.shownBal) * Math.min(1, dt * 8); if (Math.abs(bal - this.shownBal) < 0.5) this.shownBal = bal;
-    this.metT[0].setText(String(Math.round(this.shownBal))); this.metT[1].setText(String(this.bet())); this.metT[2].setText(this.count ? String(Math.round(this.count.v)) : this.lastWin > 0 ? String(this.lastWin) : '0');
+    this.metT[0].setText(String(Math.round(this.shownBal))); this.metT[1].setText(String(this.bet())); this.metT[2].setText(this.colCells && this.feat && this.feat.k ? String(Math.round(this.colTot * this.feat.k * this.bet())) : this.count ? String(Math.round(this.count.v)) : this.lastWin > 0 ? String(this.lastWin) : '0');
     this.msgT.setAlpha(0.75 + 0.25 * Math.sin(t * 6));
     { const d = Math.round(this.shownBal - this.sess0); this.sessT[1].setText((d > 0 ? '+' : '') + d).setColor(d > 0 ? '#7dff8a' : d < 0 ? '#ff4a2a' : '#c8ccd8'); }
     // ---- effects: coins, sparks, stars flying to your lamp, the banner

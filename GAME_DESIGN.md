@@ -3163,3 +3163,9 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Each respin: every cheese that lands peeks first, and about as many more peek and don't land (one tease ~70% of the time even when nothing lands), shuffled and staggered.
 - The empty cells no longer flash random cheeses while they spin: a soft shimmer instead.
 - Long play: long play RTP 131.6% (reels+route; the milking bonus comes on top), a full route every 143 spins
+
+## v3.186 – Hold and spin pays normally; comics out of the way
+- Hold-and-spin cheese values 66% of v3.185's (fx 0.264 for the COLLECT planet and the gift): about 1.3x what they were before the doubling.
+- No cheese grater over the cow any more: at the end each cheese flies into the WIN meter, which counts the total up (it pops as each arrives); the respins left show in the udder window.
+- Comic call-outs keep off the reels: small ones go in the strips above (the route) and below (the meters), big ones up over the route, and they're a little smaller.
+- Long play: long play RTP 120.6% (reels+route; the milking bonus comes on top), a full route every 143 spins
