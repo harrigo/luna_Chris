@@ -631,8 +631,10 @@ class FruityScene extends Phaser.Scene {
     Sound.sfx('slotslo'); Sound.sfx('psy'); if (Sound.duck) Sound.duck(4.5);
     // (v3.174) the reels still to stop hold on longer (on the reels' own slowed clock), the last one longest: time for
     // the camera to find them, the world to drain to grey, and the tension to build
+    // (v3.178) no more slowed clock: the reels still to stop keep spinning at FULL SPEED for longer (the camera finds
+    // them, the colour drains), then each glides in on a long smooth deceleration - the last one longest
     const mv = this.R.map((Rl, i) => Rl.stop && !Rl.stop.go ? i : -1).filter(i => i >= 0);
-    mv.forEach((i, n) => { this.R[i].stop.at = Math.max(this.R[i].stop.at, this.spinT || 0) + 0.35 * (n + 1) + (n === mv.length - 1 ? 0.4 : 0); });
+    mv.forEach((i, n) => { const St = this.R[i].stop, last = n === mv.length - 1; St.at = (this.spinT || 0) + 0.9 + n * 1.5; St.slo = last ? 2.6 : 1.3; });
   }
   sloEnd(hit) {
     const S = this.slo; if (!S || S.to === 0) return; S.to = 0; S.hit = !!hit;
@@ -644,16 +646,17 @@ class FruityScene extends Phaser.Scene {
     const G = this.geom(), main = this.cameras.main, W = this.scale.width, H = this.scale.height, mv = this.R.map((R, i) => R.stop ? i : -1).filter(i => i >= 0);
     if (mv.length) { const c0 = this.cell(mv[0], 1), c1 = this.cell(mv[mv.length - 1], 1); S.tx = (c0.x + c1.x) / 2; S.ty = c0.y; S.last = mv.length === 1; }
     const e = S.k * S.k * (3 - 2 * S.k), zm = 1 + (S.last ? 0.45 : 0.25) * e, cx = W / 2 + ((S.tx || W / 2) - W / 2) * e * 0.85, cy = H / 2 + ((S.ty || H / 2) - H / 2) * e * 0.7;
-    S.zm = S.zm === undefined ? zm : S.zm + (zm - S.zm) * Math.min(1, dt * 5);
-    for (const cam of [main, S.cam]) if (cam) { cam.setZoom(S.zm); cam.centerOn(cx, cy); }
+    S.zm = S.zm === undefined ? zm : S.zm + (zm - S.zm) * Math.min(1, dt * 2.5);
+    S.cx = S.cx === undefined ? cx : S.cx + (cx - S.cx) * Math.min(1, dt * 3); S.cy = S.cy === undefined ? cy : S.cy + (cy - S.cy) * Math.min(1, dt * 3);
+    for (const cam of [main, S.cam]) if (cam) { cam.roundPixels = false; cam.setZoom(S.zm); cam.centerOn(S.cx, S.cy); }   // (v3.178) eased and unrounded: no 1px judder
     if (S.fx) { try { S.fx.reset(); S.fx.grayscale(e); } catch (err) { /* */ } }
     if (S.to === 0 && S.k < 0.02) {                                  // out of it: colour back, cameras home
       try { if (S.fx && main.postFX) main.postFX.remove(S.fx); } catch (err) { /* */ }
       if (S.cam) this.cameras.remove(S.cam);
       this.children.list.forEach(o => { o.cameraFilter = 0; });
-      main.setZoom(1); main.centerOn(W / 2, H / 2); this.slo = null; return 1;
+      main.setZoom(1); main.centerOn(W / 2, H / 2); main.roundPixels = true; this.slo = null; return 1;
     }
-    return 1 - 0.74 * e * (S.last ? 1 : 0.75);
+    return 1;   // (v3.178) the reels keep their own speed now - the slow motion is in the long glide-in
   }
   settle() {
     const r = this.res, bet = this.bet();
@@ -819,6 +822,7 @@ class FruityScene extends Phaser.Scene {
     const f = this.feat; if (!f) return;
     if (this.fi >= f.log.length) { const amt = this.freeTot; this.bigBanner('FREE SPINS WON ' + Math.round(amt), 0x5ce1ff, 1.6); this.sticky = []; this.feat = null; this.lastWin = Math.round(amt); if (amt > 0) this.countWin(amt, amt / this.bet()); else this.ph = 'idle'; this.refresh(); return; }
     const L = f.log[this.fi]; this.res = { grid: L.grid, stops: L.stops }; this.freeEntry = L; if (L.pre) this.sticky = L.pre;
+    this.showGrid = L.thrown && L.thrown.length && L.shown ? L.shown.map(c => c.slice()) : null;   // (v3.178) the reels land on what was there BEFORE Louise throws, so her Bessies arrive on empty cells
     if (f.walk && this.fi > 0) { Sound.sfx('jump'); this.cameras.main.shake(100, 0.003); }
     this.startReels(L.stops); this.ph = 'freespin'; Sound.sfx('clang'); this.say((f.walk ? 'WALKING WILD ' : f.scatter ? 'RIDIC SPIN ' : 'FREE SPIN ') + (this.fi + 1) + ' OF ' + this.freeN, '#5ce1ff');
   }
@@ -828,7 +832,7 @@ class FruityScene extends Phaser.Scene {
       L.shown = true; this.ph = 'gift'; this.sticky = L.sticky.filter(q => !L.thrown.some(c => c[0] === q[0] && c[1] === q[1]));
       this.louiseThrow(L.thrown.map(c => ({ cell: c })), ['MORE BESSIES!', 'HAVE SOME WILDS, CHRIS!', 'CATCH!'][Math.floor(Math.random() * 3)], 'LOUISE\'S WILDS!', () => { this.ph = 'freespin'; this.freeSettle(); }); return;
     }
-    this.feedPails(L.grid);
+    this.feedPails(L.grid); this.showGrid = null;
     this.sticky = L.sticky; this.winLines = SLOT.lineWins(L.grid, f.mods);
     const w = L.w * L.mult * f.k * bet; this.freeTot += w; this.addBal(w);
     if (w > 0) { Sound.sfx('pickup'); this.fountain(Math.min(30, 6 + Math.round(w / bet))); this.say('+' + Math.round(w) + '  (TOTAL ' + Math.round(this.freeTot) + ')', '#7dff8a'); }
@@ -1004,7 +1008,18 @@ class FruityScene extends Phaser.Scene {
     if (this.spinT !== undefined) this.spinT += dtR;
     for (let i = 0; i < 5; i++) {
       const R = this.R[i], S = R.stop; if (!S) continue;
-      if (!S.go) { R.pos -= R.v * (R.ant && this.spinT > S.at - 0.9 ? 0.55 : 1) * dtR; if (this.spinT >= S.at) { const n = SLOT.STRIPS[this.sk][i].length; S.go = true; S.from = R.pos; S.end = S.to + n * Math.floor((R.pos - 3 - S.to) / n); S.u = 0; } }
+      if (!S.go) { R.pos -= R.v * (R.ant && !S.slo && this.spinT > S.at - 0.9 ? 0.55 : 1) * dtR;
+        if (this.spinT >= S.at) { const n = SLOT.STRIPS[this.sk][i].length;
+          if (S.slo) {
+            // (v3.178) THE SLOW-MO LANDING: the reel keeps its full speed until its stop symbol is exactly the right distance
+            // ahead for a smooth glide in (a constant deceleration over S.slo seconds: distance = v x D / 2), then glides to
+            // a halt - the speed never jumps, so there's nothing to stutter
+            const want = R.v * S.slo / 2, k = (((R.pos - want - S.to) % n) + n) % n;
+            if (k < R.v * dtR + 0.001 || S.late) { S.go = true; S.from = R.pos; S.end = R.pos - want - k; S.u = 0; S.glide = 2 * (S.from - S.end) / R.v; }
+            else if (this.spinT > S.at + 3) S.late = true;
+          } else { S.go = true; S.from = R.pos; S.end = S.to + n * Math.floor((R.pos - 3 - S.to) / n); S.u = 0; }
+        } }
+      else if (S.glide) { S.u += dtR / S.glide; const u = Math.min(1, S.u), e = 1 - (1 - u) * (1 - u); R.pos = S.from + (S.end - S.from) * e; if (u >= 1) { R.pos = S.end; R.stop = null; this.onReelStop(i); } }
       else { S.u += dtR / 0.42; const u = Math.min(1, S.u), c1 = 1.6, e = 1 + (c1 + 1) * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); R.pos = S.from + (S.end - S.from) * e; if (u >= 1) { R.pos = S.end; R.stop = null; this.onReelStop(i); } }
     }
     if (this.ph === 'spin' && !this.reelsMoving()) this.settle();

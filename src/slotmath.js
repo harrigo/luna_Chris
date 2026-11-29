@@ -110,7 +110,7 @@ const SLOT = (() => {
   function giftWilds(sk, rnd, first) {
     const grid = first.grid.map(c => c.slice()), spots = [];
     for (let r = 1; r <= 3; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== STAR && grid[r][k] !== WILD && grid[r][k] !== SCAT) spots.push([r, k]);
-    const n = Math.min(spots.length, 2 + Math.floor(rnd() * 3)), cells = [];
+    const n = Math.min(spots.length, [1, 1, 2, 2, 2, 3, 3, 4][Math.floor(rnd() * 8)]), cells = [];   // (v3.178) 1-4, more random
     for (let i = 0; i < n; i++) { const j = Math.floor(rnd() * spots.length), c = spots.splice(j, 1)[0]; grid[c[0]][c[1]] = WILD; cells.push(c); }
     return { stops: first.stops, grid, gift: { kind: 'wilds', cells, pre: first.grid } };
   }
@@ -166,14 +166,14 @@ const SLOT = (() => {
     for (let i = 0; i < F.spins; i++) {
       const pre = sticky.map(q => q.slice()), { grid, stops } = spin(sk, rnd, sticky);
       for (let r = 1; r < 4; r++) for (let k = 0; k < 3; k++) if (grid[r][k] === WILD && !sticky.some(q => q[0] === r && q[1] === k)) sticky.push([r, k]);
-      const thrown = [];
+      const thrown = [], shown = grid.map(c => c.slice());   // shown: what the reels land on, BEFORE Louise throws
       if (F.louT && rnd() < F.louT) { const spots = []; for (let r = 1; r < 4; r++) for (let k = 0; k < 3; k++) if (grid[r][k] !== WILD && grid[r][k] !== STAR && grid[r][k] !== SCAT) spots.push([r, k]);
-        for (let n = 1 + Math.floor(rnd() * 3); n > 0 && spots.length; n--) { const c = spots.splice(Math.floor(rnd() * spots.length), 1)[0]; grid[c[0]][c[1]] = WILD; sticky.push(c); thrown.push(c); } }
+        for (let n = [1, 1, 1, 2, 2, 3][Math.floor(rnd() * 6)]; n > 0 && spots.length; n--) { const c = spots.splice(Math.floor(rnd() * spots.length), 1)[0]; grid[c[0]][c[1]] = WILD; sticky.push(c); thrown.push(c); } }
       const w = lineWins(grid, M).reduce((a, q) => a + q.x, 0) * (F.mult || 1) * M.mult;
       tot += w;
       const sc = F.retrig ? scats(grid) : 0, more = sc >= 3 && F.spins < 60 ? F.retrig : 0;
       if (more) F = Object.assign({}, F, { spins: F.spins + more });
-      log.push({ grid, stops, w, mult: 1, sticky: sticky.map(q => q.slice()), pre, thrown, more });
+      log.push({ grid, stops, w, mult: 1, sticky: sticky.map(q => q.slice()), pre, thrown, shown, more });
     }
     return { x: tot, log, mult: (F.mult || 1) * M.mult };
   }

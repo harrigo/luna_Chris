@@ -3088,3 +3088,9 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - On a level the day and night drives the MOODY light map: dayNight hands pixellook a row of ambient colours (px.ambGrad) and pxLights paints them as one gradient strip ('pxambg') for the ambient fill, so it is still one multiply and Chris's lamp, shots and lava punch through as before. With CLASSIC lighting it falls back to the camp's gradient wash.
 - dnSetup() makes the sun, glow and moon for a level; dnTex() holds their textures; dnSkies() takes the level's skies.
 - Level 1: night = the purple cosmic sky and ambient it always had (fights read the same); day = bright periwinkle with the stars washed out; dusk/dawn magenta and peach. Same rules as camp: local time by where you stand, the planet turns by itself (240s), the terminator shows across the screen.
+
+## v3.178 – Smooth slow-mo landing; Louise's thrown wilds land on empty cells
+- The slow motion no longer slows the reels' clock (that made them step and judder). The reels still to stop keep FULL SPEED for longer (0.9s, +1.5s per reel), then each glides in on a constant deceleration (S.slo: 1.3s, the last 2.6s). It waits at full speed until the stop symbol is exactly v x D / 2 ahead, so the speed never jumps.
+- The zoom and pan ease slower, and the cameras stop rounding to whole pixels while it moves (no 1px judder); rounding comes back after.
+- Free spins: the reels used to land already showing the Bessies Louise was about to throw, so they looked like they landed on wilds. The log now keeps `shown` (the grid before her throw) and the reels show that until her Bessies arrive.
+- How many she throws: free spins mostly 1 (1,1,1,2,2,3 of 6); base game 1-4 (1,1,2,2,2,3,3,4 of 8). Still never onto a wild, star or scatter.
