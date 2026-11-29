@@ -417,6 +417,30 @@ const CampMixin = {
       g.spr.setAlpha(g.base * (0.15 + 0.85 * gd) * (g.base > 0.9 ? 0.9 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) : 1)); } }
   },
   // (v3.142) the sundown sky: a big low sun sinking behind the hills, long lit clouds drifting, fireflies, few stars yet
+  // (v3.188) DAY AND NIGHT IN PLAY: how much the night pays where you are (x1 by day, up to x1.5 in the dark; a level
+  // that's gloomy all the time pays a little extra all the time), a HUD tag that says so, and GOLDEN HOUR: while the
+  // sun's going down (or coming up) where you're fighting, golden cheddar keeps spilling along the sunset line - and
+  // the line moves as the planet turns, so you have to run with the sunset to keep collecting.
+  dnNight(theta) { if (!this.dnLightAt || this.camp || !this.def.dn) return 1; const L = this.dnLightAt(theta); return 1 + 0.5 * Math.max(0, Math.min(1, L.dark)); },
+  dnMech(dt) {
+    if (this.camp || !this.dnLightAt || this.state !== 'play') { if (this.dnTag) this.dnTag.setVisible(false); return; }
+    const P = this.pl, L = this.dnLightAt(P.theta), nb = 1 + 0.5 * Math.max(0, Math.min(1, L.dark)), golden = L.gold > 0.55 && L.dark < 0.75;
+    if (!this.dnTag) this.dnTag = this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: '7px', color: '#b8a8ff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(20).setScrollFactor(0);
+    this.dnTag.setPosition(this.scale.width / 2, 50);
+    if (golden) this.dnTag.setVisible(true).setText('GOLDEN HOUR - CHASE THE SUNSET').setColor(Math.floor(this.time.now / 300) % 2 ? '#ffd23f' : '#ffb04a');
+    else if (nb >= 1.15) this.dnTag.setVisible(true).setText('NIGHT SIDE x' + nb.toFixed(1)).setColor('#b8a8ff');
+    else this.dnTag.setVisible(false);
+    // golden hour: a spill of golden cheddar on the sunset (or sunrise) line, every couple of seconds, if it's on screen
+    if (golden && !this.enemies.some(q => q.type === 'boss')) {
+      this.dnGoldT = (this.dnGoldT || 0) - dt;
+      if (this.dnGoldT <= 0) {
+        this.dnGoldT = 2.4 + Math.random() * 1.2;
+        let best = null, bg = 0.6;
+        for (let k = -8; k <= 8; k++) { const th = wrap(P.theta + k * (this.visHalf || 0.4) / 8), g = this.dnLightAt(th).gold; if (g > bg) { bg = g; best = th; } }
+        if (best !== null) { this.spillCheddar(best, 60, 6); this.burst(best, 60, 'spark', 10, 1.1); Sound.sfx('shine'); }
+      }
+    }
+  },
   // (v3.177) the sun, its glow and the moon for a LEVEL's day and night (the camp's duskDecor makes its own with clouds and fireflies)
   dnSetup() {
     const T = this.textures, SS = (this.def.dn && this.def.dn.sunScale) || 2.4;

@@ -3175,3 +3175,9 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Levels 2-5 had only a two-colour sky; they now carry it as skyCols bands too (same colours).
 - LATITUDE (runhub.js dayNight): cycle (seconds per turn), tw (twilight length), spread (how sharp the terminator is across the screen), floor / ceil (darkest day / darkest night). Equator levels (Gruyere, Mozzarella, Parmesan, Cheddar Gorge) have short sharp sunsets and big contrast; Brie-muda (floor 0.55) and the Lactose Labyrinth (floor 0.7) never get properly light; little moons spin fast (Armada 100s, Cheddar Gorge 120s), huge ones slowly (Labyrinth 360s).
 - this.dnLightAt(theta) gives how dark it is anywhere on the planet (for the mechanics to come).
+
+## v3.188 – Day and night in play: night bonus, tougher nights, golden hour
+- dnNight(theta) = 1 + 0.5 x how dark it is there. A kill on the dark side scores and spills cheddar up to x1.5 (the +score popup goes lilac). Gloomy levels (Brie-muda, the Labyrinth) pay a little extra all the time.
+- Enemies that spawn on the dark side have up to +30% health.
+- HUD tag under the cheddar count: NIGHT SIDE x1.4 etc, or GOLDEN HOUR - CHASE THE SUNSET.
+- GOLDEN HOUR: while it's sunset or sunrise where Chris is, a spill of cheddar lands on the most golden spot on screen every ~2.4-3.6s (not during a boss). The line moves as the planet turns, so you run with it.
