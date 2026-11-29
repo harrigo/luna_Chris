@@ -29,7 +29,7 @@ function tune(SLOT) {
     console.log(sk, 'bone respins ' + (100 * bones / N).toFixed(2) + '% of spins');
     // (v3.111) each bonus game's raw average, and its weight (higher lamps pay a bit more)
     const ev = {}, M = 150000, KW = T.kindW || {}, w = T.trail.map((s, p) => (1 + 0.6 * p / top) * (KW[s] || 1));   // (v3.155) kindW: some bonuses are worth more (the COLLECT)
-    const CW = 0.15;   // (v3.153) a cash planet's prize, as a fraction of a bonus's worth
+    const CW = 0.06;   // (v3.160: was 0.15 - more of the trail money goes into the bonuses) (v3.153) a cash planet's prize, as a fraction of a bonus's worth
     for (const s of T.trail) if (SLOT.isBonus(s) && ev[s] === undefined) { let a = 0; for (let i = 0; i < M; i++) a += SLOT.bonusRaw(sk, s, rnd).x; ev[s] = a / M; }
     const evs = Object.values(ev), Jb = evs.reduce((a, b) => a + b, 0) / evs.length, Jraw = T.jackK * Jb;   // every bonus is worth the same on average (times its lamp's weight)
     // the chain, never taking: states -1..top-1 (index +1); stopping on a bonus lamp plays it; the top pays J and resets

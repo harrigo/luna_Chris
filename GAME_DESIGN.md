@@ -2943,3 +2943,12 @@ a jump and a landing.
 - Fired for: every win (+N / NICE! WON N / WON N CRUMBS on big wins), win streaks (DOUBLE WIN! … RIDICULOUS!, with the multi-kill fanfare), 3+ lines, DOUBLE STAR!, PLANET PRIZE!, SO CLOSE! (Louise's bone), bonus starts (HOLD AND SPIN!, CHAIN/MARCH/MEGA COLLECT!, FREE SPINS!, RAT TRAP!, MEGA SPIN!), cheese landing in hold and spin (RESPINS RESET), THE GRAND!, JACKPOT!!!, MILKING TIME!, each squirt in the milking (SQUIRT! x3!), DRY!, TANKER FULL!.
 - The basic COLLECT bonus is now called HOLD AND SPIN!.
 - The milking's first vessel is a proper galvanised pail: tapered shaded tin, pressed ribs, seam, rolled rim with milk inside (froths when nearly full), wire hoop handle with a wooden grip.
+
+## v3.160 – High volatility, 110% RTP, random udder, milk pail symbol
+- RTP: reels + route tuned to ~105% (split 0.40 / 0.65), udder ~5% on top = ~110%. It's play money, so the machine gives.
+- Volatility up (sim, 1M spins): sd 2.3 -> 4.5, 20x+ wins 1 in ~1200 -> 1 in ~80, biggest x59 -> x350, hit rate 55% -> 40%.
+  - Pays: small symbols pay less (cheese and onion pay nothing for 3), bosses and Bessies pay much more (5 Rat Kings x300 line).
+  - Outer reels longer (rarer stars and line hits). Cash planets smaller (CW 0.06), so more goes into bonuses; jackK 18; FREE weighted x4, COLLECT x3.2.
+  - Hold-and-spin cheeses now 2-100 (was 2-25); MEGA multipliers up to x25.
+- The stopwatch symbol is now a MILK PAIL (fm_slow). The udder feed flies out of a pail on the reels.
+- The udder has no count. Each pail that feeds her might burst her: udderOdds(n) = min(50%, 1% x 1.22^n) (1%, ~2% by the 4th, 50/50 from ~20 on). Her size (n/20) is the only tell.

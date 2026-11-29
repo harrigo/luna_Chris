@@ -1,6 +1,7 @@
 // ================================================================= THE CHEESE SLOT: the maths (v3.102)
 // Pure numbers, no Phaser: the game plays it, and a simulator (tools/slotsim.js) plays it millions of times to tune it.
 // A 5 x 3 video slot with 10 paylines, a wild (Bessie), a TRAIL star, and a UK-style FEATURE TRAIL you climb across spins.
+// (v3.160: the game plays MATURE only, tuned to 110% with the udder - it's a game, not real money, so it gives)
 // Three CHEESE STRENGTHS, all tuned to the same return (RTP ~95%) but with different VOLATILITY:
 //   MILD           lots of small wins, a short trail that barely slips, modest bonuses
 //   MATURE         in between
@@ -13,8 +14,9 @@ const SLOT = (() => {
   const WILD = 'bessie', STAR = 'star';
   // line pays, in LINE-BET multiples, for 3 / 4 / 5 in a row from the left
   const PAYS = {
-    wedge: [5, 10, 25], coin: [5, 12, 30], slow: [6, 15, 40], plate: [8, 20, 50],
-    power: [10, 30, 100], heart: [15, 50, 200], wheel: [25, 100, 750], bessie: [25, 100, 750]
+    // (v3.160) HIGH VOLATILITY: the little ones pay less, the bosses and Bessies a LOT more
+    wedge: [0, 5, 20], coin: [0, 6, 25], slow: [2, 8, 30], plate: [5, 20, 100],
+    power: [8, 40, 250], heart: [15, 80, 600], wheel: [40, 300, 3000], bessie: [40, 300, 3000]
   };
   // symbol counts on each reel's strip (reels 1..5). Bessie only on reels 2-4. One star per reel at most in view.
   const STRENGTHS = {
@@ -26,8 +28,8 @@ const SLOT = (() => {
     },
     mature: {
       name: 'MATURE', col: 0xf0c030, desc: 'Balanced. A longer trail and bigger bonuses.',
-      counts: { wedge: [8, 8, 8, 8, 8], coin: [7, 7, 7, 7, 7], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1] },
-      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.47, 0.43], jackK: 10, kindW: { COLLECT: 2.6 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
+      counts: { wedge: [11, 8, 8, 8, 11], coin: [9, 7, 7, 7, 9], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1] },
+      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.40, 0.65], jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
       free: { spins: 10, mult: 1 }, rat: [1, 2, 2, 3, 4, 5, 8, 10, 15, 25], rats: 2, respin: { start: 6, p: 0.07, vals: [1, 1, 2, 2, 3, 5, 10], grand: 200 }
     },
     extra: {
@@ -42,7 +44,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.02212,"val":[0.07,0,0.077,0,0.084,0,0,0.095,0,0,0.105,0,2.812],"fx":[0,0.0137,0,0.03635,0,0.01207,0.04242,0,0.01044,0.0315,0,0.0069,0],"gift":{"COLLECT":0.01305,"FREE":0.03161,"CHAIN":0.00966,"RAT":0.03263,"MARCH":0.00746,"RESPIN":0.02172,"MEGA":0.00445}},"mature":{"line":0.73897,"val":[0.277,0.291,0.305,0,0.332,0.346,0,0.374,0.388,0.402,0,0.429,18.462],"fx":[0,0,0,0.15347,0,0,0.10312,0,0,0,0.20018,0,0],"gift":{"COLLECT":0.05133,"FREE":0.07932}},"extra":{"line":0.78501,"val":[0.104,0,0.112,0,0.12,0,0,0.132,0,0.139,0,0,0.151,0,0.159,0,17.362],"fx":[0,0.02007,0,0.06218,0,0.01386,0.01759,0,0.01364,0,0.01518,0.07895,0,0.00979,0,0.02032,0],"gift":{"COLLECT":0.01935,"FREE":0.0559,"RAT":0.01167,"CHAIN":0.01436,"RESPIN":0.01049,"MARCH":0.01104,"MEGA":0.00658,"SUPER":0.01301}}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089}},"mature":{"line":0.98097,"val":[0.126,0.133,0.139,0,0.152,0.158,0,0.17,0.177,0.183,0,0.196,37.888],"fx":[0,0,0,0.07749,0,0,0.52862,0,0,0,0.10108,0,0],"gift":{"COLLECT":0.02106,"FREE":0.10166}},"extra":{"line":1.32683,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.55],"fx":[0,0.00729,0,0.08391,0,0.01397,0.0064,0,0.01378,0,0.00552,0.10654,0,0.00195,0,0.02581,0],"gift":{"COLLECT":0.00703,"FREE":0.07543,"RAT":0.01176,"CHAIN":0.00522,"RESPIN":0.0106,"MARCH":0.00402,"MEGA":0.00131,"SUPER":0.01652}}};
   // @@END@@
   // reel strips: the counts, spread out so stars and wilds never bunch (a star at most once in any 3-high window)
   function strips(sk) {
@@ -161,7 +163,7 @@ const SLOT = (() => {
   // cells: 15 values, index = reel * 3 + row, 0 = empty. Every frame is kept so the game can play it back.
   function collectGame(sk, kind, rnd) {
     // (v3.149) cheeses with a wide spread of values: mostly little ones, now and then a big fat 10 or 20 (times the coin unit)
-    const V = [2, 2, 3, 3, 5, 5, 8, 10, 15, 25], val = () => V[Math.floor(rnd() * V.length)];   // (v3.155: chunkier)
+    const V = [2, 2, 3, 5, 5, 10, 15, 25, 50, 100], val = () => V[Math.floor(rnd() * V.length)];   // (v3.155: chunkier)
     const board = (p, min) => { const c = Array(15).fill(0); let n = 0; for (let i = 0; i < 15; i++) if (rnd() < p) { c[i] = val(); n++; } while (n < min) { const i = Math.floor(rnd() * 15); if (!c[i]) { c[i] = val(); n++; } } return c; };
     const sum = c => c.reduce((a, v) => a + v, 0);
     // (v3.153) COLLECT is a HOLD AND SPIN now: a few cheeses land and stick, the empty spaces respin, and every new
@@ -177,7 +179,7 @@ const SLOT = (() => {
       const full = c.every(v => v);
       return { kind: 'collect', hold: true, x: sum(c) + (full ? 50 : 0), full, frames };
     }
-    if (kind === 'MEGA') { const c = board(0.15, 3), m = [2, 2, 3, 3, 4, 5, 10][Math.floor(rnd() * 7)]; return { kind: 'mega', x: sum(c) * m, frames: [{ cells: c, mult: m, got: sum(c) * m }] }; }
+    if (kind === 'MEGA') { const c = board(0.15, 3), m = [2, 3, 3, 5, 5, 10, 25][Math.floor(rnd() * 7)]; return { kind: 'mega', x: sum(c) * m, frames: [{ cells: c, mult: m, got: sum(c) * m }] }; }
     if (kind === 'CHAIN') {
       const frames = []; let c = board(0.1, 3), link = 1, x = 0;
       while (sum(c) > 0 && link <= 10) { frames.push({ cells: c, mult: link, got: sum(c) * link }); x += sum(c) * link; link++; c = board(0.04, 0); }
