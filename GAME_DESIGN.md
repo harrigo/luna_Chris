@@ -3071,3 +3071,9 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - The slow-down eases in slower (rate 2.2), so it visibly decelerates into it.
 - The tension bed ('slotslo') runs 4.6s, heartbeat quickening and swelling.
 - Payoffs: 'slotyes' (a bright rising fanfare with a sparkle) when the third Louise lands; 'slotaww' is a sad trombone (wah-wah-wah-wahhh) on a miss. wobble() can now start later (o.t).
+
+## v3.175 – The camp planet has a day side and a night side
+- dayNight(): the time of day is now local. Phase = global clock (240s turn) - theta x 4/2pi, so running right (with the sun) chases the daylight and running left walks into the night; a full lap is a full day. The clock still turns by itself.
+- The world wash is a gradient across the screen (8 butted gradient strips on a MULTIPLY Graphics): each strip is lit for its own place on the planet, spread stretched x3 so the terminator reads on a phone.
+- Each camp light (fire, tent, bar, lunch) glows by the darkness at its own spot.
+- Sun, moon, sky, stars, hills all follow the local phase where Chris stands.

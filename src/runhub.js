@@ -325,19 +325,35 @@ const CampMixin = {
   dayNight(dt) {
     if (!this.skyImg || !this.skyB || !this.duskSun) return;
     const W = this.scale.width, H = this.scale.height, gy = this.groundY, KEYS = ['day', 'dusk', 'night', 'dawn'];
-    const CYCLE = 240, p = ((Date.now() / 1000) % CYCLE) / (CYCLE / 4) + (this.dnOff || 0);   // 0..4: day, dusk, night, dawn
+    // (v3.175) THE PLANET HAS A DAY SIDE AND A NIGHT SIDE. The sun stays put while the little planet turns (a full turn
+    // every CYCLE seconds), so the time of day depends on WHERE you are on it: run with the sun (to the right) and you
+    // chase the daylight, run left and you walk into the night - a full lap is a full day. PK = phases per radian.
+    const CYCLE = 240, PK = 4 / (Math.PI * 2), vT = this.viewT ? this.viewT() : 0;
+    const pAt = th => ((Date.now() / 1000) % CYCLE) / (CYCLE / 4) + (this.dnOff || 0) - th * PK;
+    const p = pAt(vT);   // 0..4: day, dusk, night, dawn - where Chris is standing
     const P4 = ((p % 4) + 4) % 4, i = Math.floor(P4), f = P4 - i, b = f < 0.65 ? 0 : (f - 0.65) / 0.35, e = b * b * (3 - 2 * b), j = (i + 1) % 4;
     if (this.dnLast !== i) { this.skyImg.setTexture('dnsky_' + KEYS[i]); this.skyB.setTexture('dnsky_' + KEYS[j]); this.dnLast = i; }
     this.skyB.setAlpha(e);
     // how dark it is (0 day .. 1 night), and how golden (dusk/dawn)
     const DARK = [0, 0.35, 1, 0.45], GOLD = [0, 1, 0, 0.8], dark = DARK[i] + (DARK[j] - DARK[i]) * e, gold = GOLD[i] + (GOLD[j] - GOLD[i]) * e;
     this.dnDark = dark;
+    // how dark / golden it is at any phase (for the wash across the screen, and each camp light's own spot on the planet)
+    const lightAt = ph => { const q = ((ph % 4) + 4) % 4, a = Math.floor(q), ff = q - a, bb = ff < 0.65 ? 0 : (ff - 0.65) / 0.35, ee = bb * bb * (3 - 2 * bb), c = (a + 1) % 4;
+      return { dark: DARK[a] + (DARK[c] - DARK[a]) * ee, gold: GOLD[a] + (GOLD[c] - GOLD[a]) * ee }; };
     // the wash over the world: white by day, warm at the edges of it, deep blue at night
-    if (!this.dnWash) this.dnWash = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0).setDepth(9.5).setScrollFactor(0).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    if (!this.dnWash) this.dnWash = this.add.graphics().setDepth(9.5).setScrollFactor(0).setBlendMode(Phaser.BlendModes.MULTIPLY);
     const lerp = (a, c, t) => Math.round(a + (c - a) * t);
     const mix = (c1, c2, t) => (lerp(c1 >> 16, c2 >> 16, t) << 16) | (lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t) << 8) | lerp(c1 & 255, c2 & 255, t);
-    let wc = mix(0xffffff, 0xffd2b4, gold); wc = mix(wc, 0x6a7ab4, dark);   // (v3.144) a touch lighter: the moon and stars sit under it now
-    this.dnWash.setSize(W, H).setFillStyle(wc, 1);
+    // (v3.175) the wash is a GRADIENT across the screen now: each strip of ground is lit for its own place on the planet,
+    // so the dark creeps in from one side and the daylight hangs on at the other (the spread is stretched x3 so the
+    // terminator reads on a small screen)
+    const washAt = ph => { const L = lightAt(ph); return mix(mix(0xffffff, 0xffd2b4, L.gold), 0x6a7ab4, L.dark); };   // (v3.144) a touch lighter: the moon and stars sit under it now
+    const SPREAD = 3, half = Math.min(0.9, (W / 2) / Math.max(1, R * (this.zoom || 1)) * PK * SPREAD), SEG = 8;
+    this.dnSpan = half;
+    this.dnWash.clear();
+    for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washAt(p - (u0 * 2 - 1) * half), c1 = washAt(p - (u1 * 2 - 1) * half);
+      const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
+      this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
     // the sun: up from the left at dawn, high at midday, down on the right at dusk (p 3.35 -> 1.85, wrapping)
     const su = ((P4 - 3.35 + 4) % 4) / 2.5, sunUp = su <= 1;
     const arcY = u => gy - 26 - Math.sin(Math.PI * u) * gy * 0.55;
@@ -372,7 +388,8 @@ const CampMixin = {
         const a = { spr, theta: st.theta, h: G[2], rot: 0, glow: true, base: st.id === 'fire' ? 1 : 0.8 }; this.actors.push(a); this.dnGlows.push(a);
       }
     }
-    if (this.dnGlows) { const t = this.time.now / 1000; for (const g of this.dnGlows) g.spr.setAlpha(g.base * (0.15 + 0.85 * dark) * (g.base > 0.9 ? 0.9 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) : 1)); }
+    if (this.dnGlows) { const t = this.time.now / 1000; for (const g of this.dnGlows) { const gd = lightAt(p - Math.max(-1, Math.min(1, angDiff(g.theta, vT) / Math.max(0.01, (W / 2) / Math.max(1, R * (this.zoom || 1))))) * half).dark;   // each light by ITS OWN bit of sky
+      g.spr.setAlpha(g.base * (0.15 + 0.85 * gd) * (g.base > 0.9 ? 0.9 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) : 1)); } }
   },
   // (v3.142) the sundown sky: a big low sun sinking behind the hills, long lit clouds drifting, fireflies, few stars yet
   duskDecor() {
