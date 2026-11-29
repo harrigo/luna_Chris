@@ -3007,3 +3007,7 @@ long play RTP 240.0% (reels+route, the udder adds ~10%), a full route every 103 
 ## v3.166 – Milking pays multiplier x your bet
 - The milking stake is now the bet (was pot / E[multiplier]), so x20 at a bet of 5 pays 100. Readout: "x20 YOUR BET = 100".
 - This adds roughly +100-150% RTP on top (an average milking is ~x29 every ~20 spins). Play money, so fine for now.
+
+## v3.167 – Udder odds: 1 in 500, climbing
+- Burst chance per pail = min(125/500, n/500): 1 in 500 for the first, +1/500 each pail, capped at 1 in 4 from pail 125.
+- Median ~26 pails (~30 spins), 1 in 10 by 10 pails, 9 in 10 by 47. The udder looks full at 40 pails.
