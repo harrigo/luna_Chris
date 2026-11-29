@@ -421,17 +421,22 @@ const CampMixin = {
   // that's gloomy all the time pays a little extra all the time), a HUD tag that says so, and GOLDEN HOUR: while the
   // sun's going down (or coming up) where you're fighting, golden cheddar keeps spilling along the sunset line - and
   // the line moves as the planet turns, so you have to run with the sunset to keep collecting.
-  dnNight(theta) { if (!this.dnLightAt || this.camp || !this.def.dn) return 1; const L = this.dnLightAt(theta); return 1 + 0.5 * Math.max(0, Math.min(1, L.dark)); },
+  // (v3.190) EACH LEVEL HAS A GOOD SIDE (levels.js dn.fav: 'day' or 'night'). On the good side kills pay up to x1.2; on
+  // the other side the rats spawn up to 20% tougher. g = how far onto the good side you are (0..1), allowing for a
+  // level that's gloomy all the time.
+  dnGood(theta) { if (!this.dnLightAt || this.camp || !this.def.dn) return 0.5; const k = this.dnMoonK(theta); return this.def.dn.fav === 'night' ? k : 1 - k; },
+  dnNight(theta) { return this.def.dn && !this.camp ? 1 + 0.2 * this.dnGood(theta) : 1; },
+  dnTough(theta) { return this.def.dn && !this.camp ? 1 + 0.2 * (1 - this.dnGood(theta)) : 1; },
   dnMoonK(theta) { if (!this.dnLightAt || !this.def.dn) return 0.5; const F = this.def.dn.floor || 0, d = this.dnLightAt(theta).dark; return Math.max(0, Math.min(1, (d - F) / Math.max(0.05, 1 - F))); },
   dnMech(dt) {
     if (this.camp || !this.dnLightAt || this.state !== 'play') { if (this.dnTag) this.dnTag.setVisible(false); return; }
-    const P = this.pl, L = this.dnLightAt(P.theta), nb = 1 + 0.5 * Math.max(0, Math.min(1, L.dark)), golden = L.gold > 0.55 && L.dark < 0.75;
+    const P = this.pl, L = this.dnLightAt(P.theta), g = this.dnGood(P.theta), fav = this.def.dn.fav === 'night', golden = L.gold > 0.55 && L.dark < 0.75;
     if (!this.dnTag) this.dnTag = this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: '7px', color: '#b8a8ff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(20).setScrollFactor(0);
     this.dnTag.setPosition(this.scale.width / 2, 50);
     if (golden) this.dnTag.setVisible(true).setText('GOLDEN HOUR - CHASE THE SUNSET').setColor(Math.floor(this.time.now / 300) % 2 ? '#ffd23f' : '#ffb04a');
-    else if (nb >= 1.15) { const hint = this.def.dn.nightHint;   // (v3.189) a level's own night rule, said the first few seconds you're out in it
-      if (hint && !this.dnHintT) this.dnHintT = 5; if (this.dnHintT > 0) this.dnHintT -= dt;
-      this.dnTag.setVisible(true).setText('NIGHT SIDE x' + nb.toFixed(1) + (hint && this.dnHintT > 0 ? ' - ' + hint : '')).setColor('#b8a8ff'); }
+    else if (g > 0.6 || g < 0.4) { const good = g > 0.6, side = (good === fav) ? 'NIGHT SIDE' : 'SUNNY SIDE', hint = this.def.dn.hint;   // (v3.190) which side you're on, and the level's own rule the first few seconds
+      if (hint && !this.dnHintT) this.dnHintT = 6; if (this.dnHintT > 0) this.dnHintT -= dt;
+      this.dnTag.setVisible(true).setText(hint && this.dnHintT > 0 ? hint : side + (good ? ' - PAYS x' + (1 + 0.2 * g).toFixed(1) : ' - TOUGHER RATS')).setColor(good ? '#7dff8a' : '#ff8a6a'); }
     else this.dnTag.setVisible(false);
     // golden hour: a spill of golden cheddar on the sunset (or sunrise) line, every couple of seconds, if it's on screen
     if (golden && !this.enemies.some(q => q.type === 'boss')) {

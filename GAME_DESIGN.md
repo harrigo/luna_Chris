@@ -3187,3 +3187,10 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Brie-muda: poltergeist wedges spend longer SOLID (hittable) and less time see-through out under the moon (dnMoonK: 0..1 how deep into the night it is, allowing for the level's gloom floor); solid ones are silvered; by "day" they're fainter and slipperier.
 - A level can set dn.nightHint: the first 5s you're on the night side the HUD tag says it (THE LAVA CRUSTS OVER / MOONLIGHT MAKES GHOSTS SOLID).
 - dnTag / hint / golden-hour timers reset per level (dnSetup). The moon is a bit smaller on levels.
+
+## v3.190 – Every level has a good side (day or night), within 20%
+- levels.js dn.fav: 'day' or 'night', and dn.hint (shown in the HUD tag the first 6s you're on a level's day/night rule).
+  - Good by DAY: Gruyere Globe, Gorgonzola Gulch, the Great Grater, Cheddar Gorge, Lactose Labyrinth, the Royal Saucer.
+  - Good by NIGHT: Brie-muda (ghosts solid in moonlight), Mount Mozzarella (lava crusts over), the Fondue Fountain, Astro-Rat Armada, Parmesan Prime.
+- dnGood(theta) 0..1 (allowing for gloomy levels). Good side: kills score and spill up to x1.2 (green popup). Bad side: rats spawn up to 20% tougher. Replaces v3.188's night x1.5 / +30%.
+- HUD tag: SUNNY SIDE - PAYS x1.2 (green) / NIGHT SIDE - TOUGHER RATS (red), or GOLDEN HOUR.

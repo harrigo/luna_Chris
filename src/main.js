@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.189';
+const BUILD = 'v3.190';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -3991,7 +3991,7 @@ class Level1 extends Phaser.Scene {
       theta = wrap(P.theta + side * (this.visHalf + 0.1 + rnd(0, 0.15)));
     }
     const e = this.makeEnemy(type, theta, side);
-    if (type !== 'boss' && this.dnNight && e.hp > 0) { const nd = (this.dnNight(theta) - 1) * 2; if (nd > 0.3) { e.hp = Math.ceil(e.hp * (1 + 0.3 * nd)); e.hpMax = e.hpMax ? Math.ceil(e.hpMax * (1 + 0.3 * nd)) : e.hpMax; e.nightEyes = nd; } }   // (v3.188) night-side spawns are tougher (up to +30% health)
+    if (type !== 'boss' && this.dnTough && e.hp > 0) { const tf = this.dnTough(theta); if (tf > 1.05) { e.hp = Math.ceil(e.hp * tf); if (e.hpMax) e.hpMax = Math.ceil(e.hpMax * tf); } }   // (v3.190) spawns on the level's bad side are up to 20% tougher
     this.enemies.push(e);
     if (type === 'anchovy') this.anchovySwarm(e);      // they come in shoals of five
     if (type === 'boss') { Sound.sfx('bossIn'); Sound.music(this.def.bossMusic || 'boss'); buzz(150); this.showBossCard();
@@ -4657,11 +4657,11 @@ class Level1 extends Phaser.Scene {
       Tel.kill(e); if (Run.on) this.runKill(e); this.styleAdd('kill', 8); if (this.trainEvent) this.trainEvent('kill', e);
       this.rig.grin();                                   // (v2.59) a smug grin
       let pts = ({ ppguard: 400, ppgren: 300, pptax: 500, ppcav: 450, ppminer: 350, ppdyna: 350, ppcart: 400, ppmite: 150, ppslug: 300, ppgolem: 700, rindtick: 250, gnawer: 300, grub: 250, mouse: 100, flyer: 150, golem: 400, germ: 150, minigerm: 50, frog: 200, drone: 250, slicer: 200, stinkfly: 150, gogglerat: 200, mgolem: 600, anchovy: 60, ovendrone: 500, forkrat: 200, dipped: 300, kamikaze: 150, skimmer: 150, rocketrat: 200, lturret: 300, ironclad: 600, torprat: 120, nibbler: 50, sharkrat: 350, steward: 150, admiral: 400, toff: 200, chiprat: 150, pepwasp: 150, ghostpirate: 200, polterwedge: 250, boss: 5000 }[e.type] || 100) * (e.type === 'boss' ? 1 : this.comboMult());
-      // (v3.188) THE NIGHT BONUS: a kill out on the dark side of the planet scores (and spills) up to x1.5
+      // (v3.188/v3.190) THE GOOD-SIDE BONUS: a kill on the level's good side (day or night) scores and spills up to x1.2
       const nb = this.dnNight ? this.dnNight(e.theta) : 1; if (nb > 1.05) pts = Math.round(pts * nb);
       this.addScore(pts);
       if (!this.training) this.spillCheddar(e.theta, e.h + e.ch, Math.round((e.type === 'boss' ? 60 : Math.max(1, Math.round(pts / nb * 0.022))) * nb));     // (v2.40: cut by ~69%; v2.45: ~30% less again)       // CHEDDAR for the space shop: it spills out, and doesn't lie about for long
-      this.popup(e.theta, e.h + e.ch + e.r + 6, '+' + pts, e.type === 'boss' ? '#ffd23f' : nb > 1.2 ? '#b8a8ff' : (this.comboMult() > 1 ? '#ff9d3a' : '#ffffff'), e.type === 'boss' || this.comboMult() > 1);
+      this.popup(e.theta, e.h + e.ch + e.r + 6, '+' + pts, e.type === 'boss' ? '#ffd23f' : nb > 1.12 ? '#7dff8a' : (this.comboMult() > 1 ? '#ff9d3a' : '#ffffff'), e.type === 'boss' || this.comboMult() > 1);
       if (e.type !== 'boss' && e.spr.frame) {          // the body tumbles off, spinning, instead of just vanishing
         const c = this.add.image(0, 0, e.spr.texture.key, e.spr.frame.name).setOrigin(e.spr.originX, e.spr.originY).setDepth(e.spr.depth).setFlipX(e.spr.flipX).setTintFill(0xffffff);
         c.bsx = e.spr.bsx || 1; c.bsy = e.spr.bsy || 1;
