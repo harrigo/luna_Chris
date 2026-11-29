@@ -3181,3 +3181,9 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Enemies that spawn on the dark side have up to +30% health.
 - HUD tag under the cheddar count: NIGHT SIDE x1.4 etc, or GOLDEN HOUR - CHASE THE SUNSET.
 - GOLDEN HOUR: while it's sunset or sunrise where Chris is, a spill of cheddar lands on the most golden spot on screen every ~2.4-3.6s (not during a boss). The line moves as the planet turns, so you run with it.
+
+## v3.189 – Night rules: Mount Mozzarella and the Brie-muda Triangle
+- Mount Mozzarella: on the night side a burning puddle cools and CRUSTS OVER within ~0.8s (dark rock with glowing cracks, safe to stand on: mozzCrust). By day puddles stay molten and last 1.5x as long. The volcano erupts up to 35% more often at night.
+- Brie-muda: poltergeist wedges spend longer SOLID (hittable) and less time see-through out under the moon (dnMoonK: 0..1 how deep into the night it is, allowing for the level's gloom floor); solid ones are silvered; by "day" they're fainter and slipperier.
+- A level can set dn.nightHint: the first 5s you're on the night side the HUD tag says it (THE LAVA CRUSTS OVER / MOONLIGHT MAKES GHOSTS SOLID).
+- dnTag / hint / golden-hour timers reset per level (dnSetup). The moon is a bit smaller on levels.

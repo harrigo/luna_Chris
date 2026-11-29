@@ -137,7 +137,7 @@ const LEVELS = {
     // (v3.187) DAY AND NIGHT: the graveyard in daylight: a pale lavender fog; sickly pink sunsets; night is the ghostly violet dark
     dn: { skies: { day: [0x221a3e, 0x2e264e, 0x3c3462, 0x4c4474, 0x5e5886, 0x746c98], dusk: [0x1a0a2a, 0x3a1640, 0x6a2a5a, 0x9a4a72, 0xc87a8a, 0xe8b0a0],
                  night: null, dawn: [0x141020, 0x2a2440, 0x4a4062, 0x76688a, 0xa898aa, 0xd0c4c8] },
-          day: 0xf4f0ff, gold: 0xffd0e0, dark: 0x9890c0, stars: 0.25, sunScale: 1.4, cycle: 300, tw: 0.75, spread: 2, floor: 0.55 /* near a pole: the light lingers and it never really gets bright */ },
+          day: 0xf4f0ff, gold: 0xffd0e0, dark: 0x9890c0, stars: 0.25, nightHint: 'MOONLIGHT MAKES GHOSTS SOLID', sunScale: 1.4, cycle: 300, tw: 0.75, spread: 2, floor: 0.55 /* near a pole: the light lingers and it never really gets bright */ },
     // a wheel of brie: powdery white rind with grey fuzz, a creamy paste inside, bones of lost cows sunk into it
     surface: { pal: [0x9a8c78, 0xccc0a8, 0xe6dcc8, 0xf4eee2, 0xfcf8f0, 0xffffff], seed: 5151, brie: true, extra: [0x9a6a1c, 0xd49a30, 0xf2c85a, 0xfff0b0, 0x8a80a8, 0xbab2cc], rim: [0xd8d4e0, 0xf0eef6, 0xffffff], spot: [0xd8cca8, 0xece4cc], rimD: 0.93, rimLight: [230, 200, 255], dark: [30, 10, 50] },
     rimGlow: 0xb07aff, squish: true,
@@ -179,7 +179,7 @@ const LEVELS = {
     // (v3.187) DAY AND NIGHT: the inferno by day: a smoky, ashen orange sky under a huge red sun; the night side is the dark red heat (the lava still lights it)
     dn: { skies: { day: [0x3a1a14, 0x5a2a18, 0x7a3e1e, 0x9a5426, 0xb86e34, 0xd08c48], dusk: [0x220406, 0x4a0a08, 0x7a1a0a, 0xa83010, 0xd0501a, 0xf07a2a],
                  night: null, dawn: [0x1a080a, 0x3a1210, 0x5a2014, 0x8a361a, 0xb85424, 0xd87a3a] },
-          day: 0xfff0e4, gold: 0xffb080, dark: 0xc09a8c, stars: 0.2, sunScale: 2.2, cycle: 200, tw: 0.2, spread: 4 /* equator: fierce days, quick sunsets */ },
+          day: 0xfff0e4, gold: 0xffb080, dark: 0xc09a8c, stars: 0.2, nightHint: 'THE LAVA CRUSTS OVER', sunScale: 2.2, cycle: 200, tw: 0.2, spread: 4 /* equator: fierce days, quick sunsets */ },
     // the PIZZA INFERNO: a charred, cratered pizza crust (golden where it's baked, black where it's burnt), lava light on the rim
     surface: { pal: [0x1a0804, 0x4a200c, 0x8a4418, 0xc0782c, 0xe0a450, 0xf6d088], seed: 4444, rim: [0x120402, 0x4a1a08, 0xa04a18], spot: [0x0c0402, 0x2a1006], rimD: 0.925, rimLight: [255, 120, 40], dark: [40, 8, 2] },
     rimGlow: 0xff5a1a,

@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.188';
+const BUILD = 'v3.189';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -4195,18 +4195,22 @@ class Level1 extends Phaser.Scene {
       } else if (ai === 'polter') {
         // poltergeist wedge: drifts, see-through and UNTOUCHABLE (shots pass through) ... flickers (the tell) ... turns SOLID
         // and swoops at you for a moment - that's when you can hit it (and when it can hit you)
+        // (v3.189) MOONLIGHT makes them solid: out under the moon they spend longer solid and less time see-through
+        // (mk 0..1: how deep into the night it is where it is) - so the hunting's best in the dark
+        const mk = this.dnMoonK ? this.dnMoonK(e.theta) : 0.5;
         e.phT = (e.phT === undefined ? rnd(0.5, 1.6) : e.phT) - dt;
         if (e.phase === undefined) e.phase = 'ghost';
         if (e.phT <= 0) {
           if (e.phase === 'ghost') { e.phase = 'flicker'; e.phT = 0.4; }
-          else if (e.phase === 'flicker') { e.phase = 'solid'; e.phT = 1.3; Sound.sfx('swish'); }
-          else { e.phase = 'ghost'; e.phT = rnd(1.4, 2); }
+          else if (e.phase === 'flicker') { e.phase = 'solid'; e.phT = 1.3 * (0.7 + 0.9 * mk); Sound.sfx('swish'); }
+          else { e.phase = 'ghost'; e.phT = rnd(1.4, 2) * (1.5 - 0.9 * mk); }
         }
         e.phased = e.phase !== 'solid';
         const solid = e.phase === 'solid', want = solid ? P.h + 26 : 90 + Math.sin(e.t * 1.7 + e.seed) * 40;
         e.h += (want - e.h) * Math.min(1, dt * (solid ? 3 : 1.5));
         e.theta = wrap(e.theta + (dirP * (solid ? 175 : 70) / R) * dt); e.dir = dirP;
-        e.spr.setAlpha(e.phase === 'ghost' ? 0.22 : (e.phase === 'flicker' ? (Math.floor(e.t * 20) % 2 ? 0.9 : 0.3) : 1));
+        e.spr.setAlpha(e.phase === 'ghost' ? 0.14 + 0.2 * mk : (e.phase === 'flicker' ? (Math.floor(e.t * 20) % 2 ? 0.9 : 0.3) : 1));
+        if (e.phase === 'solid' && mk > 0.5) e.spr.setTint(0xe0e8ff); else e.spr.clearTint();   // silvered by the moon
         e.roll = Math.sin(e.t * 3) * 0.25;
 
       } else if (ai === 'ppguard' || ai === 'ppgren' || ai === 'pptax' || ai === 'ppcav' || ai === 'ppminer' || ai === 'ppdyna' || ai === 'ppcart' || ai === 'ppmite' || ai === 'ppslug' || ai === 'ppgolem') {   // L9 (parmesan.js): the Rat Empire's finest

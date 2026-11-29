@@ -223,7 +223,7 @@ const MozzMixin = {
     z.t += dt;
     // the volcano
     if (!this.enemies.some(q => q.type === 'boss')) z.boulderCd -= dt;                    // (in the boss fight only HE sets it off)
-    if (z.boulderCd <= 0 && !this.bossDown) { z.boulderCd = rnd(10, 14); this.mozzErupt(); }
+    if (z.boulderCd <= 0 && !this.bossDown) { z.boulderCd = rnd(10, 14) * (1 - 0.35 * (this.dnLightAt ? this.dnLightAt(P.theta).dark : 0)); this.mozzErupt(); }   // (v3.189) the volcano's angrier at night
     if (z.erupt) {
       z.erupt.t += dt;
       if (z.erupt.t > 1.3 && !z.erupt.sent) {
@@ -246,7 +246,8 @@ const MozzMixin = {
     for (let i = z.puddles.length - 1; i >= 0; i--) {
       const D = z.puddles[i]; D.life -= dt;
       if (D.life <= 0) { z.puddles.splice(i, 1); continue; }
-      if (this.state === 'play' && P.invuln <= 0 && P.h < 6 && !(P.floor > 0) && Math.abs(angDiff(P.theta, D.theta)) < D.half * 0.9) { this.hurt(); Sound.sfx('hiss'); }
+      D.crust = this.mozzCrust(D);
+      if (D.crust < 0.8 && this.state === 'play' && P.invuln <= 0 && P.h < 6 && !(P.floor > 0) && Math.abs(angDiff(P.theta, D.theta)) < D.half * 0.9) { this.hurt(); Sound.sfx('hiss'); }
     }
     for (const b of this.eBullets) if (b.lava && b.h <= 6) { b.life = 0; this.mozzPuddle(b.theta, 2.4); }
     // the boss's rolling lava wave: one big thing to JUMP
@@ -320,8 +321,12 @@ const MozzMixin = {
     const P = this.pl, b = this.addEBullet('boulder', wrap(P.theta + side * (this.visHalf + 0.12)), 300, -side * rnd(170, 210), -60, 15, 9);
     b.boulder = true; b.grav = 650; b.shootable = true; b.hp = 3; b.spr.bsx = b.spr.bsy = 1.3;
   },
+  // (v3.189) NIGHT ON THE INFERNO: out on the night side a burning puddle cools and CRUSTS OVER in under a second -
+  // dark rock with glowing cracks, safe to stand on. By day it stays molten, and lasts half as long again.
+  mozzCrust(D) { if (!this.dnLightAt) return 0; const dk = this.dnLightAt(D.theta).dark; return Math.max(0, Math.min(1, (dk - 0.55) / 0.3)) * Math.min(1, (D.max - D.life) / 0.8); },
   mozzPuddle(theta, life) {
     const z = this.mz || this.mzInit(); life = life || 3;
+    if (this.dnLightAt && this.dnLightAt(theta).dark < 0.3) life *= 1.5;
     z.puddles.push({ theta, half: 30 / R, life, max: life });
     this.burst(theta, 6, 'mg_glob', 6, 0.7); this.bang(theta, 6, 14); Sound.sfx('squelch');
   },
@@ -353,8 +358,10 @@ const MozzMixin = {
     for (const D of z.puddles) {
       const a = Math.min(1, D.life / 0.6), n = 10, top = [], bot = [];
       for (let k = 0; k <= n; k++) { const th = wrap(D.theta - D.half + 2 * D.half * k / n), bump = Math.sin(k / n * Math.PI); top.push(this.screenPos(th, 3 + bump * 5 + Math.sin(this.t * 8 + k) * 1.5)); bot.push(this.screenPos(th, -3)); }
-      g.fillStyle(0xff8a1a, 0.9 * a).fillPoints(top.concat(bot.reverse()), true);
-      g.lineStyle(2 * zm, 0xffe080, a).strokePoints(top, false);
+      const cr = D.crust || 0, mixc = (c1, c2) => { const l = (x, y) => Math.round(x + (y - x) * cr); return (l(c1 >> 16, c2 >> 16) << 16) | (l((c1 >> 8) & 255, (c2 >> 8) & 255) << 8) | l(c1 & 255, c2 & 255); };
+      g.fillStyle(mixc(0xff8a1a, 0x4a3430), 0.9 * a).fillPoints(top.concat(bot.reverse()), true);
+      g.lineStyle(2 * zm, mixc(0xffe080, 0x6a4a40), a).strokePoints(top, false);
+      if (cr > 0.3) for (let k = 2; k < n - 1; k += 3) { const q = top[k], q2 = top[k + 1]; g.lineStyle(1.5 * zm, 0xff7a1a, a * cr * (0.6 + 0.4 * Math.sin(this.t * 3 + k))).lineBetween(q.x, q.y + 2 * zm, q2.x, q2.y + 4 * zm); }   // glowing cracks
     }
     const gl = z.gl; gl.clear();
     for (const Rg of z.rings) {                                                    // where a lava bomb will land: the ring closes in as it falls
