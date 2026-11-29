@@ -3065,3 +3065,9 @@ long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 
 - Phaser is served from the site itself (src/vendor/phaser.min.js, 3.80.1) instead of the jsDelivr CDN; the CDN is only a fallback if ours fails or takes over 12s. src/boot.js only starts once Phaser is in (window.LCPhaserReady).
 - boot.js: each game script that hasn't arrived in 10s is requested again with a fresh URL; a second failure shows on screen.
 - The watchdog line now names the stage too ([PHASER LOCAL], [FRUITY.JS], [ASSETS], [COOKING]) and each pending download's progress %.
+
+## v3.174 – Slow motion gets its moment
+- sloStart now holds back the reels still to stop (on the slowed reel clock): +0.35 per reel, the last one +0.4 more. With two Louises on reels 1-2 the last reel lands ~4.5s after the one before, so the zoom, the grey-out and the tension bed all get to build.
+- The slow-down eases in slower (rate 2.2), so it visibly decelerates into it.
+- The tension bed ('slotslo') runs 4.6s, heartbeat quickening and swelling.
+- Payoffs: 'slotyes' (a bright rising fanfare with a sparkle) when the third Louise lands; 'slotaww' is a sad trombone (wah-wah-wah-wahhh) on a miss. wobble() can now start later (o.t).

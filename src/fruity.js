@@ -628,15 +628,19 @@ class FruityScene extends Phaser.Scene {
       const cam = this.cameras.add(0, 0, W, H); cam.ignore(this.children.list.filter(o => !set.has(o))); main.ignore(icons); this.slo.cam = cam;
       if (main.postFX) { this.slo.fx = main.postFX.addColorMatrix(); this.slo.fx.grayscale(1); }
     } catch (e) { /* no second camera: it still slows and zooms */ }
-    Sound.sfx('slotslo'); Sound.sfx('psy'); if (Sound.duck) Sound.duck(3);
+    Sound.sfx('slotslo'); Sound.sfx('psy'); if (Sound.duck) Sound.duck(4.5);
+    // (v3.174) the reels still to stop hold on longer (on the reels' own slowed clock), the last one longest: time for
+    // the camera to find them, the world to drain to grey, and the tension to build
+    const mv = this.R.map((Rl, i) => Rl.stop && !Rl.stop.go ? i : -1).filter(i => i >= 0);
+    mv.forEach((i, n) => { this.R[i].stop.at = Math.max(this.R[i].stop.at, this.spinT || 0) + 0.35 * (n + 1) + (n === mv.length - 1 ? 0.4 : 0); });
   }
   sloEnd(hit) {
     const S = this.slo; if (!S || S.to === 0) return; S.to = 0; S.hit = !!hit;
-    if (!hit) Sound.sfx('slotaww'); else Sound.sfx('whoosh');
+    if (!hit) Sound.sfx('slotaww'); else { Sound.sfx('slotyes'); Sound.sfx('whoosh'); }
   }
   sloTick(dt) {
     const S = this.slo; if (!S) return 1;
-    S.k += (S.to - S.k) * Math.min(1, dt * (S.to ? 5 : 9));
+    S.k += (S.to - S.k) * Math.min(1, dt * (S.to ? 2.2 : 7));   // (v3.174) eases in slower: a proper slow-down
     const G = this.geom(), main = this.cameras.main, W = this.scale.width, H = this.scale.height, mv = this.R.map((R, i) => R.stop ? i : -1).filter(i => i >= 0);
     if (mv.length) { const c0 = this.cell(mv[0], 1), c1 = this.cell(mv[mv.length - 1], 1); S.tx = (c0.x + c1.x) / 2; S.ty = c0.y; S.last = mv.length === 1; }
     const e = S.k * S.k * (3 - 2 * S.k), zm = 1 + (S.last ? 0.45 : 0.25) * e, cx = W / 2 + ((S.tx || W / 2) - W / 2) * e * 0.85, cy = H / 2 + ((S.ty || H / 2) - H / 2) * e * 0.7;

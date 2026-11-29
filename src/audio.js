@@ -110,7 +110,7 @@ const Sound = (() => {
 
   // oscillator with vibrato + low-pass, for the moo and the tractor beam
   function wobble(o) {
-    const t = ctx.currentTime;
+    const t = o.t != null ? o.t : ctx.currentTime;   // (v3.174) can start later, like tone()
     const osc = ctx.createOscillator();
     osc.type = o.type;
     osc.frequency.setValueAtTime(o.f, t);
@@ -275,11 +275,18 @@ const Sound = (() => {
     boing:   () => { const n = Math.max(1, Math.min(5, SFX._ch || 1)), v = Math.min(0.55, 0.12 + n * 0.11), t = ctx.currentTime;
       wobble({ type: 'sine', f: 170 + n * 70, f2: 380 + n * 150, dur: 0.3 + n * 0.07, vol: v, rate: 13 + n * 2, depth: 50 + n * 25 });
       tone({ type: 'triangle', f: 110 + n * 20, f2: 55, dur: 0.12, vol: v * 0.8 }); tone({ type: 'pulse', duty: 0.25, f: 660 + n * 220, f2: 990 + n * 330, dur: 0.07, vol: v * 0.35, t: t + 0.05 }); },
-    slotslo: () => { const t = ctx.currentTime;
-      wobble({ type: 'sawtooth', f: 70, f2: 240, dur: 3.2, vol: 0.2, rate: 7, depth: 14, lp: 900 }); wobble({ type: 'sine', f: 300, f2: 1250, dur: 3.2, vol: 0.09, rate: 22, depth: 60 });
-      noise({ ft: 'bandpass', f1: 300, f2: 3200, dur: 3.2, vol: 0.1, q: 1.2 });
-      let d = 0, gap = 0.5; for (let i = 0; i < 12 && d < 3.1; i++) { tone({ type: 'sine', f: 78, f2: 40, dur: 0.11, vol: 0.38, t: t + d }); tone({ type: 'sine', f: 64, f2: 36, dur: 0.1, vol: 0.26, t: t + d + 0.13 }); d += gap; gap = Math.max(0.2, gap * 0.86); } },
-    slotaww: () => { tone({ type: 'triangle', f: 420, f2: 120, dur: 0.5, vol: 0.2 }); tone({ type: 'sine', f: 210, f2: 60, dur: 0.55, vol: 0.2 }); },
+    slotslo: () => { const t = ctx.currentTime, D = 4.6;
+      wobble({ type: 'sawtooth', f: 70, f2: 260, dur: D, vol: 0.2, rate: 7, depth: 14, lp: 900 }); wobble({ type: 'sine', f: 300, f2: 1400, dur: D, vol: 0.09, rate: 22, depth: 60 });
+      noise({ ft: 'bandpass', f1: 300, f2: 3600, dur: D, vol: 0.1, q: 1.2 });
+      let d = 0, gap = 0.6; for (let i = 0; i < 20 && d < D - 0.1; i++) { tone({ type: 'sine', f: 78, f2: 40, dur: 0.11, vol: 0.3 + i * 0.012, t: t + d }); tone({ type: 'sine', f: 64, f2: 36, dur: 0.1, vol: 0.22, t: t + d + 0.13 }); d += gap; gap = Math.max(0.17, gap * 0.88); } },
+    // (v3.174) the payoffs: YES = a bright rising fanfare with a sparkle on top; AWW = a sad trombone, wah-wah-wahhh
+    slotyes: () => { const t = ctx.currentTime;
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone({ type: 'pulse', duty: 0.25, f, dur: 0.16, vol: 0.13, t: t + i * 0.07 }); tone({ type: 'triangle', f: f / 2, dur: 0.18, vol: 0.12, t: t + i * 0.07 }); });
+      [1047, 1319, 1568].forEach(f => tone({ type: 'square', f, dur: 0.9, vol: 0.05, t: t + 0.45 }));
+      wobble({ type: 'sine', f: 2100, f2: 2600, dur: 0.9, vol: 0.06, rate: 16, depth: 120 });
+      noise({ ft: 'highpass', f1: 3000, f2: 9000, dur: 0.6, vol: 0.06, t: t + 0.4 }); },
+    slotaww: () => { const t = ctx.currentTime;
+      [[392, 0, 0.32], [370, 0.36, 0.32], [349, 0.72, 0.32], [330, 1.08, 0.95]].forEach(([f, d, dur], i) => wobble({ type: 'sawtooth', f, f2: i === 3 ? f * 0.92 : f * 0.97, dur, vol: 0.14, rate: i === 3 ? 6 : 0.1, depth: i === 3 ? 10 : 0, lp: 1100, t: t + d })); },
     cackle:  () => { for (let i = 0; i < 6; i++) tone({ type: 'square', f: 520 - i * 40 + (i % 2) * 90, f2: 380 - i * 30, dur: 0.09, vol: 0.12, t: ctx.currentTime + i * 0.13 }); },   // "NYEH-HEH-HEH-HEH"
     growl:   () => { wobble({ type: 'sawtooth', f: 90, f2: 70, dur: 0.45, vol: 0.2, rate: 25, depth: 18, lp: 700 }); },
     beat:    () => { tone({ type: 'sine', f: 70, f2: 40, dur: 0.12, vol: 0.4 }); tone({ type: 'sine', f: 62, f2: 38, dur: 0.12, vol: 0.3, t: ctx.currentTime + 0.18 }); },   // low-health heartbeat
