@@ -540,7 +540,7 @@ class FruityScene extends Phaser.Scene {
       'PULL THE LEVER (OR PRESS SPIN). 10 LINES PAY LEFT TO RIGHT: 3, 4 OR 5 OF A KIND.',
       'BESSIE THE COW (MARKED WILD) STANDS IN FOR ANY SYMBOL. SHE ONLY TURNS UP ON REELS 2-4.',
       'BET- / BET+ CHANGE YOUR STAKE. EVERY WIN IS PAID STRAIGHT TO YOUR CREDIT.',
-      'SO CLOSE? IF A SPIN WINS NOTHING BUT TWO GOOD SYMBOLS START A LINE, LOUISE OFTEN THROWS YOU A BONE AND RESPINS REELS 3-5 FOR FREE.']);
+      'SO CLOSE? WHEN TWO LOUISES LAND AND THE SPIN WINS NOTHING, SHE OFTEN HOLDS THEM AND RESPINS THE OTHER REELS FOR FREE - ONE MORE GO AT THE THIRD.']);
     else if (R.page === 1) {
       // (v3.149) every symbol, what it is and what it pays at your bet (3 / 4 / 5 on a line); the star and the collect cheese too
       const T = SLOT.STRENGTHS[this.sk].trail, ci = T.indexOf('COLLECT'), unit = ci >= 0 ? (SLOT.TUNE[this.sk].fx[ci] || 0) * this.bet() : 0;
@@ -606,14 +606,59 @@ class FruityScene extends Phaser.Scene {
     const g = this.showGrid || (this.res && this.res.grid); if (!g) return;
     for (let k = 0; k < 3; k++) if (g[i][k] === SLOT.STAR) { Sound.sfx('chime'); const c = this.cell(i, k); this.flyers.push({ x: c.x, y: c.y, t: 0 }); this.burstAt(c.x, c.y, 0xffd23f, 10); }   // (v3.155) a star anywhere
     if (this.R[i + 1] && this.R[i + 1].ant && this.R[i + 1].stop) { Sound.sfx('reveal'); this.cameras.main.shake(120, 0.003); }
+    // (v3.170) THE SCATTER CHASE: every Louise that lands BOINGs, louder each time; the second one, with reels still to
+    // come, drops the machine into slow motion (sloStart) for the rest of the spin; the third ends it with a bang
+    const k = g[i].indexOf(SLOT.SCAT);
+    if (k >= 0) {
+      const n = g.filter((col, j) => !this.R[j].stop && col.includes(SLOT.SCAT)).length, c = this.cell(i, k);
+      Sound.sfx('boing', n); this.burstAt(c.x, c.y, 0xffd23f, 8 + n * 8); this.cameras.main.shake(80 + n * 50, 0.002 + n * 0.002);
+      const ring = this.add.circle(c.x, c.y, 8 * this.geom().z).setStrokeStyle(2.5 * this.geom().z, 0xffd23f).setDepth(7); this.tweens.add({ targets: ring, scale: 2 + n, alpha: 0, duration: 380 + n * 80, onComplete: () => ring.destroy() });
+      if (n === 2 && this.reelsMoving()) this.sloStart();
+      else if (n >= 3 && this.slo) { this.sloEnd(true); this.cameras.main.flash(260, 255, 230, 140); }
+    }
+  }
+  // ---------------------------------------------------------------- (v3.170) SLOW MOTION (the scatter chase)
+  // Like Cheese Time in the levels: the world drains to grey, but the reel symbols keep their colour (they're drawn by a
+  // second camera on top); the reels crawl; both cameras push in on the reels still turning; a tension bed plays.
+  sloStart() {
+    if (this.slo) return; const main = this.cameras.main, W = this.scale.width, H = this.scale.height;
+    const icons = [].concat(...this.sym, ...this.tile, ...this.flag, this.stickyIm), set = new Set(icons);
+    this.slo = { k: 0, to: 1, cam: null, fx: null };
+    try {
+      const cam = this.cameras.add(0, 0, W, H); cam.ignore(this.children.list.filter(o => !set.has(o))); main.ignore(icons); this.slo.cam = cam;
+      if (main.postFX) { this.slo.fx = main.postFX.addColorMatrix(); this.slo.fx.grayscale(1); }
+    } catch (e) { /* no second camera: it still slows and zooms */ }
+    Sound.sfx('slotslo'); Sound.sfx('psy'); if (Sound.duck) Sound.duck(3);
+  }
+  sloEnd(hit) {
+    const S = this.slo; if (!S || S.to === 0) return; S.to = 0; S.hit = !!hit;
+    if (!hit) Sound.sfx('slotaww'); else Sound.sfx('whoosh');
+  }
+  sloTick(dt) {
+    const S = this.slo; if (!S) return 1;
+    S.k += (S.to - S.k) * Math.min(1, dt * (S.to ? 5 : 9));
+    const G = this.geom(), main = this.cameras.main, W = this.scale.width, H = this.scale.height, mv = this.R.map((R, i) => R.stop ? i : -1).filter(i => i >= 0);
+    if (mv.length) { const c0 = this.cell(mv[0], 1), c1 = this.cell(mv[mv.length - 1], 1); S.tx = (c0.x + c1.x) / 2; S.ty = c0.y; S.last = mv.length === 1; }
+    const e = S.k * S.k * (3 - 2 * S.k), zm = 1 + (S.last ? 0.45 : 0.25) * e, cx = W / 2 + ((S.tx || W / 2) - W / 2) * e * 0.85, cy = H / 2 + ((S.ty || H / 2) - H / 2) * e * 0.7;
+    S.zm = S.zm === undefined ? zm : S.zm + (zm - S.zm) * Math.min(1, dt * 5);
+    for (const cam of [main, S.cam]) if (cam) { cam.setZoom(S.zm); cam.centerOn(cx, cy); }
+    if (S.fx) { try { S.fx.reset(); S.fx.grayscale(e); } catch (err) { /* */ } }
+    if (S.to === 0 && S.k < 0.02) {                                  // out of it: colour back, cameras home
+      try { if (S.fx && main.postFX) main.postFX.remove(S.fx); } catch (err) { /* */ }
+      if (S.cam) this.cameras.remove(S.cam);
+      this.children.list.forEach(o => { o.cameraFilter = 0; });
+      main.setZoom(1); main.centerOn(W / 2, H / 2); this.slo = null; return 1;
+    }
+    return 1 - 0.74 * e * (S.last ? 1 : 0.75);
   }
   settle() {
     const r = this.res, bet = this.bet();
-    if (this.boneStage === 1) {                      // (v3.145) ...so close! Louise gives reels 3-5 another spin on her
-      this.boneStage = 2; this.ph = 'bone';
-      this.louise('cheer', 1.6, ['SO CLOSE! HAVE ANOTHER GO ON ME!', 'OOH NEARLY! LET ME NUDGE THAT...', 'GO ON THEN, CHRIS - ONE MORE!'][Math.floor(Math.random() * 3)]);
-      Sound.sfx('reveal'); this.boneFlash = 1.1; this.comic('SO CLOSE!', '#ff6ad0', { sub: 'LOUISE RESPINS IT', burst: 0x5a1a8a }); for (const i of [2, 3, 4]) { const c = this.cell(i, 1); this.burstAt(c.x, c.y, 0xff6ad0, 10); }
-      this.time.delayedCall(1100, () => { this.showGrid = null; this.startReels(r.stops, [2, 3, 4]); this.ph = 'spin'; Sound.sfx('clang'); this.leverT = 0.5; });
+    this.sloEnd();
+    if (this.boneStage === 1) {                      // (v3.170) two Louises and nothing else: she holds them and respins the other reels for the third
+      this.boneStage = 2; this.ph = 'bone'; const RS = r.bone.reels;
+      this.louise('wink', 1.6, ['TWO OF ME! ONE MORE GO, CHRIS...', 'SO CLOSE! LET ME SPIN THOSE AGAIN...', 'ONE MORE LOUISE! GO ON...'][Math.floor(Math.random() * 3)]);
+      Sound.sfx('reveal'); this.boneFlash = 1.1; this.comic('SO CLOSE!', '#ff6ad0', { sub: 'LOUISE RESPINS FOR THE THIRD', burst: 0x5a1a8a }); for (const i of RS) { const c = this.cell(i, 1); this.burstAt(c.x, c.y, 0xff6ad0, 10); }
+      this.time.delayedCall(1100, () => { this.showGrid = null; this.startReels(r.stops, RS); this.ph = 'spin'; Sound.sfx('clang'); this.leverT = 0.5; this.sloStart(); });
       return;
     }
     if (this.giftStage === 1) {                      // (v3.150) LOUISE'S GIFT: she leaps in and throws Bessies onto the reels
@@ -774,7 +819,7 @@ class FruityScene extends Phaser.Scene {
     this.startReels(L.stops); this.ph = 'freespin'; Sound.sfx('clang'); this.say((f.walk ? 'WALKING WILD ' : f.scatter ? 'RIDIC SPIN ' : 'FREE SPIN ') + (this.fi + 1) + ' OF ' + this.freeN, '#5ce1ff');
   }
   freeSettle() {
-    const L = this.freeEntry, f = this.feat, bet = this.bet();
+    const L = this.freeEntry, f = this.feat, bet = this.bet(); this.sloEnd();
     if (L.thrown && L.thrown.length && !L.shown) {   // (v3.164) Louise throws more Bessies in (and they stick)
       L.shown = true; this.ph = 'gift'; this.sticky = L.sticky.filter(q => !L.thrown.some(c => c[0] === q[0] && c[1] === q[1]));
       this.louiseThrow(L.thrown.map(c => ({ cell: c })), ['MORE BESSIES!', 'HAVE SOME WILDS, CHRIS!', 'CATCH!'][Math.floor(Math.random() * 3)], 'LOUISE\'S WILDS!', () => { this.ph = 'freespin'; this.freeSettle(); }); return;
@@ -951,11 +996,12 @@ class FruityScene extends Phaser.Scene {
     if (this.mk) this.milkDraw(dt);
     if (this.colCells && this.feat) this.colDraw();
     for (const k in this.press) this.press[k] = Math.max(0, this.press[k] - dt);
-    if (this.spinT !== undefined) this.spinT += dt;
+    const dtR = dt * this.sloTick(dt);   // (v3.170) the reels' own clock: it crawls in slow motion
+    if (this.spinT !== undefined) this.spinT += dtR;
     for (let i = 0; i < 5; i++) {
       const R = this.R[i], S = R.stop; if (!S) continue;
-      if (!S.go) { R.pos -= R.v * (R.ant && this.spinT > S.at - 0.9 ? 0.55 : 1) * dt; if (this.spinT >= S.at) { const n = SLOT.STRIPS[this.sk][i].length; S.go = true; S.from = R.pos; S.end = S.to + n * Math.floor((R.pos - 3 - S.to) / n); S.u = 0; } }
-      else { S.u += dt / 0.42; const u = Math.min(1, S.u), c1 = 1.6, e = 1 + (c1 + 1) * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); R.pos = S.from + (S.end - S.from) * e; if (u >= 1) { R.pos = S.end; R.stop = null; this.onReelStop(i); } }
+      if (!S.go) { R.pos -= R.v * (R.ant && this.spinT > S.at - 0.9 ? 0.55 : 1) * dtR; if (this.spinT >= S.at) { const n = SLOT.STRIPS[this.sk][i].length; S.go = true; S.from = R.pos; S.end = S.to + n * Math.floor((R.pos - 3 - S.to) / n); S.u = 0; } }
+      else { S.u += dtR / 0.42; const u = Math.min(1, S.u), c1 = 1.6, e = 1 + (c1 + 1) * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); R.pos = S.from + (S.end - S.from) * e; if (u >= 1) { R.pos = S.end; R.stop = null; this.onReelStop(i); } }
     }
     if (this.ph === 'spin' && !this.reelsMoving()) this.settle();
     if (this.ph === 'freespin' && !this.reelsMoving()) this.freeSettle();
@@ -1062,7 +1108,7 @@ class FruityScene extends Phaser.Scene {
     { const d = Math.round(this.shownBal - this.sess0); this.sessT[1].setText((d > 0 ? '+' : '') + d).setColor(d > 0 ? '#7dff8a' : d < 0 ? '#ff4a2a' : '#c8ccd8'); }
     // ---- effects: coins, sparks, stars flying to your lamp, the banner
     const fx = this.fx; fx.clear();
-    if (this.boneFlash > 0) { this.boneFlash -= dt; for (let i = 2; i < 5; i++) { const x = rx + i * (cw + gap); fx.fillStyle(0xff6ad0, (Math.floor(t * 10) % 2 ? 0.35 : 0.15) * Math.min(1, this.boneFlash * 2)).fillRect(x, ry, cw, rh); } }
+    if (this.boneFlash > 0) { this.boneFlash -= dt; for (const i of ((this.res && this.res.bone && this.res.bone.reels) || [])) { const x = rx + i * (cw + gap); fx.fillStyle(0xff6ad0, (Math.floor(t * 10) % 2 ? 0.35 : 0.15) * Math.min(1, this.boneFlash * 2)).fillRect(x, ry, cw, rh); } }
     for (const c of this.coins) { c.vy += 760 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 12; const w = (Math.abs(Math.cos(c.r)) * 3.5 + 1) * z; fx.fillStyle(FM_INK, 1).fillRect(c.x - w / 2 - z / 2, c.y - 2.5 * z, w + z, 5 * z); fx.fillStyle(c.d ? 0xffd23f : 0xffe070, 1).fillRect(c.x - w / 2, c.y - 2 * z, w, 4 * z); }
     this.coins = this.coins.filter(c => c.y < H + 20);
     for (const s of this.sparks) { s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 200 * dt; fx.fillStyle(s.col, Math.max(0, s.life * 2)).fillRect(s.x - z, s.y - z, 2 * z, 2 * z); }

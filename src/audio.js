@@ -270,6 +270,16 @@ const Sound = (() => {
     charged: () => arp([880, 1320, 1760], 0.04, { type: 'pulse', duty: 0.125, vol: 0.09 }),
     squelch: () => { wobble({ type: 'square', f: 110, f2: 60, dur: 0.25, vol: 0.16, rate: 30, depth: 25, lp: 700 }); noise({ ft: 'lowpass', f1: 500, f2: 120, dur: 0.2, vol: 0.2 }); },
     psy:     () => wobble({ type: 'sine', f: 600, f2: 1400, dur: 0.45, vol: 0.12, rate: 18, depth: 120 }),
+    // (v3.170) the slot's scatter chase: a BOING for each Louise that lands (sfx('boing', n): higher, longer and louder each time),
+    // and a slow-motion tension bed - a rising drone, a quickening heartbeat and a hiss - while the last reels crawl round
+    boing:   () => { const n = Math.max(1, Math.min(5, SFX._ch || 1)), v = Math.min(0.55, 0.12 + n * 0.11), t = ctx.currentTime;
+      wobble({ type: 'sine', f: 170 + n * 70, f2: 380 + n * 150, dur: 0.3 + n * 0.07, vol: v, rate: 13 + n * 2, depth: 50 + n * 25 });
+      tone({ type: 'triangle', f: 110 + n * 20, f2: 55, dur: 0.12, vol: v * 0.8 }); tone({ type: 'pulse', duty: 0.25, f: 660 + n * 220, f2: 990 + n * 330, dur: 0.07, vol: v * 0.35, t: t + 0.05 }); },
+    slotslo: () => { const t = ctx.currentTime;
+      wobble({ type: 'sawtooth', f: 70, f2: 240, dur: 3.2, vol: 0.2, rate: 7, depth: 14, lp: 900 }); wobble({ type: 'sine', f: 300, f2: 1250, dur: 3.2, vol: 0.09, rate: 22, depth: 60 });
+      noise({ ft: 'bandpass', f1: 300, f2: 3200, dur: 3.2, vol: 0.1, q: 1.2 });
+      let d = 0, gap = 0.5; for (let i = 0; i < 12 && d < 3.1; i++) { tone({ type: 'sine', f: 78, f2: 40, dur: 0.11, vol: 0.38, t: t + d }); tone({ type: 'sine', f: 64, f2: 36, dur: 0.1, vol: 0.26, t: t + d + 0.13 }); d += gap; gap = Math.max(0.2, gap * 0.86); } },
+    slotaww: () => { tone({ type: 'triangle', f: 420, f2: 120, dur: 0.5, vol: 0.2 }); tone({ type: 'sine', f: 210, f2: 60, dur: 0.55, vol: 0.2 }); },
     cackle:  () => { for (let i = 0; i < 6; i++) tone({ type: 'square', f: 520 - i * 40 + (i % 2) * 90, f2: 380 - i * 30, dur: 0.09, vol: 0.12, t: ctx.currentTime + i * 0.13 }); },   // "NYEH-HEH-HEH-HEH"
     growl:   () => { wobble({ type: 'sawtooth', f: 90, f2: 70, dur: 0.45, vol: 0.2, rate: 25, depth: 18, lp: 700 }); },
     beat:    () => { tone({ type: 'sine', f: 70, f2: 40, dur: 0.12, vol: 0.4 }); tone({ type: 'sine', f: 62, f2: 38, dur: 0.12, vol: 0.3, t: ctx.currentTime + 0.18 }); },   // low-health heartbeat

@@ -3031,3 +3031,21 @@ at WALK2     RTP 215.5%  sd 10.2  max x801
 at FREE      RTP 214.3%  sd 9.6  max x881
 long play RTP 240.8% (reels+route, the udder adds ~10%), a full route every 103 spins
 ```
+
+## v3.170 – The scatter chase: slow motion, boings, Louise's respin for the third
+- Louise's bone (SLOT.baseSpin) is now only a scatter chase: exactly two Louises on a spin with no win and no rocket, 35% of the time -> she holds those reels and respins every reel without a Louise (bone.reels). The old "two good symbols" respin is gone.
+- Every Louise that lands BOINGs (sfx 'boing', n: higher, longer, louder each time), with a ring and a shake.
+- SLOW MOTION (sloStart / sloTick / sloEnd): when the second Louise lands with reels still turning (and for the whole of Louise's respin), the world goes grey (camera colour matrix) while the reel symbols stay in colour (a second camera draws only them), the reels run on their own slowed clock (down to ~0.26x on the last reel), both cameras push in on the reels still turning, and a tension bed plays ('slotslo': rising drone, quickening heartbeat, hiss). The third Louise ends it with a flash; a miss gets a sad 'slotaww'.
+- RIDIC SPINS now ~1 in 40 spins (respins included); scatter k 0.19 (avg ~18x bet) keeps the start of the route ~90%.
+```
+at start     RTP 90.7%  sd 6.1  max x422
+at LOU       RTP 102.3%  sd 6.2  max x478
+at FREE      RTP 105.3%  sd 6.3  max x476
+at WALK      RTP 121.2%  sd 6.6  max x502
+at BOTH      RTP 185.9%  sd 9.4  max x584
+at COLLECT   RTP 180.7%  sd 8.5  max x407
+at STACK     RTP 199.1%  sd 8.8  max x628
+at WALK2     RTP 218.6%  sd 8.7  max x496
+at FREE      RTP 218.4%  sd 8.9  max x546
+long play RTP 236.8% (reels+route, the udder adds ~10%), a full route every 110 spins
+```
