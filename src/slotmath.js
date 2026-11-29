@@ -31,8 +31,8 @@ const SLOT = (() => {
     },
     mature: {
       name: 'MATURE', col: 0xf0c030, desc: 'Balanced. A longer trail and bigger bonuses.',
-      counts: { wedge: [11, 8, 8, 8, 11], coin: [9, 7, 7, 7, 9], slow: [6, 6, 6, 6, 6], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1], scatter: [1, 1, 1, 1, 1] },
-      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.34, 0.57], scatShare: 0.14, jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
+      counts: { wedge: [12, 9, 9, 9, 12], coin: [10, 8, 8, 8, 10], slow: [2, 2, 2, 2, 2], plate: [5, 5, 5, 5, 5], power: [3, 3, 3, 3, 3], heart: [2, 2, 2, 2, 2], wheel: [1, 1, 1, 1, 1], bessie: [0, 2, 2, 2, 0], star: [1, 0, 0, 0, 1], scatter: [1, 1, 1, 1, 1] },
+      trail: ['C', 'C', 'C', 'COLLECT', 'C', 'C', 'FREE', 'C', 'C', 'C', 'COLLECT', 'C', 'JACKPOT'], slip: 0.1, split: [0.32, 0.54], scatShare: 0.14, jackK: 18, kindW: { COLLECT: 3.2, FREE: 4 },   // (v3.155) 11 planets you can read; fewer, bigger bonuses
       free: { spins: 10, mult: 1 }, rat: [1, 2, 2, 3, 4, 5, 8, 10, 15, 25], rats: 2, respin: { start: 6, p: 0.07, vals: [1, 1, 2, 2, 3, 5, 10], grand: 200 }
     },
     extra: {
@@ -47,7 +47,7 @@ const SLOT = (() => {
   // step's bonus game worth its val on average. Each val is exactly what carrying on from that step is worth, so taking
   // is never a mistake: it's banking versus gambling, and the RTP is the same however you play.
   // @@TUNE@@
-  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":0.91349,"val":[0.115,0.121,0.126,0,0.138,0.144,0,0.155,0.161,0.166,0,0.178,34.448],"fx":[0,0,0,0.07047,0,0,0.52827,0,0,0,0.09192,0,0],"gift":{"COLLECT":0.01915,"FREE":0.10159},"scat":1.03079},"extra":{"line":1.32452,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.547],"fx":[0,0.00729,0,0.08413,0,0.01396,0.0064,0,0.01377,0,0.00552,0.10682,0,0.00196,0,0.02611,0],"gift":{"COLLECT":0.00703,"FREE":0.07562,"RAT":0.01176,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01671},"scat":0}};
+  const TUNE = {"mild":{"line":1.44117,"val":[0.029,0,0.031,0,0.034,0,0,0.039,0,0,0.043,0,2.863],"fx":[0,0.00502,0,0.03702,0,0.00442,0.04333,0,0.00382,0.03207,0,0.00138,0],"gift":{"COLLECT":0.00478,"FREE":0.03219,"CHAIN":0.00354,"RAT":0.03333,"MARCH":0.00273,"RESPIN":0.02211,"MEGA":0.00089},"scat":0},"mature":{"line":0.65558,"val":[0.1,0.105,0.11,0,0.12,0.125,0,0.135,0.14,0.145,0,0.155,29.993],"fx":[0,0,0,0.06134,0,0,0.37454,0,0,0,0.08001,0,0],"gift":{"COLLECT":0.01667,"FREE":0.07203},"scat":0.71642},"extra":{"line":1.32491,"val":[0.042,0,0.045,0,0.048,0,0,0.053,0,0.056,0,0,0.061,0,0.064,0,17.546],"fx":[0,0.00729,0,0.08377,0,0.0139,0.0064,0,0.01376,0,0.00552,0.10636,0,0.00196,0,0.02601,0],"gift":{"COLLECT":0.00703,"FREE":0.0753,"RAT":0.01171,"CHAIN":0.00522,"RESPIN":0.01059,"MARCH":0.00401,"MEGA":0.00132,"SUPER":0.01665},"scat":0}};
   // @@END@@
   // reel strips: the counts, spread out so stars and wilds never bunch (a star at most once in any 3-high window)
   function strips(sk) {

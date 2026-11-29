@@ -27,8 +27,10 @@ const MILK_LV = [
 // (v3.160) THE UDDER BURSTS AT RANDOM: each milk pail that feeds her has a chance to set her off - 1 in 100 for the
 // first, about 2 in 100 by the fourth, rising faster and faster until it's a coin toss (50/50) from about the 20th
 // on, and it stays there. So she could go on the very first pail, or swell for ages. No count is shown: her size is the tell.
-const udderOdds = n => Math.min(0.5, 0.01 * Math.pow(1.22, n));
-const udderSize = n => Math.min(1, n / 20);
+// (v3.163) every pail that lands feeds her (pails are rarer on the reels now, ~0.8 a spin), so the odds climb gentler
+const udderOdds = n => Math.min(0.5, 0.01 * Math.pow(1.15, n));
+const udderSize = n => Math.min(1, n / 22);
+const UDDER_PAIL = 0.115;   // each pail's squirt, in bets (x0.5-1.5): ~10% of the stakes go into the udder
 const MILK_EM = (() => {             // the expected final multiplier, starting from a splash (x1) in the pail
   const E = (i, c) => { if (i >= MILK_LV.length) return c; const L = MILK_LV[i], pd = L.dry / 4; return pd * c + (1 - pd) * L.m.reduce((a, m) => a + E(i + 1, m), 0) / L.m.length; };
   return E(0, 1);
@@ -560,7 +562,7 @@ class FruityScene extends Phaser.Scene {
       'FLY THE ROCKET ALL THE WAY TO THE CHEESE MOON FOR THE JACKPOT.',
       'LOUISE IS THE SCATTER: 3 OR MORE OF HER ANYWHERE PAYS AND STARTS RIDIC SPINS - 8, 12 OR 20 FREE SPINS, EVERY WIN x2, BESSIES STICK. LAND 3 MORE LOUISES DURING THEM FOR +5 SPINS.']);
     else body([
-      'NOW AND THEN A MILK PAIL ON THE REELS FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
+      'EVERY MILK PAIL THAT LANDS ON A PAID SPIN FLIES UP AND FEEDS BESSIE\'S UDDER. SHE SWELLS - AND EVERY PAIL MIGHT BE THE ONE THAT BURSTS HER. THE BIGGER SHE IS, THE MORE LIKELY. THEN IT\'S MILKING TIME.',
       'THEN YOU MILK HER: 5 ROUNDS - PAIL, CHURN, BATHTUB, MILK FLOAT, TANKER. PICK 1 OF 4 TEATS EACH ROUND. A SQUIRT SETS YOUR MULTIPLIER (UP TO x300 IN THE TANKER). A DRY TEAT AND SHE PLODS OFF - BUT YOU KEEP WHAT YOU\'VE GOT. YOU NEVER LOSE IT.',
       'IT\'S WILD: LONG QUIET SPELLS, THEN BIG HITS. OVER TIME IT PAYS BACK ABOUT 110% OF WHAT GOES IN - LOUISE IS FEELING GENEROUS!']);
     // the buttons
@@ -581,7 +583,7 @@ class FruityScene extends Phaser.Scene {
     const bet = this.bet(), freeSpin = this.free > 0;
     if (!freeSpin && this.bal() < bet) { Sound.sfx('clunk'); this.say('NOT ENOUGH ' + this.unit() + ' - BET LOWER', '#ff4a2a'); this.cameras.main.shake(100, 0.004); return; }
     if (freeSpin) this.free--; else { this.addBal(-bet); this.sessN++; }
-    this.leverT = 0.5; this.coinDrop = freeSpin ? null : this.bcDrop();
+    this.leverT = 0.5; this.coinDrop = freeSpin ? null : true;   // (v3.163) a paid spin: every milk pail that lands feeds the udder
     this.lastWin = 0; this.winLines = []; this.res = SLOT.play(this.sk, Math.random, this.pos);
     this.boneStage = this.res.bone ? 1 : 0; this.showGrid = this.res.bone ? this.res.bone.grid : null;   // (v3.145) a close call first...
     this.giftStage = 0; if (this.res.gift && this.res.gift.kind === 'wilds') { this.giftStage = 1; this.showGrid = this.res.gift.pre.map(c => c.slice()); }   // (v3.150) Louise will throw wilds in
@@ -620,8 +622,8 @@ class FruityScene extends Phaser.Scene {
       return;
     }
     this.boneStage = 0; this.giftStage = 0; this.showGrid = null;
-    if (this.coinDrop) { const P = []; r.grid.forEach((col, i) => col.forEach((q, k) => { if (q === 'slow') P.push([i, k]); }));   // (v3.160) it squirts out of a MILK PAIL on the reels
-      if (P.length) { const [i, k] = P[Math.floor(Math.random() * P.length)]; this.coinDrop.reel = i; this.coinDrop.row = k; this.bcFly(this.coinDrop); } this.coinDrop = null; }
+    if (this.coinDrop) { let d = 0; r.grid.forEach((col, i) => col.forEach((q, k) => { if (q === 'slow') { const c = { v: this.bet() * UDDER_PAIL * (0.5 + Math.random()), reel: i, row: k }; this.time.delayedCall(d, () => this.bcFly(c)); d += 160; } }));   // (v3.163) EVERY milk pail on the reels feeds her
+      this.coinDrop = null; }
     this.winLines = r.wins; let win = r.x * bet; this.pos = r.pos;
     if (r.stars > 1) { this.louise('cheer', 1, 'TWO ROCKETS!'); this.comic('DOUBLE ROCKET!', '#ffd23f', { sub: '2 PLANETS ON', burst: 0x1a3a8a }); }
     if (r.cash > 0) { const c = Math.max(1, Math.round(r.cash * bet)); this.say('PLANET PRIZE! +' + c, '#ffd23f'); this.comic('PLANET PRIZE!', '#ffd23f', { sub: '+' + c + ' ' + this.unit(), burst: 0x1a3a8a }); Sound.sfx('coin'); const LG = this.lampGeo(), q = this.geom().A(LG.x(r.pos) + LG.lw / 2, LG.y + 4); this.burstAt(q.x, q.y, 0xffd23f, 14); }

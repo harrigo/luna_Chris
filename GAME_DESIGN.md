@@ -2962,3 +2962,9 @@ a jump and a landing.
 - 3 / 4 / 5 anywhere pays 2 / 10 / 50 x total bet (x TUNE.scat) and starts RIDIC SPINS: 8 / 12 / 20 free spins, wins x2, sticky Bessies, 3+ Louises during them = +5 spins (cap 60).
 - A scatter spin takes the spin's bonus slot (the rocket doesn't move that spin).
 - Tuning: split lines 0.34 / trail 0.57 / scatter 0.14 (= 105%, + udder ~5% = ~110%). Sim: scatter 1 in ~200 spins, avg ~28x bet; sd 5.8; max ~x860.
+
+## v3.163 – Every milk pail feeds the udder
+- Every pail that lands on a paid spin flies into the udder (staggered), not just one random one now and then.
+- Pails are rarer on the reels to match (2 per reel, ~0.87 a spin; low symbols padded). Each squirt is 0.115 x bet (x0.5-1.5) = ~10% RTP into the udder.
+- Burst odds per pail: min(50%, 1% x 1.15^n) - median ~18 pails (~20 spins), 10% by 7, 90% by 25. Udder size = n/22.
+- Reels+route+scatter retuned to ~100% (split 0.32 / 0.54, scatter 0.14), so the total stays ~110%.
