@@ -2988,3 +2988,18 @@ at WALK2     RTP 171.6%  sd 7.9  max x618
 at FREE      RTP 171.8%  sd 8.4  max x621
 long play RTP 204.6% (reels+route, the udder adds ~10%), a full route every 102 spins
 ```
+
+## v3.165 – Power route starts at 85%
+- TUNE.mature line 0.97 (was 0.85), scatter k 0.7 (was 0.35). Per planet now:
+```
+at start     RTP 85.5%  sd 8.4  max x770
+at LOU       RTP 98.0%  sd 8.9  max x884
+at FREE      RTP 99.2%  sd 8.8  max x1004
+at WALK      RTP 114.9%  sd 9.1  max x964
+at BOTH      RTP 176.5%  sd 13.8  max x1914
+at COLLECT   RTP 175.2%  sd 13.0  max x1569
+at STACK     RTP 202.9%  sd 15.2  max x2054
+at WALK2     RTP 214.5%  sd 13.5  max x2051
+at FREE      RTP 215.1%  sd 13.3  max x1257
+long play RTP 240.0% (reels+route, the udder adds ~10%), a full route every 103 spins
+```
