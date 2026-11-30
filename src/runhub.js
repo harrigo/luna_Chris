@@ -443,6 +443,67 @@ const CampMixin = {
       }
     }
   },
+  // (v3.195) WEATHER (levels.js dn.rain): rain that falls only on the NIGHT side of the planet. Each drop lives in the
+  // planet's own coordinates (an angle and a height), so it falls TOWARDS the planet, drifts with the wind, and slides
+  // past as Chris runs; it fades in across the dusk line, splashes on the ground, and stops dead where it's day.
+  // One Graphics, a fixed pool of drops (fewer if the phone has had to drop quality), a soft hiss that follows how
+  // much rain is on screen, and now and then a faint far-off flash.
+  dnWeather() {
+    const C = this.def.dn, Wc = C && C.rain;
+    if (!Wc || this.camp || !this.dnLightAt) return;
+    const now = performance.now(), dt = this.paused ? 0 : Math.min(0.05, Math.max(0, (now - (this.dnWT || now)) / 1000)); this.dnWT = now;
+    const z = this.zoom || 1, vT = this.viewT ? this.viewT() : 0, t = this.time.now / 1000;
+    const N = (this.perf && this.perf.step >= 3) ? 40 : (Wc.n || 80);
+    if (!this.dnRainG || !this.dnRainG.scene) {
+      this.dnRainG = this.add.graphics().setDepth(9.6).setScrollFactor(0);
+      this.dnFlash = this.add.rectangle(0, 0, this.scale.width, this.scale.height, Wc.flashCol || 0xd8fff0).setOrigin(0).setDepth(9.7).setScrollFactor(0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+      this.dnDrops = []; this.dnSplash = []; this.dnBoltT = 14 + Math.random() * 20; this.dnFlashA = 0;
+      this.events.once('shutdown', () => { if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(0); });
+    }
+    const span = (this.visHalf || 0.5) * 1.25, top = Math.hypot(this.scale.width / 2, this.cy) / z - R;   // high enough to start off the top of the screen
+    const wet = th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };   // rain only once it's properly dark
+    const gust = 0.75 + 0.25 * Math.sin(t / 19) * Math.sin(t / 7.3), wind = (Wc.wind || 0.06) * (0.7 + 0.3 * Math.sin(t / 11));
+    const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = 10 + Math.random() * 12; d.a = 0.4 + Math.random() * 0.4; };
+    while (this.dnDrops.length < N) { const d = {}; spawn(d); this.dnDrops.push(d); }
+    if (this.dnDrops.length > N) this.dnDrops.length = N;
+    const G = this.dnRainG; G.clear();
+    const col = Wc.col || 0xc8f0e0, lw = Math.max(1, Math.round(z * 1.2));
+    let onScreen = 0;
+    for (const d of this.dnDrops) {
+      d.h -= d.v * dt; d.th = wrap(d.th + wind * dt * (d.v / 600) * (60 / R));
+      const off = angDiff(d.th, vT);
+      if (Math.abs(off) > span) { spawn(d); d.h = top * Math.random(); continue; }   // ran past it: bring it back in on the screen
+      const k = wet(d.th) * gust;
+      if (d.h <= 0) { if (k > 0.15 && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k }); spawn(d); d.h = top; continue; }
+      if (k <= 0.02) continue;
+      const r0 = (R + d.h) * z, r1 = (R + d.h + d.len) * z, tilt = -wind * 0.9;   // the tail leans back into the wind
+      const x0 = this.cx + r0 * Math.sin(off), y0 = this.cy - r0 * Math.cos(off), x1 = this.cx + r1 * Math.sin(off + tilt * d.len / R), y1 = this.cy - r1 * Math.cos(off + tilt * d.len / R);
+      G.lineStyle(lw, col, d.a * k); G.lineBetween(x1, y1, x0, y0); onScreen += k;
+    }
+    // splashes: two little flecks kicked up either side, a tick of a ring
+    for (let i = this.dnSplash.length - 1; i >= 0; i--) {
+      const S = this.dnSplash[i]; S.t += dt; if (S.t > 0.26) { this.dnSplash.splice(i, 1); continue; }
+      const off = angDiff(S.th, vT), u = S.t / 0.26, a = (1 - u) * 0.85 * S.k, rr = (R + 2) * z, sp = (3 + 10 * u) * z, up = (7 * Math.sin(u * Math.PI)) * z;
+      const gx = this.cx + rr * Math.sin(off), gy = this.cy - rr * Math.cos(off), tx = Math.cos(off), ty = Math.sin(off), nx = Math.sin(off), ny = -Math.cos(off);
+      G.fillStyle(col, a);
+      const q = lw * 2; G.fillRect(gx - tx * sp + nx * up - q / 2, gy - ty * sp + ny * up - q / 2, q, q);
+      G.fillRect(gx + tx * sp + nx * up - q / 2, gy + ty * sp + ny * up - q / 2, q, q);
+      G.lineStyle(lw, col, a * 0.6); G.lineBetween(gx - tx * sp * 0.7, gy - ty * sp * 0.7, gx + tx * sp * 0.7, gy + ty * sp * 0.7);
+    }
+    const level = Math.min(1, onScreen / (N * 0.45));
+    this.dnRainLv = level;
+    if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(this.paused ? level * 0.3 : level);
+    // a far-off flash now and then, only when it's really pouring here (and never in a boss fight: too busy)
+    this.dnBoltT -= dt;
+    if (this.dnBoltT <= 0) {
+      this.dnBoltT = 18 + Math.random() * 26;
+      if (level > 0.5 && Wc.flash !== false && !this.enemies.some(q => q.type === 'boss')) {
+        this.dnFlashA = 0.12; this.time.delayedCall(140, () => { this.dnFlashA = 0.08; });
+        this.time.delayedCall(700 + Math.random() * 900, () => { if (typeof Sound !== 'undefined' && Sound.sfx) Sound.sfx('rumble'); });
+      }
+    }
+    this.dnFlashA = Math.max(0, this.dnFlashA - dt * 0.9); this.dnFlash.setAlpha(this.dnFlashA);
+  },
   // (v3.177) the sun, its glow and the moon for a LEVEL's day and night (the camp's duskDecor makes its own with clouds and fireflies)
   dnSetup() {
     const T = this.textures, SS = (this.def.dn && this.def.dn.sunScale) || 2.4;

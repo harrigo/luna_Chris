@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.194';
+const BUILD = 'v3.195';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -5936,7 +5936,7 @@ class Level1 extends Phaser.Scene {
     this.drawWarns();
     this.perfTick();
     for (let i = 0; i < 2 && this.densQ && this.densQ.length; i++) { const [k, f] = this.densQ.shift(); if (this.textures.exists(k)) densTex(this, k, f); }   // (v3.88)
-    if (this.def.dn && !this.camp && this.dayNight) { this.dayNight(0.016); if (this.dnMech) this.dnMech(0.016); }   // (v3.177) the level's day and night (it feeds the light map's ambient)
+    if (this.def.dn && !this.camp && this.dayNight) { this.dayNight(0.016); if (this.dnMech) this.dnMech(0.016); if (this.dnWeather) this.dnWeather(); }   // (v3.177) the level's day and night (it feeds the light map's ambient)
     this.pxLights();
     for (const b of this.eBullets) this.place(b.spr, b.theta, b.h, b.face ? Math.atan2(-b.vh, b.vt) : b.spin);
     this.bulletFx();

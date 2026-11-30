@@ -87,7 +87,7 @@ const LEVELS = {
     // (v3.187) DAY AND NIGHT: the swamp by day: a murky, sickly green-teal haze; bile-yellow sunsets; night is the stinking dark it always was
     dn: { skies: { day: [0x1a4a3a, 0x2a6a50, 0x3e8a62, 0x5aa874, 0x84c48a, 0xb8dca0], dusk: [0x041a12, 0x1a3a1a, 0x3a5a1a, 0x6a7a1a, 0xa8a02a, 0xd8c84a],
                  night: null, dawn: [0x041612, 0x10302a, 0x2a4a3a, 0x5a6a4a, 0x8a8a5a, 0xb8b07a] },
-          day: 0xf0fff0, gold: 0xe8ffb0, dark: 0xa8c2b4, stars: 0.3, fav: 'day', hint: "STAY IN THE LIGHT - THE SWAMP BITES AT NIGHT", sunScale: 1.5, cycle: 240, tw: 0.4, floor: 0.1 /* mid-latitude, a touch of gloom even by day */ },
+          day: 0xf0fff0, gold: 0xe8ffb0, dark: 0xa8c2b4, stars: 0.3, rain: { n: 80, col: 0xc8f0e0, wind: 0.06 }, fav: 'day', hint: "STAY IN THE LIGHT - THE SWAMP BITES AT NIGHT", sunScale: 1.5, cycle: 240, tw: 0.4, floor: 0.1 /* mid-latitude, a touch of gloom even by day */ },
     surface: { pal: [0x04080e, 0x0a1220, 0x121e30, 0x1c2c42, 0x283c56, 0x3e5a74], seed: 2121, rim: [0x1d5a2a, 0x3a9a3a, 0x7ee05a], spot: [0x163a26, 0x2f7a3a], rimLight: [170, 255, 130], dark: [0, 4, 10] },
     // depth (depth.js) - a dark, stinking swamp: heavy shadow, a sickly green rim and a thick green fog round the planet;
     // glowing blue-cheese VEINS creeping slowly under the surface; tall mould spires lost in the murk behind, nearer

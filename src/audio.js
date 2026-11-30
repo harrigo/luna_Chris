@@ -232,6 +232,7 @@ const Sound = (() => {
     },
     // cutscene
     flap:    () => tone({ type: 'triangle', f: 300, f2: 480, dur: 0.06, vol: 0.07 }),
+    rumble:  () => { noise({ ft: 'lowpass', f1: 220, f2: 60, dur: 2.4, vol: 0.3, q: 0.6 }); noise({ ft: 'lowpass', f1: 140, f2: 50, dur: 1.6, vol: 0.2, t: ctx.currentTime + 0.35 }); },   // (v3.195) far-off thunder
     swish:   () => noise({ ft: 'highpass', f1: 1800, f2: 5200, dur: 0.12, vol: 0.18, q: 0.7 }),
     // (v3.92) MULTI-KILLS: a fanfare that climbs with the count (_ch: 2 double, 3 triple, 4 quad, 5 mega, 6+ cheesepocalypse)
     multi: () => {
@@ -935,8 +936,23 @@ const Sound = (() => {
     musicBus.gain.linearRampToValueAtTime(full * 0.3, t + 0.03); musicBus.gain.setValueAtTime(full * 0.3, t + (sec || 0.5)); musicBus.gain.linearRampToValueAtTime(full, t + (sec || 0.5) + 0.25);
   }
 
+  // (v3.195) RAIN: one looping hiss (soft, filtered noise) whose level follows how much rain is on screen (0..1)
+  let rainG = null;
+  function rain(level) {
+    if (!ctx || !noiseBuf) return;
+    if (!rainG) {
+      if (level <= 0.01) return;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      rainG = ctx.createGain(); rainG.gain.value = 0;
+      src.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(sfxBus); src.start();
+    }
+    rainG.gain.setTargetAtTime(0.07 * Math.max(0, Math.min(1, level)), ctx.currentTime, 0.4);
+  }
+
   return {
-    ahead,
+    ahead, rain,
     init, sfx, say, jet, music, fill, duck, intensity: setIntensity, heat: setHeat, boost, danger, gear,
     pause(on) { paused = on; if (musicBus) musicBus.gain.setTargetAtTime((on ? 0.12 : 0.5) * vol.music, ctx.currentTime, 0.05); if (on) jet(false); },
     setVolume, getVolume: (kind) => vol[kind],

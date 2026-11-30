@@ -3219,3 +3219,11 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Automated playtest (a bot that aims, fires, strafes and jumps, invulnerable, nudging stalled waves): every level 1-10 and the Fondue Fountain played from wave 1 through the boss to the rescue / win with no script errors; every scene (menu, select, weapons, shop, slot, tent, bar, the three bonus stages, trophies, ending, Run Mode) opens cleanly; the camp's stations work; 60 slot spins plus every slot feature (route free spins, hold and spin, walkers, Louise's respin, her wilds, scatters, jackpot, milking) return to idle and the slot exits.
 - Found and fixed elsewhere: Luna Chris's online leaderboards were being refused by the server (it had no luna-chris boards) - fixed on onlimey.com with the telemetry change.
 - The campfire's "how a run works" panel trimmed to a few words a card.
+
+## v3.195: Weather - night rain on Gorgonzola Gulch
+- **Rain on the night side only** (levels.js `dn.rain`, runhub.js `dnWeather`). Drops live in planet coordinates (angle + height), so they fall *towards* the planet, lean with a slowly gusting wind, and slide past as Chris runs. They fade in across the dusk line and stop where it's day, so you can run out of the rain into the daylight.
+- Splashes: two little flecks and a tick of a ring where each drop lands.
+- Sound: one looping filtered-noise hiss whose volume follows how much rain is on screen (`Sound.rain(level)`); quieter while paused, off when the level ends.
+- Now and then (18-44s) a faint far-off flash with a low rumble, only when it's pouring and never in the boss fight.
+- Cost: one Graphics, a fixed pool of 80 drops (40 if the phone has already had to drop quality), ~0.06ms a frame. No textures, no particles.
+- Any level can turn it on with `dn.rain: { n, col, wind, flash }`.
