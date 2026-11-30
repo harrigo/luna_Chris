@@ -164,8 +164,31 @@ const ArmadaMixin = {
     A.back = this.add.graphics().setDepth(1.15);                  // the ocean, behind everything that lives in it
     A.front = this.add.graphics().setDepth(7.45);                 // a faint wash over everything under the water
     A.foam = this.add.graphics().setDepth(7.5);                   // the foamy wave line
-    A.cloud = this.add.graphics().setDepth(1.1);                  // (v3.196) the storm clouds, low over the storm side
-    A.clouds = []; for (let i = 0; i < 44; i++) A.clouds.push({ a: STORM_AT + (i / 43 * 2 - 1) * STORM_OUT * 1.05 + rnd(-0.03, 0.03), h: WL + rnd(34, 52) + (i % 3) * 8, r: rnd(12, 20), ph: rnd(0, 6), dk: i % 2 === 0 });
+    A.cloud = this.add.graphics().setDepth(1.1);                  // (v3.197) the overcast: the storm side's sky goes slate-dark, its water murky
+    // (v3.197) THE STORM CLOUDS: hand-pixelled cloud banks (three shapes: lumpy tops lit from above, a dark flat
+    // underside, rain hanging off it in dithered streaks), riding low over the waves and drifting downwind. They're
+    // drawn mid-grey and TINTED dark, so a lightning flash can light them up (the tint lifts to white).
+    for (let v = 0; v < 3; v++) if (!this.textures.exists('stcl' + v)) {
+      const Wd = 96 + v * 20, Ht = 40; let sd = 911 + v * 37; const rr = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      const bumps = []; for (let k = 0; k < 5 + v; k++) bumps.push([8 + rr() * (Wd - 16), 6 + rr() * 9, 9 + rr() * 14]);
+      const topAt = x => { let tp = 26 - Math.min(10, Math.min(x, Wd - 1 - x) / 3); for (const [bx, bh, bw] of bumps) tp = Math.min(tp, 22 - bh * Math.sqrt(Math.max(0, 1 - ((x - bx) / bw) ** 2)) - (bh > 10 ? 3 : 0)); return Math.max(1, tp); };
+      pixTex(this, 'stcl' + v, Wd, Ht, put => {
+        for (let x = 0; x < Wd; x++) {
+          const tp = Math.round(topAt(x)), edge = Math.min(x, Wd - 1 - x), bot = 27 + Math.round(Math.sin(x * 0.37 + v) * 1.5) - (edge < 6 ? 6 - edge : 0);
+          for (let y = tp; y <= bot; y++) {
+            const u = (y - tp) / Math.max(1, bot - tp), up = topAt(x - 2) > topAt(x) ? 1 : 0;        // u: down through the cloud; up: a lump's sunward (left) slope
+            let c = u < 0.18 + up * 0.15 ? 0xb8c0d0 : u < 0.45 ? 0x9098aa : u + bay(x, y) * 0.25 < 0.82 ? 0x707888 : 0x50586a;
+            if (y === tp || y === bot) c = 0x2a3040;                                                   // a hand-drawn dark outline
+            put(x, y, c);
+          }
+          if (x % 3 === v % 3 || x % 7 === 0) for (let y = bot + 1; y < Ht; y++) if (bay(x, y) * 1.4 > (y - bot) / (Ht - bot) && (y + x) % 2 === 0) put(x, y, 0x707888);   // rain hanging off it
+        }
+      });
+    }
+    A.clouds = []; for (let i = 0; i < 11; i++) {
+      const im = this.add.image(0, 0, 'stcl' + (i % 3)).setOrigin(0.5, 0.7).setDepth(i % 2 ? 1.13 : 1.12);
+      A.clouds.push({ im, a: STORM_AT + (i / 10 * 2 - 1) * STORM_OUT * 0.95 + rnd(-0.05, 0.05), h: WL + 24 + (i % 3) * 8 + rnd(0, 5), ph: rnd(0, 6), sc: rnd(0.85, 1.15), dk: i % 2 ? 0x8a92a8 : 0x6a7288 });
+    }
     A.spray = 0;
   },
   // new enemies on an ocean world: ships on the waterline, flyers above it, swimmers below
@@ -442,7 +465,7 @@ const ArmadaMixin = {
     for (const r of A.rays) {                                   // shafts of light from the surface, swaying
       const th = r.a + Math.sin(t * 0.4 + r.ph) * 0.04; if (Math.abs(angDiff(th, vt)) > span) continue;
       const a = this.screenPos(th - r.w * 0.5, WL), b = this.screenPos(th + r.w * 0.5, WL), c = this.screenPos(th + r.w * 0.9 + 0.05, 10), d = this.screenPos(th + r.w * 0.2 + 0.05, 10);
-      g.fillStyle(0xc8f8ff, 0.05 + 0.02 * Math.sin(t * 1.3 + r.ph)).fillPoints([a, b, c, d], true);
+      g.fillStyle(0xc8f8ff, (0.05 + 0.02 * Math.sin(t * 1.3 + r.ph)) * (1 - this.stormK(th))).fillPoints([a, b, c, d], true);   // (v3.197) no sunbeams under the storm
     }
     const f = A.front; f.clear(); fillBand(f, 0x3ad0f0, 0.12, band(0, WL));
     const fo = A.foam; fo.clear();                              // the wave line: a white crest, foam blobs riding it
@@ -454,15 +477,33 @@ const ArmadaMixin = {
       const w = tops[k]; if (w < 8 || w < tops[k - 1] || w < tops[k + 1]) continue;   // a peak, and a tall one
       const th = vt - span + 2 * span * k / (N * 2), sk = this.stormK(th); if (sk < 0.3) continue;
       for (let j = -2; j <= 2; j++) { const q = this.screenPos(th + j * 3 / R, WL + w + 1 - Math.abs(j) * 1.5); fo.fillStyle(0xffffff, 0.9 * sk).fillCircle(q.x, q.y, (2.6 - Math.abs(j) * 0.5) * z); }
+      for (let j = 0; j < 4; j++) {   // (v3.197) spray torn off the crest and blown downwind
+        const u = ((t * 1.6 + j * 0.25 + k * 0.137) % 1), q = this.screenPos(th + (4 + u * 26) / R, WL + w + 2 + 10 * Math.sin(u * Math.PI) - u * 4);
+        fo.fillStyle(0xffffff, 0.75 * sk * (1 - u)).fillRect(q.x - z, q.y - z, 2 * z, 2 * z);
+      }
     }
-    // (v3.196) the storm clouds: two shades of heavy grey, lumpy, drifting and swelling slowly, thickest over the storm
+    // (v3.197) THE OVERCAST: strip by strip round the ring, the storm side's sky goes a heavy slate (hiding the nebula),
+    // and the water under it murky (it's behind the translucent sea, so the sea reads darker and greyer there)
     const cg = A.cloud; cg.clear();
-    for (let pass = 0; pass < 2; pass++) for (const C of A.clouds) {
-      if (C.dk !== (pass === 0)) continue;
-      const th = C.a + Math.sin(t * 0.07 + C.ph) * 0.06, sk = this.stormK(th); if (sk < 0.05 || Math.abs(angDiff(th, vt)) > span) continue;
-      const q = this.screenPos(th, C.h + Math.sin(t * 0.3 + C.ph) * 4), r = C.r * z * (0.7 + 0.3 * sk) * (1 + 0.05 * Math.sin(t * 0.5 + C.ph));
-      cg.fillStyle(C.dk ? 0x1c2230 : 0x323a4c, (C.dk ? 0.6 : 0.5) * sk).fillCircle(q.x, q.y, r);
-      if (!C.dk) { const q2 = this.screenPos(th, C.h + C.r * 0.35); cg.fillStyle(0x48526a, 0.35 * sk).fillCircle(q2.x, q2.y, r * 0.6); }   // a paler lump on top, where what light there is catches it
+    { const sky = band(WL - 4, WL + 520), sea = band(0, WL - 4);
+      for (let k = 0; k < N; k++) {
+        const th = vt - span + 2 * span * (k + 0.5) / N, sk = this.stormK(th); if (sk < 0.02) continue;
+        for (const [B, col, al] of [[sky, 0x141a26, 0.88], [sea, 0x0c1420, 0.55]]) {
+          const a = B.out[k], b = B.out[k + 1], c = B.inn[k + 1], d = B.inn[k];
+          cg.fillStyle(col, al * sk); cg.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y); cg.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y);
+        }
+      }
+    }
+    // the clouds drift downwind; one that blows out of the storm comes back in upwind of it
+    const fl = this.dnFlashA || 0;
+    for (const C of A.clouds) {
+      C.a += 0.004 * this.lastDt; if (angDiff(C.a, STORM_AT) > STORM_OUT * 0.95) C.a -= STORM_OUT * 1.9;
+      const sk = this.stormK(C.a); if (sk < 0.05) { C.im.setVisible(false); continue; }
+      this.place(C.im, C.a, C.h + Math.sin(t * 0.4 + C.ph) * 3);
+      if (!C.im.visible) continue;
+      C.im.setScale(z * C.sc * (0.8 + 0.2 * sk)).setAlpha(Math.min(1, sk * 1.4));
+      const lit = Math.min(1, fl * 5), base = C.dk, c = ((((base >> 16) & 255) + (255 - ((base >> 16) & 255)) * lit) << 16) | ((((base >> 8) & 255) + (255 - ((base >> 8) & 255)) * lit) << 8) | ((base & 255) + (255 - (base & 255)) * lit);
+      C.im.setTint(c);
     }
   }
 };

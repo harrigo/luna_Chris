@@ -219,9 +219,12 @@ const LEVELS = {
     music: 'levelmetal', bossName: 'THE MEGA-MANDOLINE',   // (v3.92: metal! was 'level3') tip: 'WATCH THE SKY: RED RINGS = INCOMING! JUMP THE LASER!',
     radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory', skyCols: [0x04050a, 0x080a11, 0x0d0e18, 0x11131e, 0x161725, 0x1a1c2c],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
     // (v3.187) DAY AND NIGHT: the factory by day: a steely blue-grey sky; sodium-orange sunsets; night is the grey factory dark
-    dn: { skies: { day: [0x2a3448, 0x3e4a62, 0x56627c, 0x707c94, 0x8e98ac, 0xb0b8c6], dusk: [0x10101c, 0x2a1e2a, 0x5a3428, 0x9a5a28, 0xd08a30, 0xf0b44a],
-                 night: null, dawn: [0x0c0e18, 0x1e2232, 0x3a3a50, 0x625a6e, 0x8e7e88, 0xb8a8a8] },
-          day: 0xf0f4ff, gold: 0xffd8a8, dark: 0x9c9caa, stars: 0.25, fav: 'day', hint: "THE FACTORY GETS TOUGHER AFTER DARK", sunScale: 1.6, cycle: 150, tw: 0.35 /* a small asteroid: it spins quickly */ },
+    // (v3.197) NO SUN AT ALL: two moons and two kinds of night. Under the big COPPER moon the smog glows rust and the
+    // factory's lit a dim amber (the kinder side); under the little steel moon alone it's the cold blue-grey dark. In between,
+    // a short violet gloaming. The stars never go in.
+    dn: { skies: { day: [0x0a0608, 0x180c10, 0x2a1416, 0x42201c, 0x603022, 0x7e422a], dusk: [0x06060c, 0x0e0a16, 0x1a1222, 0x2a1a2c, 0x3e2432, 0x543034],
+                 night: null, dawn: [0x06080e, 0x0c1020, 0x161a2e, 0x24243a, 0x363044, 0x4a3e4c] },
+          moons2: { glow: 0xd8783a }, day: 0xd8b49c, gold: 0xb89aa8, dark: 0x8c90aa, stars: 0.85, floor: 0.3, fav: 'day', hint: "THE COPPER MOON IS KINDER", sunScale: 1.6, cycle: 150, tw: 0.35 /* a small asteroid: it spins quickly */ },
     surface: { pal: [0x10141e, 0x2a3242, 0x4a5568, 0x76839a, 0xaab6c8, 0xeef4fc], seed: 3131, grater: true, rimLight: [230, 240, 255], dark: [4, 6, 14] },
     // depth (depth.js) - a grim industrial asteroid: hard cold floodlight from above, deep blue-black shadow, a steel-white
     // rim, a thin haze of sodium-orange smog; glowing seams in the deck plating; a factory city on the far horizon (lit
@@ -306,7 +309,7 @@ const LEVELS = {
     // (v3.187) DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
     dn: { skies: { day: [0x2a6ac0, 0x3a80d0, 0x52a0dc, 0x74bce4, 0x9ad2ea, 0xc8e6f0], dusk: [0x0a0c30, 0x2a1a50, 0x5a2a68, 0x9a4070, 0xe06a6a, 0xf8a07a],
                  night: null, dawn: [0x060c26, 0x142a50, 0x2e5078, 0x6a80a0, 0xb0a8b8, 0xe8d0c0] },
-          day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, rain: { zone: true, n: 110, col: 0xd8ecff, wind: 0.14, bolts: true }, fav: 'night', hint: "THE NIGHT SIDE PAYS MORE", sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
+          day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, rain: { zone: true, n: 150, len: 1.5, col: 0xd8ecff, wind: 0.16, bolts: true, flashCol: 0xe0ecff }, fav: 'night', hint: "THE NIGHT SIDE PAYS MORE", sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
     surface: { pal: [0x14100c, 0x2a2018, 0x40301e, 0x5a4428, 0x7a5c34, 0x987640], seed: 7373 },
     planet: { fill: 0x5a4428, inner: 0x2a2018, rim: 0x987640, glow: 0x3ad0f0 },
     dust: [0x5ce1ff, 0x6a8cff, 0xff9a5a, 0xffffff], decorTint: 0xffffff, decorAlpha: 1,

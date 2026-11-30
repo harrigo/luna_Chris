@@ -376,7 +376,12 @@ const CampMixin = {
     {
       const SS = C.sunScale || 2.4, su = wrapU(3.35, 2.5), SR = 36 * SS, o = orb(su, A, Math.max(120, gy * 0.6), SR), low = Math.max(0, Math.min(1, 1 - o.h / 130)), under = Math.max(0, Math.min(1, -o.h / (SR * 1.5)));
       const on = su > -0.3 && su < 1.3;
-      if (on) {
+      if (C.moons2) {   // (v3.197) a world with NO SUN: a second, bigger moon rides the sun's path (the Great Grater's copper moon)
+        this.duskSun.setVisible(false); this.dnDaySun.setVisible(false);
+        if (on) { this.dnMoon2.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.4).setAlpha(Math.max(0.3, Math.min(1, 0.3 + o.h / 70)));
+          this.duskHalo.setVisible(true).setPosition(o.x, o.y).setScale(9 * SS / 2.4).setTint(C.moons2.glow || 0xd87a40).setAlpha(0.16 * Math.max(0, Math.min(1, 0.2 + o.h / 90))); }
+        else { this.dnMoon2.setVisible(false); this.duskHalo.setVisible(false); }
+      } else if (on) {
         // near the horizon it swells a little, flattens, and goes from white-gold to deep orange-red
         const sw = SS * (1 + 0.16 * low), sh2 = SS * (1 + 0.16 * low) * (1 - 0.1 * low * low);
         this.duskSun.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.6).setScale(sw, sh2).setTint(mix(0xffffff, 0xff8a58, low * low * 0.85)).setAlpha(1);
@@ -458,16 +463,18 @@ const CampMixin = {
     const N = (this.perf && this.perf.step >= 3) ? 40 : (Wc.n || 80);
     if (!this.dnRainG || !this.dnRainG.scene) {
       this.dnRainG = this.add.graphics().setDepth(9.6).setScrollFactor(0);
-      this.dnFlash = this.add.rectangle(0, 0, this.scale.width, this.scale.height, Wc.flashCol || 0xd8fff0).setOrigin(0).setDepth(9.7).setScrollFactor(0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+      this.dnFlash = this.add.rectangle(0, 0, this.scale.width, this.scale.height, Wc.flashCol || 0xd8fff0).setOrigin(0).setDepth(19.02).setScrollFactor(0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
       this.dnDrops = []; this.dnSplash = []; this.dnBoltT = 14 + Math.random() * 20; this.dnFlashA = 0;
       this.events.once('shutdown', () => { if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(0); });
     }
     const span = (this.visHalf || 0.5) * 1.25, top = Math.hypot(this.scale.width / 2, this.cy) / z - R;   // high enough to start off the top of the screen
     // where it rains: on the night side (once it's properly dark), or (v3.196, dn.rain.zone) wherever the level's storm is
     const wet = Wc.zone && this.stormK ? th => this.stormK(th) : th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };
-    const floorAt = this.weatherFloor ? th => this.weatherFloor(th) : () => 0;   // (v3.196) the sea's surface, on the ocean world
+    // what a drop lands on: the sea's surface on the ocean world (v3.196); anywhere else (v3.197) the ground, or the top
+    // of a ledge it falls onto (weatherFloor lives on every level - it's a mixin - so it's only the ocean that uses it)
+    const floorAt = this.def.ocean && this.weatherFloor ? th => this.weatherFloor(th) : (th, h) => Math.max(0, this.floorAt(th, h === undefined ? 0 : h) || 0);
     const gust = 0.75 + 0.25 * Math.sin(t / 19) * Math.sin(t / 7.3), wind = (Wc.wind || 0.06) * (0.7 + 0.3 * Math.sin(t / 11));
-    const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = 10 + Math.random() * 12; d.a = 0.4 + Math.random() * 0.4; };
+    const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = (10 + Math.random() * 12) * (Wc.len || 1); d.a = 0.4 + Math.random() * 0.4; };
     while (this.dnDrops.length < N) { const d = {}; spawn(d); this.dnDrops.push(d); }
     if (this.dnDrops.length > N) this.dnDrops.length = N;
     const G = this.dnRainG; G.clear();
@@ -478,7 +485,7 @@ const CampMixin = {
       const off = angDiff(d.th, vT);
       if (Math.abs(off) > span) { spawn(d); d.h = top * Math.random(); continue; }   // ran past it: bring it back in on the screen
       const k = wet(d.th) * gust;
-      const fl = floorAt(d.th);
+      const fl = floorAt(d.th, d.h + d.v * dt + 2);
       if (d.h <= fl) { if (k > 0.15 && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k, h: fl }); spawn(d); d.h = top; continue; }
       if (k <= 0.02) continue;
       const r0 = (R + d.h) * z, r1 = (R + d.h + d.len) * z, tilt = -wind * 0.9;   // the tail leans back into the wind
@@ -506,7 +513,7 @@ const CampMixin = {
         this.dnStrikeT = 5 + Math.random() * 7;
         let th = null; for (let tr = 0; tr < 8 && th === null; tr++) { const c = wrap(vT + (Math.random() * 2 - 1) * (this.visHalf || 0.5) * 0.55); if (wet(c) > 0.6) th = c; }
         if (th !== null) {
-          const fl = floorAt(th), h0 = fl + Math.min(top * 0.9, 260), pts = [];
+          const fl = floorAt(th, 0), h0 = fl + Math.min(top * 0.9, 260), pts = [];
           for (let k = 0; k <= 9; k++) { const u = k / 9; pts.push({ th: th + (k && k < 9 ? (Math.random() * 2 - 1) * 14 / R : 0), h: h0 + (fl - h0) * u }); }
           this.dnBolt = { pts, t: 0.22, fork: { k: 3 + Math.floor(Math.random() * 3), dth: (Math.random() < 0.5 ? -1 : 1) * 22 / R } };
           this.dnFlashA = 0.22; this.time.delayedCall(90, () => { this.dnFlashA = Math.max(this.dnFlashA, 0.14); });
@@ -524,6 +531,11 @@ const CampMixin = {
           const sp = q => { const off = angDiff(q.th, vT), r = (R + q.h) * z; return [this.cx + r * Math.sin(off), this.cy - r * Math.cos(off)]; }, al = Math.min(1, B.t / 0.12), wz = Math.max(1.5, z);
           const line = (ps, w, c, a) => { BG.lineStyle(w * wz / z, c, a); for (let k = 1; k < ps.length; k++) { const p0 = sp(ps[k - 1]), p1 = sp(ps[k]); BG.lineBetween(p0[0], p0[1], p1[0], p1[1]); } };
           const fork = B.pts.slice(B.fork.k, B.fork.k + 3).map((q, i) => ({ th: q.th + B.fork.dth * i * 0.6, h: q.h - i * 12 }));
+          if (this.def.ocean) {   // (v3.197) the strike lights the sea under it: a pale glow spreading down into the water
+            const e = B.pts[B.pts.length - 1], w = 26 / R, a0 = sp({ th: e.th - w * 0.4, h: e.h }), b0 = sp({ th: e.th + w * 0.4, h: e.h }), a1 = sp({ th: e.th - w, h: e.h - 170 }), b1 = sp({ th: e.th + w, h: e.h - 170 });
+            BG.fillGradientStyle(0xd8ecff, 0xd8ecff, 0x8ab8ff, 0x8ab8ff, 0.45 * al, 0.45 * al, 0, 0);
+            BG.fillTriangle(a0[0], a0[1], b0[0], b0[1], b1[0], b1[1]); BG.fillTriangle(a0[0], a0[1], b1[0], b1[1], a1[0], a1[1]);
+          }
           line(B.pts, 10 * z, 0x8ab8ff, 0.3 * al); line(fork, 7 * z, 0x8ab8ff, 0.22 * al);
           line(B.pts, 3.5 * z, 0xffffff, al); line(fork, 2 * z, 0xffffff, 0.85 * al);
         }
@@ -549,6 +561,22 @@ const CampMixin = {
     this.duskSun = this.add.image(0, 0, 'dusk_sun').setDepth(-0.9).setScale(SS).setVisible(false);
     this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(SS).setVisible(false);
     this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(SS * 0.8).setVisible(false);
+    this.dnMoon2 = null;
+    if (this.def.dn && this.def.dn.moons2) {   // (v3.197) the second moon: big, copper, its craters punched in rows like a grater's holes
+      if (!T.exists('dn_moon2')) pixTex(this, 'dn_moon2', 48, 48, put => {
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+          const d = Math.hypot(x - 23.5, y - 23.5); if (d > 22) continue;
+          const sh = Math.hypot(x - 15, y - 15), lit = sh < 26 ? 0 : 1;                                 // lit from the upper left, darker round the lower right
+          const row = Math.floor((y - 6) / 7), hx = (x + (row % 2) * 4) % 8, hy = (y - 6) % 7;
+          const hole = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy >= 2 && hy <= 3 && d < 19;     // a grater slot
+          const lip = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy === 4 && d < 19;
+          let c = d > 20.5 ? 0x8a4a2a : lit ? 0xb86a3a : (d + bay(x, y) * 4 > 17 ? 0xd88a50 : 0xf0b07a);
+          if (hole) c = lit ? 0x4a2414 : 0x6a3420; else if (lip) c = lit ? 0xd88a50 : 0xffd0a0;
+          put(x, y, c);
+        }
+      });
+      this.dnMoon2 = this.add.image(0, 0, 'dn_moon2').setDepth(-0.9).setScale(SS * 1.05).setVisible(false);
+    }
   },
   dnTex() {
     const T = this.textures;

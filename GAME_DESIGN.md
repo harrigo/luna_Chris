@@ -3243,3 +3243,12 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
   - Tap JUMP for an upward kick, at most once every 0.55s. Holding JUMP paddles up and holding DOWN dives, both in surges (capped at 140 up and 150 down).
   - Body: he leans forward into the stroke (more the faster he goes, more when diving, less when swimming up), turning about his middle with a slow bob. Firing straightens him up so the gun still points where the shots go.
   - Limbs: the free arm does a breaststroke (via the rig's freeRot) and the legs do a frog kick in time with it.
+
+## v3.197: A better storm, rain that lands, and the Great Grater's two moons
+- **Rain lands** (bug fix): the Armada's `weatherFloor` is a mixin method, so it existed on every level, and the Gorgonzola rain was stopping at the Armada's sea level (270px up). Now only the ocean uses it. Everywhere else drops land on the ground, or splash on top of any ledge they fall onto (`floorAt`).
+- **The storm, rebuilt to read in the Armada's low camera** (you mostly see the sea, with only a strip of sky):
+  - Overcast: strip by strip round the ring, the storm side's sky goes heavy slate (hiding the nebula) and its water goes murky grey. The sunbeams fade out under the storm.
+  - Clouds: hand-pixelled cloud banks in three shapes (lumpy tops lit from above, a dark outline, dithered rain hanging underneath). They ride just above the crests and drift downwind. They're drawn grey and tinted dark, so a lightning flash lights them up.
+  - Sea: spray tears off the whitecaps and blows downwind. The rain is heavier (150 drops, longer streaks, more slant).
+  - Lightning: the flash sits above the light map now, so it actually lights the screen. A pale glow spreads down into the water under each strike.
+- **The Great Grater has no sun** (`dn.moons2`): a big copper moon, its craters punched in rows like a grater's slots, rides the sun's path. Under it the smog glows rust and the factory is lit a dim amber; that's the kinder side (fav 'day'). Under the little steel moon alone it's the cold blue-grey dark, with a short violet gloaming in between. The stars never go in.
