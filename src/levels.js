@@ -306,7 +306,7 @@ const LEVELS = {
     // (v3.187) DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
     dn: { skies: { day: [0x2a6ac0, 0x3a80d0, 0x52a0dc, 0x74bce4, 0x9ad2ea, 0xc8e6f0], dusk: [0x0a0c30, 0x2a1a50, 0x5a2a68, 0x9a4070, 0xe06a6a, 0xf8a07a],
                  night: null, dawn: [0x060c26, 0x142a50, 0x2e5078, 0x6a80a0, 0xb0a8b8, 0xe8d0c0] },
-          day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, fav: 'night', hint: "THE NIGHT SIDE PAYS MORE", sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
+          day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, rain: { zone: true, n: 110, col: 0xd8ecff, wind: 0.14, bolts: true }, fav: 'night', hint: "THE NIGHT SIDE PAYS MORE", sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
     surface: { pal: [0x14100c, 0x2a2018, 0x40301e, 0x5a4428, 0x7a5c34, 0x987640], seed: 7373 },
     planet: { fill: 0x5a4428, inner: 0x2a2018, rim: 0x987640, glow: 0x3ad0f0 },
     dust: [0x5ce1ff, 0x6a8cff, 0xff9a5a, 0xffffff], decorTint: 0xffffff, decorAlpha: 1,

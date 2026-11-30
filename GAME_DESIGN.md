@@ -3227,3 +3227,19 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
 - Now and then (18-44s) a faint far-off flash with a low rumble, only when it's pouring and never in the boss fight.
 - Cost: one Graphics, a fixed pool of 80 drops (40 if the phone has already had to drop quality), ~0.06ms a frame. No textures, no particles.
 - Any level can turn it on with `dn.rain: { n, col, wind, flash }`.
+
+## v3.196: Armada storm side and harder swimming
+- **The storm side** (armada.js `stormK`, `waveAt`): half the planet, centred opposite the landing spot, is under a storm that fades in over ~0.7 rad.
+  - Choppy sea: three overlapping swells shaped `sign·|sin|^0.6` (sharp peaked crests, flat troughs), up to about ±20px. Tall crests break into whitecaps.
+  - The waterline, the swim boundary, foam, splashes and rain all follow the moving surface.
+  - Ships ride the swell: they rise and fall with the sea under the hull and pitch to its slope, tossed hard in the storm (the Dreadnought less).
+  - A low band of dark clouds hangs over the storm; the light under it goes grey and dim (mixed into the day/night wash strip by strip).
+  - Rain is the v3.195 weather engine, now zoned (`dn.rain.zone`) instead of night-only, and the drops splash on the sea's surface (`weatherFloor`).
+  - Lightning (`dn.rain.bolts`): every 5–12s a jagged forked bolt strikes the sea on screen inside the storm, with a flash and thunder close behind. It's drawn above the light map so it's bright.
+  - Swimming near the surface in the storm, the swell heaves Chris up and down and a current shoves him sideways.
+- **Swimming is hard work**:
+  - Underwater, oceanSwim owns his horizontal speed (the normal run code and the dodge are off).
+  - Movement comes in strokes: a surge on each pull, then a glide the water drags away. Top speed is about 0.42 × run speed (it was 0.75×); getting going and turning round are slow because the momentum has to die first.
+  - Tap JUMP for an upward kick, at most once every 0.55s. Holding JUMP paddles up and holding DOWN dives, both in surges (capped at 140 up and 150 down).
+  - Body: he leans forward into the stroke (more the faster he goes, more when diving, less when swimming up), turning about his middle with a slow bob. Firing straightens him up so the gun still points where the shots go.
+  - Limbs: the free arm does a breaststroke (via the rig's freeRot) and the legs do a frog kick in time with it.

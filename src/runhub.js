@@ -359,8 +359,10 @@ const CampMixin = {
     this.dnWash.clear();
     // (v3.177) on a level with the moody light map on, the day and night IS the light map's ambient (pixellook.js paints
     // this gradient into it) - one multiply, and Chris's lamp, shots and lava still punch through it
-    if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washAt(p - (k / SEG * 2 - 1) * half)); this.px.ambGrad = g; }
-    else for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washAt(p - (u0 * 2 - 1) * half), c1 = washAt(p - (u1 * 2 - 1) * half);
+    // (v3.196) a level with a storm (armada.js stormK): the light goes grey and dim under it, strip by strip
+    const washS = this.stormK && C.rain && C.rain.zone ? u => { const th = vT + (u * 2 - 1) * half / (PK * SPREAD); return mix(washAt(p - (u * 2 - 1) * half), 0x5a6478, 0.45 * this.stormK(th)); } : u => washAt(p - (u * 2 - 1) * half);
+    if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washS(k / SEG)); this.px.ambGrad = g; }
+    else for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washS(u0), c1 = washS(u1);
       const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
       this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
     // (v3.176) THE SUN AND MOON RISE AND SET PROPERLY: each rides an arc AROUND THE PLANET (an angle either side of
@@ -461,7 +463,9 @@ const CampMixin = {
       this.events.once('shutdown', () => { if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(0); });
     }
     const span = (this.visHalf || 0.5) * 1.25, top = Math.hypot(this.scale.width / 2, this.cy) / z - R;   // high enough to start off the top of the screen
-    const wet = th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };   // rain only once it's properly dark
+    // where it rains: on the night side (once it's properly dark), or (v3.196, dn.rain.zone) wherever the level's storm is
+    const wet = Wc.zone && this.stormK ? th => this.stormK(th) : th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };
+    const floorAt = this.weatherFloor ? th => this.weatherFloor(th) : () => 0;   // (v3.196) the sea's surface, on the ocean world
     const gust = 0.75 + 0.25 * Math.sin(t / 19) * Math.sin(t / 7.3), wind = (Wc.wind || 0.06) * (0.7 + 0.3 * Math.sin(t / 11));
     const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = 10 + Math.random() * 12; d.a = 0.4 + Math.random() * 0.4; };
     while (this.dnDrops.length < N) { const d = {}; spawn(d); this.dnDrops.push(d); }
@@ -474,7 +478,8 @@ const CampMixin = {
       const off = angDiff(d.th, vT);
       if (Math.abs(off) > span) { spawn(d); d.h = top * Math.random(); continue; }   // ran past it: bring it back in on the screen
       const k = wet(d.th) * gust;
-      if (d.h <= 0) { if (k > 0.15 && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k }); spawn(d); d.h = top; continue; }
+      const fl = floorAt(d.th);
+      if (d.h <= fl) { if (k > 0.15 && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k, h: fl }); spawn(d); d.h = top; continue; }
       if (k <= 0.02) continue;
       const r0 = (R + d.h) * z, r1 = (R + d.h + d.len) * z, tilt = -wind * 0.9;   // the tail leans back into the wind
       const x0 = this.cx + r0 * Math.sin(off), y0 = this.cy - r0 * Math.cos(off), x1 = this.cx + r1 * Math.sin(off + tilt * d.len / R), y1 = this.cy - r1 * Math.cos(off + tilt * d.len / R);
@@ -483,7 +488,7 @@ const CampMixin = {
     // splashes: two little flecks kicked up either side, a tick of a ring
     for (let i = this.dnSplash.length - 1; i >= 0; i--) {
       const S = this.dnSplash[i]; S.t += dt; if (S.t > 0.26) { this.dnSplash.splice(i, 1); continue; }
-      const off = angDiff(S.th, vT), u = S.t / 0.26, a = (1 - u) * 0.85 * S.k, rr = (R + 2) * z, sp = (3 + 10 * u) * z, up = (7 * Math.sin(u * Math.PI)) * z;
+      const off = angDiff(S.th, vT), u = S.t / 0.26, a = (1 - u) * 0.85 * S.k, rr = (R + 2 + (S.h || 0)) * z, sp = (3 + 10 * u) * z, up = (7 * Math.sin(u * Math.PI)) * z;
       const gx = this.cx + rr * Math.sin(off), gy = this.cy - rr * Math.cos(off), tx = Math.cos(off), ty = Math.sin(off), nx = Math.sin(off), ny = -Math.cos(off);
       G.fillStyle(col, a);
       const q = lw * 2; G.fillRect(gx - tx * sp + nx * up - q / 2, gy - ty * sp + ny * up - q / 2, q, q);
@@ -493,11 +498,42 @@ const CampMixin = {
     const level = Math.min(1, onScreen / (N * 0.45));
     this.dnRainLv = level;
     if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(this.paused ? level * 0.3 : level);
+    // (v3.196) LIGHTNING (dn.rain.bolts): in a storm, every several seconds a jagged bolt cracks down from the clouds
+    // into the sea somewhere on screen inside the storm, a bright flash, and the thunder right behind it
+    if (Wc.bolts) {
+      this.dnStrikeT = (this.dnStrikeT === undefined ? 3 : this.dnStrikeT) - dt;
+      if (this.dnStrikeT <= 0) {
+        this.dnStrikeT = 5 + Math.random() * 7;
+        let th = null; for (let tr = 0; tr < 8 && th === null; tr++) { const c = wrap(vT + (Math.random() * 2 - 1) * (this.visHalf || 0.5) * 0.55); if (wet(c) > 0.6) th = c; }
+        if (th !== null) {
+          const fl = floorAt(th), h0 = fl + Math.min(top * 0.9, 260), pts = [];
+          for (let k = 0; k <= 9; k++) { const u = k / 9; pts.push({ th: th + (k && k < 9 ? (Math.random() * 2 - 1) * 14 / R : 0), h: h0 + (fl - h0) * u }); }
+          this.dnBolt = { pts, t: 0.22, fork: { k: 3 + Math.floor(Math.random() * 3), dth: (Math.random() < 0.5 ? -1 : 1) * 22 / R } };
+          this.dnFlashA = 0.22; this.time.delayedCall(90, () => { this.dnFlashA = Math.max(this.dnFlashA, 0.14); });
+          if (this.burst) this.burst(th, fl + 4, 'spark', 8, 1);
+          this.time.delayedCall(180 + Math.random() * 250, () => { if (typeof Sound !== 'undefined' && Sound.sfx) Sound.sfx('rumble'); });
+        }
+      }
+      if (this.dnBoltG) this.dnBoltG.clear();
+      if (this.dnBolt) {
+        const B = this.dnBolt; B.t -= dt;
+        if (B.t <= 0) this.dnBolt = null;
+        else {
+          // (drawn on its own layer ABOVE the light map, so it's properly bright)
+          const BG = this.dnBoltG || (this.dnBoltG = this.add.graphics().setDepth(19.05).setScrollFactor(0));
+          const sp = q => { const off = angDiff(q.th, vT), r = (R + q.h) * z; return [this.cx + r * Math.sin(off), this.cy - r * Math.cos(off)]; }, al = Math.min(1, B.t / 0.12), wz = Math.max(1.5, z);
+          const line = (ps, w, c, a) => { BG.lineStyle(w * wz / z, c, a); for (let k = 1; k < ps.length; k++) { const p0 = sp(ps[k - 1]), p1 = sp(ps[k]); BG.lineBetween(p0[0], p0[1], p1[0], p1[1]); } };
+          const fork = B.pts.slice(B.fork.k, B.fork.k + 3).map((q, i) => ({ th: q.th + B.fork.dth * i * 0.6, h: q.h - i * 12 }));
+          line(B.pts, 10 * z, 0x8ab8ff, 0.3 * al); line(fork, 7 * z, 0x8ab8ff, 0.22 * al);
+          line(B.pts, 3.5 * z, 0xffffff, al); line(fork, 2 * z, 0xffffff, 0.85 * al);
+        }
+      }
+    }
     // a far-off flash now and then, only when it's really pouring here (and never in a boss fight: too busy)
     this.dnBoltT -= dt;
     if (this.dnBoltT <= 0) {
       this.dnBoltT = 18 + Math.random() * 26;
-      if (level > 0.5 && Wc.flash !== false && !this.enemies.some(q => q.type === 'boss')) {
+      if (level > 0.5 && Wc.flash !== false && !Wc.bolts && !this.enemies.some(q => q.type === 'boss')) {
         this.dnFlashA = 0.12; this.time.delayedCall(140, () => { this.dnFlashA = 0.08; });
         this.time.delayedCall(700 + Math.random() * 900, () => { if (typeof Sound !== 'undefined' && Sound.sfx) Sound.sfx('rumble'); });
       }

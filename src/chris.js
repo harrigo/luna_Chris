@@ -898,6 +898,11 @@ class ChrisRig {
         if (fly) { ax = side * 2 - 2 + Math.sin(t * 22 + side) * 0.8; ay = 13.5; br = 0.5 + Math.sin(t * 22 + side * 2) * 0.12; }
         bx = hip[0] + ax - Math.sin(br) * AH; by = hip[1] + ay + Math.cos(br) * AH;
       }
+      if (P.swim) {                                                         // (v3.196) under water: a frog kick, the legs drawing up then thrusting back, after each pull of the arms
+        const tuck = 0.5 + 0.5 * Math.sin((P.swimPh || 0) + Math.PI * 0.6);
+        br = -0.25 + tuck * (side > 0 ? 1.0 : 0.8);
+        bx = hip[0] - 4 + side * (1 + 3.5 * tuck) + 3 * tuck - Math.sin(br) * AH; by = hip[1] + 14 - 7 * tuck + Math.cos(br) * AH;
+      }
       if (DRK && !air) {                                                              // tipsy feet: wandering high steps; standing, little shuffles to keep his balance
         const q = t * 2.3 + (side > 0 ? 0 : Math.PI * 0.8), idl = 1 - run;
         bx += Math.sin(ph * 0.5 + side * 1.3) * 3.2 * DRK * run + Math.sin(q) * 2.8 * DRK * idl + buckK * 3 * side;
@@ -1010,6 +1015,8 @@ class ChrisRig {
     if (this.tipSpins !== false) this.auger.setTexture('auger' + augerFrame);
     this.tanks.setPosition(this.torso.x - 16, this.torso.y - 24);
     this.updateGunFx(P, dt, sq, run);
+    // (v3.196) under water the far arm lets go of the gun and does the breaststroke: reach forward, pull back on the surge
+    if (P.swim) { this.freeRot = 0.85 - 1.05 * Math.cos(P.swimPh || 0); this.swimArm = true; } else if (this.swimArm) { this.freeRot = null; this.swimArm = false; }
     this.updateArms(P, jB, dt, sw, run, air, sq);
 
     this.setPowered(P.power > 0);

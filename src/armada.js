@@ -12,6 +12,10 @@
 //   THE DREADNOUGHT the boss: the biggest ironclad, three keels, broadsides, depth-charge barrages, torpedo rats.
 
 const WL = 270;                                        // the waterline, px above the seabed (v2.64: a deeper ocean, more room to swim)
+// (v3.196) THE STORM SIDE: half the little planet is under a storm (centred opposite where Chris lands). The sea there
+// is choppy (big, sharp, overlapping swells that toss ships and swimmers), dark clouds hang over it, it pours (the
+// rain is runhub.js's dnWeather, zoned by stormK), and lightning hits the sea.
+const STORM_AT = Math.PI, STORM_IN = 0.8, STORM_OUT = 1.5;
 
 function makeArmadaTextures(scene, toonRat) {
   if (scene.game.__armadaTex) return; scene.game.__armadaTex = true;
@@ -142,11 +146,27 @@ function makeArmadaTextures(scene, toonRat) {
 }
 
 const ArmadaMixin = {
+  // how stormy it is at an angle on the planet (0 calm .. 1 the heart of it)
+  stormK(th) { const d = Math.abs(angDiff(th, STORM_AT)), u = Math.max(0, Math.min(1, (STORM_OUT - d) / (STORM_OUT - STORM_IN))); return u * u * (3 - 2 * u); },
+  // the height of the sea's surface above the waterline: a gentle ripple everywhere, big choppy swells in the storm
+  // (|sin|^0.6 with the sign kept: sharp peaked crests and wide flat troughs, like real chop)
+  waveAt(th, t) {
+    if (t === undefined) t = this.t;
+    const calm = Math.sin(th * 18 + t * 2.2) * 2, k = this.stormK(th);
+    if (k <= 0) return calm;
+    const ch = v => Math.sign(v) * Math.pow(Math.abs(v), 0.6);
+    return calm + k * (ch(Math.sin(th * 7 - t * 2.4)) * 11 + ch(Math.sin(th * 13 + t * 3.7)) * 6 + Math.sin(th * 29 - t * 6.1) * 2.5);
+  },
+  // (for the rain) where a drop hits: the sea's surface
+  weatherFloor(th) { return WL + this.waveAt(th); },
   armadaInit() {
     const A = this.az = { t: 0, rays: [0.3, 1.4, 2.6, 3.7, 4.9, 5.8].map(a => ({ a, w: rnd(0.05, 0.12), ph: rnd(0, 6) })), bub: 0 };
     A.back = this.add.graphics().setDepth(1.15);                  // the ocean, behind everything that lives in it
     A.front = this.add.graphics().setDepth(7.45);                 // a faint wash over everything under the water
     A.foam = this.add.graphics().setDepth(7.5);                   // the foamy wave line
+    A.cloud = this.add.graphics().setDepth(1.1);                  // (v3.196) the storm clouds, low over the storm side
+    A.clouds = []; for (let i = 0; i < 44; i++) A.clouds.push({ a: STORM_AT + (i / 43 * 2 - 1) * STORM_OUT * 1.05 + rnd(-0.03, 0.03), h: WL + rnd(34, 52) + (i % 3) * 8, r: rnd(12, 20), ph: rnd(0, 6), dk: i % 2 === 0 });
+    A.spray = 0;
   },
   // new enemies on an ocean world: ships on the waterline, flyers above it, swimmers below
   armadaSetup(e, kind) {
@@ -180,7 +200,12 @@ const ArmadaMixin = {
       // sail: close in when he's far, drift and turn round when he's close; ride the swell
       if (dist > (S.big ? 160 : 260)) S.dir = Math.sign(toP) || 1; else if (Math.random() < dt * 0.15) S.dir = -S.dir;
       e.theta = wrap(e.theta + S.dir * (S.big ? 26 : 38) / R * dt);
-      S.bob += dt; e.h = WL + Math.sin(S.bob * 1.6) * 2.5; e.spr.rotation = Math.sin(S.bob * 1.1) * 0.03;
+      S.bob += dt;
+      { // (v3.196) ride the swell: up and down with the sea under the hull, pitched to its slope (tossed about in the storm)
+        const hw = (S.big ? 90 : 55) / R, wf = this.waveAt(wrap(e.theta + hw)), wb = this.waveAt(wrap(e.theta - hw)), sk = this.stormK(e.theta);
+        e.h = WL + (wf + wb) * 0.5 * (S.big ? 0.6 : 0.85) + Math.sin(S.bob * 1.6) * 2.5;
+        e.spr.rotation = Math.sin(S.bob * 1.1) * 0.03 + Math.atan2(wf - wb, 2 * hw * R) * (S.big ? 0.5 : 0.8) * (0.4 + 0.6 * sk);
+      }
       e.spr.setFlipX(S.dir < 0);
       const fl = S.dir < 0 ? -1 : 1;
       if ((S.smoke -= dt) <= 0) { S.smoke = 0.12; const im = this.add.image(0, 0, 'puff').setDepth(4.8).setTint(Math.random() < 0.5 ? 0x3a3a48 : 0x6a6a7a).setAlpha(0.6); im.bsx = im.bsy = rnd(0.25, 0.4); this.parts.push({ theta: wrap(e.theta + fl * ((S.big ? 1 : -1) * (S.big ? 8 : 6)) * k / (R + e.h)), h: e.h + (S.big ? 62 : 52) * k, vt: -S.dir * 30, vh: rnd(30, 55), life: rnd(1, 1.6), noGrav: true, grow: 1.8, spr: im }); }
@@ -333,9 +358,10 @@ const ArmadaMixin = {
   },
   // swimming (called from updatePlayer, before gravity): sets P.swim
   oceanSwim(P, inp, dt) {
-    const was = !!P.swim; P.swim = P.h < WL - 4;
+    const was = !!P.swim, surf = WL + this.waveAt(P.theta); P.swim = P.h < surf - 4;
+    P.splashCd = Math.max(0, (P.splashCd || 0) - dt);
     if (P.swim !== was) {
-      this.waterSplash(P.theta, 10); Sound.sfx('splat');
+      if (P.splashCd <= 0) { P.splashCd = 0.35; this.waterSplash(P.theta, 10); Sound.sfx('splat'); }
       if (P.swim) { P.vh *= 0.35; } else if (P.vh > 120 && inp.jump) { P.vh = Math.max(P.vh, 440); P.jetArmed = true; P.holdT = 99; this.banner('BREACH!'); }   // out of the water with a kick
     }
     // AIR: 15 s under water; 2.5 s above it fills him back up. Out of air: a heart every 1.4 s until he surfaces.
@@ -346,23 +372,53 @@ const ArmadaMixin = {
     if (P.air <= 0 && this.state === 'play') { P.drownT = (P.drownT || 0) - dt; if (P.drownT <= 0) { P.drownT = 1.4; P.invuln = 0; this.hurt(); this.burst(P.theta, P.h + 50, 'bubl', 14, 1.2); } }
     P.thrusting = false; if (this.jetOn) { this.jetOn = false; Sound.jet(false); }
     P.fuel = Math.min(1, P.fuel + CFG.jetRegen * 0.6 * dt);
-    if (inp.jump && !P.swimJ) { P.vh = Math.max(P.vh, 0) + 230; Sound.sfx('bubble'); this.burst(P.theta, P.h + 10, 'bubl', 5, 0.7); }   // a stroke
-    if ((inp.jump || inp.down || Math.abs(P.vx) > 60) && (P.blubT = (P.blubT || 0) - dt) <= 0) { P.blubT = rnd(0.22, 0.38); Sound.sfx('bubble'); }   // bubbly while he swims
+    // (v3.196) SWIMMING IS HARD WORK: no running about under water. He swims in STROKES - a surge on each pull, then a
+    // glide that the water drags away - so he's slow (under half his running speed), slow to get going and slow to turn
+    // round (the momentum has to die first). Tap JUMP for a big kick upward, but only once a stroke has finished;
+    // hold it to paddle up, hold DOWN to dive. The arms and legs (chris.js) follow the same stroke.
+    const ax = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), working = ax !== 0 || inp.jump || inp.down;
+    const was2 = P.swimPh || 0; P.swimPh = was2 + dt * (working ? 6.283 / 0.75 : 6.283 / 1.8);           // one stroke every 0.75s (treading water: slowly)
+    const pull = Math.max(0, Math.sin(P.swimPh)), surge = 0.3 + 0.7 * pull;                                  // the power of this moment in the stroke
+    if (working && Math.floor(P.swimPh / 6.283 + 0.25) !== Math.floor(was2 / 6.283 + 0.25)) { this.burst(P.theta, P.h + 30, 'bubl', 2, 0.5); }   // a puff of bubbles on each pull
+    const TOP = CFG.runSpeed * 0.42, A = TOP * 2.1 / 0.56;                                                    // (A: so the surge-and-glide averages out at TOP)
+    if (ax) { P.vx += ax * A * surge * dt; if (Math.sign(P.vx) !== ax) P.vx *= Math.exp(-1.2 * dt); }       // turning round: fighting your own momentum
+    P.vx *= Math.exp(-(ax ? 2.1 : 2.6) * dt);
+    P.vx = Math.max(-TOP * 1.25, Math.min(TOP * 1.25, P.vx));
+    P.strokeCd = Math.max(0, (P.strokeCd || 0) - dt);
+    if (inp.jump && !P.swimJ && P.strokeCd <= 0) { P.strokeCd = 0.55; P.vh = Math.max(P.vh, 0) + 165; P.swimPh = 6.283 * Math.ceil(P.swimPh / 6.283) - 1.2; Sound.sfx('bubble'); this.burst(P.theta, P.h + 10, 'bubl', 5, 0.7); }   // a kick (and the stroke jumps to its pull)
+    if ((inp.jump || inp.down || Math.abs(P.vx) > 50) && (P.blubT = (P.blubT || 0) - dt) <= 0) { P.blubT = rnd(0.3, 0.5); Sound.sfx('bubble'); }   // bubbly while he swims
     P.swimJ = !!inp.jump;
-    if (inp.jump) P.vh = Math.max(P.vh, Math.min(P.vh + 520 * dt, 210));                // hold it: swim up
-    if (inp.down) P.vh = Math.min(P.vh, Math.max(P.vh - 520 * dt, -210));               // hold DOWN: dive
+    if (inp.jump) P.vh = Math.max(P.vh, Math.min(P.vh + 330 * surge * dt, 140));       // hold it: paddle up, in surges
+    if (inp.down) P.vh = Math.min(P.vh, Math.max(P.vh - 300 * surge * dt, -150));     // hold DOWN: dive
     P.vh *= Math.exp(-2.6 * dt);                                                       // the water drags
-    P.vh = Math.max(-260, Math.min(P.vh, 420));
-    const cap = CFG.runSpeed * 0.75; P.vx = Math.max(-cap, Math.min(cap, P.vx));
+    // THE STORM: near the surface on the storm side the swell heaves him up and down and a current shoves him along
+    { const sk = this.stormK(P.theta), near = Math.max(0, Math.min(1, 1 - (surf - P.h) / 90));
+      if (sk > 0.02 && near > 0) {
+        const lift = (this.waveAt(P.theta, this.t + 0.05) - this.waveAt(P.theta)) / 0.05;                 // which way the sea above him is moving
+        P.vh += lift * 2.2 * sk * near * dt * 6; P.vx += Math.sin(this.t * 0.6) * 70 * sk * near * dt;
+      } }
+    P.vh = Math.max(-200, Math.min(P.vh, 420));
     P.jetArmed = true; P.holdT = 99;                                                   // (so the jet lights the moment he breaks the surface)
     P.diving = false;
+  },
+  // (v3.196) under water he isn't standing up: he leans forward into the stroke (more the faster he goes, less as he
+  // swims up, more as he dives), turning about his middle, with a slow bob. Firing straightens him up a lot, so the gun
+  // still points where the shots go.
+  rigSwim(P) {
+    const r = this.rig.root, sw = !!P.swim && this.state !== 'gameover', dt = this.lastDt || 0.016;
+    const tgt = sw ? Math.max(-0.3, Math.min(0.85, 0.15 + 0.7 * Math.min(1, Math.abs(P.vx) / (CFG.runSpeed * 0.42)) - P.vh / 420)) * ((P.firing || 0) > 0 ? 0.3 : 1) : 0;
+    P.swimLean = (P.swimLean || 0) + (tgt - (P.swimLean || 0)) * Math.min(1, dt * 5);
+    const a = P.swimLean * (P.facing || 1) + (sw ? Math.sin(this.t * 2) * 0.04 : 0);
+    if (Math.abs(a) < 0.001) return;
+    const ch = 34 * this.zoom * (this.giantK || 1), r0 = r.rotation, px = r.x + Math.sin(r0) * ch, py = r.y - Math.cos(r0) * ch, r1 = r0 + a;
+    r.setPosition(px - Math.sin(r1) * ch, py + Math.cos(r1) * ch).setRotation(r1);
   },
   fishPop(e) {                                          // the little ones go POP: a ring of bubbles, a flash, a high blip (the combo does the rest)
     Sound.sfx('fishpop'); this.burst(e.theta, e.h, 'bubl', 12, 1.2); this.addLight(e.theta, e.h, 50, e.fishBlue ? 0x8ae8ff : 0xffc85a, 0.8, 0.2);
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, im = this.add.image(0, 0, 'wdrop').setDepth(7.7).setTint(e.fishBlue ? 0x8ae8ff : 0xffc85a); this.parts.push({ theta: e.theta, h: e.h, vt: Math.cos(a) * 120, vh: Math.sin(a) * 120, life: 0.35, noGrav: true, spr: im }); }
   },
   waterSplash(theta, n) {
-    for (let k = 0; k < n; k++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.6, 1.3); this.parts.push({ theta: wrap(theta + rnd(-6, 6) / R), h: WL + 2, vt: rnd(-90, 90), vh: rnd(140, 320), life: rnd(0.4, 0.7), spr: im }); }
+    for (let k = 0; k < n; k++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.6, 1.3); this.parts.push({ theta: wrap(theta + rnd(-6, 6) / R), h: WL + 2 + this.waveAt(theta), vt: rnd(-90, 90), vh: rnd(140, 320), life: rnd(0.4, 0.7), spr: im }); }
   },
   // the ocean: a translucent ring from the seabed to the waterline, light shafts, a wash in front, a foamy wave crest
   armadaDraw() {
@@ -379,7 +435,7 @@ const ArmadaMixin = {
     const z = this.zoom, t = this.t, vt = this.viewT ? this.viewT() : this.pl.theta, span = Math.PI, N = 120;   // (the whole ring: the core's small, the edges of a partial band showed)
     // (v2.84) a ring as a strip of quads: one big polygon round the whole ring sometimes triangulated wrong and flooded
     // half the screen with green-blue for a frame
-    const band = (h0, h1) => { const out = [], inn = []; for (let k = 0; k <= N; k++) { const th = vt - span + 2 * span * k / N; out.push(this.screenPos(th, h1 + Math.sin(th * 18 + t * 2.2) * 2)); inn.push(this.screenPos(th, h0)); } return { out, inn }; };
+    const band = (h0, h1) => { const out = [], inn = []; for (let k = 0; k <= N; k++) { const th = vt - span + 2 * span * k / N; out.push(this.screenPos(th, h1 + (h1 >= WL ? this.waveAt(th) : Math.sin(th * 18 + t * 2.2) * 2))); inn.push(this.screenPos(th, h0)); } return { out, inn }; };
     const fillBand = (gr, col, al, B) => { gr.fillStyle(col, al); for (let k = 0; k < N; k++) { const a = B.out[k], b = B.out[k + 1], c = B.inn[k + 1], d = B.inn[k]; gr.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y); gr.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y); } };
     const g = A.back; g.clear();
     fillBand(g, 0x0a3a7a, 0.55, band(0, WL * 0.4)); fillBand(g, 0x1a7ac8, 0.42, band(WL * 0.4, WL * 0.75)); fillBand(g, 0x3ad0f0, 0.32, band(WL * 0.75, WL));
@@ -390,8 +446,23 @@ const ArmadaMixin = {
     }
     const f = A.front; f.clear(); fillBand(f, 0x3ad0f0, 0.12, band(0, WL));
     const fo = A.foam; fo.clear();                              // the wave line: a white crest, foam blobs riding it
-    const top = []; for (let k = 0; k <= N * 2; k++) { const th = vt - span + 2 * span * k / (N * 2); top.push(this.screenPos(th, WL + Math.sin(th * 18 + t * 2.2) * 2 + Math.sin(th * 41 - t * 3.1) * 1.2)); }
+    const top = [], tops = []; for (let k = 0; k <= N * 2; k++) { const th = vt - span + 2 * span * k / (N * 2), w = this.waveAt(th); top.push(this.screenPos(th, WL + w + Math.sin(th * 41 - t * 3.1) * 1.2)); tops.push(w); }
     fo.lineStyle(7 * z, 0xffffff, 0.35).strokePoints(top, false); fo.lineStyle(3.5 * z, 0xffffff, 1).strokePoints(top, false); fo.lineStyle(1.5 * z, 0x9fe8ff, 1).strokePoints(top.map(q => ({ x: q.x, y: q.y + 3 * z })), false);
-    for (let k = 0; k < 40; k++) { const th = vt - span + 2 * span * ((k * 0.618 + t * 0.03) % 1), q = this.screenPos(th, WL + 2 + Math.sin(th * 18 + t * 2.2) * 2); fo.fillStyle(0xffffff, 0.85).fillCircle(q.x, q.y, (1.5 + (k % 3)) * z); }
+    for (let k = 0; k < 40; k++) { const th = vt - span + 2 * span * ((k * 0.618 + t * 0.03) % 1), q = this.screenPos(th, WL + 2 + this.waveAt(th)); fo.fillStyle(0xffffff, 0.85).fillCircle(q.x, q.y, (1.5 + (k % 3)) * z); }
+    // (v3.196) whitecaps: on the storm side every crest that's up high breaks into a ragged cap of foam
+    for (let k = 1; k < N * 2; k++) {
+      const w = tops[k]; if (w < 8 || w < tops[k - 1] || w < tops[k + 1]) continue;   // a peak, and a tall one
+      const th = vt - span + 2 * span * k / (N * 2), sk = this.stormK(th); if (sk < 0.3) continue;
+      for (let j = -2; j <= 2; j++) { const q = this.screenPos(th + j * 3 / R, WL + w + 1 - Math.abs(j) * 1.5); fo.fillStyle(0xffffff, 0.9 * sk).fillCircle(q.x, q.y, (2.6 - Math.abs(j) * 0.5) * z); }
+    }
+    // (v3.196) the storm clouds: two shades of heavy grey, lumpy, drifting and swelling slowly, thickest over the storm
+    const cg = A.cloud; cg.clear();
+    for (let pass = 0; pass < 2; pass++) for (const C of A.clouds) {
+      if (C.dk !== (pass === 0)) continue;
+      const th = C.a + Math.sin(t * 0.07 + C.ph) * 0.06, sk = this.stormK(th); if (sk < 0.05 || Math.abs(angDiff(th, vt)) > span) continue;
+      const q = this.screenPos(th, C.h + Math.sin(t * 0.3 + C.ph) * 4), r = C.r * z * (0.7 + 0.3 * sk) * (1 + 0.05 * Math.sin(t * 0.5 + C.ph));
+      cg.fillStyle(C.dk ? 0x1c2230 : 0x323a4c, (C.dk ? 0.6 : 0.5) * sk).fillCircle(q.x, q.y, r);
+      if (!C.dk) { const q2 = this.screenPos(th, C.h + C.r * 0.35); cg.fillStyle(0x48526a, 0.35 * sk).fillCircle(q2.x, q2.y, r * 0.6); }   // a paler lump on top, where what light there is catches it
+    }
   }
 };
