@@ -88,6 +88,7 @@ function makeParmTextures(scene) {
   if (typeof makeParmStatues === 'function') makeParmStatues(scene);
   if (typeof makeParmDeep === 'function') makeParmDeep(scene);
   if (typeof makeParmFolk2 === 'function') makeParmFolk2(scene);
+  if (typeof makeCrawlerArt === 'function') makeCrawlerArt(scene);
   if (typeof makeParmCity === 'function') makeParmCity(scene);       // (v2.96) the palace, column, arch, treasury and machines redrawn (parmcity.js)
   if (typeof makeColossus3 === 'function') makeColossus3(scene);     // ...and the Colossus monuments (parmboss.js)   // (v2.91) everyone repainted, and the new folk of the mines and the core   // (v2.90) the mines and the crystal core   // (v2.82) the King's statues, sculpted       // (v2.80) repainted richer: guards, grenadiers, the Taxman, cavalry, the Colossus
 }
@@ -115,6 +116,8 @@ const ParmMixin = {
   // (v3.199) no sun down here: each layer has its own light (runhub.js dayNight: dn.washFn). The mines are dim and
   // lamp-warm, the crystal core is COLD blue, the molten heart glows hot.
   ppWash() { const S = this.pp; return !S || !S.layer ? null : [0, 0xdcf4ec, 0xa8d4f0, 0xffcca4][Math.min(3, S.layer)]; },
+  // (v3.204) how high the cave roof is here (what the roof-crawlers cling to: crawler.js; the same sum parmDraw draws it with)
+  ppRoofAt(th) { return 236 + Math.sin(th * 37) * 10 + Math.sin(th * 91) * 6; },
   ppSnowK() { const S = this.pp; return !S ? 0 : S.layer === 0 ? 1 : 0.35; },
   parmInit() {
     this.pp = { rasp: { st: 'idle', t: 9, theta: 0, dir: 1, kind: 'low', hitDone: false, passes: 0, run: 0 }, cracks: [], crackT: 7, nades: [], taxmen: [], R0: R, sparkle: 0, layer: 0, rmin: PP_LAYERS[0].R - 70, geysers: [], drop: null, trails: [], gwaves: [] };

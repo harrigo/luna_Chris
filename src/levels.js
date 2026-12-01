@@ -407,7 +407,7 @@ const LEVELS = {
     id: 9, hpMul: 1.58, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
     // (v3.201) PEACOCK TEAL AND GOLD: orange and red already carried the oven world and the sunset one, and this was a third. Nothing else in the game is teal: a deep peacock sky down to pale jade, the gold wheel and the cream city against it.
-    radius: 520, sky: [0x06222e, 0x58b8a0], skyCols: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], bg: '#06222e', starTint: 0xd0fff0, dustAlpha: 1.2, bgDecor: 'none', hazeCol: 0x7fd8c0,
+    radius: 520, roof: { fn: 'ppRoofAt' }, sky: [0x06222e, 0x58b8a0], skyCols: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], bg: '#06222e', starTint: 0xd0fff0, dustAlpha: 1.2, bgDecor: 'none', hazeCol: 0x7fd8c0,
     // (v3.187) DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
     // (v3.200) the day sky was a pale gold haze: with the cream city in front of it everything washed out. It's a deep burning sky now (plum down to orange) and a smaller sun, so the city stands out against it.
     dn: { skies: { day: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], dusk: [0x0a1a30, 0x1a2a50, 0x4a3068, 0x9a4a78, 0xe07a80, 0xffc8a0],
@@ -438,8 +438,9 @@ const LEVELS = {
       fg: { style: 'ruins', col: [6, 22, 30], glow: [255, 190, 110] } },
     waves: [                                                                                          // (v2.91) a crowd for each layer
       { name: 'WAVE 1', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
-      { name: 'WAVE 2', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
-      { name: 'WAVE 3', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('ppslug', 1), S('ppmite', 1.8), S('ppgolem', 2.6), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },
+      // (v3.204) the roof-crawlers (crawler.js): two Danglers in the mines; in the core two more and a pair of the little ones
+      { name: 'WAVE 2', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('dangler', 2), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('dangler', 6), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
+      { name: 'WAVE 3', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('danglet', 0.6), S('ppslug', 1), S('dangler', 1.4), S('ppmite', 1.8), S('ppgolem', 2.6), S('danglet', 4.6), S('dangler', 6.8), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },
     ],
     boss: { tex: 'ratking', hp: 480, ai: 'colossus', scale: 1.35 },                                // (v2.79) THE PARMESAN COLOSSUS (parmesan.js; its own textures)
     win: 'The Grand Rat-King\'s mech is scrap!\nBessie is free - and this time she is STAYING free.\nLuna Chris: hero of the galaxy. MOO!'

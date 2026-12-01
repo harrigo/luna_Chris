@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.203';
+const BUILD = 'v3.204';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -4214,6 +4214,8 @@ class Level1 extends Phaser.Scene {
         if (e.phase === 'solid' && mk > 0.5) e.spr.setTint(0xe0e8ff); else e.spr.clearTint();   // silvered by the moon
         e.roll = Math.sin(e.t * 3) * 0.25;
 
+      } else if (ai === 'dangler') {                                        // (v3.204) the things on the cave roof (crawler.js)
+        this.crawlerAI(e, dt, P);
       } else if (ai === 'ppguard' || ai === 'ppgren' || ai === 'pptax' || ai === 'ppcav' || ai === 'ppminer' || ai === 'ppdyna' || ai === 'ppcart' || ai === 'ppmite' || ai === 'ppslug' || ai === 'ppgolem') {   // L9 (parmesan.js): the Rat Empire's finest
         this.parmAI(e, dt, P, dirP);
       } else if (ai === 'rindtick' || ai === 'gnawer' || ai === 'grub') {   // L8 (labyrinth.js): ceiling ticks, wall gnawers, floor grubs
@@ -5924,6 +5926,7 @@ class Level1 extends Phaser.Scene {
         if (e.spr.visible && e.jetT <= 0) { e.jetT = 0.05; this.fxRatJet.emitParticleAt(jx - Math.sin(r) * 9 * sc, jy + Math.cos(r) * 9 * sc, 1); }
       }
     }
+    if (this.crawlerDraw) this.crawlerDraw();                    // (v3.204) the roof-crawlers' threads
     if (this.def.ocean) this.armadaDraw();
     if (this.def.saucer) this.saucerDraw();
     if (this.def.gorge) this.gorgeDraw();
@@ -6089,6 +6092,7 @@ sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.p
 { const die = Level1.prototype.die, leaveTo = Level1.prototype.leaveTo;                           // (v3.41) the cavern: knocked out or quitting just takes you back up to camp
   Level1.prototype.die = function () { if (this.def && this.def.cavern) { if (this.cvLeaving || this.cvKO) return; this.cvKO = true; this.state = 'dead'; this.banner('KNOCKED OUT!'); Sound.sfx('ouchBig'); this.time.delayedCall(1600, () => this.cavernLeave(true)); return; } return die.apply(this, arguments); };
   Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // (v3.05) RUN MODE hooks (run.js)   // (v2.97) the labyrinth's rooms
+Object.assign(Level1.prototype, CrawlerMixin);       // (v3.204) roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)
 Object.assign(Level1.prototype, DepthMixin);

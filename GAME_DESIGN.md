@@ -3337,3 +3337,15 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - The old "screen goes dark while he falls" overlay (`ppDropFx`) was still firing over the new collapse and blacking out the top of the screen. Removed.
   - The cave roof is held back until the view has settled, or it hung across the screen.
   - The view is set the moment the layer swaps, or for one frame everything was drawn 240 too high.
+
+## v3.204: The Dangler - a roof-crawling enemy (crawler.js)
+- **Why**: a cave has a ceiling and nothing used it. The Dangler lives on it, out of reach of a chef on the ground.
+- **Look**: a bloated pale grub-spider hanging upside down on six jointed legs, a veined sac of glowing bile under it, a head at the bottom with five mismatched eyes and a maw that splits sideways.
+- **Behaviour** (`crawlerAI`):
+  - CRAWL: scuttles along the roof to a spot off to one side of him (never straight overhead).
+  - AIM: stops, swells, maw gapes and drools; about half a second, with the '!' tell.
+  - SPIT: three gobs of bile lobbed at where he's standing.
+  - DROP / HANG / CLIMB: every other attack it lets itself down on a thread to about chest height, swings there for 2.5s firing two fans of bile sideways (that's when it's easy to hit), then hauls itself back up.
+- **Danglet**: the same art at 0.72 scale, 4 hp, quicker, one gob, never comes down.
+- **Reusable**: any level can spawn `dangler` / `danglet` if it has a roof: `def.roof = { fn: 'methodName' }` for a varying height or `{ h: 230 }`.
+- **On Parmesan Prime**: two Danglers in wave 2; two Danglers and two Danglets in wave 3. The roof is `ppRoofAt` (the same sum the cave roof is drawn with).
