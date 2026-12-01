@@ -115,7 +115,15 @@ const ParmMixin = {
   // (v3.199) how hard the grated Parmesan is coming down (runhub.js dnWeather): a steady fall in the city, a thin drift of crumbs below
   // (v3.199) no sun down here: each layer has its own light (runhub.js dayNight: dn.washFn). The mines are dim and
   // lamp-warm, the crystal core is COLD blue, the molten heart glows hot.
-  ppWash() { const S = this.pp; return !S || !S.layer ? null : [0, 0xdcf4ec, 0xa8d4f0, 0xffcca4][Math.min(3, S.layer)]; },
+  ppWash() {
+    const S = this.pp; if (!S || !S.layer) return null;
+    const LC = [0, 0xdcf4ec, 0xa8d4f0, 0xffcca4], c = LC[Math.min(3, S.layer)], F = S.fall; if (!F) return c;
+    // (v3.205) during the fall the light changes over as the new cavern rises, not in one snap
+    const u = Math.min(1, F.t / F.T), k = Math.max(0, Math.min(1, (u * u * u - 0.25) / 0.6));
+    if (!F.from) return k < 0.5 ? null : c;
+    const a = LC[F.from], m = sh => Math.round(((a >> sh) & 255) + (((c >> sh) & 255) - ((a >> sh) & 255)) * k);
+    return (m(16) << 16) | (m(8) << 8) | m(0);
+  },
   // (v3.204) how high the cave roof is here (what the roof-crawlers cling to: crawler.js; the same sum parmDraw draws it with)
   ppRoofAt(th) { return 236 + Math.sin(th * 37) * 10 + Math.sin(th * 91) * 6; },
   ppSnowK() { const S = this.pp; return !S ? 0 : S.layer === 0 ? 1 : 0.35; },
@@ -214,18 +222,27 @@ const ParmMixin = {
   // new ground. The view is dropped by DROP so the new ground starts well below him (he keeps his place on screen and
   // falls onto it) and eases back up; the cavern's backdrop fades in over the old sky.
   ppDropSwap() {
-    const S = this.pp, D = S.drop, P = this.pl, DROP = 240, fallers = [];
+    // (v3.205) THE NEW LEVEL SLIDES IN FROM BELOW. It used to appear at once, 240 under him, its backdrop swapped in over
+    // the whole screen. Now it starts right off the bottom of the screen and rises as he falls: first the slab of crust
+    // that is its roof, then the cavern under it, then its ground coming up to meet him. Everything ABOVE that slab is
+    // still the old place - the sky, or the old cavern's backdrop (kept as frozen copies until he's landed).
+    const S = this.pp, D = S.drop, P = this.pl, DROP = Math.round((this.scale.height - this.groundY) / this.zoom + 500), fallers = [], from = S.layer;
+    if (from > 0) {
+      const W = this.scale.width, H = this.scale.height, og = this.add.graphics().setDepth(0.47).setScrollFactor(0), GR = [null, [[8, 26, 32], [44, 104, 104]], [[6, 8, 26], [20, 86, 110]], [[24, 4, 2], [226, 96, 26]]][Math.min(3, from)], gy = this.groundY + 40;
+      for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; og.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.floor(H * i / 16), W, Math.ceil(H / 16) + 1); }
+      const cp = (T, d) => this.add.tileSprite(T.x, T.y, T.width, T.height, 'ppcave' + Math.min(3, from) + (d < 0.485 ? 'f' : 'n')).setOrigin(0, 1).setScrollFactor(0).setDepth(d).setTileScale(2).setTilePosition(T.tilePositionX, T.tilePositionY);
+      S.oldBg = [og, cp(this.ppCaveF, 0.48), cp(this.ppCaveN, 0.49)];
+    }
     for (const e of this.enemies) if (e.type !== 'boss') { e.quietKill = true; e.hp = 0; }
     const take = (im, theta, h, big) => { im.setDepth(Math.min(im.depth, 1.02)); fallers.push({ im, theta, h0: h, g: rnd(520, 820) * (big ? 0.85 : 1.1), rot: 0, rv: rnd(0.12, 0.4) * (Math.random() < 0.5 ? -1 : 1), vt: rnd(-14, 14), delay: rnd(0, 0.28), t: 0 }); };
     for (const B of this.ppCity || []) take(B.im, B.theta, B.h, true); this.ppCity = [];
     for (const p of this.props || []) { if (p.halo) p.halo.destroy(); take(p.spr, p.theta, p.h || 0, false); } this.props = [];
     const fromTop = S.layer === 0;                                                        // (only the first drop has a sky to fade out; below that it's cave to cave)
     this.ppApplyLayer(D.to);
-    S.fall = { t: 0, T: 1.7, fallers, DROP, drop: DROP * this.zoom, fade: fromTop };
+    S.fall = { t: 0, T: 2.0, fallers, DROP, drop: DROP * this.zoom, from };
     this.camSlide = S.fall.drop; P.sink = 0; P.h = DROP; P.vh = 0; P.pitFall = 0; P.vx = 0;
     this.cy = this.groundY + R * this.zoom + this.camSlide;                                  // (now, not next frame: or for one frame everything's drawn DROP too high)
-    if (fromTop) for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN]) if (o) o.setAlpha(0);
-    if (this.ppRoof) this.ppRoof.setAlpha(0);                                              // (the roof would hang right across the screen while the view's dropped: it comes in once the view's back up)
+    for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof]) if (o) o.setAlpha(1);
     D.st = 'plunge'; D.t = 0; if (this.ppQG) { this.ppQG.clear(); this.ppQA.clear(); }
     Sound.sfx('grind'); Sound.sfx('crash'); buzz([40, 30, 40]);
   },
@@ -242,8 +259,6 @@ const ParmMixin = {
       if (Math.random() < dt * (1 + 5 * u)) Sound.sfx(Math.random() < 0.5 ? 'clunk' : 'grind');
       if (u >= 1) { this.camSlide = 0; P.h = 0; D.st = 'land'; D.t = 0; Sound.sfx('boom'); Sound.sfx('whoosh'); buzz([80, 40, 160]); }
     }
-    if (F.fade) { const al = Math.min(1, s2 * 2.2); for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN]) if (o) o.setAlpha(al); }
-    if (this.ppRoof) this.ppRoof.setAlpha(Math.max(0, Math.min(1, (u - 0.88) / 0.12)));
     let alive = 0;
     for (const f of F.fallers) {
       if (!f.im) continue; alive++;
@@ -252,7 +267,8 @@ const ParmMixin = {
       this.place(f.im, wrap(f.theta + f.vt / R * s2), f.h0 + F.DROP * (1 - s2) - sink + jit, f.rv * 1.5 * lag * lag);
       if (F.t > F.T + 0.9) { f.im.destroy(); f.im = null; }
     }
-    if (!alive && u >= 1) { this.camSlide = 0; if (this.ppRoof) this.ppRoof.setAlpha(1); S.fall = null; }
+    if (u >= 1 && S.oldBg) { S.oldBg.forEach(o => o.destroy()); S.oldBg = null; }
+    if (!alive && u >= 1) { this.camSlide = 0; S.fall = null; }
   },
   ppShatter() {
     const S = this.pp, D = S.drop, W = this.scale.width, H = this.scale.height;
@@ -284,7 +300,7 @@ const ParmMixin = {
     const S = this.pp, Q = S.shards; if (!Q) return; Q.t += dt;
     const H = this.scale.height; let alive = 0;
     // (v3.203) in SLOW MOTION at first, then faster and faster: every piece runs on a clock that starts at a twentieth of real time and winds up past it
-    const wq = Math.min(1, Q.t / 1.7), warp = 0.05 + 1.75 * wq * wq * wq; dt *= warp;
+    const wq = Math.min(1, Q.t / 2.0), warp = 0.05 + 1.75 * wq * wq * wq; dt *= warp;
     for (const T of Q.tiles) {
       if (!T.im) continue; alive++;
       T.t += dt;
@@ -576,7 +592,7 @@ const ParmMixin = {
     if (S.pending !== undefined) { const n = S.pending; S.pending = undefined; this.ppApplyLayer(n); }
     // (v2.90) keep the planet's top where Chris stands as it shrinks (layout() only sets the centre on a resize)
     if (!this.fullCam) { const Rz = R * this.zoom, W = this.W, H = this.H; this.cy = this.groundY + Rz + (this.camSlide || 0);
-      this.visHalf = Math.min(Math.asin(Math.min(1, (W / 2) / Rz)), Math.acos(Math.max(-1, Math.min(1, (this.cy - H) / Rz)))); this.visArc = R * this.visHalf; }
+      this.visHalf = S.fall ? Math.asin(Math.min(1, (W / 2) / Rz)) : Math.min(Math.asin(Math.min(1, (W / 2) / Rz)), Math.acos(Math.max(-1, Math.min(1, (this.cy - H) / Rz)))); this.visArc = R * this.visHalf; }   // (v3.205: while it's rising from under the screen, the full width of it is drawn)
     const g = this.ppG, bg = this.ppBack, hg = this.ppHud;
     this.ppG.clear(); this.colDraw(this.ppG); this.parmEscapeDraw(this.ppG); const _ = 0, z = this.zoom, t = this.t, P = this.pl, vt = this.viewT(), vh = this.visHalf + 0.15;
     bg.clear(); hg.clear();
@@ -622,9 +638,11 @@ const ParmMixin = {
       const W = this.W, H = this.H, dk = this.ppDark; dk.clear();
       // (v3.199) the air of each cavern: lamp-brown in the mines, deep indigo going teal in the crystal core, black going furnace-orange in the heart
       { const GR = [null, [[8, 26, 32], [44, 104, 104]], [[6, 8, 26], [20, 86, 110]], [[24, 4, 2], [226, 96, 26]]][Math.min(3, S.layer)], gy = this.groundY + 40;
-        for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; dk.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.floor(H * i / 16), W, Math.ceil(H / 16) + 1); }
+        // (v3.205) during the fall only what's UNDER the new roof slab is the new cavern (the slab hides the join); above it the old place still shows
+        const bandH = S.fall ? Math.min(600, Math.round(390 * z)) : 600, clipY = S.fall ? Math.max(0, Math.round(this.groundY + (this.camSlide || 0) - 350 * z)) : 0;
+        for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; dk.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.max(clipY, Math.floor(H * i / 16)), W, Math.max(0, Math.floor(H * i / 16) + Math.ceil(H / 16) + 1 - Math.max(clipY, Math.floor(H * i / 16)))); }
         const un = this.unw - (this.lagU || 0), yy = this.groundY + 34 * z + (this.camSlide || 0);
-        this.ppCaveF.setPosition(0, yy).setSize(W, 600); this.ppCaveF.tilePositionX = un * 46; this.ppCaveN.setPosition(0, yy).setSize(W, 600); this.ppCaveN.tilePositionX = un * 110 + 90;
+        this.ppCaveF.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionX = un * 46; this.ppCaveN.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionY = this.ppCaveN.tilePositionY = (600 - bandH) / 2; this.ppCaveN.tilePositionX = un * 110 + 90;
         if (S.layer === 2) { const pu = 0.5 + 0.5 * Math.sin(t * 1.3), v = Math.round(200 + 55 * pu); this.ppCaveN.setTint(Phaser.Display.Color.GetColor(v, v, 255)); } else this.ppCaveN.clearTint();   // the crystals breathe
       }
       const step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved

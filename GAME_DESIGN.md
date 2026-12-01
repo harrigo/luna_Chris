@@ -3349,3 +3349,10 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **Danglet**: the same art at 0.72 scale, 4 hp, quicker, one gob, never comes down.
 - **Reusable**: any level can spawn `dangler` / `danglet` if it has a roof: `def.roof = { fn: 'methodName' }` for a varying height or `{ h: 230 }`.
 - **On Parmesan Prime**: two Danglers in wave 2; two Danglers and two Danglets in wave 3. The roof is `ppRoofAt` (the same sum the cave roof is drawn with).
+
+## v3.205: Parmesan Prime - the next level slides in from below
+- The new layer used to appear at once, 240 under him, with its backdrop swapped in over the whole screen.
+- Now it starts right off the bottom of the screen (DROP = distance to the screen's bottom + 500) and rises as he falls, over 2.0s on the same slow-then-fast curve: first the slab of crust that is its roof, then the cavern under it, then its ground.
+- Everything above that slab is still the old place. From the city that's the sky. From a cavern it's frozen copies of the old backdrop (`S.oldBg`: the gradient and both cave bands), removed once he's landed.
+- The new cavern's gradient and cave bands are clipped to under the roof slab while it rises (`clipY`, `bandH`); the slab hides the join.
+- The light (`ppWash`) blends from the old layer's to the new one's during the fall instead of snapping.
