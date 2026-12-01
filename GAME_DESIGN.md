@@ -3363,3 +3363,9 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **`ppShardsUpdate`**: on the fall's slow-then-fast clock, the pieces tremble, sag in the middle and come apart (folding inward, tipping, dropping), staying around him through most of the fall. They're drawn in front of the next cavern's rising roof and fade into the dust as he lands.
 - **Chris drops with the ground**: he sinks down the screen (up to 95px) as it goes from under him, and the view pans down and catches him up by the landing.
 - The old cavern's backdrop now pans up out of view as the view goes down (it was frozen in place). The rising roof slab is thinner (130, was 240).
+
+## v3.207: Parmesan Prime - the backdrop stays through the fall
+- At the start of the fall the far skyline, the airships and the braziers used to vanish, and the buildings dropped away below him.
+- Now the sky stays put and everything else behind stays on screen: buildings, city wall, props, braziers (base, flame and glow together), both airships and the far skyline (depth.js ridges, drawn from the old planet's centre and size).
+- Each rumbles, tips slightly its own random way and sinks slowly, but he falls faster, so it all slips up the screen and out of the top (`F.pan` = 1.15 screen heights on the fall's slow-then-fast clock). Nearer things pass quicker than far ones (props 1.0, buildings 0.82, wall 0.72, airships 0.5 / 0.3, skyline 0.35–0.5).
+- Planet-bound overlays (rim light, shade, cracks, foreground ruins) still go at the break, since the planet they belong to has broken up.

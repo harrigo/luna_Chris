@@ -453,7 +453,9 @@ const DepthMixin = {
     const F = this.depthFx; if (!F) return;
     { const under = !!(this.cave && this.cave.ring > 0);                       // (v2.72) down in the L8 labyrinth: none of it
       for (const o of [F.shade, F.rim, F.crack, F.orn, F.fg, ...F.ridges.map(r => r.im)]) if (o) o.setVisible(!under);
-      if (this.pp && this.pp.layer > 0) for (const o of [F.fg, F.rim, F.shade, F.crack, F.orn, ...F.ridges.map(r => r.im)]) if (o) o.setVisible(false);   // (v2.90) under Parmesan Prime's crust: no skyline
+      // (v2.90) under Parmesan Prime's crust: no skyline. (v3.207) But while he's FALLING out of the city the far skyline stays, slipping up out of view
+      const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;
+      if (this.pp && this.pp.layer > 0) for (const o of [F.fg, F.rim, F.shade, F.crack, F.orn, ...(pf ? [] : F.ridges.map(r => r.im))]) if (o) o.setVisible(false);
       if (under) return; }
     const S = F.shade.width, ps = (2 * Rz) / S;
     F.shade.setPosition(cx, cy).setScale(ps);
@@ -461,6 +463,8 @@ const DepthMixin = {
     if (F.crack) F.crack.setPosition(cx, cy).setScale(ps).setRotation(-unwV).setAlpha((F.cfg.crackA || 0.55) + 0.3 * Math.sin(this.t * (F.cfg.crackPulse || 1.7)));
     if (F.orn) F.orn.setPosition(cx, cy).setScale(ps).setRotation(-unwV);
     for (const r of F.ridges) r.im.setPosition(cx, cy).setScale(ps).setRotation(-unwV * r.k);   // same pixels-per-unit as the planet: same scale
+    { const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;   // (v3.207) the old planet's centre and size, drifting up (far things slowest)
+      if (pf) F.ridges.forEach((r, i) => r.im.setPosition(cx, pf.cy0 - pf.pan * (0.35 + 0.15 * i)).setScale((2 * pf.Rz0) / S)); }
     if (F.fg) {
       // a ring a bit bigger than the planet on screen (gentler curve, closer to us), its base just under the bottom edge,
       // turning faster than the planet (parallax: it's nearer)

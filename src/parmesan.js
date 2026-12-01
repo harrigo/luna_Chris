@@ -234,12 +234,20 @@ const ParmMixin = {
       S.oldBg = [og, cp(this.ppCaveF, 0.48), cp(this.ppCaveN, 0.49)]; S.oldBg[1].y0 = S.oldBg[1].y; S.oldBg[2].y0 = S.oldBg[2].y;
     }
     for (const e of this.enemies) if (e.type !== 'boss') { e.quietKill = true; e.hp = 0; }
-    const take = (im, theta, h, big) => { im.setDepth(Math.min(im.depth, 1.02)); fallers.push({ im, theta, h0: h, g: rnd(520, 820) * (big ? 0.85 : 1.1), rot: 0, rv: rnd(0.12, 0.4) * (Math.random() < 0.5 ? -1 : 1), vt: rnd(-14, 14), delay: rnd(0, 0.28), t: 0 }); };
-    for (const B of this.ppCity || []) take(B.im, B.theta, B.h, true); this.ppCity = [];
-    for (const p of this.props || []) { if (p.halo) p.halo.destroy(); take(p.spr, p.theta, p.h || 0, false); } this.props = [];
+    // (v3.207) EVERYTHING BEHIND STAYS, AND SLIPS UP OUT OF VIEW. The buildings, the wall, the props and the braziers
+    // used to drop away below him, and the far skyline and the airships vanished the moment the fall began. Now the
+    // sky stays put and all the rest stays on screen: it rumbles, tips a little its own random way and sinks slowly -
+    // but he's falling faster, so it slides UP the screen and out of the top (F.pan, on the fall's slow-then-fast
+    // clock; nearer things pass quicker than far ones). The far skyline does the same (depth.js).
+    const take = (im, theta, h, par, seed) => { im.setDepth(Math.min(im.depth, 1.02)); const q = seed || { rv: rnd(0.05, 0.16) * (Math.random() < 0.5 ? -1 : 1), vt: rnd(-10, 10), delay: rnd(0, 0.25), sink: rnd(30, 80) }; fallers.push({ im, theta, h0: h, par, rv: q.rv, vt: q.vt, delay: q.delay, sink: q.sink }); return q; };
+    for (const B of this.ppCity || []) take(B.im, B.theta, B.h, B.wall ? 0.72 : 0.82); this.ppCity = [];
+    for (const p of this.props || []) { if (p.halo) p.halo.destroy(); take(p.spr, p.theta, p.h || 0, 1); } this.props = [];
+    for (const F of this.ppFire || []) { const q = take(F.base, F.th, 0, 1); take(F.fl, F.th, 48, 1, q); take(F.gl, F.th, 56, 1, q); F.gl.setAlpha(0.4); } this.ppFire = [];   // the braziers, flame and glow together
+    const ships = [this.ppShip, this.ppShip2].filter(o => o); ships.forEach(o => { o.y0 = o.y; }); this.ppShip = this.ppShip2 = null;                                   // the airships: kept, drifting up with the rest
+    const cy0 = this.cy, Rz0 = R * this.zoom;
     const fromTop = S.layer === 0;                                                        // (only the first drop has a sky to fade out; below that it's cave to cave)
     this.ppApplyLayer(D.to);
-    S.fall = { t: 0, T: 2.0, fallers, DROP, drop: DROP * this.zoom, from };
+    S.fall = { t: 0, T: 2.0, fallers, DROP, drop: DROP * this.zoom, from, ships, cy0, Rz0, pan: 0, PAN: this.scale.height * 1.15 };
     this.camSlide = S.fall.drop; P.sink = 0; P.h = DROP; P.vh = 0; P.pitFall = 0; P.vx = 0;
     this.cy = this.groundY + R * this.zoom + this.camSlide;                                  // (now, not next frame: or for one frame everything's drawn DROP too high)
     for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof]) if (o) o.setAlpha(1);
@@ -260,13 +268,15 @@ const ParmMixin = {
       if (Math.random() < dt * (1 + 5 * u)) Sound.sfx(Math.random() < 0.5 ? 'clunk' : 'grind');
       if (u >= 1) { this.camSlide = 0; P.h = 0; D.st = 'land'; D.t = 0; Sound.sfx('boom'); Sound.sfx('whoosh'); buzz([80, 40, 160]); }
     }
+    F.pan = F.PAN * s2;
+    for (const o of F.ships) { o.y = o.y0 - F.pan * (o.alpha < 0.9 ? 0.3 : 0.5); if (u >= 1) o.destroy(); } if (u >= 1) F.ships = [];
     let alive = 0;
     for (const f of F.fallers) {
       if (!f.im) continue; alive++;
       // with him at first (trembling), then dropping away below him faster and faster, turning its own way
-      const lag = Math.max(0, u - f.delay * 0.5), sink = f.g * 0.42 * lag * lag * lag + (u >= 1 ? (F.t - F.T) * 700 : 0), jit = rnd(-1, 1) * 2.2 * (1 - u) * Math.min(1, F.t * 4);
-      this.place(f.im, wrap(f.theta + f.vt / R * s2), f.h0 + F.DROP * (1 - s2) - sink + jit, f.rv * 1.5 * lag * lag);
-      if (F.t > F.T + 0.9) { f.im.destroy(); f.im = null; }
+      const lag = Math.max(0, u - f.delay * 0.5), jit = rnd(-1, 1) * 2 * (1 - u) * Math.min(1, F.t * 4);
+      this.place(f.im, wrap(f.theta + f.vt / R * s2), f.h0 + F.DROP * (1 - s2) + F.pan / this.zoom * f.par - f.sink * lag * lag + jit, f.rv * lag);
+      if (u >= 1) { f.im.destroy(); f.im = null; }
     }
     if (S.oldBg) for (const o of S.oldBg) if (o.y0 !== undefined) o.y = o.y0 - F.drop * s2;   // (v3.206) the view's panning DOWN, so the old cavern's backdrop goes up and out of it
     if (u >= 1 && S.oldBg) { S.oldBg.forEach(o => o.destroy()); S.oldBg = null; }
