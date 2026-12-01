@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.210';
+const BUILD = 'v3.211';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -5817,7 +5817,7 @@ class Level1 extends Phaser.Scene {
 
     this.place(P.spr, P.theta, P.h, 0);
     P.spr.setFlipX(P.facing < 0);
-    P.spr.setAlpha(P.pit ? Math.max(0.05, 1 - (P.sink || 0) / 56) : (P.invuln > 0 && !(this.pp && this.pp.drop) && Math.floor(this.t * 20) % 2 ? 0.35 : 1));   // (v3.208: no flashing while he's falling through Parmesan Prime)   // (v3.01: swallowed by the pit's dark)
+    P.spr.setAlpha(P.pit ? Math.max(0.05, 1 - (P.sink || 0) / 56) : (P.invuln > 0 && !(this.pp && this.pp.drop) && !(P.stunT > 0) && Math.floor(this.t * 20) % 2 ? 0.35 : 1));   // (v3.208: no flashing while he's falling through Parmesan Prime)   // (v3.01: swallowed by the pit's dark)
 
     // sparkles: Chris while powered up, power-up pickups and Bessie's trail
     this.glintT = (this.glintT || 0) + (this.lastDt || 0.016);
@@ -5847,7 +5847,12 @@ class Level1 extends Phaser.Scene {
     }
     this.rig.root.setRotation(this.camLag || 0);                       // (camera swing: he stands square to the planet, wherever it's turned)
     if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // (v3.196) under water he leans into the stroke (armada.js)
-    if (P.stunT > 0) { const k = P.stunT / 0.85, r = this.rig.root; r.setRotation(r.rotation + Math.sin(this.t * 26) * 0.16 * k * k); }   // (v3.209) dazed after the fall: a wobble that settles
+    if (P.stunT > 0) {                                                       // (v3.211) DAZED after the fall: he rocks side to side on his heels, settling, with stars round his head
+      const k = P.stunT / 0.85, r = this.rig.root, a = Math.sin((0.85 - P.stunT) * 15) * 0.32 * Math.sqrt(k);
+      r.setRotation(r.rotation + a);
+      const st = this.stunStars || (this.stunStars = [0, 1, 2].map(() => this.add.image(0, 0, 'spark').setDepth(9.2).setTint(0xfff2a0)));
+      const hp = this.screenPos(P.theta, 92); st.forEach((o, i) => { const an = this.t * 7 + i * 2.094; o.setVisible(true).setPosition(hp.x + Math.cos(an) * 20 * this.zoom, hp.y + Math.sin(an) * 6 * this.zoom).setScale(this.zoom * (0.9 + 0.3 * Math.sin(an))).setAlpha(Math.min(1, k * 2)); });
+    } else if (this.stunStars) this.stunStars.forEach(o => o.setVisible(false));
     if (P.spinA) { const a = P.spinA, ch = 26 * this.zoom, r = this.rig.root, px = r.x, py = r.y - ch; r.setPosition(px - Math.sin(a) * ch, py + Math.cos(a) * ch).setRotation((this.camLag || 0) + a); }   // (v3.01) the somersault out of a pit, round his middle
     this.netTick();
     this.drawBuff();

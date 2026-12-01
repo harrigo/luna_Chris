@@ -3396,3 +3396,8 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 ## v3.210: Parmesan Prime - the old world falls in front of the new cave
 - What's falling away from the old level now draws in front of the next level's cave, roof and ground (and behind the breaking floor), so it's seen sinking over the revealed cavern in an arc instead of disappearing behind it. That covers the buildings, city wall, props, braziers, rubble (depth 2.86–2.869, keeping their order), the airships (2.854/2.856), the copied cave roof and lamp glow (≥ 2.858), and the far skyline (depth.js ridges at 2.85 while falling, then back to their own depth).
 - The old cavern's far backdrop (the equivalent of sky) stays behind.
+
+## v3.211: Parmesan Prime - fall polish (old world clears in time, clearer daze, no sky leak)
+- **Old world clears in time**: it rushes up further (`PAN` 1.75 screen heights, was 1.15; far skyline 0.7–0.85 of that) and sinks less (8–24), so it has all gone off the top of the screen before the landing instead of vanishing on it.
+- **Clearer daze**: no invulnerability flashing during the stun. He rocks side to side on his heels (up to ±0.32 rad, settling over 0.85s) with three little stars circling his head.
+- **No sky leak**: the reveal mask is the old planet's disc plus everything below its centre. As the disc rushed off the top, the level's sky (teal) used to show through around the new ground on the smaller planets (drops 2 and 3).

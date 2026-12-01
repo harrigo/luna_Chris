@@ -247,7 +247,7 @@ const ParmMixin = {
       if (!im || !im.scene) return null;
       if (!im.visible || im.x < -300 || im.x > W + 300 || im.y < -300 || im.y > H + 400) { im.destroy(); return null; }
       im.setDepth(2.86 + Math.min(1, Math.max(0, im.depth / 10)) * 0.009);   // (v3.210) IN FRONT of the next level's cave, roof and ground (and behind the breaking floor): you see them sink over it, keeping their order among themselves
-      const q = seed || { rv: rnd(0.04, 0.14) * (Math.random() < 0.5 ? -1 : 1), drift: rnd(-14, 14), delay: rnd(0, 0.2), sink: rnd(20, 60) };
+      const q = seed || { rv: rnd(0.04, 0.14) * (Math.random() < 0.5 ? -1 : 1), drift: rnd(-14, 14), delay: rnd(0, 0.2), sink: rnd(8, 24) };
       fallers.push({ im, x0: im.x, y0: im.y, r0: im.rotation, par, rv: q.rv, drift: q.drift, delay: q.delay, sink: q.sink, life, life0: life, a0: im.alpha }); return q;
     };
     for (const B of this.ppCity || []) take(B.im, B.wall ? 0.72 : 0.82); this.ppCity = [];
@@ -266,7 +266,7 @@ const ParmMixin = {
     // the old planet's geometry, for the things still drawn on it (the cracks, the moon, the far skyline)
     const old = { cx: this.cx, cy: this.cy, Rz: R * z, R0: R, vt: this.viewT(), line: this.screenPos(P.theta, 0).y };
     this.ppApplyLayer(D.to);
-    S.fall = { t: 0, T: 1.8, fallers, ghosts, DROP, drop: DROP * z, from, ships, cx0: old.cx, cy0: old.cy, Rz0: old.Rz, R0: old.R0, vt0: old.vt, cam: 0, pan: 0, PAN: H * 1.15, line0: old.line, cracks: D.cracks, at: D.at };
+    S.fall = { t: 0, T: 1.8, fallers, ghosts, DROP, drop: DROP * z, from, ships, cx0: old.cx, cy0: old.cy, Rz0: old.Rz, R0: old.R0, vt0: old.vt, cam: 0, pan: 0, PAN: H * 1.75,   /* (v3.211: far enough that everything's gone off the top BEFORE he lands, not vanishing on the landing) */ line0: old.line, cracks: D.cracks, at: D.at };
     // (v3.209) THE REVEAL: the next level is only shown BELOW the old floor's line (which rides up the screen with the old
     // world). Its cave backdrop, roof and the light through it are masked to that; the rock between the two levels is the
     // roof slab, drawn deep while falling, so what's under the crumbling floor is solid rock and the cavern - never sky.
@@ -282,7 +282,7 @@ const ParmMixin = {
     const u = Math.min(1, F.t / F.T), e = this.ppFallE(u), live = D && D.st === 'plunge', z = this.zoom;
     F.cam = F.drop * e; F.pan = F.PAN * e;
     F.line = F.line0 - F.pan;   // the old floor's line on screen: the next level shows below it
-    if (F.maskG) F.maskG.clear().fillStyle(0xffffff, 1).fillCircle(F.cx0, F.cy0 - F.pan, F.Rz0 - 2 * this.zoom);   // (the inside of the OLD planet: the edge follows its curve)
+    if (F.maskG) F.maskG.clear().fillStyle(0xffffff, 1).fillCircle(F.cx0, F.cy0 - F.pan, F.Rz0 - 2 * this.zoom).fillRect(-60, F.cy0 - F.pan, this.scale.width + 120, this.scale.height * 4);   // (the inside of the OLD planet - the edge follows its curve - and everything below it: v3.211, or as it rushed off the top the sky showed through round the new ground)
     if (live) {
       this.camSlide = F.drop - F.cam;
       P.h = Math.max(0, F.DROP * (1 - e) - 40 * Math.sin(Math.PI * Math.pow(u, 0.7)) * (1 - u * u * u)); P.vh = 0;   // he drops with the ground; the view catches him up by the landing
