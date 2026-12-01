@@ -437,9 +437,9 @@ const LEVELS = {
                { style: 'machines', n: 11, off: 10, amp: 18, col: [6, 24, 34], top: [90, 200, 190], glow: [255, 170, 80], k: 0.55, depth: 0.36, seed: 94, size: 1.4 }],
       fg: { style: 'ruins', col: [6, 22, 30], glow: [255, 190, 110] } },
     waves: [                                                                                          // (v2.91) a crowd for each layer
-      { name: 'THE IMPERIAL CITY', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
-      { name: 'THE MINES', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
-      { name: 'THE CRYSTAL CORE', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('ppslug', 1), S('ppmite', 1.8), S('ppgolem', 2.6), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },
+      { name: 'WAVE 1', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
+      { name: 'WAVE 2', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
+      { name: 'WAVE 3', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('ppslug', 1), S('ppmite', 1.8), S('ppgolem', 2.6), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },
     ],
     boss: { tex: 'ratking', hp: 480, ai: 'colossus', scale: 1.35 },                                // (v2.79) THE PARMESAN COLOSSUS (parmesan.js; its own textures)
     win: 'The Grand Rat-King\'s mech is scrap!\nBessie is free - and this time she is STAYING free.\nLuna Chris: hero of the galaxy. MOO!'

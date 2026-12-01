@@ -3306,3 +3306,20 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - Ladder shafts run up to the street.
   - The mines layer has its own deeper tunnels; the crystal core has geodes (dark hollows lined with blue crystals).
 - **The rind**: a red wax seal with the crown on it between each PARMESAN PRIME.
+
+## v3.202: Parmesan Prime - the collapse, a living boss, steady spikes, fewer words
+- **The collapse, rebuilt** (parmesan.js `ppStartDrop` / `ppShatter` / `ppShardsUpdate`). He used to sink through the floor while the planet swapped.
+  1. The quake (2.4s): eight cracks race out along the ground from under his feet and fork down into the cheese. The light of the layer below (lamp-amber, crystal-blue, furnace-orange) blazes up through them in shafts. Rubble rains.
+  2. The break: the frame is photographed (`renderer.snapshot`, HUD hidden for that one frame) and cut into an 8-wide grid of blocks. The next layer is built behind it. A white flash, then the blocks drop away, the ones under his feet first, then outward and upward (so the city caves into the hole), each tumbling off the screen.
+  3. He's already falling into the new cavern behind them; he lands in a ring of dust.
+  - If the snapshot doesn't arrive in half a second it swaps without the blocks.
+- **The Colossus moves**: his walk frames only shift his feet a few pixels, so he read as a still drawing sliding about. His whole body is animated on top (`e.xrot`, handed to place() by main.js):
+  - walking: a heavy rock from foot to foot, rising on each step, with crumbs kicked up;
+  - standing: breathing and a slight sway;
+  - stomp: he rears back and stretches up through the wind-up, then slams down squashed;
+  - hit: he flinches away from the shot;
+  - waking: he shudders harder and harder;
+  - his bad eye glows red and flares before a laser.
+  - He also closes in further before stopping (120px, was 170) and a little faster. The flying head now really tumbles (its rotation was being overwritten).
+- **Cave spikes**: the roof was sampled from the edge of the screen, so every point slid and the spikes jittered as he moved. It's sampled on a fixed grid round the planet now.
+- **Fewer words**: no "THE CRUST IS GIVING WAY", "AAAARGH", layer name cards or "THE TAXMAN". The waves are WAVE 1/2/3. The rasp says only JUMP! or DUCK!. The boss fight's lines stay.

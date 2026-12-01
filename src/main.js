@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.201';
+const BUILD = 'v3.202';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -5906,7 +5906,7 @@ class Level1 extends Phaser.Scene {
     }
 
     for (const e of this.enemies) {
-      this.place(e.spr, e.theta, e.h + (e.lift || 0), e.type === 'boss' ? (e.ai === 'wheel' ? e.roll : Math.sin(e.t * 1.5) * 0.08) : (e.roll !== undefined ? e.roll : 0));
+      this.place(e.spr, e.theta, e.h + (e.lift || 0), e.type === 'boss' ? (e.ai === 'wheel' ? e.roll : e.xrot !== undefined ? e.xrot : Math.sin(e.t * 1.5) * 0.08) : (e.roll !== undefined ? e.roll : 0));
       if (e.ai === 'baron') this.drawBaron(e);
       if (e.ai === 'milkmaid') this.mmDraw(e);
       if (e.ai === 'grandfromage') this.gfDraw(e);
