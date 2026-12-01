@@ -214,8 +214,6 @@ const ParmMixin = {
       C.push({ pts, delay: k * 0.09, thin: k >= 6 ? 0.55 : 1, col: [0, 0xffc060, 0x9af0ff, 0xff8a2a][Math.min(3, n)] }); }
     if (!this.ppQG || !this.ppQG.scene) { this.ppQG = this.add.graphics().setDepth(6.6); this.ppQA = this.add.graphics().setDepth(6.61).setBlendMode(Phaser.BlendModes.ADD); }
   },
-  // while the snapshot's being taken, this runs instead of updatePlayer (he's frozen on the breaking ground)
-  parmDropPlayer(dt) { const P = this.pl; P.vx = 0; P.invuln = Math.max(P.invuln, 1); },
   // (v3.208) THE BREAK, WITHOUT A JUMP. Frame-by-frame captures showed what was wrong: at the break the game switched
   // to the next layer's smaller planet, and everything from the old one (buildings, props, braziers, rubble, crumbs,
   // the moon) was put back by the NEW planet's size and centre - so in one frame they were flung sideways off the
@@ -227,9 +225,16 @@ const ParmMixin = {
   //   the cracks stay drawn on the old ground for a moment and fade; the moon keeps the old planet's arc.
   // The fall's curve: e(u) = 0.12u + 0.88u^3 - moving (just) from the first frame, then running away.
   ppFallE(u) { return 0.12 * u + 0.88 * u * u * u; },
-  parmDropPlayer(dt) { const P = this.pl; P.vx = 0; P.invuln = Math.max(P.invuln, 1); },
+  // (v3.209) from the first rumble he's HELD: no walking or jumping (moving off the spot is what broke things), though
+  // if he was in the air he drops back to the ground; and after the landing he's dazed for a moment - stuck, wobbling
+  parmDropPlayer(dt) {
+    const P = this.pl, D = this.pp.drop; P.vx = 0; P.invuln = Math.max(P.invuln, 0.5);
+    if (D && D.st === 'quake' && P.h > 0) { P.vh = (P.vh || 0) - 1400 * dt; P.h = Math.max(0, P.h + P.vh * dt); if (P.h <= 0) P.vh = 0; }
+    if (!D && P.stunT > 0) { P.stunT -= dt; P.h = 0; P.vh = 0; if (P.stunT <= 0) P.stunT = 0; }
+  },
   ppDropSwap() {
-    const S = this.pp, D = S.drop, P = this.pl, z = this.zoom, DROP = Math.round((this.scale.height - this.groundY) / z + 500), fallers = [], from = S.layer, W = this.scale.width, H = this.scale.height;
+    const S = this.pp, D = S.drop, P = this.pl, z = this.zoom, DROP = 300, fallers = [],   // (v3.209: the next level is RIGHT UNDER the old floor - its roof 64 below his feet - so it's what's revealed as the floor breaks up)
+           from = S.layer, W = this.scale.width, H = this.scale.height;
     if (from > 0) {   // the old cavern's backdrop: frozen copies, slid up out of view as the view goes down
       const og = this.add.graphics().setDepth(0.47).setScrollFactor(0), GR = [null, [[8, 26, 32], [44, 104, 104]], [[6, 8, 26], [20, 86, 110]], [[24, 4, 2], [226, 96, 26]]][Math.min(3, from)], gy = this.groundY + 40;
       for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; og.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.floor(H * i / 16), W, Math.ceil(H / 16) + 1); }
@@ -259,9 +264,13 @@ const ParmMixin = {
     if (DF) { cloneIm(DF.rim, 1, 0.3); cloneIm(DF.fg, 1.25, 0.9); }
     cloneG(this.ppRoof, 1, 0.9); cloneG(this.ppShaft, 1, 0.5);
     // the old planet's geometry, for the things still drawn on it (the cracks, the moon, the far skyline)
-    const old = { cx: this.cx, cy: this.cy, Rz: R * z, R0: R, vt: this.viewT() };
+    const old = { cx: this.cx, cy: this.cy, Rz: R * z, R0: R, vt: this.viewT(), line: this.screenPos(P.theta, 0).y };
     this.ppApplyLayer(D.to);
-    S.fall = { t: 0, T: 1.8, fallers, ghosts, DROP, drop: DROP * z, from, ships, cx0: old.cx, cy0: old.cy, Rz0: old.Rz, R0: old.R0, vt0: old.vt, cam: 0, pan: 0, cracks: D.cracks, at: D.at };
+    S.fall = { t: 0, T: 1.8, fallers, ghosts, DROP, drop: DROP * z, from, ships, cx0: old.cx, cy0: old.cy, Rz0: old.Rz, R0: old.R0, vt0: old.vt, cam: 0, pan: 0, PAN: H * 1.15, line0: old.line, cracks: D.cracks, at: D.at };
+    // (v3.209) THE REVEAL: the next level is only shown BELOW the old floor's line (which rides up the screen with the old
+    // world). Its cave backdrop, roof and the light through it are masked to that; the rock between the two levels is the
+    // roof slab, drawn deep while falling, so what's under the crumbling floor is solid rock and the cavern - never sky.
+    { const mg = this.make.graphics({ add: false }), mk = mg.createGeometryMask(); S.fall.maskG = mg; S.fall.masked = [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof, this.ppShaft].filter(o => o); S.fall.masked.forEach(o => o.setMask(mk)); }
     this.camSlide = S.fall.drop; P.sink = 0; P.h = DROP; P.vh = 0; P.pitFall = 0; P.vx = 0;
     this.cy = this.groundY + R * z + this.camSlide;
     for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof]) if (o) o.setAlpha(1);
@@ -271,20 +280,22 @@ const ParmMixin = {
   ppFallUpdate(dt) {
     const S = this.pp, F = S.fall, P = this.pl, D = S.drop; if (!F) return; F.t += dt;
     const u = Math.min(1, F.t / F.T), e = this.ppFallE(u), live = D && D.st === 'plunge', z = this.zoom;
-    F.cam = F.drop * e; F.pan = F.cam;
+    F.cam = F.drop * e; F.pan = F.PAN * e;
+    F.line = F.line0 - F.pan;   // the old floor's line on screen: the next level shows below it
+    if (F.maskG) F.maskG.clear().fillStyle(0xffffff, 1).fillCircle(F.cx0, F.cy0 - F.pan, F.Rz0 - 2 * this.zoom);   // (the inside of the OLD planet: the edge follows its curve)
     if (live) {
       this.camSlide = F.drop - F.cam;
-      P.h = Math.max(0, F.DROP * (1 - e) - 95 * Math.sin(Math.PI * Math.pow(u, 0.7)) * (1 - u * u * u)); P.vh = 0;   // he drops with the ground; the view catches him up by the landing
+      P.h = Math.max(0, F.DROP * (1 - e) - 40 * Math.sin(Math.PI * Math.pow(u, 0.7)) * (1 - u * u * u)); P.vh = 0;   // he drops with the ground; the view catches him up by the landing
       if (Math.random() < dt * (4 + 30 * u)) this.cameras.main.shake(100, 0.003 + 0.016 * u * u);
       if (Math.random() < dt * (1 + 5 * u)) Sound.sfx(Math.random() < 0.5 ? 'clunk' : 'grind');
       if (u >= 1) { this.camSlide = 0; P.h = 0; D.st = 'land'; D.t = 0; Sound.sfx('boom'); Sound.sfx('whoosh'); buzz([80, 40, 160]); }
     }
-    for (const o of F.ships) { o.y = o.y0 - F.cam * (o.alpha < 0.9 ? 0.3 : 0.5); if (u >= 1) o.destroy(); } if (u >= 1) F.ships = [];
-    for (const G of F.ghosts) { if (!G.o) continue; G.o.y = G.y0 - F.cam * G.par; G.o.setAlpha(G.a0 * Math.max(0, 1 - u / G.fade)); if (u >= 1 || u >= G.fade) { G.o.destroy(); G.o = null; } }
+    for (const o of F.ships) { o.y = o.y0 - F.pan * (o.alpha < 0.9 ? 0.3 : 0.5); if (u >= 1) o.destroy(); } if (u >= 1) F.ships = [];
+    for (const G of F.ghosts) { if (!G.o) continue; G.o.y = G.y0 - F.pan * G.par; G.o.setAlpha(G.a0 * Math.max(0, 1 - u / G.fade)); if (u >= 1 || u >= G.fade) { G.o.destroy(); G.o = null; } }
     for (const f of F.fallers) {
       if (!f.im) continue;
       const lag = Math.max(0, Math.min(1, (u - f.delay) / (1 - f.delay))), jit = (1 - u) * Math.min(1, F.t * 5) * 1.8;
-      f.im.setPosition(f.x0 + f.drift * lag + rnd(-1, 1) * jit, f.y0 - F.cam * f.par + f.sink * lag * lag + rnd(-1, 1) * jit).setRotation(f.r0 + f.rv * lag);
+      f.im.setPosition(f.x0 + f.drift * lag + rnd(-1, 1) * jit, f.y0 - F.pan * f.par + f.sink * lag * lag + rnd(-1, 1) * jit).setRotation(f.r0 + f.rv * lag);
       if (f.life !== undefined) { f.life -= dt; f.im.setAlpha(f.a0 * Math.max(0, f.life / f.life0)); }
       if (u >= 1 || (f.life !== undefined && f.life <= 0)) { f.im.destroy(); f.im = null; }
     }
@@ -292,13 +303,13 @@ const ParmMixin = {
     { const g = this.ppQG, ga = this.ppQA; if (g) { g.clear(); ga.clear(); }
       const fa = 1 - F.t / 0.35;
       if (g && fa > 0 && F.cracks) {
-        const op = q => { const d = angDiff(wrap(F.at + q[0] / F.R0), F.vt0), r = (F.R0 + q[1]) * z; return { x: F.cx0 + r * Math.sin(d), y: F.cy0 - r * Math.cos(d) - F.cam }; };
+        const op = q => { const d = angDiff(wrap(F.at + q[0] / F.R0), F.vt0), r = (F.R0 + q[1]) * z; return { x: F.cx0 + r * Math.sin(d), y: F.cy0 - r * Math.cos(d) - F.pan }; };
         for (const C of F.cracks) for (let q = 1; q < C.pts.length; q++) { const a = op(C.pts[q - 1]), b = op(C.pts[q]), w = 3.4 * z * C.thin * (1 - q / C.pts.length * 0.5);
           g.lineStyle(w + 1.6 * z, 0x1a0c04, fa).lineBetween(a.x, a.y, b.x, b.y); ga.lineStyle(w, C.col, fa).lineBetween(a.x, a.y, b.x, b.y); }
       } }
-    if (S.oldBg) for (const o of S.oldBg) o.y = o.y0 - F.cam * (o.par ? 1 : 0.4);
+    if (S.oldBg) for (const o of S.oldBg) o.y = o.y0 - F.pan * (o.par ? 1 : 0.4);
     if (u >= 1 && S.oldBg) { S.oldBg.forEach(o => o.destroy()); S.oldBg = null; }
-    if (u >= 1) { this.camSlide = 0; S.fall = null; }
+    if (u >= 1) { this.camSlide = 0; if (F.masked) F.masked.forEach(o => o.clearMask()); if (F.maskG) F.maskG.destroy(); S.fall = null; }
   },
   // (v3.208) THE GROUND BREAKS INTO CHUNKS, cut from the planet's own texture (no photograph). The grid is jittered -
   // every corner nudged at random, shared by the four chunks that meet there - so they're irregular lumps that still
@@ -347,10 +358,10 @@ const ParmMixin = {
   // (each on the fall's curve, the ones further out starting later, so they ride up with the old world a little first)
   ppShardsUpdate() {
     const S = this.pp, Q = S.shards, F = S.fall; if (!Q) return;
-    const u = F ? Math.min(1, F.t / F.T) : 1, cam = F ? F.cam : 0, drop = F ? F.drop : 0;
+    const u = F ? Math.min(1, F.t / F.T) : 1, pan = F ? F.pan : 0, Hs = this.scale.height;
     for (const T of Q.tiles) {
       const lag = Math.max(0, Math.min(1, (u - T.delay) / (1 - T.delay))), eL = this.ppFallE(lag), jit = (1 - Math.min(1, lag * 3)) * Math.min(1, (F ? F.t : 1) * 4) * 1.2;
-      T.im.setPosition(T.x + T.in * eL + rnd(-1, 1) * jit, T.y - cam + drop * eL * T.fall + rnd(-1, 1) * jit).setRotation(T.rot + T.rv * eL).setAlpha(Math.max(0, Math.min(1, (1 - u) / 0.12)));
+      T.im.setPosition(T.x + T.in * eL + rnd(-1, 1) * jit, T.y - pan * (1 - eL) + Hs * 0.95 * T.fall * eL + rnd(-1, 1) * jit).setRotation(T.rot + T.rv * eL).setAlpha(Math.max(0, Math.min(1, (1 - u) / 0.12)));
     }
     if (u >= 1) { for (const T of Q.tiles) T.im.destroy(); if (this.textures.exists(Q.key)) this.textures.remove(Q.key); S.shards = null; }
   },
@@ -385,6 +396,7 @@ const ParmMixin = {
         this.cameras.main.shake(420, 0.024); Sound.sfx('crash'); buzz([40, 20, 60]);
         this.burst(P.theta, 4, 'crumb', 26, 1.5);
         for (const sd of [-1, 1]) for (let q = 1; q <= 5; q++) this.burst(wrap(P.theta + sd * q * 16 / R), 3, this.textures.exists('puff') ? 'puff' : 'crumb', 3, 0.5 + q * 0.1);   // a ring of dust rolling out both ways
+        P.stunT = 0.85; this.burst(P.theta, 70, 'spark', 6, 0.5);   // (v3.209) dazed
         S.drop = null; this.nextWave();
       }
     }
@@ -678,13 +690,13 @@ const ParmMixin = {
       // (v3.199) the air of each cavern: lamp-brown in the mines, deep indigo going teal in the crystal core, black going furnace-orange in the heart
       { const GR = [null, [[8, 26, 32], [44, 104, 104]], [[6, 8, 26], [20, 86, 110]], [[24, 4, 2], [226, 96, 26]]][Math.min(3, S.layer)], gy = this.groundY + 40;
         // (v3.205) during the fall only what's UNDER the new roof slab is the new cavern (the slab hides the join); above it the old place still shows
-        const bandH = S.fall ? Math.min(600, Math.round(390 * z)) : 600, clipY = S.fall ? Math.max(0, Math.round(this.groundY + (this.camSlide || 0) - 350 * z)) : 0;
+        const bandH = 600, clipY = 0;
         for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; dk.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.max(clipY, Math.floor(H * i / 16)), W, Math.max(0, Math.floor(H * i / 16) + Math.ceil(H / 16) + 1 - Math.max(clipY, Math.floor(H * i / 16)))); }
         const un = this.unw - (this.lagU || 0), yy = this.groundY + 34 * z + (this.camSlide || 0);
         this.ppCaveF.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionX = un * 46; this.ppCaveN.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionY = this.ppCaveN.tilePositionY = (600 - bandH) / 2; this.ppCaveN.tilePositionX = un * 110 + 90;
         if (S.layer === 2) { const pu = 0.5 + 0.5 * Math.sin(t * 1.3), v = Math.round(200 + 55 * pu); this.ppCaveN.setTint(Phaser.Display.Color.GetColor(v, v, 255)); } else this.ppCaveN.clearTint();   // the crystals breathe
       }
-      const slabH = S.fall ? 130 : 240, step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
+      const slabH = S.fall ? 900 : 240, step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
       RC = [0, 0x10303a, 0x0e2236, 0x2a0a04][Math.min(3, S.layer)], RL = [0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][Math.min(3, S.layer)], holes = [0.4, 1.9, 3.3, 4.6, 5.8].map(x => wrap(x + S.layer));
       for (let i = 0; i < n; i++) {
         const th = wrap(a0 + i * step), th2 = wrap(th + step), hole = holes.some(hh => Math.abs(angDiff(th, hh)) < 0.09), gi = ((Math.round(th / step) % 314) + 314) % 314;

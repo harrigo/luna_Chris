@@ -3384,3 +3384,11 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **Irregular chunks**: a jittered grid, shared corners so they still fit, about 40% split into wedges. All are packed into one canvas texture and cut from the planet's own area of its shared canvas (`frame.cutX/cutY`).
 - **Curve**: e(u) = 0.12u + 0.88u³, so it moves from the first frame, over 1.8s (was 2.0).
 - **No invulnerability flashing** while falling.
+
+## v3.209: Parmesan Prime - the floor gives way onto the level below; held during the quake, dazed on landing
+- **What's under the floor**: behind the crumbling ground you used to see the sky (the next level was far below the screen).
+  - The next level is now right under the old floor at the break (`DROP = 300`: its roof about 64 below his feet). The view only descends that far; the old world rushes up out of view on its own pan (`F.pan`, 1.15 screen heights).
+  - The next level is revealed only inside the old planet's disc (a GeometryMask circle at the old centre, riding up with the old world) on its dark air, cave backdrop, roof and light shafts. The roof slab is drawn 900 deep while falling, so under the floor is rock and cavern, never sky, and the reveal's edge follows the planet's curve.
+  - Chunks ride up with the old floor until they let go, then fall.
+- **Held from the first rumble**: during the quake he can't walk or jump (moving off the spot is what broke things); if he was in the air he drops back down.
+- **Dazed on landing**: 0.85s stuck, wobbling (the rig rocks and settles), with a few sparks, before control returns.

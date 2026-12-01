@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.208';
+const BUILD = 'v3.209';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1658,7 +1658,7 @@ class Level1 extends Phaser.Scene {
       this.updateBuff(dt);
       this.updateHazards(dt * ek);
       this.updateWorld(dt);
-      if (this.def.parm && this.pp && this.pp.drop && this.pp.drop.st !== 'quake' && this.pp.drop.st !== 'land') this.parmDropPlayer(dt * pk); else this.updatePlayer(dt * pk, inp);   // (v2.90: L9 falling through to the next layer)
+      if (this.def.parm && this.pp && ((this.pp.drop && this.pp.drop.st !== 'land') || this.pl.stunT > 0)) this.parmDropPlayer(dt * pk); else this.updatePlayer(dt * pk, inp);   // (v3.209: held still from the first rumble, and dazed a moment after he lands)   // (v2.90: L9 falling through to the next layer)
       if (this.pl.pit) this.pitUpdate(dt * pk);
       if (this.pl.ob) this.saucerOB(dt * pk);
       this.styleUpdate(dt); if (this.camp) this.campUpdate(dt, inp); else if (this.training) this.trainingUpdate(dt, inp); else if (this.def.cave) { this.updateCave(dt); if (this.def.cavern) this.cavernUpdate(dt); } else this.updateWaves(dt);
@@ -5847,6 +5847,7 @@ class Level1 extends Phaser.Scene {
     }
     this.rig.root.setRotation(this.camLag || 0);                       // (camera swing: he stands square to the planet, wherever it's turned)
     if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // (v3.196) under water he leans into the stroke (armada.js)
+    if (P.stunT > 0) { const k = P.stunT / 0.85, r = this.rig.root; r.setRotation(r.rotation + Math.sin(this.t * 26) * 0.16 * k * k); }   // (v3.209) dazed after the fall: a wobble that settles
     if (P.spinA) { const a = P.spinA, ch = 26 * this.zoom, r = this.rig.root, px = r.x, py = r.y - ch; r.setPosition(px - Math.sin(a) * ch, py + Math.cos(a) * ch).setRotation((this.camLag || 0) + a); }   // (v3.01) the somersault out of a pit, round his middle
     this.netTick();
     this.drawBuff();
