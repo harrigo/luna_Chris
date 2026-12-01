@@ -12,7 +12,21 @@
 
 function makeParmCity(scene) {
   if (scene.game.__ppCity2) return; scene.game.__ppCity2 = true;
-  const DARK = 0x1a1018, M0 = 0xf6f1e8, M1 = 0xd0c8ba, M2 = 0x9a9084, M3 = 0x5e564e, MARB = [M0, M1, M2];
+  // (v3.200) THE CITY IS CARVED FROM THE CHEESE: warm cream stone (it was cold white marble, which washed out against
+  // the gold sky), and every building is SHADED after it's drawn (PS below): its right-hand quarter falls into shadow
+  // with a dithered edge, and its foot darkens towards the ground, so each one has a lit side and a dark side and
+  // weight - they were flat cut-outs.
+  const DARK = 0x1a1018, M0 = 0xfff0d2, M1 = 0xe8cc9c, M2 = 0xb48a5c, M3 = 0x6a4634, MARB = [M0, M1, M2];
+  const shadePost = (grid, w, h) => { const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const dk = (c, k) => (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k * 0.94) << 8) | Math.round((c & 255) * k * 0.9);
+    for (let y = 0; y < h; y++) {
+      let x0 = -1, x1 = -1; for (let x = 0; x < w; x++) if (grid[y * w + x] >= 0) { if (x0 < 0) x0 = x; x1 = x; }
+      if (x0 < 0) continue;
+      for (let x = x0; x <= x1; x++) { const i = y * w + x, c = grid[i]; if (c < 0 || c === 0x1a1020) continue;
+        const b = BY[(y & 3) * 4 + (x & 3)] / 16, u = (x - x0) / Math.max(1, x1 - x0);
+        let k = 1; if (u > 0.7 + b * 0.1) k *= 0.7; if (y > h - 14 + b * 6) k *= 0.82;
+        if (k < 1) grid[i] = dk(c, k); } } };
+  const PS = (sc, key, w, h, fn) => pixSprite(sc, key, w, h, fn, 1, shadePost);
   const GOLD = [0xfff0a0, 0xf0b828, 0x9a6410], RED = [0xe0503a, 0xa82418, 0x5e0c0c], GLOW = [0xfff6a0, 0xffb030, 0xe0501a];
   const PARM = [0xfff4c0, 0xf2d27a, 0xb8903a], RUST = [0xe08a4a, 0xa8521e, 0x5e2a0c], STEEL = [0xeaf2ff, 0x9aa8c0, 0x4a5670], HOLE = 0x2a1612;
   // a block of masonry: lit top and left edge, shadowed right and bottom, courses of stone
@@ -32,7 +46,7 @@ function makeParmCity(scene) {
     for (const [u, v, r] of [[0.35, 0.3, 3], [0.6, 0.2, 2.2], [0.75, 0.45, 1.6], [0.45, 0.6, 1.8]]) a.ell(x0 + (x1 - x0) * u, y - h * v, r, r, [PARM[2], PARM[2], 0x7a5a1a]); a.rect(x0 - 3, y - 1, x1 + 3, y, PARM[2]); };
 
   // ================= THE ROYAL PALACE =================
-  pixSprite(scene, 'ppb_palace', 236, 214, a => {
+  PS(scene, 'ppb_palace', 236, 214, a => {
     const G = 212;
     // the grand stair, a red carpet down it
     for (let k = 0; k < 5; k++) block(a, 60 - k * 5, G - 4 - k * 3 + 0, 176 + k * 5, G - 2 - k * 3 + 3);
@@ -72,7 +86,7 @@ function makeParmCity(scene) {
   });
 
   // ================= THE VICTORY COLUMN =================
-  pixSprite(scene, 'ppb_minaret', 70, 236, a => {
+  PS(scene, 'ppb_minaret', 70, 236, a => {
     const G = 234;
     block(a, 8, G - 12, 62, G); block(a, 14, G - 30, 56, G - 12, { courses: 6 }); a.rect(20, G - 26, 50, G - 16, M2); a.poly([[30, G - 18], [30, G - 23], [33, G - 20], [35, G - 24], [37, G - 20], [40, G - 23], [40, G - 18]], GOLD);
     a.rect(24, 56, 46, G - 30, M1); a.rect(24, 56, 26, G - 30, M0); a.rect(43, 56, 46, G - 30, M2); for (const x of [29, 33, 37, 41]) a.rect(x, 58, x, G - 32, M2);
@@ -87,7 +101,7 @@ function makeParmCity(scene) {
   });
 
   // ================= THE TRIUMPHAL ARCH =================
-  pixSprite(scene, 'ppb_arch', 170, 176, a => {
+  PS(scene, 'ppb_arch', 170, 176, a => {
     const G = 174;
     for (const x0 of [10, 112]) { block(a, x0, 62, x0 + 48, G, { courses: 8 }); block(a, x0 - 3, G - 12, x0 + 51, G); a.rect(x0 + 8, 76, x0 + 40, 118, M2); a.rect(x0 + 10, 78, x0 + 38, 116, M1);
       a.ell(x0 + 24, 92, 7, 8, M0); a.ell(x0 + 25, 86, 5, 4.5, M0); a.poly([[x0 + 28, 84], [x0 + 35, 86], [x0 + 28, 89]], MARB); a.line([[x0 + 14, 110], [x0 + 34, 110]], GOLD[1]);     // a relief: the King in profile
@@ -107,7 +121,7 @@ function makeParmCity(scene) {
   });
 
   // ================= THE ROYAL TREASURY =================
-  pixSprite(scene, 'ppb_temple', 196, 150, a => {
+  PS(scene, 'ppb_temple', 196, 150, a => {
     const G = 148;
     for (let k = 0; k < 4; k++) block(a, 8 + k * 4, G - 3 - k * 4, 188 - k * 4, G - k * 4 + 1);
     block(a, 22, 56, 174, G - 16, { c: M2 });                                                             // the cella, in shadow
@@ -140,7 +154,7 @@ function makeParmCity(scene) {
     for (let y = 134 + f * 5; y < G - 10; y += 10) { const w = 23 * (1 - (y - 130) / (G - 136)); a.line([[53 - w, y + 4], [53 + w, y - 2]], STEEL[2], 2); a.line([[53 - w, y + 2], [53 + w, y - 4]], STEEL[0]); }
     a.ell(53, G - 2, 22, 4, PARM); for (const [x, y] of [[36 - f * 4, G - 10], [70 + f * 4, G - 12], [60, G - 16 - f * 3], [44, G - 16]]) a.px(x, y, PARM[0]);
   });
-  pixSprite(scene, 'ppb_grater', 190, 150, a => {
+  PS(scene, 'ppb_grater', 190, 150, a => {
     const G = 148;
     a.ell(34, G - 8, 32, 10, PARM); a.poly([[10, G - 8], [30, G - 30], [56, G - 10]], PARM); for (const [x, y] of [[24, G - 18], [36, G - 14], [30, G - 24], [44, G - 8]]) a.px(x, y, 0xffffff);            // a heap of gratings
     a.poly([[52, G - 20], [84, G - 44], [90, G - 38], [58, G - 14]], RUST); for (let k = 0; k < 5; k++) a.px(58 + k * 6, G - 22 - k * 4.6, PARM[0]);                                                       // the chute
@@ -157,21 +171,28 @@ function makeParmCity(scene) {
   // What joins the city up: a run of marble arcade (three deep arches, lit windows glowing inside two of them, pilasters
   // with gold capitals between, a balustrade along the top, a red banner on the middle pier). It tiles end to end, so a
   // ring of it runs right round the horizon behind the street and the palaces stand IN a city, not on their own.
-  pixSprite(scene, 'ppb_wall', 96, 74, a => {
-    const G = 72;
-    block(a, 0, 24, 95, G, { courses: 6 });
-    a.rect(0, 22, 95, 24, GOLD[1]); a.rect(0, 22, 95, 22, GOLD[0]);                                        // a gold cornice
-    a.rect(0, 12, 95, 13, M0); a.rect(0, 14, 95, 14, M2);                                                  // the balustrade: a rail, little balusters
-    for (let x = 2; x < 95; x += 5) { a.rect(x, 15, x + 1, 21, M1); a.px(x, 15, M0); a.px(x + 1, 21, M2); }
-    for (const [x, lit] of [[8, true], [40, false], [72, true]]) {                                         // the arcade
-      a.rect(x - 1, 40, x + 17, G, M3); a.ell(x + 8, 40, 9, 9, M3);
-      a.rect(x, 40, x + 16, G, HOLE); a.ell(x + 8, 40, 8, 8, HOLE);
-      if (lit) { a.rect(x + 5, 46, x + 11, 60, GLOW[1]); a.ell(x + 8, 46, 3, 3, GLOW[1]); a.rect(x + 5, 46, x + 5, 60, GLOW[0]); a.rect(x + 8, 44, x + 8, 60, M3); a.rect(x + 5, 53, x + 11, 53, M3); a.rect(x + 2, 62, x + 14, G, [0x5a2a18, 0x4a2014, 0x3a1810]); }
-      else { a.rect(x + 3, 58, x + 13, G, [0x4a3a34, 0x3a2c28, 0x2a201c]); a.rect(x + 3, 58, x + 13, 58, M3); }       // a doorway, shut
-      a.px(x + 8, 31, GOLD[0]); a.rect(x + 7, 32, x + 9, 33, GOLD[1]);                                     // a keystone
+  PS(scene, 'ppb_wall', 192, 132, a => {
+    const G = 130;
+    block(a, 0, 44, 191, G, { courses: 8 });
+    a.rect(0, 40, 191, 44, GOLD[1]); a.rect(0, 40, 191, 40, GOLD[0]); a.rect(0, 44, 191, 44, GOLD[2]);     // a gold cornice
+    a.rect(0, 24, 191, 26, M0); a.rect(0, 27, 191, 27, M2);                                                // the balustrade: a rail, fat little balusters
+    for (let x = 3; x < 190; x += 8) { a.rect(x, 28, x + 3, 39, M1); a.rect(x, 28, x, 39, M0); a.rect(x + 3, 28, x + 3, 39, M2); a.rect(x - 1, 32, x + 4, 34, M1); }
+    for (const x of [48, 144]) { a.rect(x - 5, 12, x + 5, 26, M1); a.rect(x - 5, 12, x - 4, 26, M0); a.ell(x, 9, 5, 5, GOLD); a.px(x - 2, 7, 0xffffff); }   // urns on the piers
+    for (const [x, lit] of [[10, true], [106, false]]) {                                                   // two great arches
+      a.rect(x - 2, 78, x + 78, G, M3); a.ell(x + 38, 78, 40, 30, M3);
+      a.rect(x, 78, x + 76, G, HOLE); a.ell(x + 38, 78, 38, 28, HOLE);
+      if (lit) {                                                                                           // a hall inside, lit: tall windows glowing at the back
+        for (const wx of [x + 12, x + 32, x + 52]) { a.rect(wx, 70, wx + 10, 108, GLOW[1]); a.ell(wx + 5, 70, 5, 6, GLOW[1]); a.rect(wx, 70, wx + 1, 108, GLOW[0]); a.rect(wx + 5, 66, wx + 5, 108, M3); a.rect(wx, 88, wx + 10, 88, M3); a.rect(wx, 104, wx + 10, 108, GLOW[2]); }
+        a.rect(x, 112, x + 76, G, [0x5a2a18, 0x4a2014, 0x3a1810]); a.rect(x, 112, x + 76, 112, GLOW[2]);
+      } else {                                                                                             // a great bronze door, shut, a crown on it
+        a.rect(x + 14, 72, x + 62, G, [0x8a5a2a, 0x6a421c, 0x4a2c10]); a.ell(x + 38, 72, 24, 16, [0x8a5a2a, 0x6a421c, 0x4a2c10]); a.rect(x + 38, 58, x + 38, G, 0x3a2008);
+        for (const dy of [84, 104]) for (const dx of [20, 44]) { a.rect(x + dx, dy, x + dx + 12, dy + 14, 0x4a2c10); a.rect(x + dx, dy, x + dx + 12, dy, 0xb07a3a); }
+        a.poly([[x + 31, 70], [x + 31, 62], [x + 35, 66], [x + 38, 60], [x + 41, 66], [x + 45, 62], [x + 45, 70]], GOLD);
+      }
+      a.rect(x + 34, 44, x + 42, 52, GOLD[1]); a.rect(x + 34, 44, x + 42, 44, GOLD[0]); a.px(x + 38, 48, RED[0]);   // a keystone, jewelled
     }
-    column(a, 29, 30, G - 3, 5); column(a, 61, 30, G - 3, 5);
-    a.rect(30, 34, 33, 52, RED[1]); a.rect(30, 34, 30, 52, RED[0]); a.poly([[30, 52], [33, 52], [32, 56]], RED); a.px(31, 40, GOLD[0]); a.px(32, 41, GOLD[1]);   // a banner on the pier
-    crackL(a, [[52, 26], [55, 33], [53, 38]]); crackL(a, [[88, 44], [91, 52]]);
+    column(a, 90, 50, G - 4, 8); column(a, 186, 50, G - 4, 5); column(a, 0, 50, G - 4, 5);
+    a.rect(91, 56, 97, 96, RED[1]); a.rect(91, 56, 91, 96, RED[0]); a.poly([[91, 96], [97, 96], [94, 104]], RED); a.poly([[92, 70], [92, 66], [94, 68], [96, 66], [96, 70]], GOLD);   // a banner on the middle pier
+    crackL(a, [[60, 46], [66, 58], [62, 66]]); crackL(a, [[170, 60], [176, 76], [173, 84]]);
   });
 }

@@ -713,6 +713,20 @@ function makeParmCaves(scene) {
         if (k % 2 === 0) { const bx = cx + Math.cos(an) * (r + 5), by = cy + Math.sin(an) * (r + 5); P.rect(bx - 5, by - 4, bx + 5, by + 4, 0x24160c); P.rect(bx - 5, by - 4, bx + 5, by - 4, 0x5a3a20); } }
       P.rect(cx - 7, cy - 7, cx + 7, cy + 7, 0x3a2412); P.rect(cx - 2, cy - 2, cx + 2, cy + 2, 0xffb040);
       for (let q = 0; q < 110; q++) { P.rect(cx + q * 0.9, cy + q * 0.95 - 3, cx + q * 0.9 + 3, cy + q * 0.95 + 3, 0x24160c); } }
+    // (v3.200) seams of crystal in the back wall, catching the lamplight
+    for (let k = 0; k < 46; k++) { const x = Math.round(P.rnd(0, 512)), yy = Math.round(P.rnd(96, 236)); P.put(x, yy, 0xffe6a8); if (k % 3 === 0) { P.put(x + 1, yy, 0xd89a48); P.put(x, yy + 1, 0xd89a48); } }
+    for (const yy of [112, 150, 196]) for (let x = 0; x < 512; x++) if (PP_BAYER[(yy & 3) * 4 + (x & 3)] > 0.1 && Math.sin(x * 0.05 + yy) > -0.3) P.put(x, yy + Math.round(3 * Math.sin(x / 512 * Math.PI * 2 * 3 + yy)), 0x7a4e24);
+    // a tunnel mouth, lit from deep inside: a bright arch, rails running into it, timber round it
+    { const cx = 330, yb = 246, hw = 30, hh = 62;
+      for (let y = -hh; y <= 0; y++) for (let x = -hw; x <= hw; x++) { const inA = y > -hh + hw ? true : Math.hypot(x, y + hh - hw) <= hw; if (!inA) continue;
+        const d = Math.hypot(x / hw, (y + hh * 0.45) / hh); P.put(cx + x, yb + y, d < 0.35 ? 0xfff0b0 : d < 0.6 + PP_BAYER[((yb + y) & 3) * 4 + ((cx + x) & 3)] * 0.2 ? 0xffc860 : d < 0.85 ? 0xe89030 : 0xb86420); }
+      for (const sx of [-1, 1]) { P.rect(cx + sx * (hw + 2) - 2, yb - hh + 6, cx + sx * (hw + 2) + 2, yb, 0x3a2412); for (let q = 0; q < 22; q++) P.put(cx + sx * (4 + q * 0.9), yb - q * 0.5, 0x3a2412); }
+      P.rect(cx - hw - 6, yb - hh + 2, cx + hw + 6, yb - hh + 7, 0x3a2412); P.rect(cx - hw - 6, yb - hh + 2, cx + hw + 6, yb - hh + 2, 0x7a4e24);
+      P.glow(cx, yb - 28, 58, 0x9a5418); }
+    // a trestle bridge with a loaded cart on it
+    { const x0 = 196, x1 = 300, yy = 178; P.rect(x0, yy, x1, yy + 3, 0x3a2412); P.rect(x0, yy, x1, yy, 0x7a4e24);
+      for (let x = x0 + 6; x < x1; x += 22) { P.rect(x, yy + 4, x + 3, 250, 0x3a2412); for (let q = 0; q < 20; q++) { P.put(x + 3 + q, yy + 6 + q * 2.2, 0x3a2412); P.put(x + 22 - q, yy + 6 + q * 2.2, 0x3a2412); } }
+      P.rect(232, yy - 12, 258, yy - 3, 0x5a3a1c); P.rect(232, yy - 12, 258, yy - 12, 0x9a6630); for (let x = 233; x < 258; x++) P.put(x, yy - 13 - Math.round(3 * Math.sin((x - 233) / 25 * Math.PI)), 0xf2d27a); P.rect(236, yy - 3, 239, yy - 1, 0x24160c); P.rect(251, yy - 3, 254, yy - 1, 0x24160c); }
     // pit-props: posts, a cross-beam, braces, a lantern hanging off the beam
     for (const x0 of [40, 150, 380, 470]) { const y0 = 104 + (x0 % 3) * 8, yb = Math.round(bot(x0)) + 4;
       for (const dx of [0, 44]) { P.rect(x0 + dx, y0, x0 + dx + 5, yb, 0x3a2412); P.rect(x0 + dx, y0, x0 + dx, yb, 0x6a4424); }

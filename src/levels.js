@@ -408,12 +408,13 @@ const LEVELS = {
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
     radius: 520, sky: [0x12040c, 0xe0782a], skyCols: [0x12040c, 0x2a0818, 0x4a1020, 0x7a1e1e, 0xb0401a, 0xe0782a], bg: '#12040c', starTint: 0xffd0b0, dustAlpha: 1.2, bgDecor: 'none',
     // (v3.187) DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
-    dn: { skies: { day: [0x8a5a2a, 0xa8723a, 0xc08c4a, 0xd4a45e, 0xe4bc78, 0xf0d498], dusk: null,
+    // (v3.200) the day sky was a pale gold haze: with the cream city in front of it everything washed out. It's a deep burning sky now (plum down to orange) and a smaller sun, so the city stands out against it.
+    dn: { skies: { day: [0x2a1030, 0x4a1838, 0x7a2638, 0xb04030, 0xe0702a, 0xf8a848], dusk: null,
                  night: [0x0c0410, 0x1a0a1e, 0x2a1028, 0x3a1630, 0x4a1c36, 0x5a243c], dawn: [0x1a0a1a, 0x3a1a2a, 0x6a2a2a, 0xa8462a, 0xe0782a, 0xf8b05a] },
           day: 0xfff8e8, gold: 0xffd0a0, dark: 0xbaa692, stars: 0.25, fav: 'night', hint: "THE RATS GET LAZY AT NIGHT - SNEAK ROUND THE DARK SIDE",
           // (v3.199) it snows grated Parmesan (the mothership's grating the place); underground, a thin fall of crumbs from the roof
           rain: { flakes: true, fn: 'ppSnowK', n: 90, len: 1.4, col: 0xfffbe0, col2: 0xe09a38, wind: 0.05, flash: false }, washFn: 'ppWash',
-          sunScale: 2.4, cycle: 240, tw: 0.2, spread: 4 /* equator: hot days, quick sunsets */ },
+          sunScale: 1.5, cycle: 240, tw: 0.2, spread: 4 /* equator: hot days, quick sunsets */ },
     surface: { pal: [0x5a4a2a, 0x8a7a4a, 0xc0b07a, 0xdcd0a0, 0xeee6c4, 0xfff8e0], seed: 9595, parm: true },          // (v2.80: painted in parmart.js)
     planet: { fill: 0xdcd0a0, inner: 0xc0b07a, rim: 0xfff8e0, glow: 0xffb070 },
     dust: [0xff6a3a, 0xffb03a, 0xd8c8a0, 0xff3a3a], decorTint: 0xc8a8a0, decorAlpha: 0.6,

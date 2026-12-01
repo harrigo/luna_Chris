@@ -3279,3 +3279,18 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - The Molten Heart: black-red rock, falls of molten cheese, great strings of melted cheese from the roof.
 - The cave roof is lower (so it's on screen) and coloured per layer. Each layer has its own light instead of the sun's (`dn.washFn`): warm, cold blue, hot.
 - Still to do: the enemy and prop sprites.
+
+## v3.200: Parmesan Prime, stage 2 (the sprite review)
+- **Buildings**
+  - `ppb_arch` and `ppb_temple` were being overridden by old soft-dithered PNGs in assets/sprites; those are removed, so every building is the crisp parmcity.js version.
+  - The city is carved from the cheese now: warm cream stone instead of cold white marble.
+  - Every building is shaded after it's drawn (`shadePost`): the right-hand quarter falls into shadow with a dithered edge and the foot darkens, so they have form and weight. No in-game tint any more.
+  - The city wall is redrawn at the palace's scale (192×132): two great arches (a lit hall with tall windows, a shut bronze door with a crown), a balustrade with urns, a banner. The v3.199 one was half-scale and looked like a toy.
+- **Sky**: the day sky was a pale gold haze that washed the cream city out; it's now a deep burning sky (plum down to orange) with a smaller sun.
+- **Enemies**
+  - The rats are in the house style with full cycles and were left alone.
+  - The crystal golem is redrawn: a hunched hulk of dark blue rock, a fan of ice-blue crystals out of its back, a white-hot core glowing through cracks, crystal fists.
+  - The core's crystals (mite spikes, shards) are cold blue instead of yellow, to match the cave.
+- **The Mines**
+  - Every pit-prop lantern glows (additive halo, flicker, a pool of light on the ground).
+  - The far background gains a lit tunnel mouth with rails, a trestle bridge with a loaded cart, seams of crystal and strata in the back wall.

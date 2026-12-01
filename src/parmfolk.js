@@ -16,7 +16,8 @@ function makeParmFolk2(scene) {
   const BLUE = [0x7a9af0, 0x3a52c0, 0x1c2870], BLACK = [0x5a5868, 0x34323e, 0x18161e], STEEL = [0xeaf2ff, 0x9aa8c0, 0x4a5670];
   const DENIM = [0x8ab4dc, 0x4e78a8, 0x2a4468], KHAKI = [0xe8d498, 0xb49a58, 0x6e5a2a], RUST = [0xe08a4a, 0xa8521e, 0x5e2a0c];
   const WOOD = [0xc89058, 0x8a5a2a, 0x4e3014], PARM = [0xfff4c0, 0xf2d27a, 0xb8903a], SACK = [0xe0c890, 0xb09458, 0x6a5428];
-  const CRUST = [0x7a5a4c, 0x4a322a, 0x241614], LAVA = [0xfff6a0, 0xffb030, 0xe0501a], CRY = [0xffffff, 0xffe89a, 0xc89438], CRYB = [0xffffff, 0xb8dcf8, 0x5a88b8];
+  const CRUST = [0x7a5a4c, 0x4a322a, 0x241614], LAVA = [0xfff6a0, 0xffb030, 0xe0501a], CRY = [0xffffff, 0xa8ecff, 0x3aa0d0], CRYB = [0xe0f8ff, 0x6ac0e8, 0x2a6a9c];   // (v3.200) the core's crystals are COLD now (they were warm yellow, in what's become a blue cave)
+  const ROCK = [0x7a8aa0, 0x465468, 0x222a3a], GLOWC = [0xffffff, 0x9af0ff, 0x3ac8f0];
   const DROOL = 0x9fe8ff;
 
   // a bulging cartoon eyeball: off-white, red veins creeping in from the rim, a pin-prick pupil (dx,dy: where it's looking)
@@ -197,22 +198,34 @@ function makeParmFolk2(scene) {
     for (const [x, L, r] of [[50, 13, 4.6], [57, 9, 3.2]]) { const wob = (f % 2 ? 1 : -1) * (x === 50 ? 1 : -1); a.line([[x, by - 12], [x + wob, by - 12 - L]], LAVA[2], 2); eye(a, x + wob, by - 13 - L, r, 0.6, 0.5, { va: f }); }
     a.px(30, by - 6, 0xffffff); a.px(18 + st, by - 5, 0xffffff); a.px(44, by - 5, LAVA[0]);
   });
-  // crystal golem: slabs of crystal round a molten heart, sunken mismatched eyes, a jagged crack for a mouth; _b: fists up
+  // (v3.200) CRYSTAL GOLEM, redrawn (it was a stack of flat yellow boxes): a hunched hulk of dark blue rock, a fan of
+  // great ice-blue crystals bursting out of its shoulders and back, a white-hot core glowing through cracks in its chest,
+  // a crystal head sunk between the shoulders (sunken mismatched eyes, a maw of crystal fangs), and fists that are
+  // clusters of crystal. _b: fists up.
   const golem = (a, f, up) => {
     const by = 72, lean = [0, 1, 0, -1][f], bob = [0, -1, 0, -1][f], y = by + bob;
-    for (const [x, d] of [[22, f === 1 ? -3 : 0], [42, f === 3 ? -3 : 0]]) a.poly([[x - 6, by], [x + 7, by], [x + 5, by - 18 - d], [x - 5, by - 18 - d]], CRYB);
-    a.poly([[14 + lean, y - 16], [50 + lean, y - 16], [56 + lean, y - 40], [46 + lean, y - 54], [20 + lean, y - 54], [9 + lean, y - 40]], CRY);
-    for (const [x, yy, an, L] of [[16, y - 50, -2.2, 13], [22, y - 54, -1.9, 17], [44, y - 54, -1.2, 15], [50, y - 48, -0.9, 11]]) { const nx = Math.cos(an + 1.57) * 3, ny = Math.sin(an + 1.57) * 3; a.poly([[x + lean - nx, yy - ny], [x + lean + nx, yy + ny], [x + lean + Math.cos(an) * L, yy + Math.sin(an) * L]], L > 13 ? CRYB : CRY); }
-    a.line([[20 + lean, y - 50], [26 + lean, y - 40], [23 + lean, y - 28]], LAVA[1]); a.line([[44 + lean, y - 48], [39 + lean, y - 40], [46 + lean, y - 26]], LAVA[1]);
-    a.ell(32 + lean, y - 34, 6, 6, LAVA); a.ell(32 + lean, y - 34, 2.6, 2.6, 0xffffff);
-    a.poly([[21 + lean, y - 54], [43 + lean, y - 54], [45 + lean, y - 66], [33 + lean, y - 72], [20 + lean, y - 66]], CRYB);
-    eye(a, 27 + lean, y - 63, 5.5, 0.6, 0.3, { iris: LAVA[1] }); eye(a, 39 + lean, y - 61, 3.4, 0.6, 0.3, { iris: LAVA[1] });
-    a.line([[20 + lean, y - 70], [32 + lean, y - 66], [44 + lean, y - 65]], DARK, 2);
-    a.poly([[24 + lean, y - 57], [42 + lean, y - 57], [40 + lean, y - 51], [26 + lean, y - 52]], 0x4a0a14); for (const x of [26, 30, 34, 38]) a.poly([[x + lean, y - 57], [x + 3 + lean, y - 57], [x + 1.5 + lean, y - 53]], CRY);   // a maw of crystal fangs
-    for (const [x, sd] of [[9, -1], [55, 1]]) {
-      const fy = up ? y - 70 : y - 22 + (sd > 0 ? lean * 2 : -lean * 2), ex = x + sd * 4 + lean;
-      a.poly([[x - 4 + lean, y - 48], [x + 4 + lean, y - 50], [ex + 4, fy + 8], [ex - 4, fy + 10]], CRY);
-      a.poly([[ex - 8, fy - 2], [ex + 8, fy - 4], [ex + 9, fy + 10], [ex - 8, fy + 11]], CRYB);
+    const shard = (x, yy, an, L, w, C) => { const nx = Math.cos(an + 1.57) * w, ny = Math.sin(an + 1.57) * w, tx = x + Math.cos(an) * L, ty = yy + Math.sin(an) * L;
+      a.poly([[x - nx, yy - ny], [x + nx, yy + ny], [tx, ty]], C); a.line([[x - nx * 0.2, yy - ny * 0.2], [tx, ty]], C[0]); };
+    for (const [x, d] of [[22, f === 1 ? -3 : 0], [43, f === 3 ? -3 : 0]]) {                                                    // stumpy legs of rock, a crystal for a kneecap
+      a.poly([[x - 7, by], [x + 8, by], [x + 6, by - 18 - d], [x - 5, by - 18 - d]], ROCK); a.rect(x - 7, by - 1, x + 8, by, ROCK[2]); a.poly([[x - 3, by - 9 - d], [x + 4, by - 9 - d], [x + 1, by - 17 - d]], CRY); }
+    for (const [x, yy, an, L, w, C] of [[13, y - 44, -2.6, 15, 4, CRYB], [19, y - 51, -2.05, 23, 5, CRY], [32, y - 53, -1.57, 17, 4, CRYB], [46, y - 51, -1.1, 25, 5, CRY], [53, y - 44, -0.6, 14, 4, CRYB]]) shard(x + lean, yy, an, L + (f % 2), w, C);
+    a.poly([[12 + lean, y - 16], [52 + lean, y - 16], [58 + lean, y - 40], [48 + lean, y - 54], [18 + lean, y - 54], [7 + lean, y - 40]], ROCK);       // the hulk
+    a.poly([[18 + lean, y - 54], [33 + lean, y - 54], [23 + lean, y - 38], [8 + lean, y - 40]], [ROCK[0], ROCK[0], ROCK[1]]);                          // a lit plane across the shoulder
+    a.poly([[40 + lean, y - 16], [52 + lean, y - 16], [58 + lean, y - 40], [47 + lean, y - 34]], [ROCK[2], ROCK[2], ROCK[2]]);                         // the shadowed flank
+    a.line([[32 + lean, y - 33], [22 + lean, y - 44], [17 + lean, y - 50]], GLOWC[2]); a.line([[32 + lean, y - 33], [43 + lean, y - 42], [47 + lean, y - 49]], GLOWC[2]);
+    a.line([[32 + lean, y - 33], [26 + lean, y - 22], [28 + lean, y - 17]], GLOWC[2]); a.line([[32 + lean, y - 33], [41 + lean, y - 25]], GLOWC[2]);   // the cracks, lit from inside
+    a.ell(32 + lean, y - 33, 7.5, 7.5, CRYB); a.ell(32 + lean, y - 33, 5.5, 5.5, GLOWC); a.ell(31 + lean, y - 34, 2.4, 2.4, 0xffffff);                  // the core
+    a.poly([[22 + lean, y - 52], [44 + lean, y - 52], [46 + lean, y - 64], [34 + lean, y - 71], [21 + lean, y - 64]], CRYB);                           // the head
+    a.poly([[22 + lean, y - 62], [34 + lean, y - 70], [33 + lean, y - 60]], [CRY[0], CRY[1], CRY[1]]);
+    eye(a, 28 + lean, y - 62, 5.2, 0.6, 0.3, { iris: GLOWC[2] }); eye(a, 39 + lean, y - 61, 3.3, 0.6, 0.3, { iris: GLOWC[2] });
+    a.line([[21 + lean, y - 69], [32 + lean, y - 66], [45 + lean, y - 65]], DARK, 2);
+    a.poly([[24 + lean, y - 57], [43 + lean, y - 57], [41 + lean, y - 50], [26 + lean, y - 51]], 0x0a1a2e); for (const x of [26, 30, 34, 38]) a.poly([[x + lean, y - 57], [x + 3 + lean, y - 57], [x + 1.5 + lean, y - 53]], CRY);   // a maw of crystal fangs
+    a.poly([[28 + lean, y - 51], [31 + lean, y - 51], [29.5 + lean, y - 54]], CRY); a.poly([[35 + lean, y - 51], [38 + lean, y - 51], [36.5 + lean, y - 54]], CRY);
+    for (const [x, sd] of [[8, -1], [56, 1]]) {                                                                                 // arms of rock, fists of crystal
+      const fy = up ? y - 70 : y - 22 + (sd > 0 ? lean * 2 : -lean * 2), ex = x + sd * 3 + lean;
+      a.poly([[x - 5 + lean, y - 47], [x + 5 + lean, y - 50], [ex + 5, fy + 6], [ex - 5, fy + 8]], ROCK);
+      a.poly([[ex - 8, fy], [ex + 8, fy - 2], [ex + 9, fy + 11], [ex - 8, fy + 12]], CRYB);
+      for (const [dx, an, L] of [[-6, -2.3, 9], [0, -1.57, 12], [6, -0.85, 9]]) shard(ex + dx, fy + 1, up ? an : an + (sd > 0 ? 0.5 : -0.5), L, 3, CRY);
     }
   };
   W4('ppgolem', 66, 76, (a, f) => golem(a, f, false), [['_b', a => golem(a, 0, true)]]);

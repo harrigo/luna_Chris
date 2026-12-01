@@ -127,9 +127,9 @@ const ParmMixin = {
     // FIXED to the planet (no slide), their feet sunk behind the horizon, twelve of them round the ring, and between
     // and behind them runs the city wall (parmcity.js ppb_wall): one continuous city along the far side of the street.
     const ROW = ['ppb_palace', 'ppb_minaret', 'ppb_temple', 'ppb_drill', 'ppb_arch', 'ppb_statue', 'ppb_minaret', 'ppb_palace', 'ppb_grater', 'ppb_temple', 'ppb_minaret', 'ppb_arch'];
-    ROW.forEach((k, i) => { const im = this.add.image(0, 0, k).setOrigin(0.5, 1).setDepth(1.0).setTint(0xf0d4c4); im.bsx = im.bsy = 1; if (i % 2) im.setFlipX(k !== 'ppb_drill' && k !== 'ppb_grater');
+    ROW.forEach((k, i) => { const im = this.add.image(0, 0, k).setOrigin(0.5, 1).setDepth(1.0); im.bsx = im.bsy = 1; if (i % 2) im.setFlipX(k !== 'ppb_drill' && k !== 'ppb_grater');
       this.ppCity.push({ im, theta: i * TAU / ROW.length + 0.17, h: k === 'ppb_palace' ? -16 : -8, drill: k === 'ppb_drill' }); });
-    { const NW = Math.round(TAU * R / 96); for (let i = 0; i < NW; i++) { const im = this.add.image(0, 0, 'ppb_wall').setOrigin(0.5, 1).setDepth(0.985).setTint(0xc8a898); im.bsx = im.bsy = 1; this.ppCity.push({ im, theta: (i + 0.5) * TAU / NW, h: -6, wall: true }); } }
+    { const NW = Math.round(TAU * R / 192); for (let i = 0; i < NW; i++) { const im = this.add.image(0, 0, 'ppb_wall').setOrigin(0.5, 1).setDepth(0.985).setTint(0xe0c8b8); im.bsx = im.bsy = 1; this.ppCity.push({ im, theta: (i + 0.5) * TAU / NW, h: -12, wall: true }); } }
     // (the far skyline is a parallax ring now: depth.js 'skyline' / 'machines')
     this.ppFire = []; this.ppSmoke = [];
     for (let i = 0; i < 6; i++) {
@@ -522,6 +522,11 @@ const ParmMixin = {
         if ((Math.floor(th * 300) % 7) === 0) { const s1 = this.screenPos(th, base + j), s2 = this.screenPos(wrap(th + 0.006), base + j - 30 - (Math.floor(th * 100) % 3) * 12), s3 = this.screenPos(wrap(th + 0.012), base + j); rf.fillStyle(S.layer === 2 ? 0x9ae8f8 : S.layer === 3 ? 0xffc840 : RL, 1).fillTriangle(s1.x, s1.y, s2.x, s2.y, s3.x, s3.y); }   // drips of old cheese (crystal points in the core, molten strings in the heart)
         if (S.layer === 2 && (Math.floor(th * 300) % 11) === 0) { const c = this.screenPos(th, base + j - 6); rf.fillStyle(0xfff6d0, 1).fillCircle(c.x, c.y, 2 * z); }
       }
+      // (v3.200) the mines' lanterns GLOW: a warm halo round every pit-prop's lamp, flickering, and a pool of light on the ground under it
+      if (S.layer === 1) for (const p of this.props) { if (p.spr.texture.key !== 'ppmine_prop' || !inView(p.theta)) continue;
+        const fl2 = 0.85 + 0.15 * Math.sin(t * 7 + p.ph * 3) * Math.sin(t * 13 + p.ph), q = this.screenPos(p.theta, 64 * p.spr.bsy), gq = this.screenPos(p.theta, 3);
+        sh.fillStyle(0xff8a28, 0.10 * fl2).fillCircle(q.x, q.y, 92 * z); sh.fillStyle(0xffa838, 0.13 * fl2).fillCircle(q.x, q.y, 54 * z); sh.fillStyle(0xffd070, 0.2 * fl2).fillCircle(q.x, q.y, 22 * z);
+        sh.fillStyle(0xffa838, 0.12 * fl2).fillEllipse(gq.x, gq.y, 150 * z, 26 * z); }
       for (const hh of holes) { if (!inView(hh)) continue; const a = this.screenPos(wrap(hh - 0.07), base), b = this.screenPos(wrap(hh + 0.07), base), c = this.screenPos(wrap(hh + 0.11), 0), d = this.screenPos(wrap(hh - 0.11), 0);
         sh.fillStyle(0xffc070, 0.08 + 0.03 * Math.sin(t * 1.3 + hh)).fillPoints([a, b, c, d], true); }
       for (const G of S.geysers) {
