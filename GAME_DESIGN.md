@@ -3264,3 +3264,18 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
   - coming out, he streams drips for about a second.
   - New `splash` sound for the big ones.
 - **The Armada's speed** (`def.runK = 0.8`): it's the smallest planet (radius 170 against 300–1,100 elsewhere), so at full speed the whole world spun past about three times faster than on other levels. Running and flying there are 80% speed now.
+
+## v3.199: Parmesan Prime rebuilt (stage 1: the planet, the city, the caverns)
+The level looked sloppy: a speckled sand-coloured planet, see-through buildings hovering in orange fog, and three underground layers that were one flat brown sheet.
+- **A real wheel of Parmesan** (parmart.js `makeParmPlanet`, repainted flat and bold):
+  - City layer: a marble street paved on top with a gold kerb, then a thick waxy rind stamped PARMESAN PRIME in big pin-dots (it was there before, lost in the noise).
+  - The paste under it is broken into craggy chunks (a Voronoi of flat-toned lumps, dark cracks, lit edges) with clusters of white crystals.
+  - The mines: raw paste raked into rows. The crystal core: a cold crust of pale blue facets. The molten heart: a scorched crust cracked with fire.
+- **A grounded city**: the buildings were drawn at 1.5× (mismatched pixels), slid slower than the street and sat in thick fog. Now they're true size, fixed to the planet, feet behind the horizon, twelve round the ring, and joined by a continuous city wall (`ppb_wall`: marble arcade, lit windows, balustrade, banners). The fog is a light haze.
+- **It snows grated Parmesan**: the weather engine has a flakes mode (`dn.rain.flakes`, slow swaying curls) and a per-level strength hook (`dn.rain.fn`). Steady over the city, a thin fall of crumbs underground.
+- **Painted caverns** (parmart.js `makeParmCaves`): two tiling bands behind each underground layer, sliding at different speeds.
+  - The Mines: lamp-brown, pit-props, a colossal bucket-wheel, lanterns, rock columns with a string of lamps.
+  - The Crystal Core: cold indigo-teal with giant crystal spires that pulse.
+  - The Molten Heart: black-red rock, falls of molten cheese, great strings of melted cheese from the roof.
+- The cave roof is lower (so it's on screen) and coloured per layer. Each layer has its own light instead of the sun's (`dn.washFn`): warm, cold blue, hot.
+- Still to do: the enemy and prop sprites.

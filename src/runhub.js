@@ -361,7 +361,10 @@ const CampMixin = {
     // this gradient into it) - one multiply, and Chris's lamp, shots and lava still punch through it
     // (v3.196) a level with a storm (armada.js stormK): the light goes grey and dim under it, strip by strip
     const washS = this.stormK && C.rain && C.rain.zone ? u => { const th = vT + (u * 2 - 1) * half / (PK * SPREAD); return mix(washAt(p - (u * 2 - 1) * half), 0x5a6478, 0.45 * this.stormK(th)); } : u => washAt(p - (u * 2 - 1) * half);
-    if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washS(k / SEG)); this.px.ambGrad = g; }
+    // (v3.199) a level can say "there's no sky here" (dn.washFn: Parmesan Prime underground) and light the place itself
+    const ov = C.washFn && this[C.washFn] ? this[C.washFn]() : null;
+    if (ov !== null && ov !== undefined) { if (this.px && this.px.on) this.px.ambGrad = Array(SEG + 1).fill(ov); else { this.dnWash.fillStyle(ov, 1); this.dnWash.fillRect(0, 0, W, H); } }
+    else if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washS(k / SEG)); this.px.ambGrad = g; }
     else for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washS(u0), c1 = washS(u1);
       const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
       this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
@@ -469,27 +472,31 @@ const CampMixin = {
     }
     const span = (this.visHalf || 0.5) * 1.25, top = Math.hypot(this.scale.width / 2, this.cy) / z - R;   // high enough to start off the top of the screen
     // where it rains: on the night side (once it's properly dark), or (v3.196, dn.rain.zone) wherever the level's storm is
-    const wet = Wc.zone && this.stormK ? th => this.stormK(th) : th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };
+    // (v3.199: or dn.rain.fn, the name of the level's own how-much-here method)
+    const wet = Wc.fn && this[Wc.fn] ? th => this[Wc.fn](th) : Wc.zone && this.stormK ? th => this.stormK(th) : th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };
     // what a drop lands on: the sea's surface on the ocean world (v3.196); anywhere else (v3.197) the ground, or the top
     // of a ledge it falls onto (weatherFloor lives on every level - it's a mixin - so it's only the ocean that uses it)
     const floorAt = this.def.ocean && this.weatherFloor ? th => this.weatherFloor(th) : (th, h) => Math.max(0, this.floorAt(th, h === undefined ? 0 : h) || 0);
     const gust = 0.75 + 0.25 * Math.sin(t / 19) * Math.sin(t / 7.3), wind = (Wc.wind || 0.06) * (0.7 + 0.3 * Math.sin(t / 11));
-    const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = (10 + Math.random() * 12) * (Wc.len || 1); d.a = 0.4 + Math.random() * 0.4; };
+    const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = (10 + Math.random() * 12) * (Wc.len || 1); d.a = 0.4 + Math.random() * 0.4;
+      if (Wc.flakes) { d.v = 40 + Math.random() * 70; d.len = (1.5 + Math.random() * 2.5) * (Wc.len || 1); d.a = 0.75 + Math.random() * 0.25; d.s = Math.random() * 6.283; d.h = top * Math.random(); } };   // (v3.199) FLAKES: slow, curled, swaying (grated Parmesan coming down like snow)
     while (this.dnDrops.length < N) { const d = {}; spawn(d); this.dnDrops.push(d); }
     if (this.dnDrops.length > N) this.dnDrops.length = N;
     const G = this.dnRainG; G.clear();
     const col = Wc.col || 0xc8f0e0, lw = Math.max(1, Math.round(z * 1.2));
     let onScreen = 0;
     for (const d of this.dnDrops) {
-      d.h -= d.v * dt; d.th = wrap(d.th + wind * dt * (d.v / 600) * (60 / R));
+      d.h -= d.v * dt; d.th = wrap(d.th + wind * dt * (d.v / 600) * (60 / R) + (Wc.flakes ? Math.sin(t * 1.4 + d.s) * 16 / R * dt : 0));
       const off = angDiff(d.th, vT);
       if (Math.abs(off) > span) { spawn(d); d.h = top * Math.random(); continue; }   // ran past it: bring it back in on the screen
-      const k = wet(d.th) * gust;
+      const k = wet(d.th) * (Wc.flakes ? 1 : gust);
       const fl = floorAt(d.th, d.h + d.v * dt + 2);
-      if (d.h <= fl) { if (k > 0.15 && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k, h: fl }); spawn(d); d.h = top; continue; }
+      if (d.h <= fl) { if (k > 0.15 && !Wc.flakes && this.dnSplash.length < 50) this.dnSplash.push({ th: d.th, t: 0, k, h: fl }); spawn(d); d.h = top; continue; }
       if (k <= 0.02) continue;
       const r0 = (R + d.h) * z, r1 = (R + d.h + d.len) * z, tilt = -wind * 0.9;   // the tail leans back into the wind
       const x0 = this.cx + r0 * Math.sin(off), y0 = this.cy - r0 * Math.cos(off), x1 = this.cx + r1 * Math.sin(off + tilt * d.len / R), y1 = this.cy - r1 * Math.cos(off + tilt * d.len / R);
+      if (Wc.flakes) { const an = t * 2.5 + d.s, ex = Math.cos(an) * d.len * z, ey = Math.sin(an) * d.len * z * 0.6;   // a little curl of cheese, turning as it falls
+        G.lineStyle(Math.max(2, lw * 1.6), d.s > 4 ? (Wc.col2 || col) : col, d.a * k); G.lineBetween(x0 - ex, y0 - ey, x0 + ex, y0 + ey); continue; }
       G.lineStyle(lw, col, d.a * k); G.lineBetween(x1, y1, x0, y0); onScreen += k;
     }
     // splashes: two little flecks kicked up either side, a tick of a ring
@@ -504,7 +511,7 @@ const CampMixin = {
     }
     const level = Math.min(1, onScreen / (N * 0.45));
     this.dnRainLv = level;
-    if (typeof Sound !== 'undefined' && Sound.rain) Sound.rain(this.paused ? level * 0.3 : level);
+    if (typeof Sound !== 'undefined' && Sound.rain && !Wc.flakes) Sound.rain(this.paused ? level * 0.3 : level);
     // (v3.196) LIGHTNING (dn.rain.bolts): in a storm, every several seconds a jagged bolt cracks down from the clouds
     // into the sea somewhere on screen inside the storm, a bright flash, and the thunder right behind it
     if (Wc.bolts) {

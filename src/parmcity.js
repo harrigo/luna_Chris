@@ -152,4 +152,26 @@ function makeParmCity(scene) {
     a.rect(160, G - 62, 182, G - 34, RUST[1]); a.rect(160, G - 62, 182, G - 61, RUST[0]); a.rect(164, G - 58, 178, G - 46, GLOW[1]); a.ell(170, G - 50, 3, 4, DARK); a.ell(172, G - 54, 2, 1.6, DARK);        // the cab, a rat driving
     a.rect(168, G - 76, 172, G - 62, STEEL[1]); a.ell(170, G - 82, 5, 4, [0x8a7a80, 0x6a5a62, 0x4a3c44]);
   });
+
+  // ================= (v3.199) THE CITY WALL =================
+  // What joins the city up: a run of marble arcade (three deep arches, lit windows glowing inside two of them, pilasters
+  // with gold capitals between, a balustrade along the top, a red banner on the middle pier). It tiles end to end, so a
+  // ring of it runs right round the horizon behind the street and the palaces stand IN a city, not on their own.
+  pixSprite(scene, 'ppb_wall', 96, 74, a => {
+    const G = 72;
+    block(a, 0, 24, 95, G, { courses: 6 });
+    a.rect(0, 22, 95, 24, GOLD[1]); a.rect(0, 22, 95, 22, GOLD[0]);                                        // a gold cornice
+    a.rect(0, 12, 95, 13, M0); a.rect(0, 14, 95, 14, M2);                                                  // the balustrade: a rail, little balusters
+    for (let x = 2; x < 95; x += 5) { a.rect(x, 15, x + 1, 21, M1); a.px(x, 15, M0); a.px(x + 1, 21, M2); }
+    for (const [x, lit] of [[8, true], [40, false], [72, true]]) {                                         // the arcade
+      a.rect(x - 1, 40, x + 17, G, M3); a.ell(x + 8, 40, 9, 9, M3);
+      a.rect(x, 40, x + 16, G, HOLE); a.ell(x + 8, 40, 8, 8, HOLE);
+      if (lit) { a.rect(x + 5, 46, x + 11, 60, GLOW[1]); a.ell(x + 8, 46, 3, 3, GLOW[1]); a.rect(x + 5, 46, x + 5, 60, GLOW[0]); a.rect(x + 8, 44, x + 8, 60, M3); a.rect(x + 5, 53, x + 11, 53, M3); a.rect(x + 2, 62, x + 14, G, [0x5a2a18, 0x4a2014, 0x3a1810]); }
+      else { a.rect(x + 3, 58, x + 13, G, [0x4a3a34, 0x3a2c28, 0x2a201c]); a.rect(x + 3, 58, x + 13, 58, M3); }       // a doorway, shut
+      a.px(x + 8, 31, GOLD[0]); a.rect(x + 7, 32, x + 9, 33, GOLD[1]);                                     // a keystone
+    }
+    column(a, 29, 30, G - 3, 5); column(a, 61, 30, G - 3, 5);
+    a.rect(30, 34, 33, 52, RED[1]); a.rect(30, 34, 30, 52, RED[0]); a.poly([[30, 52], [33, 52], [32, 56]], RED); a.px(31, 40, GOLD[0]); a.px(32, 41, GOLD[1]);   // a banner on the pier
+    crackL(a, [[52, 26], [55, 33], [53, 38]]); crackL(a, [[88, 44], [91, 52]]);
+  });
 }
