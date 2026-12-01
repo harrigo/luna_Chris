@@ -232,6 +232,7 @@ const Sound = (() => {
     },
     // cutscene
     flap:    () => tone({ type: 'triangle', f: 300, f2: 480, dur: 0.06, vol: 0.07 }),
+    splash:  () => { noise({ ft: 'bandpass', f1: 2400, f2: 700, dur: 0.45, vol: 0.32, q: 0.8 }); noise({ ft: 'lowpass', f1: 500, f2: 120, dur: 0.3, vol: 0.3 }); },   // (v3.198) a proper plunge
     rumble:  () => { noise({ ft: 'lowpass', f1: 220, f2: 60, dur: 2.4, vol: 0.3, q: 0.6 }); noise({ ft: 'lowpass', f1: 140, f2: 50, dur: 1.6, vol: 0.2, t: ctx.currentTime + 0.35 }); },   // (v3.195) far-off thunder
     swish:   () => noise({ ft: 'highpass', f1: 1800, f2: 5200, dur: 0.12, vol: 0.18, q: 0.7 }),
     // (v3.92) MULTI-KILLS: a fanfare that climbs with the count (_ch: 2 double, 3 triple, 4 quad, 5 mega, 6+ cheesepocalypse)

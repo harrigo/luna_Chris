@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.197';
+const BUILD = 'v3.198';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1947,7 +1947,7 @@ class Level1 extends Phaser.Scene {
     if (P.duck && ax) P.facing = ax;
 
     const squishy = this.def.squish && P.h <= (P.floor || 0) + 0.5 && !(P.floor > 0);         // the brie rind: soft, slidey, sluggish (jet boots don't care)
-    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * (P.h > 0 ? 6 : (squishy ? 2.4 : 12)));
+    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * (P.h > 0 ? 6 : (squishy ? 2.4 : 12)));
     if (P.tripT > 0) { P.tripT -= dt; P.vx = Math.max(-110, Math.min(110, P.vx)); }   // (stumbling)
     if (!(this.def.ocean && P.swim)) this.dashUpdate(dt, inp);   // (v3.20) double-tap a direction: DODGE (style.js); (v3.196) not under water
     P.theta = wrap(P.theta + (P.vx / R) * dt);

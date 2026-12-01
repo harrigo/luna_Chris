@@ -305,7 +305,7 @@ const LEVELS = {
     id: 7, hpMul: 1.58, name: 'The Astro-Rat Armada', short: 'ASTRO-RAT ARMADA', blurb: 'An ocean world. Rat ironclads rule the waves.\nDive under them and hit the glowing keels.',
     music: 'level7', bossName: 'THE RAT DREADNOUGHT', tip: 'THEIR IRON IS TOO THICK: DIVE UNDER AND HIT THE KEEL!',
     ocean: true, viewY: 1.3, jetCeil: 420,              // (v2.63) a rock core under a thick ocean (armada.js); v2.64: deeper
-    radius: 170, sky: [0x02040c, 0x18265a], skyCols: [0x02040c, 0x060c1c, 0x0a1430, 0x101c44, 0x18265a, 0x22306a], bg: '#02040c', starTint: 0xffffff, dustAlpha: 1.2, bgDecor: 'cosmic',
+    radius: 170, runK: 0.8 /* (v3.198) the smallest planet: full speed spun the world past unreally fast */, sky: [0x02040c, 0x18265a], skyCols: [0x02040c, 0x060c1c, 0x0a1430, 0x101c44, 0x18265a, 0x22306a], bg: '#02040c', starTint: 0xffffff, dustAlpha: 1.2, bgDecor: 'cosmic',
     // (v3.187) DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
     dn: { skies: { day: [0x2a6ac0, 0x3a80d0, 0x52a0dc, 0x74bce4, 0x9ad2ea, 0xc8e6f0], dusk: [0x0a0c30, 0x2a1a50, 0x5a2a68, 0x9a4070, 0xe06a6a, 0xf8a07a],
                  night: null, dawn: [0x060c26, 0x142a50, 0x2e5078, 0x6a80a0, 0xb0a8b8, 0xe8d0c0] },

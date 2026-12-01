@@ -384,12 +384,19 @@ const ArmadaMixin = {
     const was = !!P.swim, surf = WL + this.waveAt(P.theta); P.swim = P.h < surf - 4;
     P.splashCd = Math.max(0, (P.splashCd || 0) - dt);
     if (P.swim !== was) {
-      if (P.splashCd <= 0) { P.splashCd = 0.35; this.waterSplash(P.theta, 10); Sound.sfx('splat'); }
+      if (P.splashCd <= 0) { P.splashCd = 0.35; this.bigSplash(P.theta, Math.min(1, (Math.abs(P.vh) + Math.abs(P.vx) * 0.3) / 420), P.swim, P.vx); }
+      if (!P.swim) P.dripT = 1.1;                                                      // (v3.198) out: he streams water for a moment
       if (P.swim) { P.vh *= 0.35; } else if (P.vh > 120 && inp.jump) { P.vh = Math.max(P.vh, 440); P.jetArmed = true; P.holdT = 99; this.banner('BREACH!'); }   // out of the water with a kick
     }
     // AIR: 15 s under water; 2.5 s above it fills him back up. Out of air: a heart every 1.4 s until he surfaces.
     if (P.air === undefined) P.air = 1;
-    if (!P.swim) { P.air = Math.min(1, P.air + dt / 2.5); P.drownT = 0; return; }
+    if (!P.swim) {
+      P.air = Math.min(1, P.air + dt / 2.5); P.drownT = 0;
+      if (P.dripT > 0) { P.dripT -= dt; if ((P.dripK = (P.dripK || 0) - dt) <= 0) { P.dripK = 0.04 + (1.1 - P.dripT) * 0.08;   // drips, thinning out
+        const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.4, 0.9);
+        this.parts.push({ theta: wrap(P.theta + rnd(-12, 12) / R), h: P.h + rnd(8, 60), vt: P.vx * 0.5 + rnd(-20, 20), vh: rnd(-60, 30), life: rnd(0.4, 0.8), spr: im }); } }
+      return;
+    }
     P.air = Math.max(0, P.air - dt / 15);
     if (P.air < 0.34 && (P.airBeep = (P.airBeep || 0) - dt) <= 0) { P.airBeep = P.air > 0 ? 0.6 : 0.3; Sound.sfx('blip'); if (!this.airTip) { this.airTip = true; this.banner('AIR!'); } }
     if (P.air <= 0 && this.state === 'play') { P.drownT = (P.drownT || 0) - dt; if (P.drownT <= 0) { P.drownT = 1.4; P.invuln = 0; this.hurt(); this.burst(P.theta, P.h + 50, 'bubl', 14, 1.2); } }
@@ -403,15 +410,18 @@ const ArmadaMixin = {
     const was2 = P.swimPh || 0; P.swimPh = was2 + dt * (working ? 6.283 / 0.75 : 6.283 / 1.8);           // one stroke every 0.75s (treading water: slowly)
     const pull = Math.max(0, Math.sin(P.swimPh)), surge = 0.3 + 0.7 * pull;                                  // the power of this moment in the stroke
     if (working && Math.floor(P.swimPh / 6.283 + 0.25) !== Math.floor(was2 / 6.283 + 0.25)) { this.burst(P.theta, P.h + 30, 'bubl', 2, 0.5); }   // a puff of bubbles on each pull
-    const TOP = CFG.runSpeed * 0.42, A = TOP * 2.1 / 0.56;                                                    // (A: so the surge-and-glide averages out at TOP)
+    const TOP = CFG.runSpeed * 0.6, A = TOP * 1.9 / 0.56;                                                    // (A: so the surge-and-glide averages out at TOP)
     if (ax) { P.vx += ax * A * surge * dt; if (Math.sign(P.vx) !== ax) P.vx *= Math.exp(-1.2 * dt); }       // turning round: fighting your own momentum
-    P.vx *= Math.exp(-(ax ? 2.1 : 2.6) * dt);
+    P.vx *= Math.exp(-(ax ? 1.9 : 2.4) * dt);
     P.vx = Math.max(-TOP * 1.25, Math.min(TOP * 1.25, P.vx));
     P.strokeCd = Math.max(0, (P.strokeCd || 0) - dt);
-    if (inp.jump && !P.swimJ && P.strokeCd <= 0) { P.strokeCd = 0.55; P.vh = Math.max(P.vh, 0) + 165; P.swimPh = 6.283 * Math.ceil(P.swimPh / 6.283) - 1.2; Sound.sfx('bubble'); this.burst(P.theta, P.h + 10, 'bubl', 5, 0.7); }   // a kick (and the stroke jumps to its pull)
+    // (v3.198) PUMP IT, Mario-style: every tap of JUMP is a stroke - a kick upward AND a shove the way you're
+    // holding - and you can tap them out quickly (one every 0.2s). Tapping fast is the quick way to swim; just holding
+    // a direction is a slower cruise.
+    if (inp.jump && !P.swimJ && P.strokeCd <= 0) { P.strokeCd = 0.2; P.vh = Math.max(P.vh, 0) * 0.6 + 170; if (ax) P.vx += ax * TOP * 0.45; P.swimPh = 6.283 * Math.ceil(P.swimPh / 6.283) - 1.2; Sound.sfx('bubble'); this.burst(P.theta, P.h + 10, 'bubl', 5, 0.7); }   // a kick (and the stroke jumps to its pull)
     if ((inp.jump || inp.down || Math.abs(P.vx) > 50) && (P.blubT = (P.blubT || 0) - dt) <= 0) { P.blubT = rnd(0.3, 0.5); Sound.sfx('bubble'); }   // bubbly while he swims
     P.swimJ = !!inp.jump;
-    if (inp.jump) P.vh = Math.max(P.vh, Math.min(P.vh + 330 * surge * dt, 140));       // hold it: paddle up, in surges
+    if (inp.jump) P.vh = Math.max(P.vh, Math.min(P.vh + 360 * surge * dt, 170));       // hold it: paddle up, in surges
     if (inp.down) P.vh = Math.min(P.vh, Math.max(P.vh - 300 * surge * dt, -150));     // hold DOWN: dive
     P.vh *= Math.exp(-2.6 * dt);                                                       // the water drags
     // THE STORM: near the surface on the storm side the swell heaves him up and down and a current shoves him along
@@ -439,6 +449,20 @@ const ArmadaMixin = {
   fishPop(e) {                                          // the little ones go POP: a ring of bubbles, a flash, a high blip (the combo does the rest)
     Sound.sfx('fishpop'); this.burst(e.theta, e.h, 'bubl', 12, 1.2); this.addLight(e.theta, e.h, 50, e.fishBlue ? 0x8ae8ff : 0xffc85a, 0.8, 0.2);
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, im = this.add.image(0, 0, 'wdrop').setDepth(7.7).setTint(e.fishBlue ? 0x8ae8ff : 0xffc85a); this.parts.push({ theta: e.theta, h: e.h, vt: Math.cos(a) * 120, vh: Math.sin(a) * 120, life: 0.35, noGrav: true, spr: im }); }
+  },
+  // (v3.198) A PROPER SPLASH going in or coming out, sized by how hard he hit the water (k 0..1): a crown of
+  // droplets thrown out and up (carried along the way he was going), a spout straight up when it's a big one, rings
+  // running out along the surface, a white burst of foam, and going in, a cloud of bubbles chasing him down
+  bigSplash(theta, k, into, vx) {
+    k = Math.max(0.25, k);
+    const n = Math.round(8 + 16 * k), sh = WL + 2 + this.waveAt(theta);
+    for (let i = 0; i < n; i++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.7, 1.2 + 0.6 * k);
+      this.parts.push({ theta: wrap(theta + rnd(-8, 8) / R), h: sh, vt: rnd(-1, 1) * (60 + 130 * k) + (vx || 0) * 0.3, vh: rnd(150, 240 + 260 * k), life: rnd(0.5, 0.9), spr: im }); }
+    if (k > 0.35) for (let i = 0; i < 6; i++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(1.1, 1.8);
+      this.parts.push({ theta: wrap(theta + rnd(-3, 3) / R), h: sh, vt: rnd(-25, 25), vh: rnd(360, 380 + 320 * k), life: rnd(0.6, 1), spr: im }); }
+    (this.az.ripples || (this.az.ripples = [])).push({ th: theta, t: 0, k });
+    if (into) this.burst(theta, WL - 30, 'bubl', Math.round(6 + 10 * k), 0.8);
+    Sound.sfx(k > 0.45 ? 'splash' : 'splat');
   },
   waterSplash(theta, n) {
     for (let k = 0; k < n; k++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.6, 1.3); this.parts.push({ theta: wrap(theta + rnd(-6, 6) / R), h: WL + 2 + this.waveAt(theta), vt: rnd(-90, 90), vh: rnd(140, 320), life: rnd(0.4, 0.7), spr: im }); }
@@ -472,6 +496,14 @@ const ArmadaMixin = {
     const top = [], tops = []; for (let k = 0; k <= N * 2; k++) { const th = vt - span + 2 * span * k / (N * 2), w = this.waveAt(th); top.push(this.screenPos(th, WL + w + Math.sin(th * 41 - t * 3.1) * 1.2)); tops.push(w); }
     fo.lineStyle(7 * z, 0xffffff, 0.35).strokePoints(top, false); fo.lineStyle(3.5 * z, 0xffffff, 1).strokePoints(top, false); fo.lineStyle(1.5 * z, 0x9fe8ff, 1).strokePoints(top.map(q => ({ x: q.x, y: q.y + 3 * z })), false);
     for (let k = 0; k < 40; k++) { const th = vt - span + 2 * span * ((k * 0.618 + t * 0.03) % 1), q = this.screenPos(th, WL + 2 + this.waveAt(th)); fo.fillStyle(0xffffff, 0.85).fillCircle(q.x, q.y, (1.5 + (k % 3)) * z); }
+    // (v3.198) splash rings: two little crests running out along the surface either side, and a white burst of foam
+    if (A.ripples) for (let i = A.ripples.length - 1; i >= 0; i--) {
+      const Q = A.ripples[i]; Q.t += this.lastDt || 0.016; const u = Q.t / 0.9; if (u >= 1) { A.ripples.splice(i, 1); continue; }
+      const al = (1 - u) * (0.6 + 0.4 * Q.k), d = (6 + 70 * Q.k) * Math.sqrt(u) + 4;
+      for (const sg of [-1, 1]) { const pts = []; for (let j = -2; j <= 2; j++) { const th = Q.th + (sg * d + j * 3) / R; pts.push(this.screenPos(th, WL + this.waveAt(th) + 2 + (2 - Math.abs(j)) * 1.5 * (1 - u))); }
+        fo.lineStyle(2.5 * z, 0xffffff, al).strokePoints(pts, false); }
+      if (u < 0.35) { const b = 1 - u / 0.35; for (let j = -3; j <= 3; j++) { const th = Q.th + j * (3 + 5 * Q.k) / R, q = this.screenPos(th, WL + this.waveAt(th) + 3); fo.fillStyle(0xffffff, 0.9 * b).fillCircle(q.x, q.y, (2 + 3 * Q.k) * z * (1 - Math.abs(j) / 5)); } }
+    }
     // (v3.196) whitecaps: on the storm side every crest that's up high breaks into a ragged cap of foam
     for (let k = 1; k < N * 2; k++) {
       const w = tops[k]; if (w < 8 || w < tops[k - 1] || w < tops[k + 1]) continue;   // a peak, and a tall one

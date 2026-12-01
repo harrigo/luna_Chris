@@ -3252,3 +3252,15 @@ long play RTP 116.0% (reels+route; the milking bonus comes on top), a full route
   - Sea: spray tears off the whitecaps and blows downwind. The rain is heavier (150 drops, longer streaks, more slant).
   - Lightning: the flash sits above the light map now, so it actually lights the screen. A pale glow spreads down into the water under each strike.
 - **The Great Grater has no sun** (`dn.moons2`): a big copper moon, its craters punched in rows like a grater's slots, rides the sun's path. Under it the smog glows rust and the factory is lit a dim amber; that's the kinder side (fav 'day'). Under the little steel moon alone it's the cold blue-grey dark, with a short violet gloaming in between. The stars never go in.
+
+## v3.198: Pump-swimming, proper splashes, a calmer tiny planet
+- **Swim faster, Mario-style**: every tap of JUMP under water is a stroke (a kick up plus a shove the way you're holding), tappable every 0.2s (it was 0.55s). Tapping fast is the quick way to swim (about 170); just holding a direction is a slower cruise (about 100–140, it was 70–95). Holding JUMP paddles up to 170 (from 140).
+- **Splashes** (armada.js `bigSplash`), sized by how hard he hits the water:
+  - a crown of droplets carried along his direction;
+  - for a big one, a spout straight up;
+  - two little rings running out along the surface;
+  - a white burst of foam;
+  - going in, a cloud of bubbles chasing him down;
+  - coming out, he streams drips for about a second.
+  - New `splash` sound for the big ones.
+- **The Armada's speed** (`def.runK = 0.8`): it's the smallest planet (radius 170 against 300–1,100 elsewhere), so at full speed the whole world spun past about three times faster than on other levels. Running and flying there are 80% speed now.
