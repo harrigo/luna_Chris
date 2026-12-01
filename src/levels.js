@@ -406,35 +406,36 @@ const LEVELS = {
   9: {
     id: 9, hpMul: 1.58, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
-    radius: 520, sky: [0x12040c, 0xe0782a], skyCols: [0x12040c, 0x2a0818, 0x4a1020, 0x7a1e1e, 0xb0401a, 0xe0782a], bg: '#12040c', starTint: 0xffd0b0, dustAlpha: 1.2, bgDecor: 'none',
+    // (v3.201) PEACOCK TEAL AND GOLD: orange and red already carried the oven world and the sunset one, and this was a third. Nothing else in the game is teal: a deep peacock sky down to pale jade, the gold wheel and the cream city against it.
+    radius: 520, sky: [0x06222e, 0x58b8a0], skyCols: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], bg: '#06222e', starTint: 0xd0fff0, dustAlpha: 1.2, bgDecor: 'none', hazeCol: 0x7fd8c0,
     // (v3.187) DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
     // (v3.200) the day sky was a pale gold haze: with the cream city in front of it everything washed out. It's a deep burning sky now (plum down to orange) and a smaller sun, so the city stands out against it.
-    dn: { skies: { day: [0x2a1030, 0x4a1838, 0x7a2638, 0xb04030, 0xe0702a, 0xf8a848], dusk: null,
-                 night: [0x0c0410, 0x1a0a1e, 0x2a1028, 0x3a1630, 0x4a1c36, 0x5a243c], dawn: [0x1a0a1a, 0x3a1a2a, 0x6a2a2a, 0xa8462a, 0xe0782a, 0xf8b05a] },
-          day: 0xfff8e8, gold: 0xffd0a0, dark: 0xbaa692, stars: 0.25, fav: 'night', hint: "THE RATS GET LAZY AT NIGHT - SNEAK ROUND THE DARK SIDE",
+    dn: { skies: { day: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], dusk: [0x0a1a30, 0x1a2a50, 0x4a3068, 0x9a4a78, 0xe07a80, 0xffc8a0],
+                 night: [0x020a12, 0x041620, 0x08222e, 0x0c303c, 0x12404a, 0x1a5258], dawn: [0x06182a, 0x0e3048, 0x2a5a70, 0x6a9a98, 0xc8d0b0, 0xffe8c0] },
+          day: 0xf4fff8, gold: 0xffe0e4, dark: 0x8aa8b8, stars: 0.25, fav: 'night', hint: "THE RATS GET LAZY AT NIGHT - SNEAK ROUND THE DARK SIDE",
           // (v3.199) it snows grated Parmesan (the mothership's grating the place); underground, a thin fall of crumbs from the roof
           rain: { flakes: true, fn: 'ppSnowK', n: 90, len: 1.4, col: 0xfffbe0, col2: 0xe09a38, wind: 0.05, flash: false }, washFn: 'ppWash',
           sunScale: 1.5, cycle: 240, tw: 0.2, spread: 4 /* equator: hot days, quick sunsets */ },
     surface: { pal: [0x5a4a2a, 0x8a7a4a, 0xc0b07a, 0xdcd0a0, 0xeee6c4, 0xfff8e0], seed: 9595, parm: true },          // (v2.80: painted in parmart.js)
-    planet: { fill: 0xdcd0a0, inner: 0xc0b07a, rim: 0xfff8e0, glow: 0xffb070 },
-    dust: [0xff6a3a, 0xffb03a, 0xd8c8a0, 0xff3a3a], decorTint: 0xc8a8a0, decorAlpha: 0.6,
+    planet: { fill: 0xdcd0a0, inner: 0xc0b07a, rim: 0xfff8e0, glow: 0x9af0d8 },
+    dust: [0x7fe8d0, 0xfff2c0, 0xd8c8a0, 0x3ac8b0], decorTint: 0xa8c8c0, decorAlpha: 0.6,
     gravity: 1, ledgeTypes: ['marble'], ledgeTex: 'ledge3',
     ledges: [{ theta: 0.6, half: 0.09, h: 90 }, { theta: 1.5, half: 0.08, h: 170 }, { theta: 2.6, half: 0.09, h: 90 }, { theta: 3.6, half: 0.08, h: 170 }, { theta: 4.6, half: 0.09, h: 90 }, { theta: 5.5, half: 0.08, h: 170 }],
     props: [
       // (v2.81) composed like L2: big dark statues and columns looming behind the horizon, and rubble right in front of the camera
-      { tex: 'ppstatue_big', at: [[0.6, 2.3], [2.9, 2.1, 1], [5.0, 2.4]], depth: 0.95, tint: 0x9a5648, h: -30 },   // (v2.96) the Colossus monuments, solid, hazed with distance
-      { tex: 'ppcolbroke', at: [[1.5, 2.2, 1], [3.9, 2.0], [5.8, 2.3, 1]], depth: 0.95, tint: 0x5a2228, alpha: 0.72, h: -20 },
+      { tex: 'ppstatue_big', at: [[0.6, 2.3], [2.9, 2.1, 1], [5.0, 2.4]], depth: 0.95, tint: 0x5a8a90, h: -30 },   // (v2.96) the Colossus monuments, solid, hazed with distance
+      { tex: 'ppcolbroke', at: [[1.5, 2.2, 1], [3.9, 2.0], [5.8, 2.3, 1]], depth: 0.95, tint: 0x2a4a58, alpha: 0.72, h: -20 },
       // (v2.95) nothing parked in front of the camera any more (it hid the enemies); the street furniture is smaller and sits behind the action
       { tex: 'ppstatue2', n: 2, sc: [0.62, 0.7] }, { tex: 'ppstatue3', n: 2, sc: [0.62, 0.7] }, { tex: 'ppcol2', n: 4, sc: [0.8, 1] }, { tex: 'ppcolbroke', n: 3, sc: [0.8, 1] }, { tex: 'ppbanner2', n: 4, sc: [0.8, 0.95] }, { tex: 'ppfountain', n: 3, sc: [1.2, 1.3], h: 0 }, { tex: 'pprubble', n: 3, sc: [0.6, 0.8] }],
     debris: { every: [1.3, 2.4], tex: ['pp_column', 'pp_head', 'pp_dome', 'db_rock'] },          // (v2.78) palace rubble
-    nebula: { pal: [0x12040c, 0x3a0a18, 0x6a1a1a, 0xb0461a, 0xffa040], n: 3, sparkles: [0xffffff, 0xffd8a0, 0xff9a5a, 0xffe8c0] },   // (v2.81) a burning nebula
+    nebula: { pal: [0x06222e, 0x0a3a48, 0x146a70, 0x2aa090, 0x9ae8c8], n: 3, sparkles: [0xffffff, 0xd0fff0, 0x9ae8c8, 0xfff2c0] },   // (v2.81) a burning nebula
     // (v2.81) parallax like the early levels: the imperial city's skyline far off (domes, minarets, colonnades, arches, lit
     // windows), the mining machines nearer (drill rigs with warning lamps, cranes swinging graters, grater crawlers), and the
     // ruins up close in front (a snapped column, the King's toppled head, a lit lamp post, a banner, a shard of the dome)
-    depth: { light: [-0.5, -0.8, 0.4], dark: [40, 8, 6], shadeA: [0, 60, 110, 150], rim: [255, 220, 160], atmo: [255, 140, 60], atmoW: 0.1, atmoA: 60,
-      ridges: [{ style: 'skyline', n: 26, off: 40, amp: 26, col: [44, 10, 22], top: [255, 170, 110], glow: [255, 214, 120], k: 0.3, depth: 0.33, seed: 93, size: 2.0 },
-               { style: 'machines', n: 11, off: 10, amp: 18, col: [22, 5, 10], top: [255, 130, 70], glow: [255, 80, 40], k: 0.55, depth: 0.36, seed: 94, size: 1.4 }],
-      fg: { style: 'ruins', col: [26, 6, 10], glow: [255, 150, 70] } },
+    depth: { light: [-0.5, -0.8, 0.4], dark: [40, 8, 6], shadeA: [0, 60, 110, 150], rim: [220, 255, 240], atmo: [120, 230, 200], atmoW: 0.1, atmoA: 60,
+      ridges: [{ style: 'skyline', n: 26, off: 40, amp: 26, col: [10, 40, 52], top: [120, 220, 200], glow: [255, 214, 120], k: 0.3, depth: 0.33, seed: 93, size: 2.0 },
+               { style: 'machines', n: 11, off: 10, amp: 18, col: [6, 24, 34], top: [90, 200, 190], glow: [255, 170, 80], k: 0.55, depth: 0.36, seed: 94, size: 1.4 }],
+      fg: { style: 'ruins', col: [6, 22, 30], glow: [255, 190, 110] } },
     waves: [                                                                                          // (v2.91) a crowd for each layer
       { name: 'THE IMPERIAL CITY', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
       { name: 'THE MINES', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },

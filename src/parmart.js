@@ -120,8 +120,9 @@ function makeParmPlanet(scene, key, Rw, opt) {
     return [d2 - d1, id, y - py1]; };
   const FONT = { P: ['111', '101', '111', '100', '100'], A: ['010', '101', '111', '101', '101'], R: ['110', '101', '110', '101', '101'], M: ['10001', '11011', '10101', '10001', '10001'],
     E: ['111', '100', '110', '100', '111'], S: ['111', '100', '111', '001', '111'], N: ['1001', '1101', '1011', '1001', '1001'], I: ['1', '1', '1', '1', '1'], O: ['111', '101', '101', '101', '111'], ' ': ['00', '00', '00', '00', '00'],
-    '*': ['10101', '01110', '11111', '01110', '10101'] };
-  const cols = []; for (const ch of 'PARMESAN PRIME * ') { const F = FONT[ch]; for (let k = 0; k < F[0].length; k++) cols.push(F.map(r => r[k] === '1')); cols.push([false, false, false, false, false]); }
+    '*': ['00000', '00000', '00000', '00000', '00000'] };
+  let starC = 0;
+  const cols = []; for (const ch of 'PARMESAN PRIME * ') { const F = FONT[ch]; if (ch === '*') starC = cols.length + 2.5; for (let k = 0; k < F[0].length; k++) cols.push(F.map(r => r[k] === '1')); cols.push([false, false, false, false, false]); }
   const ST = LY === 0 ? 5 : 0, KERB = LY === 0 ? 1.6 : 0, R0 = ST + KERB, RB = LY === 0 ? 27 : 0, pitch = 4.3;       // the street, its gold kerb, the rind (texture px: 1 = 2 on screen)
   const ring = 2 * Math.PI * (rad - R0 - RB / 2), reps = Math.max(1, Math.round(ring / (cols.length * pitch))), pitchA = 2 * Math.PI / (cols.length * reps);
   const scars = []; for (let k = 0; k < 5; k++) scars.push([rnd() * Math.PI * 2, 0.1 + rnd() * 0.14]);              // where the rasp has raked the paste into rows
@@ -174,6 +175,58 @@ function makeParmPlanet(scene, key, Rw, opt) {
       ctx.strokeStyle = hot > 0.1 ? `rgba(255,${Math.round(120 + 100 * hot)},40,${0.5 + 0.5 * hot})` : 'rgba(122,90,40,0.9)'; ctx.lineWidth = hot > 0.3 ? 2 : 1;
       ctx.beginPath(); ctx.moveTo(Math.round(px), Math.round(py)); ctx.lineTo(Math.round(nx), Math.round(ny)); ctx.stroke();
       px = nx; py = ny; a += (rnd() - 0.5) * 0.5;
+    }
+  }
+  // ---- (v3.201) WHAT'S IN THE GROUND. The cut-away under his feet was one big flat texture. Now it's a cross-section
+  // of the rats' workings, like an ant farm: tunnels winding through the cheese (a dark bore, a paler back wall, a lit
+  // floor), pit-props, hanging lamps with a glow, tiny rats and loaded carts, chambers at the tunnel ends piled with
+  // gold or stacked with little cheeses, and ladder shafts up to the street. On the rind, between each PARMESAN PRIME,
+  // a red wax seal with the crown on it. The crystal core has geodes instead: dark hollows lined with blue crystals.
+  {
+    const TAU2 = Math.PI * 2, P2 = (a, d) => [c + Math.cos(a) * (rad - d), c + Math.sin(a) * (rad - d)];
+    const dot = (a, d, col) => { const q = P2(a, d); ctx.fillStyle = col; ctx.fillRect(Math.round(q[0] - 0.5), Math.round(q[1] - 0.5), 1, 1); };
+    const blob = (a, d, r, col) => { const q = P2(a, d), x0 = Math.round(q[0]), y0 = Math.round(q[1]); ctx.fillStyle = col; for (let y = -Math.ceil(r); y <= Math.ceil(r); y++) for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) if (x * x + y * y <= r * r) ctx.fillRect(x0 + x, y0 + y, 1, 1); };
+    // a tiny sprite standing on (a, d): rows top to bottom, 'up' is out of the planet; drawn at half-steps so it has no holes when it's round the side
+    const spr = (a, d, rows, pal) => { const hgt = rows.length; for (let j = 0; j < hgt; j += 0.5) { const row = rows[Math.floor(j)]; for (let k = 0; k < row.length; k += 0.5) { const ch = row[Math.floor(k)]; if (ch !== '.') dot(a + (k - row.length / 2) / (rad - d), d - (hgt - 1 - j), pal[ch]); } } };
+    const PAL = { G: '#b8aca4', g: '#8e7e76', p: '#f08aa0', k: '#1a1018', y: '#f0b828', Y: '#fff0a0', w: '#ffffff', B: '#8a5a2a', b: '#4e3014', o: '#34323e', r: '#d0281e', c: '#f2d27a', C: '#b8903a', t: '#2a180a' };
+    const RAT = ['..pG.', '.GGGk', 'pGgG.', '.p.p.'], CART = ['.yYy.', 'BBBBB', 'bBBBb', 'o...o'], HOARD = ['...Y...', '..yYy..', '.yywyy.', 'yyYyyYy'], WHEELS = ['.cc..cc.', 'cCCccCCc', 'cccccccc', 'CccCCccC'], BARREL = ['.BB.', 'BbbB', 'tttt', 'BbbB'];
+    const lamp = (a, d) => { for (const [dx, dy, col] of [[-2, 0, '#8a4a14'], [2, 0, '#8a4a14'], [0, 2, '#8a4a14'], [-1, -1, '#c8701c'], [1, -1, '#c8701c'], [-1, 1, '#c8701c'], [1, 1, '#c8701c'], [-1, 0, '#ffb040'], [1, 0, '#ffb040'], [0, 1, '#ffb040'], [0, -1, '#2a180a'], [0, 0, '#fff0b0']]) dot(a + dx / (rad - d), d + dy, col); };
+    if (LY <= 1) {
+      const T0 = R0 + RB, NT = LY === 0 ? 17 : 11;
+      for (let k = 0; k < NT; k++) {
+        const a0 = k / NT * TAU2 + rnd() * 0.25, L = 0.42 + rnd() * 0.5, D = T0 + (LY === 1 ? 58 : 18) + (k % 4) * 30 + rnd() * 8, w = 4.2, k1 = 5 + rnd() * 6, p1 = rnd() * 6;
+        const dAt = a => D + 6 * Math.sin(a * k1 + p1) + 3 * Math.sin(a * k1 * 2.7 + 1), n = Math.ceil(L * (rad - D) / 0.7), aAt = q => a0 + L * q / n;
+        const aE = aAt(n), dE = dAt(aE) - 2;
+        for (let q = 0; q <= n; q++) blob(aAt(q), dAt(aAt(q)), w + 0.8, '#3a2410');
+        blob(aE, dE, 10.5, '#3a2410');                                                               // the chamber at the end
+        if (k % 4 === 0 && LY === 0) { const aS = aAt(Math.round(n * 0.3)); for (let d = T0 - 1; d < dAt(aS); d += 0.5) for (const dx of [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) dot(aS + dx / (rad - d), d, Math.abs(dx) > 1 ? '#8a5a2a' : (Math.floor(d) % 3 === 0 ? '#c89a50' : '#3a2410')); }   // a ladder shaft up to the street
+        for (let q = 0; q <= n; q++) blob(aAt(q), dAt(aAt(q)) - 0.3, w - 0.5, '#6a441e');
+        blob(aE, dE, 9.5, '#6a441e');
+        for (let q = 0; q <= n; q++) dot(aAt(q), dAt(aAt(q)) + w - 0.4, '#d8aa5c');                // the floor, lit
+        for (let x = -8; x <= 8; x += 0.5) dot(aE + x / (rad - dE), dE + 8.6 - Math.abs(x) * 0.22, '#d8aa5c');
+        const step = Math.round(13 / 0.7); let it = k;
+        for (let q = Math.round(step * 0.6); q < n - step * 0.8; q += step, it++) {
+          const a = aAt(q), fl = dAt(a) + w - 1.2, m = it % 5;
+          if (m === 0) lamp(a, fl - 2 * w + 3.4);
+          else if (m === 1) spr(a, fl, RAT, PAL);
+          else if (m === 2) { for (let d = fl - 2 * w + 2; d <= fl; d += 0.5) { dot(a - 2 / (rad - d), d, '#2a180a'); dot(a + 2 / (rad - d), d, '#2a180a'); } for (let x = -2.5; x <= 2.5; x += 0.5) dot(a + x / (rad - fl), fl - 2 * w + 2.4, '#2a180a'); }   // a pit-prop
+          else if (m === 3) spr(a, fl, CART, PAL);
+          else lamp(a, fl - 2 * w + 3.4);
+        }
+        spr(aE, dE + 8, k % 2 ? HOARD : WHEELS, PAL); if (k % 4 === 1) spr(aE - 7 / (rad - dE), dE + 7.5, BARREL, PAL); lamp(aE, dE - 6);
+        if (k % 2) spr(aE + 7 / (rad - dE), dE + 7.5, RAT, PAL);
+      }
+    }
+    if (LY === 2) for (let k = 0; k < 12; k++) {                                                   // geodes
+      const a = k / 12 * TAU2 + rnd() * 0.3, d = 44 + rnd() * 70, r = 6 + rnd() * 4;
+      blob(a, d, r + 1, '#0a1626'); blob(a, d, r, '#12304a');
+      for (let j = 0; j < 14; j++) { const an = j / 14 * TAU2, L2 = 2 + (j % 3); for (let u = 0; u <= L2; u += 0.5) { const q = P2(a, d); ctx.fillStyle = u >= L2 - 0.5 ? '#ffffff' : j % 2 ? '#a4e0f0' : '#5eaccc'; ctx.fillRect(Math.round(q[0] + Math.cos(an) * (r - u)), Math.round(q[1] + Math.sin(an) * (r - u)), 1, 1); } }
+    }
+    if (LY === 0) for (let rp = 0; rp < reps; rp++) {                                               // the wax seals on the rind
+      const a = (rp * cols.length + starC) * pitchA - Math.PI, dC = R0 + 3 + 2.5 * pitch, CROWN = ['y.y.y', 'yYyYy', 'yyyyy'];
+      for (let y = -8; y <= 8; y += 0.5) for (let x = -8; x <= 8; x += 0.5) { const dd = Math.hypot(x, y); if (dd > 8) continue;
+        dot(a + x / (rad - dC), dC + y, dd > 6.8 ? '#7c0c1a' : (x + y < -5 ? '#ff8a76' : dd > 5.6 && x + y > 4 ? '#8c1020' : '#c8242e')); }
+      spr(a, dC + 1.5, CROWN, PAL);
     }
   }
   tex.refresh();
@@ -706,7 +759,7 @@ function makeParmCaves(scene) {
   // ---- THE MINES
   mk('ppcave1f', 512, 300, 1811, P => {
     const top = x => 46 + 26 * Math.abs(P.wv(x, 3)) + 9 * P.wv(x, 11, 1) + 5 * P.wv(x, 23, 2), bot = x => 252 - 22 * Math.abs(P.wv(x, 2, 0.7)) - 6 * P.wv(x, 9);
-    P.rock(top, bot, 0x4a2e16, 0x9a6630);
+    P.rock(top, bot, 0x163a44, 0x3a8a88);   // (v3.201) slate-teal rock (it was brown), lit amber by the lamps
     // the bucket-wheel: a great spoked wheel with a bucket on every other spoke, an arm holding it
     { const cx = 256, cy = 150, r = 62; for (let a = 0; a < 720; a++) { const an = a / 720 * Math.PI * 2; for (const rr of [r, r - 1, r - 2, r - 7]) P.put(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr, rr === r ? 0x5a3a20 : 0x24160c); }
       for (let k = 0; k < 12; k++) { const an = k / 12 * Math.PI * 2; for (let q = 8; q < r - 6; q++) P.put(cx + Math.cos(an) * q, cy + Math.sin(an) * q, 0x24160c);
@@ -715,7 +768,7 @@ function makeParmCaves(scene) {
       for (let q = 0; q < 110; q++) { P.rect(cx + q * 0.9, cy + q * 0.95 - 3, cx + q * 0.9 + 3, cy + q * 0.95 + 3, 0x24160c); } }
     // (v3.200) seams of crystal in the back wall, catching the lamplight
     for (let k = 0; k < 46; k++) { const x = Math.round(P.rnd(0, 512)), yy = Math.round(P.rnd(96, 236)); P.put(x, yy, 0xffe6a8); if (k % 3 === 0) { P.put(x + 1, yy, 0xd89a48); P.put(x, yy + 1, 0xd89a48); } }
-    for (const yy of [112, 150, 196]) for (let x = 0; x < 512; x++) if (PP_BAYER[(yy & 3) * 4 + (x & 3)] > 0.1 && Math.sin(x * 0.05 + yy) > -0.3) P.put(x, yy + Math.round(3 * Math.sin(x / 512 * Math.PI * 2 * 3 + yy)), 0x7a4e24);
+    for (const yy of [112, 150, 196]) for (let x = 0; x < 512; x++) if (PP_BAYER[(yy & 3) * 4 + (x & 3)] > 0.1 && Math.sin(x * 0.05 + yy) > -0.3) P.put(x, yy + Math.round(3 * Math.sin(x / 512 * Math.PI * 2 * 3 + yy)), 0x2a6a70);
     // a tunnel mouth, lit from deep inside: a bright arch, rails running into it, timber round it
     { const cx = 330, yb = 246, hw = 30, hh = 62;
       for (let y = -hh; y <= 0; y++) for (let x = -hw; x <= hw; x++) { const inA = y > -hh + hw ? true : Math.hypot(x, y + hh - hw) <= hw; if (!inA) continue;
@@ -737,7 +790,7 @@ function makeParmCaves(scene) {
   mk('ppcave1n', 384, 300, 2903, P => {
     for (const [x0, w] of [[30, 30], [170, 22], [290, 36]]) {                              // columns of rock from roof to floor, waisted, lamplit on one side
       for (let y = 0; y < 300; y++) { const u = y / 299, ww = w * (0.45 + 0.55 * Math.pow(Math.abs(u - 0.5) * 2, 1.6)) + 2 * Math.sin(y * 0.21 + x0);
-        for (let x = -ww; x <= ww; x++) P.put(x0 + x, y, x > ww - 3 ? 0xb87a34 : x > ww - 7 ? 0x5a3a1c : 0x24160a); } }
+        for (let x = -ww; x <= ww; x++) P.put(x0 + x, y, x > ww - 3 ? 0xe09a40 : x > ww - 7 ? 0x2a5a60 : 0x0c2028); } }
     const pts = [[30, 70], [170, 96], [290, 64], [414, 70]];                                // a string of lamps slung between them
     for (let k = 0; k < 3; k++) { const [xa, ya] = pts[k], [xb, yb] = pts[k + 1]; for (let q = 0; q <= 60; q++) { const u = q / 60, x = xa + (xb - xa) * u, y = ya + (yb - ya) * u + 26 * Math.sin(u * Math.PI); P.put(x, y, 0x3a2412); if (q % 15 === 8) lantern(P, Math.round(x), Math.round(y) + 6); } }
   });

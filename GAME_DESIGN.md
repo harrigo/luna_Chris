@@ -3294,3 +3294,15 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **The Mines**
   - Every pit-prop lantern glows (additive halo, flicker, a pool of light on the ground).
   - The far background gains a lit tunnel mouth with rails, a trestle bridge with a loaded cart, seams of crystal and strata in the back wall.
+
+## v3.201: Parmesan Prime goes peacock teal; the ground comes alive
+- **Palette**: orange and red already carried the oven world and the sunset level, and this was a third. Parmesan Prime is now **peacock teal and gold**, which nothing else in the game uses.
+  - Sky: deep teal down to pale jade by day, a rose-gold dusk, a dark teal night, a jade-and-cream dawn.
+  - The far skyline, machines, foreground ruins, nebula, dust, haze (`def.hazeCol`), smoke and blimps are all retinted to match. Windows and lamps stay warm.
+  - The Mines are slate-teal rock lit amber by the lanterns (they were brown). The Crystal Core (cold blue) and the Molten Heart (orange) are unchanged, so orange only arrives at the climax.
+- **What's in the ground** (parmart.js `makeParmPlanet`): the cut-away under his feet is now a cross-section of the rats' workings, like an ant farm.
+  - Tunnels wind through the cheese (dark bore, paler back wall, lit floor) with pit-props, hanging lamps, tiny rats and loaded carts.
+  - Chambers at the tunnel ends hold gold hoards or stacked little cheeses.
+  - Ladder shafts run up to the street.
+  - The mines layer has its own deeper tunnels; the crystal core has geodes (dark hollows lined with blue crystals).
+- **The rind**: a red wax seal with the crown on it between each PARMESAN PRIME.
