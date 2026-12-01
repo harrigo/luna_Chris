@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.207';
+const BUILD = 'v3.208';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -5817,7 +5817,7 @@ class Level1 extends Phaser.Scene {
 
     this.place(P.spr, P.theta, P.h, 0);
     P.spr.setFlipX(P.facing < 0);
-    P.spr.setAlpha(P.pit ? Math.max(0.05, 1 - (P.sink || 0) / 56) : (P.invuln > 0 && Math.floor(this.t * 20) % 2 ? 0.35 : 1));   // (v3.01: swallowed by the pit's dark)
+    P.spr.setAlpha(P.pit ? Math.max(0.05, 1 - (P.sink || 0) / 56) : (P.invuln > 0 && !(this.pp && this.pp.drop) && Math.floor(this.t * 20) % 2 ? 0.35 : 1));   // (v3.208: no flashing while he's falling through Parmesan Prime)   // (v3.01: swallowed by the pit's dark)
 
     // sparkles: Chris while powered up, power-up pickups and Bessie's trail
     this.glintT = (this.glintT || 0) + (this.lastDt || 0.016);

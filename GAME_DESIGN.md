@@ -3369,3 +3369,18 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - Now the sky stays put and everything else behind stays on screen: buildings, city wall, props, braziers (base, flame and glow together), both airships and the far skyline (depth.js ridges, drawn from the old planet's centre and size).
 - Each rumbles, tips slightly its own random way and sinks slowly, but he falls faster, so it all slips up the screen and out of the top (`F.pan` = 1.15 screen heights on the fall's slow-then-fast clock). Nearer things pass quicker than far ones (props 1.0, buildings 0.82, wall 0.72, airships 0.5 / 0.3, skyline 0.35–0.5).
 - Planet-bound overlays (rim light, shade, cracks, foreground ruins) still go at the break, since the planet they belong to has broken up.
+
+## v3.208: Parmesan Prime - the break no longer jumps (found frame by frame)
+- **How it was found**: slow-motion captures (the scene's update at quarter speed) gave about 80 frames, roughly 50ms of game time apart, through each drop.
+- **The jump**: at the break the game switched to the next layer's smaller planet, and everything from the old one (buildings, props, braziers, rubble, crumbs, the moon) was re-placed using the new planet's size and centre. In one frame they were flung sideways off the screen.
+- **Nothing is re-placed now**: everything keeps its exact on-screen spot from the frame before, then moves on in screen space.
+  - The view descends by `F.cam` (on the fall curve) and the old world slides up the screen, nearer things faster.
+  - Each thing rumbles, sinks a little, drifts and tips its own way. Rubble and crumbs in the air are carried over and fade.
+  - The cracks stay drawn on the old ground and fade over 0.35s.
+  - The sun and moon keep the old planet's arc (runhub.js).
+- **No blink at the break**:
+  - The planet's screen-fixed shading (`planetShade`, depth `shade`) is baked into each chunk, counter-rotated.
+  - Copies of the rim light and the foreground ruins (city), and of the cave roof and lamp-glow graphics (caverns; command buffers copied), ride up and fade.
+- **Irregular chunks**: a jittered grid, shared corners so they still fit, about 40% split into wedges. All are packed into one canvas texture and cut from the planet's own area of its shared canvas (`frame.cutX/cutY`).
+- **Curve**: e(u) = 0.12u + 0.88u³, so it moves from the first frame, over 1.8s (was 2.0).
+- **No invulnerability flashing** while falling.

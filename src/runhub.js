@@ -372,7 +372,9 @@ const CampMixin = {
     // straight up, a height above the ground that swells to the top of the arc and goes NEGATIVE at each end), so it
     // climbs out from behind the hills, sails over, and sinks back behind them - no popping in or out. u: 0 = on the
     // horizon rising, 0.5 = overhead, 1 = on the horizon setting; it carries on to -0.3 / 1.3, well below.
-    const Rz = R * (this.zoom || 1), pcx = this.cx, pcy = this.cy, wrapU = (ph0, len) => { let d = (((P4 - ph0) % 4) + 4) % 4; if (d > len + (4 - len) / 2) d -= 4; return d / len; };
+    // (v3.208) while Parmesan Prime's city is falling away, the sun and moon keep the OLD planet's arc (the new one's far below), drifting up only a touch
+    const PF = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;
+    const Rz = PF ? PF.Rz0 : R * (this.zoom || 1), pcx = PF ? PF.cx0 : this.cx, pcy = PF ? PF.cy0 - PF.cam * 0.12 : this.cy, wrapU = (ph0, len) => { let d = (((P4 - ph0) % 4) + 4) % 4; if (d > len + (4 - len) / 2) d -= 4; return d / len; };
     const orb = (u, A, top, rad) => { const a = (2 * u - 1) * A, h = top * Math.sin(Math.PI * u) - (u < 0 || u > 1 ? rad * 0.4 * Math.min(1, Math.abs(u < 0 ? u : u - 1) / 0.1) : 0), d = Rz + h;
       return { x: pcx + d * Math.sin(a), y: pcy - d * Math.cos(a), a, h, gx: pcx + (Rz + 6) * Math.sin(a), gy: pcy - (Rz + 6) * Math.cos(a) }; };
     const A = Math.min(0.62, Math.asin(Math.min(0.95, (W * 0.4) / Math.max(1, Rz))));       // the horizon points sit ~40% of the screen either side
