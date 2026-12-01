@@ -231,7 +231,7 @@ const ParmMixin = {
       const W = this.scale.width, H = this.scale.height, og = this.add.graphics().setDepth(0.47).setScrollFactor(0), GR = [null, [[8, 26, 32], [44, 104, 104]], [[6, 8, 26], [20, 86, 110]], [[24, 4, 2], [226, 96, 26]]][Math.min(3, from)], gy = this.groundY + 40;
       for (let i = 0; i < 16; i++) { const u = Math.min(1, (H * (i + 0.5) / 16) / gy), q = u * u; og.fillStyle(Phaser.Display.Color.GetColor(Math.round(GR[0][0] + (GR[1][0] - GR[0][0]) * q), Math.round(GR[0][1] + (GR[1][1] - GR[0][1]) * q), Math.round(GR[0][2] + (GR[1][2] - GR[0][2]) * q)), 1).fillRect(0, Math.floor(H * i / 16), W, Math.ceil(H / 16) + 1); }
       const cp = (T, d) => this.add.tileSprite(T.x, T.y, T.width, T.height, 'ppcave' + Math.min(3, from) + (d < 0.485 ? 'f' : 'n')).setOrigin(0, 1).setScrollFactor(0).setDepth(d).setTileScale(2).setTilePosition(T.tilePositionX, T.tilePositionY);
-      S.oldBg = [og, cp(this.ppCaveF, 0.48), cp(this.ppCaveN, 0.49)];
+      S.oldBg = [og, cp(this.ppCaveF, 0.48), cp(this.ppCaveN, 0.49)]; S.oldBg[1].y0 = S.oldBg[1].y; S.oldBg[2].y0 = S.oldBg[2].y;
     }
     for (const e of this.enemies) if (e.type !== 'boss') { e.quietKill = true; e.hp = 0; }
     const take = (im, theta, h, big) => { im.setDepth(Math.min(im.depth, 1.02)); fallers.push({ im, theta, h0: h, g: rnd(520, 820) * (big ? 0.85 : 1.1), rot: 0, rv: rnd(0.12, 0.4) * (Math.random() < 0.5 ? -1 : 1), vt: rnd(-14, 14), delay: rnd(0, 0.28), t: 0 }); };
@@ -254,7 +254,8 @@ const ParmMixin = {
     const S = this.pp, F = S.fall, P = this.pl, D = S.drop; if (!F) return; F.t += dt;
     const u = Math.min(1, F.t / F.T), s2 = u * u * u, live = D && D.st === 'plunge';
     if (live) {
-      this.camSlide = F.drop * (1 - s2); P.h = F.DROP * (1 - s2); P.vh = 0;
+      // (v3.206) he DROPS WITH THE GROUND: he sinks down the screen as it goes from under him, and the view pans down after him and catches him up by the time he lands
+      this.camSlide = F.drop * (1 - s2); P.h = Math.max(0, F.DROP * (1 - s2) - 95 * Math.sin(Math.PI * Math.pow(u, 0.7)) * (1 - u * u * u)); P.vh = 0;
       if (Math.random() < dt * (3 + 30 * u)) this.cameras.main.shake(100, 0.003 + 0.016 * u * u);
       if (Math.random() < dt * (1 + 5 * u)) Sound.sfx(Math.random() < 0.5 ? 'clunk' : 'grind');
       if (u >= 1) { this.camSlide = 0; P.h = 0; D.st = 'land'; D.t = 0; Sound.sfx('boom'); Sound.sfx('whoosh'); buzz([80, 40, 160]); }
@@ -267,51 +268,44 @@ const ParmMixin = {
       this.place(f.im, wrap(f.theta + f.vt / R * s2), f.h0 + F.DROP * (1 - s2) - sink + jit, f.rv * 1.5 * lag * lag);
       if (F.t > F.T + 0.9) { f.im.destroy(); f.im = null; }
     }
+    if (S.oldBg) for (const o of S.oldBg) if (o.y0 !== undefined) o.y = o.y0 - F.drop * s2;   // (v3.206) the view's panning DOWN, so the old cavern's backdrop goes up and out of it
     if (u >= 1 && S.oldBg) { S.oldBg.forEach(o => o.destroy()); S.oldBg = null; }
     if (!alive && u >= 1) { this.camSlide = 0; S.fall = null; }
   },
-  ppShatter() {
-    const S = this.pp, D = S.drop, W = this.scale.width, H = this.scale.height;
-    D.st = 'snap'; D.t = 0;
-    const hid = this.children.list.filter(o => o.depth >= 19 && o.visible); hid.forEach(o => o.setVisible(false));
-    const back = () => hid.forEach(o => { if (o.scene) o.setVisible(true); });
-    D.back = back;
-    try {
-      this.game.renderer.snapshot(img => {
-        back(); D.back = null;
-        if (!this.pp || this.pp.drop !== D || D.st !== 'snap' || !this.sys || !this.sys.isActive()) return;
-        const key = 'ppshot' + (S.shotN = (S.shotN || 0) + 1), tex = this.textures.addImage(key, img), sx = img.width / W, sy = img.height / H;
-        const CW = Math.round(W / 14), cols = Math.ceil(W / CW), pc = this.screenPos(this.pl.theta, 0), y0 = Math.max(0, Math.round(pc.y - 5)), rows = Math.ceil((H - y0) / CW), tiles = [];   // (v3.203) ONLY THE PLANET (from the ground line down), in smaller pieces
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-          const x = c * CW, y = y0 + r * CW, w = Math.min(CW, W - x), h = Math.min(CW, H - y); if (w < 2 || h < 2) continue;
-          tex.add(r + '_' + c, 0, Math.floor(x * sx), Math.floor(y * sy), Math.max(1, Math.floor(w * sx)), Math.max(1, Math.floor(h * sy)));
-          const cx = x + w / 2, cy = y + h / 2, im = this.add.image(cx, cy, key, r + '_' + c).setScrollFactor(0).setDepth(19.03).setDisplaySize(w + 1, h + 1);
-          // it FOLDS IN: the middle under his feet goes first, then the pieces either side tip inward and slide down into the hole after it
-          const d = Math.hypot(cx - pc.x, (cy - y0) * 0.6), sd = Math.sign(cx - pc.x) || 1;
-          tiles.push({ im, x: cx, y: cy, vx: -(cx - pc.x) * rnd(0.7, 1.25), vy: rnd(20, 120), rot: 0, rv: -sd * rnd(1.2, 3.6), delay: 0.03 + d / 760 + rnd(0, 0.06), t: 0, w: w + 1, h: h + 1 });
-        }
-        S.shards = { tiles, key, t: 0 };
-        this.ppDropSwap();
-      });
-    } catch (err) { back(); D.back = null; }
-  },
-  // the blocks of the old layer, falling away (keeps running after he's landed)
-  ppShardsUpdate(dt) {
-    const S = this.pp, Q = S.shards; if (!Q) return; Q.t += dt;
-    const H = this.scale.height; let alive = 0;
-    // (v3.203) in SLOW MOTION at first, then faster and faster: every piece runs on a clock that starts at a twentieth of real time and winds up past it
-    const wq = Math.min(1, Q.t / 2.0), warp = 0.05 + 1.75 * wq * wq * wq; dt *= warp;
-    for (const T of Q.tiles) {
-      if (!T.im) continue; alive++;
-      T.t += dt;
-      if (T.t < T.delay) { const u = Math.max(0.25, 1 - (T.delay - T.t) / 0.22); T.im.setPosition(T.x + rnd(-1, 1) * 1.6 * u, T.y + rnd(-1, 1) * 1.6 * u); continue; }   // trembling, about to go
-      if (!T.go) { T.go = true; if (Math.random() < 0.12) Sound.sfx('clunk'); }
-      T.vy += 1500 * dt; T.x += T.vx * dt; T.y += T.vy * dt; T.rot += T.rv * dt;
-      const sh = Math.max(0.3, 1 - (T.t - T.delay) * 0.75);
-      T.im.setPosition(T.x, T.y).setRotation(T.rot).setDisplaySize(T.w * sh, T.h * sh);
-      if (T.y > H + 90) { T.im.destroy(); T.im = null; }
+  // (v3.206) THE GROUND BREAKS UP - WITH NO PHOTOGRAPH. The break used to photograph the screen and swap the still
+  // picture in for the bottom half: there was a join between the frozen picture and the live top, a hitch while it was
+  // taken, and Chris didn't fall with it. Now the pieces are cut straight from the PLANET'S OWN TEXTURE: each is the
+  // planet image again, cropped to one square of a grid and laid exactly where that square already is, so at the
+  // moment of the break nothing changes on screen at all. Then they come apart (ppShardsUpdate).
+  ppBreak() {
+    const S = this.pp, D = S.drop, PI = this.planetImg, W = this.scale.width, H = this.scale.height;
+    if (PI && PI.visible) {
+      const key = PI.texture.key, tw = PI.width, th = PI.height, ps = PI.scaleX, rot = PI.rotation, cr = Math.cos(rot), sr = Math.sin(rot);
+      const g = Math.max(6, Math.round((W / 12) / ps)), pc = this.screenPos(this.pl.theta, 0), tiles = [];
+      for (let ty = 0; ty < th; ty += g) for (let tx = 0; tx < tw; tx += g) {
+        const w = Math.min(g, tw - tx), h = Math.min(g, th - ty), mx = tx + w / 2, my = ty + h / 2, dx = (mx - tw / 2) * ps, dy = (my - th / 2) * ps;
+        if (Math.hypot(mx - tw / 2, my - th / 2) > tw / 2 + g * 0.7) continue;                      // outside the disc
+        const x = PI.x + dx * cr - dy * sr, y = PI.y + dx * sr + dy * cr;
+        if (x < -g * ps || x > W + g * ps || y < -g * ps || y > H + g * ps) continue;               // off the screen
+        const im = this.add.image(x, y, key).setCrop(tx, ty, w + 1, h + 1).setOrigin(mx / tw, my / th).setScale(ps).setRotation(rot).setDepth(2.88);   // (in FRONT of the next cavern's roof as it comes up, or that slab of rock blots them out)
+        const d = Math.hypot(x - pc.x, (y - pc.y) * 0.7), sd = Math.sign(x - pc.x) || 1;
+        tiles.push({ im, x, y, rot, in: -(x - pc.x) * rnd(0.25, 0.5), fall: rnd(0.8, 1.25), rv: -sd * rnd(0.5, 1.6), delay: Math.min(0.45, d / 1500) + rnd(0, 0.05) });
+      }
+      S.shards = { tiles };
     }
-    if (!alive || Q.t > 5) { for (const T of Q.tiles) if (T.im) T.im.destroy(); if (this.textures.exists(Q.key)) this.textures.remove(Q.key); S.shards = null; }
+    this.ppDropSwap();
+  },
+  // the pieces: they hold together for a moment, trembling, then sag in the middle and come apart - folding inward,
+  // tipping, dropping away under him (the middle first, the edges after) - and the next level comes up over them.
+  // On the same slow-then-fast clock as the rest of the fall.
+  ppShardsUpdate() {
+    const S = this.pp, Q = S.shards, F = S.fall; if (!Q) return;
+    const u = F ? Math.min(1, F.t / F.T) : 1, H = this.scale.height;
+    for (const T of Q.tiles) {
+      const lag = Math.max(0, u - T.delay) / (1 - T.delay), k = lag * lag, jit = (1 - Math.min(1, lag * 4)) * Math.min(1, (F ? F.t : 1) * 2) * 0.7;
+      T.im.setPosition(T.x + T.in * k + rnd(-1, 1) * jit, T.y + H * 0.62 * T.fall * k * lag + rnd(-1, 1) * jit).setRotation(T.rot + T.rv * k).setAlpha(Math.max(0, Math.min(1, (1 - u) / 0.14)));   // (gone, into the dust, just as he lands)
+    }
+    if (u >= 1) { for (const T of Q.tiles) T.im.destroy(); S.shards = null; }
   },
   ppDropUpdate(dt) {
     const S = this.pp, D = S.drop, P = this.pl; if (!D) return; D.t += dt;
@@ -338,9 +332,7 @@ const ParmMixin = {
           }
         }
       }
-      if (D.t > QT && P.h <= 0.5) this.ppShatter();                                             // it goes
-    } else if (D.st === 'snap') {
-      if (D.t > 0.5) { if (D.back) { D.back(); D.back = null; } this.ppDropSwap(); }            // no snapshot: swap without the blocks
+      if (D.t > QT && P.h <= 0.5) this.ppBreak();                                               // it goes
     } else if (D.st === 'land') {
       if (P.h <= 0.5 || D.t > 4) {
         this.cameras.main.shake(420, 0.024); Sound.sfx('crash'); buzz([40, 20, 60]);
@@ -353,7 +345,7 @@ const ParmMixin = {
   parmUpdate(dt, bossUp) {
     const S = this.pp, P = this.pl; if (!S || this.state !== 'play') return;
     if (S.drop) this.ppDropUpdate(dt);
-    if (S.shards) this.ppShardsUpdate(dt);
+    if (S.shards) this.ppShardsUpdate();
     if (S.fall) this.ppFallUpdate(dt);
     // ---- (v2.90) molten-cheese geysers down in the mines and the core: bubbling... then a scalding column
     for (const G of S.geysers) {
@@ -645,13 +637,13 @@ const ParmMixin = {
         this.ppCaveF.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionX = un * 46; this.ppCaveN.setPosition(0, yy).setSize(W, bandH); this.ppCaveF.tilePositionY = this.ppCaveN.tilePositionY = (600 - bandH) / 2; this.ppCaveN.tilePositionX = un * 110 + 90;
         if (S.layer === 2) { const pu = 0.5 + 0.5 * Math.sin(t * 1.3), v = Math.round(200 + 55 * pu); this.ppCaveN.setTint(Phaser.Display.Color.GetColor(v, v, 255)); } else this.ppCaveN.clearTint();   // the crystals breathe
       }
-      const step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
+      const slabH = S.fall ? 130 : 240, step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
       RC = [0, 0x10303a, 0x0e2236, 0x2a0a04][Math.min(3, S.layer)], RL = [0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][Math.min(3, S.layer)], holes = [0.4, 1.9, 3.3, 4.6, 5.8].map(x => wrap(x + S.layer));
       for (let i = 0; i < n; i++) {
         const th = wrap(a0 + i * step), th2 = wrap(th + step), hole = holes.some(hh => Math.abs(angDiff(th, hh)) < 0.09), gi = ((Math.round(th / step) % 314) + 314) % 314;
         if (hole) continue;
         const j = Math.sin(th * 37) * 10 + Math.sin(th * 91) * 6, j2 = Math.sin(th2 * 37) * 10 + Math.sin(th2 * 91) * 6;
-        const p1 = this.screenPos(th, base + j), p2 = this.screenPos(th2, base + j2), p3 = this.screenPos(th2, base + 240), p4 = this.screenPos(th, base + 240);
+        const p1 = this.screenPos(th, base + j), p2 = this.screenPos(th2, base + j2), p3 = this.screenPos(th2, base + slabH), p4 = this.screenPos(th, base + slabH);
         rf.fillStyle(RC, 1).fillPoints([p1, p2, p3, p4], true);
         const q1 = this.screenPos(th, base + j + 5), q2 = this.screenPos(th2, base + j2 + 5); rf.fillStyle(RL, 1).fillPoints([p1, p2, q2, q1], true);
         if (gi % 4 === 0) { const s1 = this.screenPos(th, base + j + 1), s2 = this.screenPos(wrap(th + step * 0.5), base + (j + j2) / 2 - 26 - ((gi * 7) % 5) * 9), s3 = this.screenPos(th2, base + j2 + 1); rf.fillStyle(S.layer === 2 ? 0x9ae8f8 : S.layer === 3 ? 0xffc840 : RL, 1).fillTriangle(s1.x, s1.y, s2.x, s2.y, s3.x, s3.y); }   // drips of old cheese (crystal points in the core, molten strings in the heart)

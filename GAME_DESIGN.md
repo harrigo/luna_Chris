@@ -3356,3 +3356,10 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - Everything above that slab is still the old place. From the city that's the sky. From a cavern it's frozen copies of the old backdrop (`S.oldBg`: the gradient and both cave bands), removed once he's landed.
 - The new cavern's gradient and cave bands are clipped to under the roof slab while it rises (`clipY`, `bandH`); the slab hides the join.
 - The light (`ppWash`) blends from the old layer's to the new one's during the fall instead of snapping.
+
+## v3.206: Parmesan Prime - the collapse without the photograph
+- The break used to photograph the screen (`renderer.snapshot`) and swap the still picture in for the bottom half. That left a join between the frozen picture and the live top half, a hitch while the picture was taken, and Chris didn't fall with the ground.
+- **`ppBreak`**: the pieces are now cut from the planet's own texture. Each is the planet image again, cropped to one square of a grid (`setCrop`, origin at the square's centre) and laid exactly where that square already is, so nothing changes on screen at the moment of the break. No snapshot, no freeze, no HUD flicker.
+- **`ppShardsUpdate`**: on the fall's slow-then-fast clock, the pieces tremble, sag in the middle and come apart (folding inward, tipping, dropping), staying around him through most of the fall. They're drawn in front of the next cavern's rising roof and fade into the dust as he lands.
+- **Chris drops with the ground**: he sinks down the screen (up to 95px) as it goes from under him, and the view pans down and catches him up by the landing.
+- The old cavern's backdrop now pans up out of view as the view goes down (it was frozen in place). The rising roof slab is thinner (130, was 240).
