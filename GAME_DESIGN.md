@@ -3323,3 +3323,17 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - He also closes in further before stopping (120px, was 170) and a little faster. The flying head now really tumbles (its rotation was being overwritten).
 - **Cave spikes**: the roof was sampled from the edge of the screen, so every point slid and the spikes jittered as he moved. It's sampled on a fixed grid round the planet now.
 - **Fewer words**: no "THE CRUST IS GIVING WAY", "AAAARGH", layer name cards or "THE TAXMAN". The waves are WAVE 1/2/3. The rasp says only JUMP! or DUCK!. The boss fight's lines stay.
+
+## v3.203: Parmesan Prime - the planet folds in, the city falls whole, slow then fast
+- **Only the planet breaks up** (`ppShatter`): the snapshot is cut from the ground line down, into smaller pieces (14 across, was 8 over the whole screen). They fold inward: the middle under his feet goes first, then the pieces either side tip in and slide down after it.
+- **Everything standing on it stays in one piece** (`ppDropSwap` / `ppFallUpdate`): the buildings, the city wall and the props are taken off the old layer before it's cleared and become fallers. Each trembles, then sinks away below him, turning slowly its own random way, and disappears behind the new ground.
+- **It starts very slowly and accelerates**: one curve runs the lot, s = (t / 1.7s)³.
+  - It drives how far Chris has fallen (he's held on that curve, not under gravity), the view catching up, each faller's sink and turn, and the cavern fading in over the old sky.
+  - The planet pieces run on a clock that starts at a twentieth of real time and winds up past it.
+  - The shake and the grinding build with it; the impact comes at the end.
+- **The view**: it drops by 240 at the break, so the new ground starts well below, and rises to meet him.
+- **Cracks**: a web of 18 fine cracks instead of 8 gashes, with shorter light shafts.
+- **Bugs found on the way**:
+  - The old "screen goes dark while he falls" overlay (`ppDropFx`) was still firing over the new collapse and blacking out the top of the screen. Removed.
+  - The cave roof is held back until the view has settled, or it hung across the screen.
+  - The view is set the moment the layer swaps, or for one frame everything was drawn 240 too high.

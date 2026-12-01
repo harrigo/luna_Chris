@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.202';
+const BUILD = 'v3.203';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -2748,7 +2748,7 @@ class Level1 extends Phaser.Scene {
     if (!this.cave) this.cave = { ring: 0, t: 0, vent: 0, fill: 0, cheeseH: 0, beatT: 0, beatN: 0, next: null, won: false,
       valves: CV.rings.flatMap((rg, ri) => (rg.valves || []).map(o => ({ ring: ri, theta: this.caveAbs(o), hp: 3, alive: true }))) };
     const C = this.cave, ring = C.ring, RG = this.caveRing(ring);
-    this.camSlide = (this.camSlide || 0) * Math.max(0, 1 - dt * 7); if (Math.abs(this.camSlide) < 0.5) this.camSlide = 0;
+    if (!(this.pp && this.pp.fall)) { this.camSlide = (this.camSlide || 0) * Math.max(0, 1 - dt * 7); if (Math.abs(this.camSlide) < 0.5) this.camSlide = 0; }   // (v3.203: not while Parmesan Prime's collapse is driving it)
     { const Rz = R * this.zoom; this.cy = this.groundY + Rz + this.camSlide;          // the camera follows Chris down/up the rings
       this.visHalf = Math.min(Math.asin(Math.min(1, (this.W / 2) / Rz)), Math.acos(Math.max(-1, Math.min(1, (this.cy - this.H) / Rz)))); this.visArc = R * this.visHalf; }
     if (ring > 0) C.t += dt;
