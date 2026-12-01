@@ -462,9 +462,10 @@ const DepthMixin = {
     F.rim.setPosition(cx, cy).setScale(ps);
     if (F.crack) F.crack.setPosition(cx, cy).setScale(ps).setRotation(-unwV).setAlpha((F.cfg.crackA || 0.55) + 0.3 * Math.sin(this.t * (F.cfg.crackPulse || 1.7)));
     if (F.orn) F.orn.setPosition(cx, cy).setScale(ps).setRotation(-unwV);
-    for (const r of F.ridges) r.im.setPosition(cx, cy).setScale(ps).setRotation(-unwV * r.k);   // same pixels-per-unit as the planet: same scale
+    for (const r of F.ridges) { if (r.d0 === undefined) r.d0 = r.im.depth; r.im.setPosition(cx, cy).setScale(ps).setRotation(-unwV * r.k); }   // same pixels-per-unit as the planet: same scale
     { const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;   // (v3.207) the old planet's centre and size, drifting up (far things slowest)
-      if (pf) F.ridges.forEach((r, i) => r.im.setPosition(cx, pf.cy0 - pf.pan * (0.35 + 0.15 * i)).setScale((2 * pf.Rz0) / S)); }
+      if (pf) F.ridges.forEach((r, i) => r.im.setPosition(cx, pf.cy0 - pf.pan * (0.35 + 0.15 * i)).setScale((2 * pf.Rz0) / S).setDepth(2.85 + i * 0.001));   // (v3.210: over the next level's cave while it falls away)
+      else F.ridges.forEach((r, i) => { if (r.im.depth > 2) r.im.setDepth(r.d0 || 0.33); }); }
     if (F.fg) {
       // a ring a bit bigger than the planet on screen (gentler curve, closer to us), its base just under the bottom edge,
       // turning faster than the planet (parallax: it's nearer)

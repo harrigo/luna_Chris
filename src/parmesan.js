@@ -246,7 +246,7 @@ const ParmMixin = {
     const take = (im, par, seed, life) => {
       if (!im || !im.scene) return null;
       if (!im.visible || im.x < -300 || im.x > W + 300 || im.y < -300 || im.y > H + 400) { im.destroy(); return null; }
-      im.setDepth(Math.min(im.depth, 1.02));
+      im.setDepth(2.86 + Math.min(1, Math.max(0, im.depth / 10)) * 0.009);   // (v3.210) IN FRONT of the next level's cave, roof and ground (and behind the breaking floor): you see them sink over it, keeping their order among themselves
       const q = seed || { rv: rnd(0.04, 0.14) * (Math.random() < 0.5 ? -1 : 1), drift: rnd(-14, 14), delay: rnd(0, 0.2), sink: rnd(20, 60) };
       fallers.push({ im, x0: im.x, y0: im.y, r0: im.rotation, par, rv: q.rv, drift: q.drift, delay: q.delay, sink: q.sink, life, life0: life, a0: im.alpha }); return q;
     };
@@ -254,13 +254,13 @@ const ParmMixin = {
     for (const p of this.props || []) { if (p.halo) p.halo.destroy(); take(p.spr, 1); } this.props = [];
     for (const F of this.ppFire || []) { const q = take(F.base, 1); if (q) { take(F.fl, 1, q); take(F.gl, 1, q); } else { F.fl.destroy(); F.gl.destroy(); } } this.ppFire = [];
     for (const p of this.parts || []) if (p.spr) take(p.spr, 1, { rv: rnd(-0.5, 0.5), drift: rnd(-30, 30), delay: 0, sink: rnd(40, 120) }, p.stay ? undefined : Math.max(0.15, p.life || 0.3)); this.parts = [];   // the rubble and the crumbs in the air
-    const ships = [this.ppShip, this.ppShip2].filter(o => o); ships.forEach(o => { o.y0 = o.y; }); this.ppShip = this.ppShip2 = null;
+    const ships = [this.ppShip, this.ppShip2].filter(o => o); ships.forEach(o => { o.y0 = o.y; o.setDepth(o === this.ppShip ? 2.856 : 2.854); }); this.ppShip = this.ppShip2 = null;
     // (v3.208) copies of what's drawn ON or OVER the old planet, so none of it blinks out at the break: its rim of light
     // and the dark foreground ruins (the city), the cave roof with its drips and the lamps' glow (a cavern) - they ride
     // up with the old world and fade as it breaks apart
     const ghosts = [], DF = this.depthFx;
     const cloneIm = (o, par, fade) => { if (!o || !o.visible || !o.scene) return; const c = this.add.image(o.x, o.y, o.texture.key, o.frame.name).setOrigin(o.originX, o.originY).setScale(o.scaleX, o.scaleY).setRotation(o.rotation).setDepth(o.depth).setAlpha(o.alpha).setBlendMode(o.blendMode).setScrollFactor(o.scrollFactorX); ghosts.push({ o: c, y0: c.y, a0: c.alpha, par, fade }); };
-    const cloneG = (o, par, fade) => { if (!o || !o.visible || !o.scene || !o.commandBuffer.length) return; const c = this.add.graphics().setDepth(o.depth).setBlendMode(o.blendMode).setScrollFactor(o.scrollFactorX); c.commandBuffer = o.commandBuffer.slice(); ghosts.push({ o: c, y0: 0, a0: 1, par, fade }); };
+    const cloneG = (o, par, fade) => { if (!o || !o.visible || !o.scene || !o.commandBuffer.length) return; const c = this.add.graphics().setDepth(Math.max(o.depth, 2.858)).setBlendMode(o.blendMode).setScrollFactor(o.scrollFactorX); c.commandBuffer = o.commandBuffer.slice(); ghosts.push({ o: c, y0: 0, a0: 1, par, fade }); };
     if (DF) { cloneIm(DF.rim, 1, 0.3); cloneIm(DF.fg, 1.25, 0.9); }
     cloneG(this.ppRoof, 1, 0.9); cloneG(this.ppShaft, 1, 0.5);
     // the old planet's geometry, for the things still drawn on it (the cracks, the moon, the far skyline)
