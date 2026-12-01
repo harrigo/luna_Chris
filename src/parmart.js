@@ -829,3 +829,26 @@ function makeParmCaves(scene) {
     }
   });
 }
+
+
+// (v3.212) THE CAVE BACKDROPS, BENT ROUND THE PLANET. They were flat strips across the screen: on these little curved
+// worlds the ground falls away at the sides, so the strip's straight bottom edge showed above it, and they slid at a
+// different rate to the ground, so they seemed to spin. Now each band is wrapped into a RING round that layer's planet
+// (repeated a whole number of times so it joins up), drawn centred on the planet and turned with it - slower than the
+// ground (parallax) - so it curves with the horizon and never shows an edge. Built in texture pixels at half size and
+// shown at 2x, like the strips were. (Built just before it's needed: makeParmCaveRing at the start of each quake.)
+function makeParmCaveRing(scene, key, bandKey, Rw) {
+  if (scene.textures.exists(key) || !scene.textures.exists(bandKey)) return;
+  const band = scene.textures.get(bandKey).getSourceImage(), BW = band.width, BH = band.height;
+  const bc = document.createElement('canvas'); bc.width = BW; bc.height = BH; const bx = bc.getContext('2d'); bx.drawImage(band, 0, 0); const bd = bx.getImageData(0, 0, BW, BH).data;
+  const rIn = Math.max(4, Math.round((Rw - 40) / 2)), rOut = rIn + BH, S = rOut * 2 + 2, c = S / 2;
+  const reps = Math.max(1, Math.round(2 * Math.PI * (rIn + BH * 0.3) / BW));
+  const tex = scene.textures.createCanvas(key, S, S), ctx = tex.getContext(), img = ctx.createImageData(S, S), D = img.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = x + 0.5 - c, dy = y + 0.5 - c, r = Math.hypot(dx, dy); if (r < rIn || r >= rOut) continue;
+    const a = (Math.atan2(dy, dx) / (2 * Math.PI) + 1) % 1, u = Math.floor(a * reps * BW) % BW, v = Math.min(BH - 1, Math.floor(rOut - r));
+    const si = (v * BW + u) * 4, di = (y * S + x) * 4; if (!bd[si + 3]) continue;
+    D[di] = bd[si]; D[di + 1] = bd[si + 1]; D[di + 2] = bd[si + 2]; D[di + 3] = bd[si + 3];
+  }
+  ctx.putImageData(img, 0, 0); tex.refresh();
+}
