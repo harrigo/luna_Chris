@@ -3476,3 +3476,6 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 ## v3.218 – Hold and spin: spinning coins again
 - The respin used to flicker cheese coins through the empty cells. v3.185 swapped that for a faint shimmer, which broke the look, and v3.217 used mixed symbols.
 - The empty cells now spin **cheese coins only**: they whizz down through the cell, each flipping over edge-on like a spinning coin (darker gold when edge-on), stretched with speed. The reels still stop left to right with a tick and a jolt.
+
+## v3.219 – Hold and spin coins keep their shape
+- v3.218's coins were stretched tall (fake speed blur) and squeezed thin (the flip) at once, so with the bitten cheese shape they read as odd slivers. Now there's no stretch and only a gentle turn (60–100% width). They roll through a bit slower, so each one reads as a whole cheese coin.

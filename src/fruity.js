@@ -925,12 +925,12 @@ class FruityScene extends Phaser.Scene {
       const idx = this.colCells.indexOf(C), stopAt = this.colSpin && this.colSpin.includes(idx) ? this.colSpinT0 + 0.3 + Math.floor(idx / 3) * 0.085 : -1;
       const spinning = !C.v && stopAt > 0 && this.t < stopAt, top = c.y - h / 2, bot = c.y + h / 2; C.sh.clear();
       if (spinning) {
-        const el = this.t - this.colSpinT0, left = stopAt - this.t, step = h * 0.85, sc = G.z * 1.15, sy = 1 + 0.9 * Math.min(1, left / 0.2), off = (el * 15 * step + idx * 17) % (C.sp.length * step);
+        const el = this.t - this.colSpinT0, left = stopAt - this.t, step = h * 0.85, sc = G.z * 1.15, sy = 1, off = (el * 7 * step + idx * 17) % (C.sp.length * step);
         C.sp.forEach((im, j) => { let y = top - step * 0.5 + ((j * step + off) % (C.sp.length * step)); const ih = 22 * sc * sy;
           const cutT = Math.max(0, (top - (y - ih / 2)) / (sc * sy)), cutB = Math.max(0, ((y + ih / 2) - bot) / (sc * sy));
           if (cutT + cutB >= 22) { im.setVisible(false); return; }
-          const flip = Math.max(0.12, Math.abs(Math.cos(this.t * 13 + j * 1.9 + idx)));   // (v3.218) spinning COINS, as it used to be: cheese coins only, each flipping over as it whizzes through
-          im.setVisible(true).setPosition(c.x, y).setScale(sc * flip, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.5 + 0.4 / sy).setTint(flip < 0.4 ? 0xc89a40 : 0xffffff); });
+          const flip = 0.6 + 0.4 * Math.abs(Math.cos(this.t * 9 + j * 1.9 + idx));   // (v3.219: a gentle turn, no stretching - they read as coins)   // (v3.218) spinning COINS, as it used to be: cheese coins only, each flipping over as it whizzes through
+          im.setVisible(true).setPosition(c.x, y).setScale(sc * flip, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.9).setTint(flip < 0.75 ? 0xe0c080 : 0xffffff); });
         for (let q = 0; q < 4; q++) { const yy = top + ((el * 9 + q / 4 + idx * 0.13) % 1) * h; C.sh.fillStyle(0xffffff, 0.08).fillRect(c.x - w / 2 + 2, yy, w - 4, 1.5 * G.z); }   // speed streaks
       } else { C.sp.forEach(im => im.setVisible(false));
         if (stopAt > 0 && this.t - stopAt < 0.14) { const k = 1 - (this.t - stopAt) / 0.14; C.sh.fillStyle(0xffffff, 0.22 * k).fillRect(c.x - w / 2, top, w, h); C.sh.lineStyle(1.5 * G.z, 0xffd23f, 0.8 * k).strokeRect(c.x - w / 2 + 1, top + 1, w - 2, h - 2); } }   // the jolt as it stops
