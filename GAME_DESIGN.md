@@ -3479,3 +3479,6 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 
 ## v3.219 – Hold and spin coins keep their shape
 - v3.218's coins were stretched tall (fake speed blur) and squeezed thin (the flip) at once, so with the bitten cheese shape they read as odd slivers. Now there's no stretch and only a gentle turn (60–100% width). They roll through a bit slower, so each one reads as a whole cheese coin.
+
+## v3.220 – Ridic Louise: bottom-row flags show
+- The SCATTER / WILD / BONUS / WALK flags hung about 4 units below their cell. A flag is hidden whenever it crosses the reel window's edge, so bottom-row symbols lost theirs (and on other rows the flags poked into the cell below). Each flag now sits inside its own cell, at the symbol's foot.

@@ -1161,7 +1161,7 @@ class FruityScene extends Phaser.Scene {
         im.setTexture(fmSym(key)).setPosition(Math.round(cx), Math.round(y)).setScale(z * FM_ICON * (1 + wob) / q, sy / q).setAlpha(blur ? 0.75 : 1);
         const ti = this.tile[i][j], ts = z * (blur ? 1.15 : 1), th = 14 * ts, t0 = y - th, t1 = y + th, w0 = Math.max(t0, ry), w1 = Math.min(t1, ry + rh);
         if (w1 <= w0 || !FM_TILE.hasOwnProperty(key)) ti.setVisible(false); else ti.setVisible(true).setTexture('fm_t_' + key).setPosition(Math.round(cx), Math.round(y)).setScale(z, ts).setAlpha(blur ? 0.8 : 1).setCrop(0, (w0 - t0) / ts, 36, (w1 - w0) / ts);
-        { const fl = this.flag[i][j], fk = key === SLOT.WILD ? 'wild' : key === SLOT.STAR ? 'bonus' : key === SLOT.SCAT ? 'free' : key === 'walker' ? 'walk' : null, fy = y + 10 * sy, fh = 4.5 * sy;
+        { const fl = this.flag[i][j], fk = key === SLOT.WILD ? 'wild' : key === SLOT.STAR ? 'bonus' : key === SLOT.SCAT ? 'free' : key === 'walker' ? 'walk' : null, fh = 4.5 * sy, fy = Math.min(y + 10 * sy, y + chh / 2 - fh - 0.5 * z);   // (v3.220) tucked inside its own cell - it hung below it, so on the bottom row the window edge hid it
           if (!fk || blur || fy - fh < ry || fy + fh > ry + rh) fl.setVisible(false); else fl.setVisible(true).setTexture('fm_lbl_' + fk).setPosition(Math.round(cx), Math.round(fy)).setScale(z * 0.95, sy * 0.95); }
         const hh = 11 * sy, y0 = y - hh, y1 = y + hh, v0 = Math.max(y0, ry), v1 = Math.min(y1, ry + rh);
         if (v1 <= v0) { im.setVisible(false); return; }
