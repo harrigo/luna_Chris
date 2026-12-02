@@ -3426,3 +3426,9 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - it darkens slightly;
   - the alpha eases out over a taller band (370 world units, with a gently wavering edge).
 - Only a **fine dither grain** remains: the alpha is ordered-dithered in 5 steps, which keeps the retro texture without the noise. The old-world strip under the broken floor gets the same treatment (`ppJSoft`).
+
+## v3.215 — Parmesan Prime: the broken floor crumbles away as you fall
+- Every chunk of the broken floor now **crumbles to dust at its own, wildly different moment** of the fall, so the screen clears steadily as you drop instead of all the pieces falling together.
+  - Timing: each chunk crumbles at a random point between 8% and 94% of the fall, skewed early (`dis`).
+  - Crumbling: the chunk shrinks away in four chunky steps over ~0.15s and sheds a puff of square dust at each step. The dust takes the chunk's own colours (sampled from the chunk texture), flies out, falls and fades.
+- The dust is drawn on one screen-space Graphics layer just above the chunks (depth 2.885) and is cleared with them at the landing.

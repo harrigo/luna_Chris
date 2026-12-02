@@ -362,14 +362,21 @@ const ParmMixin = {
         for (const L of shades) { ctx.save(); ctx.translate(B.ax - B.bx + tw / 2, B.ay - B.by + th / 2); ctx.rotate(-rot); ctx.globalAlpha = L.a; ctx.drawImage(L.src, L.fr.cutX, L.fr.cutY, L.fr.cutWidth, L.fr.cutHeight, -L.sz / 2, -L.sz / 2, L.sz, L.sz); ctx.restore(); }
         ctx.restore(); tex.add('c' + n, 0, B.ax, B.ay, B.bw, B.bh); });
       tex.refresh();
-      const pc = this.screenPos(this.pl.theta, 0), tiles = [];
+      const pc = this.screenPos(this.pl.theta, 0), tiles = [], CD = ctx.getImageData(0, 0, tex.width, tex.height).data;
       boxes.forEach((B, n) => {
         const cx = B.pg.reduce((a, p) => a + p[0], 0) / B.pg.length, cy = B.pg.reduce((a, p) => a + p[1], 0) / B.pg.length, [x, y] = toScr(cx, cy);
         const im = this.add.image(x, y, key, 'c' + n).setOrigin((cx - B.bx) / B.bw, (cy - B.by) / B.bh).setScale(ps).setRotation(rot).setDepth(2.88);
         const d = Math.hypot(x - pc.x, (y - pc.y) * 0.7), sd = Math.sign(x - pc.x) || 1;
-        tiles.push({ im, x, y, rot, in: -(x - pc.x) * rnd(0.2, 0.45), fall: rnd(1.0, 1.45), rv: -sd * rnd(0.4, 1.4), delay: Math.min(0.4, d / 1600) + rnd(0, 0.06) });
+        // (v3.215) each one crumbles to dust at its own, wildly different moment as it falls - so the screen clears as we drop.
+        // Its dust takes its colours (read from the chunk itself)
+        const fr = tex.get('c' + n), cols = [];
+        for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.4], [0.7, 0.6], [0.5, 0.25], [0.45, 0.75]]) { const sx = Math.floor(fr.cutX + fr.cutWidth * fx), sy = Math.floor(fr.cutY + fr.cutHeight * fy), si = (sy * tex.width + sx) * 4;
+          if (CD[si + 3] > 128) cols.push((CD[si] << 16) | (CD[si + 1] << 8) | CD[si + 2]); }
+        if (!cols.length) cols.push(0x8a7040);
+        tiles.push({ im, x, y, rot, in: -(x - pc.x) * rnd(0.2, 0.45), fall: rnd(1.0, 1.45), rv: -sd * rnd(0.4, 1.4), delay: Math.min(0.4, d / 1600) + rnd(0, 0.06),
+          dis: 0.08 + Math.pow(Math.random(), 1.25) * 0.86, cols, ps0: ps, sz: Math.max(fr.cutWidth, fr.cutHeight) * ps });
       });
-      S.shards = { tiles, key };
+      S.shards = { tiles, key, dust: [], dg: this.add.graphics().setDepth(2.885), lastT: 0 };
     }
     this.ppDropSwap();
   },
@@ -378,11 +385,28 @@ const ParmMixin = {
   ppShardsUpdate() {
     const S = this.pp, Q = S.shards, F = S.fall; if (!Q) return;
     const u = F ? Math.min(1, F.t / F.T) : 1, pan = F ? F.pan : 0, Hs = this.scale.height;
+    const ft = F ? F.t : 99, dt = Math.max(0, Math.min(0.05, ft - Q.lastT)); Q.lastT = ft;
     for (const T of Q.tiles) {
+      if (T.gone) continue;
       const lag = Math.max(0, Math.min(1, (u - T.delay) / (1 - T.delay))), eL = this.ppFallE(lag), jit = (1 - Math.min(1, lag * 3)) * Math.min(1, (F ? F.t : 1) * 4) * 1.2;
-      T.im.setPosition(T.x + T.in * eL + rnd(-1, 1) * jit, T.y - pan * (1 - eL) + Hs * 0.95 * T.fall * eL + rnd(-1, 1) * jit).setRotation(T.rot + T.rv * eL).setAlpha(Math.max(0, Math.min(1, (1 - u) / 0.12)));
+      const x = T.x + T.in * eL + rnd(-1, 1) * jit, y = T.y - pan * (1 - eL) + Hs * 0.95 * T.fall * eL + rnd(-1, 1) * jit;
+      let sc = 1, al = Math.max(0, Math.min(1, (1 - u) / 0.12));
+      if (u >= T.dis) {                                    // crumbling: it shrinks away in chunky steps as it sheds its dust
+        const c = Math.min(1, (u - T.dis) / 0.08); sc = Math.max(0, 1 - Math.ceil(c * 4) / 4); al *= sc > 0 ? 1 : 0;
+        const want = Math.ceil(c * 4), vy = Hs * 0.95 * T.fall * 1.6 * (1 - lag) * 0.6;
+        while ((T.shed || 0) < want) { T.shed = (T.shed || 0) + 1;                       // a puff of dust at each step
+          const n = Math.max(3, Math.min(10, Math.round(T.sz / 9)));
+          for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, rr = Math.random() * T.sz * 0.4 * (1 - (T.shed - 1) / 4);
+            Q.dust.push({ x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr, vx: Math.cos(a) * rnd(20, 90), vy: vy * rnd(0.3, 0.8) + rnd(-60, 10), s: rnd(1.5, 3.6) * this.zoom, t: rnd(0.4, 0.9), col: T.cols[Math.floor(Math.random() * T.cols.length)] }); } }
+        if (c >= 1) { T.gone = true; T.im.setVisible(false); continue; }
+      }
+      T.im.setPosition(x, y).setRotation(T.rot + T.rv * eL).setScale(T.ps0 * sc).setAlpha(al);
     }
-    if (u >= 1) { for (const T of Q.tiles) T.im.destroy(); if (this.textures.exists(Q.key)) this.textures.remove(Q.key); S.shards = null; }
+    const dg = Q.dg; dg.clear();
+    for (const q of Q.dust) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; q.vx *= 1 - dt * 2;
+      if (q.t > 0) { const sz = q.s * Math.min(1, q.t / 0.3); dg.fillStyle(q.col, Math.min(1, q.t / 0.25)).fillRect(Math.round(q.x - sz / 2), Math.round(q.y - sz / 2), sz, sz); } }
+    Q.dust = Q.dust.filter(q => q.t > 0);
+    if (u >= 1) { for (const T of Q.tiles) T.im.destroy(); Q.dg.destroy(); if (this.textures.exists(Q.key)) this.textures.remove(Q.key); S.shards = null; }
   },
   ppDropUpdate(dt) {
     const S = this.pp, D = S.drop, P = this.pl; if (!D) return; D.t += dt;
