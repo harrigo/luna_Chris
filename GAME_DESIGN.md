@@ -3432,3 +3432,18 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - Timing: each chunk crumbles at a random point between 8% and 94% of the fall, skewed early (`dis`).
   - Crumbling: the chunk shrinks away in four chunky steps over ~0.15s and sheds a puff of square dust at each step. The dust takes the chunk's own colours (sampled from the chunk texture), flies out, falls and fades.
 - The dust is drawn on one screen-space Graphics layer just above the chunks (depth 2.885) and is cleared with them at the landing.
+
+## v3.216 — Parmesan Prime: no hitch when the floor goes; a proper daze on landing
+- **Hitches removed.** Profiling the drop found single-frame stalls:
+  - ~130ms: the next level's planet texture was built at the instant the floor broke;
+  - ~110ms: both cave-backdrop rings were built at the start of the shake;
+  - ~70–85ms: the join texture was built during the shake.
+- How they're avoided now:
+  - The three lower planets (and their shading) are built when the level opens.
+  - The cave-backdrop rings are built as **background jobs**, a few rows per frame within ~5ms (`ppRunJobs`), from the start of the level. The next level's rings are moved to the front of the queue when its drop starts.
+  - The join is also built in slices during the 2.4s shake (generators: `makeParmCaveRingG`, `makeParmJoinRock/Top`; textures are only created once finished).
+  - Anything unfinished is completed synchronously at the swap as a fallback (`ppDrain`).
+  - Measured: no frame over 70ms through a whole drop (the worst frames were 130–200ms before).
+- **The daze on landing** was there but hidden: the landing dust cloud rolled right over Chris and the wobble only lasted 0.85s.
+  - The dust now rolls out from either side of him.
+  - The daze lasts 1.5s: a squash on impact, then big slow swings on his heels that settle, with knees buckling slightly at the bottom of each swing, and stars circling his head.

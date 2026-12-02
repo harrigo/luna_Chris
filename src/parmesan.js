@@ -126,16 +126,23 @@ const ParmMixin = {
   },
   // (v3.204) how high the cave roof is here (what the roof-crawlers cling to: crawler.js; the same sum parmDraw draws it with)
   ppRoofAt(th) { return 236 + Math.sin(th * 37) * 10 + Math.sin(th * 91) * 6; },
-  ppRings(n) { if (typeof makeParmCaveRing !== 'function' || !n) return; const cv = Math.min(3, n); for (const s2 of ['f', 'n']) makeParmCaveRing(this, 'ppring' + n + s2, 'ppcave' + cv + s2, PP_LAYERS[n].R); },
-  ppJoin(n) {   // (v3.213) built for the arc round where he is (he can't move while it shakes, so the view stays put); two
-    // pieces on two frames, each only as wide as the screen can show, so the shake doesn't hitch
+  ppRings(n) { if (typeof makeParmCaveRing !== 'function' || !n) return; const cv = Math.min(3, n); for (const s2 of ['f', 'n']) makeParmCaveRing(this, 'ppring' + n + s2, 'ppcave' + cv + s2, PP_LAYERS[n].R); },   // (if the background job hasn't got there yet)
+  // (v3.216) BACKGROUND JOBS: heavy pixel work is done a slice at a time (~5ms a frame) instead of in one go - the
+  // cave backdrops for the lower levels from the start of the level, the join while the ground shakes
+  ppRunJobs(ms) {
+    const J = this.ppJobs; if (!J || !J.length) return; const t0 = performance.now();
+    while (J.length && performance.now() - t0 < ms) { const r = J[0].g.next(); if (r.done) { const j = J.shift(); if (j.then) j.then(r.value); } }
+  },
+  ppDrain(tag) { const J = this.ppJobs || []; for (const j of J.filter(j => !tag || j.tag === tag)) { let r; while (!(r = j.g.next()).done); J.splice(J.indexOf(j), 1); if (j.then) j.then(r.value); } },
+  ppJoin(n) {   // (v3.213) built for the arc round where he is (he can't move while it shakes, so the view stays put); each
+    // piece only as wide as the screen can show; (v3.216) a slice per frame, so the shake doesn't hitch
     if (typeof makeParmJoinRock !== 'function' || n < 1) return;
     const S = this.pp, L = Math.min(3, n), ac = this.viewT() - Math.PI / 2, up = n === 1 ? 'surf9' : 'surf9_' + (n - 1), Rn = PP_LAYERS[n].R, z = this.zoom;
     const span = Math.min(1.0, Math.asin(Math.min(1, (this.scale.width / 2 / z + 40) / (Rn + 170))) + 0.08);
-    S.join = null; const rot = this.planetImg ? this.planetImg.rotation : 0;
-    const a = makeParmJoinRock(this, 'ppjoinr', up, Rn, L, ac, span); if (!a) return;
-    this.time.delayedCall(30, () => { const b = makeParmJoinTop(this, 'ppjoint', up, L, ac); if (!b || !S.drop || S.fall) return;
-      this.ppJoinIm.setTexture('ppjoinr').setOrigin(a.ox, a.oy); this.ppJoinTop.setTexture('ppjoint').setOrigin(b.ox, b.oy); S.join = { rot }; });
+    S.join = null; const rot = this.planetImg ? this.planetImg.rotation : 0; let a = null;
+    (this.ppJobs = this.ppJobs || []).push({ tag: 'join', g: makeParmJoinRock(this, 'ppjoinr', up, Rn, L, ac, span), then: v => { a = v; } },
+      { tag: 'join', g: makeParmJoinTop(this, 'ppjoint', up, L, ac), then: b => { if (!a || !b || !S.drop || S.fall) return;
+        this.ppJoinIm.setTexture('ppjoinr').setOrigin(a.ox, a.oy); this.ppJoinTop.setTexture('ppjoint').setOrigin(b.ox, b.oy); S.join = { rot }; } });
   },
   ppSnowK() { const S = this.pp; return !S ? 0 : S.layer === 0 ? 1 : 0.35; },
   parmInit() {
@@ -171,6 +178,14 @@ const ParmMixin = {
     this.ppCaveN = this.add.image(0, 0, '__WHITE').setDepth(0.56).setVisible(false);
     this.ppJoinIm = this.add.image(0, 0, '__WHITE').setDepth(2.84).setVisible(false);   // (v3.213) the rock between the levels, seen while falling
     this.ppJoinTop = this.add.image(0, 0, '__WHITE').setDepth(2.845).setVisible(false);  //   and the old ground going down into it
+    // (v3.216) the lower levels' planets are made NOW, while the level opens - not at the instant the floor breaks (that
+    // was the big hitch); their cave backdrops are built a slice per frame in the background from here on
+    for (let n = 1; n <= 3; n++) {
+      if (!this.textures.exists('surf9_' + n)) makeParmPlanet(this, 'surf9_' + n, PP_LAYERS[n].R, { layer: n });
+      if (typeof makePlanetShade === 'function' && !this.textures.exists('shade9_' + n)) makePlanetShade(this, 'shade9_' + n, PP_LAYERS[n].R, this.def.surface.rimLight, this.def.surface.dark);
+    }
+    this.ppJobs = [];
+    if (typeof makeParmCaveRingG === 'function') for (let n = 1; n <= 3; n++) for (const s2 of ['f', 'n']) this.ppJobs.push({ tag: 'ring' + n, g: makeParmCaveRingG(this, 'ppring' + n + s2, 'ppcave' + n + s2, PP_LAYERS[n].R) });
     this.ppRoof = this.add.graphics().setDepth(2.85); this.ppShaft = this.add.graphics().setDepth(2.86).setBlendMode(Phaser.BlendModes.ADD);
     this.ppDropFx = this.add.graphics().setDepth(18).setScrollFactor(0);
     if (this.cp && this.cp.wave) this.pp.pending = Math.min(3, this.cp.wave);      // a retry from a checkpoint: already down there (applied on the first draw, once the props exist)
@@ -218,7 +233,7 @@ const ParmMixin = {
   // (If the snapshot can't be had inside half a second, it swaps without the blocks.)
   ppStartDrop(n) {
     const S = this.pp, P = this.pl; S.drop = { to: n, st: 'quake', t: 0, at: P.theta };
-    this.time.delayedCall(60, () => this.ppRings(n));
+    if (this.ppJobs) this.ppJobs.sort((x, y) => (y.tag === 'ring' + n) - (x.tag === 'ring' + n));   // (v3.216) its cave backdrops first, if they're not done yet
     this.time.delayedCall(140, () => this.ppJoin(n));   // (v3.213) and the rock between the two levels   // (v3.212) the next cavern's backdrop rings, built now while it rumbles
     Sound.sfx('alarm'); Sound.sfx('grind');
     S.rasp.st = 'idle'; S.rasp.t = 99;
@@ -249,6 +264,7 @@ const ParmMixin = {
     if (!D && P.stunT > 0) { P.stunT -= dt; P.h = 0; P.vh = 0; if (P.stunT <= 0) P.stunT = 0; }
   },
   ppDropSwap() {
+    this.ppDrain('ring' + this.pp.drop.to); this.ppDrain('join');   // (v3.216: normally long finished - the shake lasts 2.4s)
     const S = this.pp, D = S.drop, P = this.pl, z = this.zoom, DROP = 300, fallers = [],   // (v3.209: the next level is RIGHT UNDER the old floor - its roof 64 below his feet - so it's what's revealed as the floor breaks up)
            from = S.layer, W = this.scale.width, H = this.scale.height;
     if (from > 0) {   // the old cavern's backdrop: frozen copies, slid up out of view as the view goes down
@@ -437,14 +453,16 @@ const ParmMixin = {
     } else if (D.st === 'land') {
       if (P.h <= 0.5 || D.t > 4) {
         this.cameras.main.shake(420, 0.024); Sound.sfx('crash'); buzz([40, 20, 60]);
-        this.burst(P.theta, 4, 'crumb', 26, 1.5);
-        for (const sd of [-1, 1]) for (let q = 1; q <= 5; q++) this.burst(wrap(P.theta + sd * q * 16 / R), 3, this.textures.exists('puff') ? 'puff' : 'crumb', 3, 0.5 + q * 0.1);   // a ring of dust rolling out both ways
-        P.stunT = 0.85; this.burst(P.theta, 70, 'spark', 6, 0.5);   // (v3.209) dazed
+        this.burst(P.theta, 4, 'crumb', 12, 1.2);
+        for (const sd of [-1, 1]) for (let q = 3; q <= 6; q++)   // (v3.216: rolling out from either side of him, not over him - it hid the daze)
+          this.burst(wrap(P.theta + sd * q * 16 / R), 3, this.textures.exists('puff') ? 'puff' : 'crumb', 3, 0.5 + q * 0.1);   // a ring of dust rolling out both ways
+        P.stunT = 1.5; this.burst(P.theta, 70, 'spark', 6, 0.5);   // (v3.209) dazed
         S.drop = null; this.nextWave();
       }
     }
   },
   parmUpdate(dt, bossUp) {
+    this.ppRunJobs(5);
     const S = this.pp, P = this.pl; if (!S || this.state !== 'play') return;
     if (S.drop) this.ppDropUpdate(dt);
     if (S.shards) this.ppShardsUpdate();
