@@ -3419,3 +3419,10 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - `makeParmJoinTop` (old world's frame) rides up just under the old floor's line, so where chunks have gone it isn't a clean edge.
   - Both are built during the quake, only for the arc the screen can show, on two frames (~70–90ms + ~25ms) so the shake doesn't hitch.
 - At the landing the join cross-fades (last 20% of the fall) to the cavern's own roof and air, so nothing pops.
+
+## v3.214 — Parmesan Prime: softer join between levels
+- The v3.213 join looked cheap and glitchy (hard on/off Bayer dots and an inked outline). It's now a **smooth gradient**:
+  - the old level's ground colour slides into the new cavern's own tone;
+  - it darkens slightly;
+  - the alpha eases out over a taller band (370 world units, with a gently wavering edge).
+- Only a **fine dither grain** remains: the alpha is ordered-dithered in 5 steps, which keeps the retro texture without the noise. The old-world strip under the broken floor gets the same treatment (`ppJSoft`).

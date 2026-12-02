@@ -873,6 +873,13 @@ function ppArcCanvas(scene, key, ac, span, rIn, rOut) {
 const ppJHash = (x, y) => { let n = (x * 374761393 + y * 668265263 + 991) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const ppJRock = L => { const hx = v => [(v >> 16) & 255, (v >> 8) & 255, v & 255], RC = hx([0, 0x10303a, 0x0e2236, 0x2a0a04][L]);
   return { RC, RL: hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L]), RD: RC.map(v => Math.round(v * 0.62)), RM: RC.map((v, i) => Math.round(v * 0.75 + hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L])[i] * 0.25)) }; };
+// (v3.214) the soft fade: a smooth gradient (the old ground's colour sliding into the new cavern's own tone, alpha
+// easing out) with only a fine ordered-dither grain on the alpha (5 steps), instead of hard on/off dots and an outline
+function ppJSoft(K, c, k, b) {
+  const s = k * k * (3 - 2 * k), m = Math.pow(1 - s, 1.2) * 0.85, lo = 0.55 + 0.45 * s;
+  const col = [(c[0] * (1 - m) + K.RM[0] * m) * lo, (c[1] * (1 - m) + K.RM[1] * m) * lo, (c[2] * (1 - m) + K.RM[2] * m) * lo];
+  return [col, Math.min(1, Math.floor(s * 5 + b) / 5)];
+}
 function ppJRockAt(K, r, a, px, py) {      // the cavern's roof rock at ring radius r, angle a
   const st = Math.sin(r * 0.5 + Math.sin(a * 23) * 2.4 + Math.sin(a * 7) * 3), hh = ppJHash(Math.round(a * r * 0.5), Math.round(r * 0.5));
   if (st > 0.86) return K.RD; if (st < -0.9 && PP_JB[(py & 3) * 4 + (px & 3)] < 0.5) return K.RM;
@@ -900,16 +907,15 @@ function ppJUpper(scene, upKey) {
 function makeParmJoinRock(scene, key, upKey, Rw, L, ac, span) {
   const U = ppJUpper(scene, upKey); if (!U) return null;
   const rIn = (Rw + 170) / 2, rOut = (Rw + 980) / 2, C = ppArcCanvas(scene, key, ac, span, rIn, rOut), K = ppJRock(L);
-  const k0 = (Rw + 190) / 2, k1 = (Rw + 430) / 2;   // (over the top of the new cavern's backdrop - its peaks reach ~200-350 up)   // (low: the gap on screen is only a few hundred px tall)
+  const k0 = (Rw + 150) / 2, k1 = (Rw + 520) / 2;   // (over the top of the new cavern's backdrop - its peaks reach ~200-350 up)
   for (let py = 0; py < C.H; py++) for (let px = 0; px < C.W; px++) {
     const lx = px + C.x0 + 0.5, ly = py + C.y0 + 0.5, r = Math.hypot(lx, ly); if (r < rIn || r >= rOut) continue;
     const a = Math.atan2(ly, lx), da = Math.atan2(Math.sin(a - ac), Math.cos(a - ac)); if (Math.abs(da) > span) continue;
-    const wob = Math.sin(a * 41) * 8 + Math.sin(a * 97 + 1.3) * 5 + (ppJHash(Math.round(a * 400), 7) - 0.5) * 6;   // (a ragged edge, not a ruled line)
+    const wob = Math.sin(a * 23) * 10 + Math.sin(a * 61 + 1.3) * 5;   // (a gently wavering fade, not a ruled line)
     const k = Math.max(0, Math.min(1, (r + wob - k0) / (k1 - k0))), b = PP_JB[(py & 3) * 4 + (px & 3)];
-    if (k <= b) continue;                                                        // (below: the new backdrop shows through)
-    const c = U.at(rOut - r, r, da, ac), sh = 0.5 + 0.5 * Math.min(1, k * 1.3);  // the level above, darkening as it breaks up
-    const col = !c ? ppJRockAt(K, r, a, px, py) : k < b + 0.09 ? K.RD : [c[0] * sh, c[1] * sh, c[2] * sh];
-    const di = (py * C.W + px) * 4; C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = 255;
+    if (k <= 0) continue;                                                        // (below: the new backdrop shows through)
+    const c = U.at(rOut - r, r, da, ac) || ppJRockAt(K, r, a, px, py), [col, al] = ppJSoft(K, c, k, b); if (al <= 0) continue;
+    const di = (py * C.W + px) * 4; C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = al * 255;
   }
   return C.done();
 }
@@ -922,11 +928,11 @@ function makeParmJoinTop(scene, key, upKey, L, ac, span) {
     const lx = px + C.x0 + 0.5, ly = py + C.y0 + 0.5, r = Math.hypot(lx, ly); if (r < rIn || r >= rOut) continue;
     const a = Math.atan2(ly, lx), da = Math.atan2(Math.sin(a - ac), Math.cos(a - ac)), depth = urad - r, side = Math.min(1, (1.5 - Math.abs(da)) / 0.45); if (side <= 0) continue;
     const wob = Math.sin(a * 37) * 6 + Math.sin(a * 89 + 1.3) * 4 + (ppJHash(Math.round(a * 300), 7) - 0.5) * 5;
-    const k = Math.max(0, Math.min(1, 1 - (depth + wob * 0.6 - 22) / 28)) * side, b = PP_JB[(py & 3) * 4 + (px & 3)];
-    if (k <= b) continue;
+    const k = Math.max(0, Math.min(1, 1 - (depth + wob * 0.4 - 14) / 40)) * side, b = PP_JB[(py & 3) * 4 + (px & 3)];
+    if (k <= 0) continue;
     const c = U.at(depth, r, da, ac); if (!c) continue;
-    const sh = 0.55 + 0.45 * k, col = k < b + 0.09 ? K.RD : [c[0] * sh, c[1] * sh, c[2] * sh], di = (py * C.W + px) * 4;
-    C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = 255;
+    const [col, al] = ppJSoft(K, c, k, b), di = (py * C.W + px) * 4; if (al <= 0) continue;
+    C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = al * 255;
   }
   return C.done();
 }
