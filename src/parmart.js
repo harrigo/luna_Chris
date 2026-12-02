@@ -852,3 +852,81 @@ function makeParmCaveRing(scene, key, bandKey, Rw) {
   }
   ctx.putImageData(img, 0, 0); tex.refresh();
 }
+
+// (v3.213) THE JOIN between two levels of Parmesan Prime, seen while you fall. Two pieces, both built only for the arc
+// round the view (in a planet's own frame, half-res like the planets, so the pixels match):
+//  - makeParmJoinTop rides with the OLD world, just under its broken floor: the old level's own ground carrying on
+//    down (its inside - under the city's street and rind it's the paste - sampled from that planet's texture at the
+//    same pixel size), darkening, then dithered away (4x4 Bayer) to nothing, so...
+//  - makeParmJoinRock shows through: the new cavern's roof rock (its colour, strata, specks of its light) filling
+//    the space between the two levels down to the roof. So the floor you broke through runs seamlessly into the
+//    place you land in, instead of a flat dark gap.
+const PP_JB = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+function ppArcCanvas(scene, key, ac, span, rIn, rOut) {
+  if (scene.textures.exists(key)) scene.textures.remove(key);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i <= 32; i++) { const a = ac - span + 2 * span * i / 32; for (const r of [rIn, rOut]) { const x = Math.cos(a) * r, y = Math.sin(a) * r; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }
+  x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; const W = Math.ceil(x1) - x0 + 2, H = Math.ceil(y1) - y0 + 2;
+  const tex = scene.textures.createCanvas(key, W, H), ctx = tex.getContext(), img = ctx.createImageData(W, H);
+  return { tex, ctx, img, D: img.data, W, H, x0, y0, done() { ctx.putImageData(img, 0, 0); tex.refresh(); return { ox: -x0 / W, oy: -y0 / H }; } };
+}
+const ppJHash = (x, y) => { let n = (x * 374761393 + y * 668265263 + 991) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const ppJRock = L => { const hx = v => [(v >> 16) & 255, (v >> 8) & 255, v & 255], RC = hx([0, 0x10303a, 0x0e2236, 0x2a0a04][L]);
+  return { RC, RL: hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L]), RD: RC.map(v => Math.round(v * 0.62)), RM: RC.map((v, i) => Math.round(v * 0.75 + hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L])[i] * 0.25)) }; };
+function ppJRockAt(K, r, a, px, py) {      // the cavern's roof rock at ring radius r, angle a
+  const st = Math.sin(r * 0.5 + Math.sin(a * 23) * 2.4 + Math.sin(a * 7) * 3), hh = ppJHash(Math.round(a * r * 0.5), Math.round(r * 0.5));
+  if (st > 0.86) return K.RD; if (st < -0.9 && PP_JB[(py & 3) * 4 + (px & 3)] < 0.5) return K.RM;
+  return hh < 0.02 ? K.RL : hh < 0.06 ? K.RD : K.RC;
+}
+// sample the level above's ground: its planet texture, `dd` texture px under its surface, keeping the pixel size
+// (angles are stretched about the view so the arc length matches)
+function ppJUpper(scene, upKey) {
+  if (!scene.textures.exists(upKey)) return null;
+  const fr = scene.textures.getFrame(upKey), UW = fr.cutWidth, UH = fr.cutHeight;
+  const uc = document.createElement('canvas'); uc.width = UW; uc.height = UH; const ux = uc.getContext('2d'); ux.drawImage(fr.source.image, fr.cutX, fr.cutY, UW, UH, 0, 0, UW, UH);
+  const ud = ux.getImageData(0, 0, UW, UH).data, urad = UW / 2 - 1, [dMin, dSpan, pp] = upKey === 'surf9' ? [34, 44, 0] : upKey === 'surf9_1' ? [5, 40, 1] : [3, 24, 0];   // (a shallow band of each, ping-ponged: the paste under the city's street and stamped rind; the mines' wavy strata; the crystal cobbles - deeper there are tunnels and worms that would repeat)
+  const one = (dd, r, da, ac) => { const rs = Math.max(4, urad - dd), aa = ac + da * r / rs;
+    const sx = Math.max(0, Math.min(UW - 1, Math.floor(UW / 2 + Math.cos(aa) * rs))), sy = Math.max(0, Math.min(UH - 1, Math.floor(UH / 2 + Math.sin(aa) * rs))), si = (sy * UW + sx) * 4;
+    return ud[si + 3] < 128 ? null : [ud[si], ud[si + 1], ud[si + 2]]; };
+  return { at(depth, r, da, ac) {
+    const q = Math.max(0, depth) % (dSpan * 2), dd = dMin + (pp ? (q < dSpan ? q : dSpan * 2 - q) : q % dSpan);   // (strata ping-pong; lumps and cobbles just repeat)
+    // (the worm tunnels and dark scars would repeat all over it: skip past anything that dark)
+    if (upKey !== 'surf9_2') for (const off of [0, dSpan * 0.5, dSpan * 0.25, dSpan * 0.75]) {   // (the crystal cobbles' dark edges are the look: not there)
+      const c = one(dMin + ((dd - dMin + off) % dSpan), r, da, ac); if (c && c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 > 95) return c; }
+    return one(dd, r, da, ac); }, urad };
+}
+// the space between the levels, new planet's frame: the new cavern's roof rock just above its roof, dithered UP into
+// the level above's own ground, which carries on up to the old floor - so the old level runs down into the new one
+function makeParmJoinRock(scene, key, upKey, Rw, L, ac, span) {
+  const U = ppJUpper(scene, upKey); if (!U) return null;
+  const rIn = (Rw + 170) / 2, rOut = (Rw + 980) / 2, C = ppArcCanvas(scene, key, ac, span, rIn, rOut), K = ppJRock(L);
+  const k0 = (Rw + 190) / 2, k1 = (Rw + 430) / 2;   // (over the top of the new cavern's backdrop - its peaks reach ~200-350 up)   // (low: the gap on screen is only a few hundred px tall)
+  for (let py = 0; py < C.H; py++) for (let px = 0; px < C.W; px++) {
+    const lx = px + C.x0 + 0.5, ly = py + C.y0 + 0.5, r = Math.hypot(lx, ly); if (r < rIn || r >= rOut) continue;
+    const a = Math.atan2(ly, lx), da = Math.atan2(Math.sin(a - ac), Math.cos(a - ac)); if (Math.abs(da) > span) continue;
+    const wob = Math.sin(a * 41) * 8 + Math.sin(a * 97 + 1.3) * 5 + (ppJHash(Math.round(a * 400), 7) - 0.5) * 6;   // (a ragged edge, not a ruled line)
+    const k = Math.max(0, Math.min(1, (r + wob - k0) / (k1 - k0))), b = PP_JB[(py & 3) * 4 + (px & 3)];
+    if (k <= b) continue;                                                        // (below: the new backdrop shows through)
+    const c = U.at(rOut - r, r, da, ac), sh = 0.5 + 0.5 * Math.min(1, k * 1.3);  // the level above, darkening as it breaks up
+    const col = !c ? ppJRockAt(K, r, a, px, py) : k < b + 0.09 ? K.RD : [c[0] * sh, c[1] * sh, c[2] * sh];
+    const di = (py * C.W + px) * 4; C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = 255;
+  }
+  return C.done();
+}
+// just under the OLD floor's line, riding up with the old world: its ground carrying on down a little way (the
+// inside of it), then breaking up into nothing - behind the chunks, so where they've gone it isn't a clean edge
+function makeParmJoinTop(scene, key, upKey, L, ac, span) {
+  const U = ppJUpper(scene, upKey); if (!U) return null;
+  const urad = U.urad, rOut = urad + 1, rIn = Math.max(3, urad - 56), C = ppArcCanvas(scene, key, ac, 1.5, rIn, rOut), K = ppJRock(L);   // (just the top: the old planet's underside comes into view as it rises)
+  for (let py = 0; py < C.H; py++) for (let px = 0; px < C.W; px++) {
+    const lx = px + C.x0 + 0.5, ly = py + C.y0 + 0.5, r = Math.hypot(lx, ly); if (r < rIn || r >= rOut) continue;
+    const a = Math.atan2(ly, lx), da = Math.atan2(Math.sin(a - ac), Math.cos(a - ac)), depth = urad - r, side = Math.min(1, (1.5 - Math.abs(da)) / 0.45); if (side <= 0) continue;
+    const wob = Math.sin(a * 37) * 6 + Math.sin(a * 89 + 1.3) * 4 + (ppJHash(Math.round(a * 300), 7) - 0.5) * 5;
+    const k = Math.max(0, Math.min(1, 1 - (depth + wob * 0.6 - 22) / 28)) * side, b = PP_JB[(py & 3) * 4 + (px & 3)];
+    if (k <= b) continue;
+    const c = U.at(depth, r, da, ac); if (!c) continue;
+    const sh = 0.55 + 0.45 * k, col = k < b + 0.09 ? K.RD : [c[0] * sh, c[1] * sh, c[2] * sh], di = (py * C.W + px) * 4;
+    C.D[di] = col[0]; C.D[di + 1] = col[1]; C.D[di + 2] = col[2]; C.D[di + 3] = 255;
+  }
+  return C.done();
+}

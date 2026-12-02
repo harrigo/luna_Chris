@@ -127,6 +127,16 @@ const ParmMixin = {
   // (v3.204) how high the cave roof is here (what the roof-crawlers cling to: crawler.js; the same sum parmDraw draws it with)
   ppRoofAt(th) { return 236 + Math.sin(th * 37) * 10 + Math.sin(th * 91) * 6; },
   ppRings(n) { if (typeof makeParmCaveRing !== 'function' || !n) return; const cv = Math.min(3, n); for (const s2 of ['f', 'n']) makeParmCaveRing(this, 'ppring' + n + s2, 'ppcave' + cv + s2, PP_LAYERS[n].R); },
+  ppJoin(n) {   // (v3.213) built for the arc round where he is (he can't move while it shakes, so the view stays put); two
+    // pieces on two frames, each only as wide as the screen can show, so the shake doesn't hitch
+    if (typeof makeParmJoinRock !== 'function' || n < 1) return;
+    const S = this.pp, L = Math.min(3, n), ac = this.viewT() - Math.PI / 2, up = n === 1 ? 'surf9' : 'surf9_' + (n - 1), Rn = PP_LAYERS[n].R, z = this.zoom;
+    const span = Math.min(1.0, Math.asin(Math.min(1, (this.scale.width / 2 / z + 40) / (Rn + 170))) + 0.08);
+    S.join = null; const rot = this.planetImg ? this.planetImg.rotation : 0;
+    const a = makeParmJoinRock(this, 'ppjoinr', up, Rn, L, ac, span); if (!a) return;
+    this.time.delayedCall(30, () => { const b = makeParmJoinTop(this, 'ppjoint', up, L, ac); if (!b || !S.drop || S.fall) return;
+      this.ppJoinIm.setTexture('ppjoinr').setOrigin(a.ox, a.oy); this.ppJoinTop.setTexture('ppjoint').setOrigin(b.ox, b.oy); S.join = { rot }; });
+  },
   ppSnowK() { const S = this.pp; return !S ? 0 : S.layer === 0 ? 1 : 0.35; },
   parmInit() {
     this.pp = { rasp: { st: 'idle', t: 9, theta: 0, dir: 1, kind: 'low', hitDone: false, passes: 0, run: 0 }, cracks: [], crackT: 7, nades: [], taxmen: [], R0: R, sparkle: 0, layer: 0, rmin: PP_LAYERS[0].R - 70, geysers: [], drop: null, trails: [], gwaves: [] };
@@ -159,6 +169,8 @@ const ParmMixin = {
     // (v3.212) rings round the planet now, not strips across the screen (parmart.js makeParmCaveRing)
     this.ppCaveF = this.add.image(0, 0, '__WHITE').setDepth(0.52).setVisible(false);
     this.ppCaveN = this.add.image(0, 0, '__WHITE').setDepth(0.56).setVisible(false);
+    this.ppJoinIm = this.add.image(0, 0, '__WHITE').setDepth(2.84).setVisible(false);   // (v3.213) the rock between the levels, seen while falling
+    this.ppJoinTop = this.add.image(0, 0, '__WHITE').setDepth(2.845).setVisible(false);  //   and the old ground going down into it
     this.ppRoof = this.add.graphics().setDepth(2.85); this.ppShaft = this.add.graphics().setDepth(2.86).setBlendMode(Phaser.BlendModes.ADD);
     this.ppDropFx = this.add.graphics().setDepth(18).setScrollFactor(0);
     if (this.cp && this.cp.wave) this.pp.pending = Math.min(3, this.cp.wave);      // a retry from a checkpoint: already down there (applied on the first draw, once the props exist)
@@ -206,7 +218,8 @@ const ParmMixin = {
   // (If the snapshot can't be had inside half a second, it swaps without the blocks.)
   ppStartDrop(n) {
     const S = this.pp, P = this.pl; S.drop = { to: n, st: 'quake', t: 0, at: P.theta };
-    this.time.delayedCall(60, () => this.ppRings(n));   // (v3.212) the next cavern's backdrop rings, built now while it rumbles
+    this.time.delayedCall(60, () => this.ppRings(n));
+    this.time.delayedCall(140, () => this.ppJoin(n));   // (v3.213) and the rock between the two levels   // (v3.212) the next cavern's backdrop rings, built now while it rumbles
     Sound.sfx('alarm'); Sound.sfx('grind');
     S.rasp.st = 'idle'; S.rasp.t = 99;
     // the cracks: each a zig-zag along the ground away from him, forking downward
@@ -273,10 +286,11 @@ const ParmMixin = {
     // (v3.209) THE REVEAL: the next level is only shown BELOW the old floor's line (which rides up the screen with the old
     // world). Its cave backdrop, roof and the light through it are masked to that; the rock between the two levels is the
     // roof slab, drawn deep while falling, so what's under the crumbling floor is solid rock and the cavern - never sky.
-    { const mg = this.make.graphics({ add: false }), mk = mg.createGeometryMask(); S.fall.maskG = mg; S.fall.masked = [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof, this.ppShaft].filter(o => o); S.fall.masked.forEach(o => o.setMask(mk)); }
+    { const mg = this.make.graphics({ add: false }), mk = mg.createGeometryMask(); S.fall.maskG = mg; S.fall.masked = [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof, this.ppShaft, S.join ? this.ppJoinIm : null, S.join ? this.ppJoinTop : null].filter(o => o); S.fall.masked.forEach(o => o.setMask(mk)); }
     this.camSlide = S.fall.drop; P.sink = 0; P.h = DROP; P.vh = 0; P.pitFall = 0; P.vx = 0;
     this.cy = this.groundY + R * z + this.camSlide;
     for (const o of [this.ppDark, this.ppCaveF, this.ppCaveN, this.ppRoof]) if (o) o.setAlpha(1);
+    if (S.join) { this.ppRoof.setAlpha(0); this.ppJoinIm.setAlpha(1); }   // (v3.213) the roof comes in as the join goes, at the landing
     D.st = 'plunge'; D.t = 0;
     Sound.sfx('grind'); Sound.sfx('crash'); buzz([40, 30, 40]);
   },
@@ -312,7 +326,9 @@ const ParmMixin = {
       } }
     if (S.oldBg) for (const o of S.oldBg) o.y = o.y0 - F.pan * (o.par ? 1 : 0.4);
     if (u >= 1 && S.oldBg) { S.oldBg.forEach(o => o.destroy()); S.oldBg = null; }
-    if (u >= 1) { this.camSlide = 0; if (F.masked) F.masked.forEach(o => o.clearMask()); if (F.maskG) F.maskG.destroy(); S.fall = null; }
+    if (S.join) { const xf = Math.max(0, Math.min(1, (u - 0.8) / 0.2)); this.ppJoinIm.setAlpha(1 - xf); this.ppRoof.setAlpha(xf); }   // (v3.213) cross-fade to the cavern's own roof and air as he lands
+    if (S.join) this.ppJoinTop.setVisible(u < 1).setPosition(F.cx0, F.cy0 - F.pan).setScale(2 * z).setRotation(S.join.rot);   // rides up with the old world
+    if (u >= 1) { this.ppJoinIm.setVisible(false).setAlpha(1); this.ppJoinTop.setVisible(false); this.ppRoof.setAlpha(1); S.join = null; this.camSlide = 0; if (F.masked) F.masked.forEach(o => o.clearMask()); if (F.maskG) F.maskG.destroy(); S.fall = null; }
   },
   // (v3.208) THE GROUND BREAKS INTO CHUNKS, cut from the planet's own texture (no photograph). The grid is jittered -
   // every corner nudged at random, shared by the four chunks that meet there - so they're irregular lumps that still
@@ -711,7 +727,9 @@ const ParmMixin = {
           this.ppCaveF.setPosition(this.cx, this.cy).setScale(2 * z).setRotation(pr * 0.5); this.ppCaveN.setPosition(this.cx, this.cy).setScale(2 * z).setRotation(pr * 0.75); }
         if (S.layer === 2) { const pu = 0.5 + 0.5 * Math.sin(t * 1.3), v = Math.round(200 + 55 * pu); this.ppCaveN.setTint(Phaser.Display.Color.GetColor(v, v, 255)); } else this.ppCaveN.clearTint();   // the crystals breathe
       }
-      const slabH = S.fall ? 900 : 240, step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
+      if (S.fall && S.join) this.ppJoinIm.setVisible(true).setPosition(this.cx, this.cy).setScale(2 * z).setRotation(this.planetImg ? this.planetImg.rotation : 0);
+      else this.ppJoinIm.setVisible(false);
+      const slabH = S.fall ? (S.join ? 240 : 900) : 240, step = TAU / 314, a0 = Math.floor((vt - vh - 0.1) / step) * step, n = Math.ceil((vh * 2 + 0.2) / step) + 1, base = 236,   // (v3.202) sampled on a FIXED grid round the planet: it was sampled from the edge of the screen, so every point of the roof slid and the spikes jittered as he moved
       RC = [0, 0x10303a, 0x0e2236, 0x2a0a04][Math.min(3, S.layer)], RL = [0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][Math.min(3, S.layer)], holes = [0.4, 1.9, 3.3, 4.6, 5.8].map(x => wrap(x + S.layer));
       for (let i = 0; i < n; i++) {
         const th = wrap(a0 + i * step), th2 = wrap(th + step), hole = holes.some(hh => Math.abs(angDiff(th, hh)) < 0.09), gi = ((Math.round(th / step) % 314) + 314) % 314;

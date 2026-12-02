@@ -3407,3 +3407,15 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **Geysers**: a rock vent cone tinted per layer with a glowing pool. During the warning the pool bubbles, steams and flashes. The blow is a wobbling, tapering three-tone column that rises over 0.18s, has a heaving crown, droplets and a splash at the foot, and collapses at the end. Hit checks follow the actual column height.
 - **Chasms**: they open over 0.45s, with the edges falling away, and crumble shut over 0.5s instead of popping. Open holes glow from below and give off embers and steam. The warning crack is a glowing zig-zag fissure. About one in three is a **creeper**: once open it slides after Chris (34px/s, within 520px) and leaves a scorched crack trail. You can outrun it but you can't stand still.
 - **The Royal Rasp** no longer throws shavings. It counts as visible while any part of it is on screen, and its lap only ends once it's well out of view, so it no longer vanishes mid-screen. The "planet shrinks" popup is gone.
+
+## v3.213 — Parmesan Prime: the levels join up as you fall
+- While you drop between levels, the space between the broken floor and the new cavern is no longer a flat dark gap. The **level above's own ground carries on down** and is **dithered (4x4 Bayer, chunky planet pixels) away over the top of the new cavern's backdrop**:
+  - city → mines: the cheese paste under the street and rind;
+  - mines → crystal core: the wavy strata;
+  - crystal core → molten heart: the blue cobbles.
+  It darkens as it breaks up, with an inked edge along the dither.
+- How it's built:
+  - `makeParmJoinRock` (new level's frame) samples a shallow band of the upper planet's texture at the same pixel size, skipping worm tunnels and scars.
+  - `makeParmJoinTop` (old world's frame) rides up just under the old floor's line, so where chunks have gone it isn't a clean edge.
+  - Both are built during the quake, only for the arc the screen can show, on two frames (~70–90ms + ~25ms) so the shake doesn't hitch.
+- At the landing the join cross-fades (last 20% of the fall) to the cavern's own roof and air, so nothing pops.
