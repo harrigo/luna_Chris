@@ -18,11 +18,12 @@ const SLOT_TIERS = [[50, 'CHEESE-TASTROPHIC!', 0xff6ad0], [25, 'MEGA WIN!', 0xff
 // keep what you've got. It never loses: it can only stop. The udder's pot becomes the STAKE: stake = pot / E[multiplier],
 // so the milking pays the pot on average (the slot's RTP doesn't move) - but anything from x1 to x300 of it.
 const MILK_LV = [
-  { name: 'PAIL',       m: [2, 3, 4, 5],          dry: 1 },
-  { name: 'CHURN',      m: [6, 8, 10, 15],        dry: 1 },
-  { name: 'BATHTUB',    m: [18, 22, 30, 40],      dry: 2 },
-  { name: 'MILK FLOAT', m: [50, 70, 90, 120],     dry: 2 },
-  { name: 'TANKER',     m: [150, 200, 250, 300],  dry: 2 }
+  // (v3.217) calmed by 10% (each round's average x0.9; was 2-5, 6-15, 18-40, 50-120, 150-300)
+  { name: 'PAIL',       m: [2, 3, 3, 5],          dry: 1 },
+  { name: 'CHURN',      m: [5, 7, 9, 14],         dry: 1 },
+  { name: 'BATHTUB',    m: [16, 20, 27, 36],      dry: 2 },
+  { name: 'MILK FLOAT', m: [45, 63, 81, 108],     dry: 2 },
+  { name: 'TANKER',     m: [135, 180, 225, 270],  dry: 2 }
 ];
 // (v3.160) THE UDDER BURSTS AT RANDOM: each milk pail that feeds her has a chance to set her off - 1 in 100 for the
 // first, about 2 in 100 by the fourth, rising faster and faster until it's a coin toss (50/50) from about the 20th
@@ -898,7 +899,8 @@ class FruityScene extends Phaser.Scene {
     this.comic(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'), { big: true, sub: 'BONUS!' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 255, 160); this.say(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'));
     this.overlay(o => {
       const G = this.geom(); this.colCells = [];
-      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); o.add([g, im, t]); this.colCells.push({ c, G, g, im, t, v: 0, ox: 0 }); }
+      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); const sp = ['fm_gouda', 'fm_onion', 'fm_wedge', 'fm_gouda'].map(k => this.add.image(c.x, c.y, k).setVisible(false)), sh = this.add.graphics();   // (v3.217) a little reel strip per cell, and its curve shading
+        o.add([g, ...sp, sh, im, t]); this.colCells.push({ c, G, g, im, t, sp, sh, v: 0, ox: 0 }); }
       // (v3.186) no grater: the cheeses pay straight into the WIN meter (it counts the total up as they arrive);
       // the respins left sit in the udder window
       this.colGr = null; this.colGrAt = G.A(196, 165); this.colRespAt = G.A(G.TX + G.TW / 2, 96);
@@ -916,9 +918,23 @@ class FruityScene extends Phaser.Scene {
         if (tier) { C.g.fillStyle(glow, 0.25 + 0.15 * Math.sin(this.t * 8 + c.x)).fillCircle(x, c.y, h * (0.5 + tier * 0.06)); }
         C.im.setVisible(true).setPosition(x, c.y - h * 0.08).setScale(G.z * (1.15 + tier * 0.08 + (tier === 3 ? 0.05 * Math.sin(this.t * 10) : 0)));
         C.t.setPosition(x, c.y + h * 0.22).setText(String(Math.max(1, Math.round(C.v * f.k * bet)))).setColor('#' + [0xffffff, 0xffb060, 0xffe070, glow][tier].toString(16).padStart(6, '0')).setFontSize(Math.round((5.5 + tier) * G.z));
-      } else if (this.colSpin && this.colSpin.includes(this.colCells.indexOf(C))) { C.im.setVisible(false); C.t.setText('');   // (v3.185) the empties shimmer as they spin (no flashing cheese)
-        for (let q = 0; q < 3; q++) { const yy = c.y - h / 2 + (((this.t * 3.2 + q / 3 + c.x * 0.01) % 1) * h); C.g.fillStyle(0xffd23f, 0.1).fillRect(c.x - w / 2 + 3, yy - 2, w - 6, 4); } }
-      else { C.im.setVisible(false); C.t.setText(''); }
+      } else { C.im.setVisible(false); C.t.setText(''); }
+      // (v3.217) THE RESPIN, properly: each empty cell is a little reel - a strip of cheeses, onions and stars whizzing
+      // down through it, stretched and see-through with speed, slowing as it comes in - and they stop reel by reel,
+      // left to right, each with a jolt (they only shimmered before: nothing looked like it was spinning)
+      const idx = this.colCells.indexOf(C), stopAt = this.colSpin && this.colSpin.includes(idx) ? this.colSpinT0 + 0.3 + Math.floor(idx / 3) * 0.085 : -1;
+      const spinning = !C.v && stopAt > 0 && this.t < stopAt, top = c.y - h / 2, bot = c.y + h / 2; C.sh.clear();
+      if (spinning) {
+        const el = this.t - this.colSpinT0, left = stopAt - this.t, step = h * 0.62, sc = G.z * 1.15, sy = 1 + 0.9 * Math.min(1, left / 0.2), off = (el * 15 * step + idx * 17) % (C.sp.length * step);
+        C.sp.forEach((im, j) => { let y = top - step * 0.5 + ((j * step + off) % (C.sp.length * step)); const ih = 22 * sc * sy;
+          const cutT = Math.max(0, (top - (y - ih / 2)) / (sc * sy)), cutB = Math.max(0, ((y + ih / 2) - bot) / (sc * sy));
+          if (cutT + cutB >= 22) { im.setVisible(false); return; }
+          im.setVisible(true).setPosition(c.x, y).setScale(sc, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.35 + 0.45 / sy).setTint(0xd8d0ff); });
+        for (let q = 0; q < 4; q++) { const yy = top + ((el * 9 + q / 4 + idx * 0.13) % 1) * h; C.sh.fillStyle(0xffffff, 0.08).fillRect(c.x - w / 2 + 2, yy, w - 4, 1.5 * G.z); }   // speed streaks
+      } else { C.sp.forEach(im => im.setVisible(false));
+        if (stopAt > 0 && this.t - stopAt < 0.14) { const k = 1 - (this.t - stopAt) / 0.14; C.sh.fillStyle(0xffffff, 0.22 * k).fillRect(c.x - w / 2, top, w, h); C.sh.lineStyle(1.5 * G.z, 0xffd23f, 0.8 * k).strokeRect(c.x - w / 2 + 1, top + 1, w - 2, h - 2); } }   // the jolt as it stops
+      // the reel's curve: darker toward the top and bottom of every cell
+      for (let q = 0; q < 4; q++) { const bh = h * 0.07, a = [0.42, 0.28, 0.16, 0.07][q]; C.sh.fillStyle(0x05020a, a).fillRect(c.x - w / 2, top + q * bh, w, bh).fillRect(c.x - w / 2, bot - (q + 1) * bh, w, bh); }
       if (C.v) C.im.setAlpha(1); });
     if (f.hold) { const g2 = this.colGr; this.colLT = this.colLT || this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: Math.round(5 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(8);
       const at = this.colRespAt; this.colLT.setPosition(at.x, at.y).setText('RESPINS ' + '* '.repeat(this.colLives || 0) + '- '.repeat(3 - (this.colLives || 0))).setVisible(true); }
@@ -935,7 +951,8 @@ class FruityScene extends Phaser.Scene {
     }
     // a respin: the empty spaces flicker, then stop
     const empty = this.colCells.map((C, i) => i).filter(i => !f.frames[this.colI - 1].cells[i]); let k = 0;
-    this.colSpin = empty; Sound.sfx('clang');
+    this.colSpin = empty; this.colSpinT0 = this.t; Sound.sfx('clang');
+    for (let r = 0; r < 5; r++) if (empty.some(i => Math.floor(i / 3) === r)) this.time.delayedCall(300 + r * 85, () => Sound.sfx('tink'));   // (v3.217) a tick as each reel stops
     this.time.addEvent({ delay: 55, repeat: 11, callback: () => { if (++k < 12) return;
       this.colSpin = null;
       // (v3.185) the 50/50s: every cheese that lands peeks in first, and about as many more peek in that DON'T land
@@ -1428,14 +1445,15 @@ class FruityScene extends Phaser.Scene {
       win: this.add.text(0, 0, '', f(7 * S, '#ffd23f')).setOrigin(0.5),
       msg: this.add.text(W * 0.4, 20 * S, '', f(6 * S, '#ffd23f')).setOrigin(0.5, 0),
       teat: [0, 1, 2, 3].map(() => this.add.text(0, 0, '', f(9 * S, '#ffffff', { strokeThickness: 5 })).setOrigin(0.5)),
-      lad: MILK_LV.map(() => this.add.text(0, 0, '', f(5.2 * S, '#ffffff', { strokeThickness: 3 })).setOrigin(0, 0.5))
+      lad: MILK_LV.map(() => this.add.text(0, 0, '', f(5.2 * S, '#ffffff', { strokeThickness: 3, lineSpacing: 2 * S })).setOrigin(0, 0.5)),
+      ladT: this.add.text(0, 0, 'THE MILK RUN', f(5.6 * S, '#2a1640', { strokeThickness: 0 })).setOrigin(0.5)
     };
     this.mkLou = this.add.image(0, 0, 'lou_dance0');
     // (v3.154) the painted cow: body, udder, four teats (stretch when squeezed), then the layer for the milk and the vessel
     this.mkCow = { b: this.add.image(0, 0, 'cow_bbody').setOrigin(0.5, 44 / 230), u: this.add.image(0, 0, 'cow_budder').setOrigin(0.5, 0.42), t: [0, 1, 2, 3].map(() => this.add.image(0, 0, 'cow_teat').setOrigin(0.5, 0.05)), sel: [0, 1, 2, 3].map(() => this.add.image(0, 0, 'blob').setTint(0xffd23f).setBlendMode(Phaser.BlendModes.ADD)) };
     this.mkF = this.add.graphics();
     this.mkC.add([this.mkCow.b, ...this.mkCow.sel, ...this.mkCow.t, this.mkCow.u, this.mkF]);
-    this.mkC.add([this.mkLou, this.mkT.title, this.mkT.mult, this.mkT.win, this.mkT.msg, ...this.mkT.teat, ...this.mkT.lad]);
+    this.mkC.add([this.mkLou, this.mkT.title, this.mkT.mult, this.mkT.win, this.mkT.msg, ...this.mkT.teat, ...this.mkT.lad, this.mkT.ladT]);
     this.mkC.setAlpha(0); this.tweens.add({ targets: this.mkC, alpha: 1, duration: 300 });
     Sound.music('slots');
     this.milkRound();
@@ -1448,7 +1466,7 @@ class FruityScene extends Phaser.Scene {
   milkGeo() {
     const W = this.scale.width, H = this.scale.height, S = this.mk.S, cx = W * 0.4 + this.mk.off * W, ux = cx, uy = 74 * S, urx = 58 * S, ury = 36 * S;
     const teats = [-0.66, -0.22, 0.22, 0.66].map((f2, k) => ({ x: ux + f2 * urx * 1.1, y: uy + ury * (0.7 + 0.3 * (1 - Math.abs(f2))), k }));
-    return { W, H, S, cx, ux, uy, urx, ury, teats, vy: H - 6 * S, lx: W - 104 * S };
+    return { W, H, S, cx, ux, uy, urx, ury, teats, vy: H - 6 * S, lx: W - 116 * S };
   }
   milkPick(k) {
     const M = this.mk; if (!M || M.busy || M.gone) return; const T = M.teats[k]; if (!T || T.open) return;
@@ -1535,11 +1553,33 @@ class FruityScene extends Phaser.Scene {
     M.drops = M.drops.filter(d => d.life > 0);
     if (M.fly) { const F = M.fly; F.t += dt; const fx = F.x + Math.sin(F.t * 7) * 30 * S + F.t * 40 * S, fy = F.y - F.t * 30 * S + Math.cos(F.t * 11) * 10 * S; g.fillStyle(0x1a1020, 1).fillCircle(fx, fy, 3 * S); g.fillStyle(0xffffff, 0.7).fillEllipse(fx - 2 * S, fy - 3 * S, 4 * S, 3 * S).fillEllipse(fx + 2 * S, fy - 3 * S, 4 * S, 3 * S); }
     // the ladder: five vessels, best at the bottom
-    const lx = Gm.lx, ly = 30 * S, lh = 36 * S;
-    g.fillStyle(0x1a1020, 0.75).fillRect(lx - 6 * S, ly - 22 * S, 108 * S, lh * 5 + 26 * S); this.mkT.lad.forEach((tx, i) => {
-      const L = MILK_LV[i], y = ly + i * lh, cur = i === M.lvl, done = i < M.lvl;
-      if (cur) g.fillStyle(0xffd23f, 0.3 + 0.15 * Math.sin(t * 6)).fillRect(lx - 4 * S, y - 2 * S, 104 * S, lh - 4 * S);
-      tx.setText((done ? 'OK ' : '') + L.name + '\nx' + L.m[0] + '-' + L.m[3]).setPosition(lx + 2 * S, y + lh / 2 - 3 * S).setColor(cur ? '#ffd23f' : done ? '#7dff8a' : '#c8b8e8');
+    // (v3.217) THE MILK RUN, the panel down the side: a proper bevelled cabinet panel with a title plate; each round a
+    // slot with a little picture of its vessel (filling as you go), its name and multipliers; the one you're on framed
+    // in pulsing gold, the ones you've done ticked green, the ones to come dim (it was a flat dark box of small text)
+    const lx = Gm.lx, ly = 40 * S, lh = 38 * S, pw = 114 * S, px0 = lx - 6 * S, py0 = ly - 30 * S, ph = lh * 5 + 36 * S;
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(px0 + 3 * S, py0 + 4 * S, pw, ph, 7 * S);
+    g.fillStyle(FM_INK, 1).fillRoundedRect(px0 - 2 * S, py0 - 2 * S, pw + 4 * S, ph + 4 * S, 8 * S);
+    g.fillStyle(0x6a3a8a, 1).fillRoundedRect(px0, py0, pw, ph, 7 * S); g.fillStyle(0x2a1640, 1).fillRoundedRect(px0 + 3 * S, py0 + 3 * S, pw - 6 * S, ph - 6 * S, 5 * S);
+    g.lineStyle(1 * S, 0xa070c8, 0.8).strokeRoundedRect(px0 + 1.5 * S, py0 + 1.5 * S, pw - 3 * S, ph - 3 * S, 6 * S);
+    for (const [bx, by] of [[px0 + 6 * S, py0 + 6 * S], [px0 + pw - 6 * S, py0 + 6 * S], [px0 + 6 * S, py0 + ph - 6 * S], [px0 + pw - 6 * S, py0 + ph - 6 * S]]) { g.fillStyle(FM_INK, 1).fillCircle(bx, by, 2.4 * S); g.fillStyle(0xffd23f, 1).fillCircle(bx - 0.4 * S, by - 0.4 * S, 1.4 * S); }   // brass screws
+    g.fillStyle(FM_INK, 1).fillRoundedRect(px0 + 12 * S, py0 + 6 * S, pw - 24 * S, 15 * S, 4 * S); g.fillStyle(0xffd23f, 1).fillRoundedRect(px0 + 13 * S, py0 + 7 * S, pw - 26 * S, 13 * S, 3.5 * S); g.fillStyle(0xffeea0, 1).fillRect(px0 + 16 * S, py0 + 8.5 * S, pw - 32 * S, 2 * S);
+    this.mkT.ladT.setPosition(px0 + pw / 2, py0 + 14 * S);
+    const ICON = { PAIL: [62, 84], CHURN: [52, 100], BATHTUB: [130, 64], 'MILK FLOAT': [156, 76], TANKER: [222, 84] };
+    this.mkT.lad.forEach((tx, i) => {
+      const L = MILK_LV[i], y = ly + i * lh, cur = i === M.lvl, done = i < M.lvl, rx = px0 + 6 * S, rw = pw - 12 * S, rh = lh - 5 * S, pu = 0.5 + 0.5 * Math.sin(t * 6);
+      g.fillStyle(FM_INK, 1).fillRoundedRect(rx - 1 * S, y - 1 * S, rw + 2 * S, rh + 2 * S, 5 * S);
+      g.fillStyle(cur ? 0x5a3a14 : done ? 0x173a26 : 0x1c1028, 1).fillRoundedRect(rx, y, rw, rh, 4 * S);
+      g.fillStyle(0xffffff, cur ? 0.10 : 0.04).fillRoundedRect(rx + 2 * S, y + 1.5 * S, rw - 4 * S, rh * 0.4, 3 * S);
+      if (cur) { g.lineStyle(2 * S, 0xffd23f, 0.65 + 0.35 * pu).strokeRoundedRect(rx - 0.5 * S, y - 0.5 * S, rw + 1 * S, rh + 1 * S, 4.5 * S); g.lineStyle(4 * S, 0xffd23f, 0.15 * pu).strokeRoundedRect(rx - 2.5 * S, y - 2.5 * S, rw + 5 * S, rh + 5 * S, 6 * S); }
+      else if (done) g.lineStyle(1.5 * S, 0x4ae86a, 0.7).strokeRoundedRect(rx - 0.5 * S, y - 0.5 * S, rw + 1 * S, rh + 1 * S, 4.5 * S);
+      // the vessel's little picture, sitting on the slot's floor
+      const [iw, ih] = ICON[L.name], isc = Math.min(30 / iw, (rh / S - 5) / ih), icx = rx + 19 * S;
+      g.fillStyle(0x000000, 0.25).fillEllipse(icx, y + rh - 3.5 * S, 30 * S, 3 * S);
+      this.milkVessel(g, L.name, icx, y + rh - 3.5 * S, S * isc, done ? 1 : cur ? M.fill : 0, t);
+      if (!done && !cur) g.fillStyle(0x1c1028, 0.55).fillRect(rx + 2 * S, y + 2 * S, 34 * S, rh - 4 * S);                     // (dim the ones to come)
+      if (done) { const kx = rx + rw - 9 * S, ky = y + rh / 2; g.fillStyle(FM_INK, 1).fillCircle(kx, ky, 5.5 * S); g.fillStyle(0x4ae86a, 1).fillCircle(kx, ky, 4.3 * S);
+        g.lineStyle(1.6 * S, 0xffffff, 1).beginPath().moveTo(kx - 2.3 * S, ky).lineTo(kx - 0.6 * S, ky + 1.8 * S).lineTo(kx + 2.5 * S, ky - 1.8 * S).strokePath(); }
+      tx.setText(L.name + '\nx' + L.m[0] + ' - x' + L.m[3]).setPosition(rx + 38 * S, y + rh / 2).setColor(cur ? '#ffd23f' : done ? '#9dffaa' : '#9a88c0');
     });
     this.mkT.lad[0].scene && 0;
     this.mkT.msg.setText(M.msg);
@@ -1549,6 +1589,14 @@ class FruityScene extends Phaser.Scene {
   milkVessel(g, V, x, y, S, fill, t) {
     const K = 0x1a1020, ST = 0xb8c0cc, ST2 = 0x8a92a0, MILK = 0xfcfcff;
     const box = (x0, y0, w, h, col) => g.fillStyle(col, 1).fillRect(x0, y0, w, h);
+    const STEEL = [0x5a6472, 0x7a8492, 0x9ea8b6, 0xc8d0da, 0xeef2f6, 0xd2dae2, 0xaab4c0, 0x88929e, 0x68727e];
+    // an upright tapered slab (wBot at yBot -> wTop at yTop) shaded in vertical slices from a ramp
+    const vSlab = (cx, yBot, yTop, wBot, wTop, ramp) => { const n = ramp.length === 1 ? 1 : 18; for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n, col = ramp[Math.min(ramp.length - 1, Math.floor(u0 * ramp.length))];
+      g.fillStyle(col, 1).fillPoints([{ x: cx - wTop / 2 + u0 * wTop, y: yTop }, { x: cx - wTop / 2 + u1 * wTop + 0.5, y: yTop }, { x: cx - wBot / 2 + u1 * wBot + 0.5, y: yBot }, { x: cx - wBot / 2 + u0 * wBot, y: yBot }], true); } };
+    // a wheel: tyre, sidewall, a chrome hub with nuts, a glint
+    const wheel = (wx, wy, r) => { g.fillStyle(K, 1).fillCircle(wx, wy, r + 1.5 * S); g.fillStyle(0x2a2632, 1).fillCircle(wx, wy, r); g.fillStyle(0x45404e, 1).fillCircle(wx - r * 0.15, wy - r * 0.15, r * 0.82);
+      g.fillStyle(K, 1).fillCircle(wx, wy, r * 0.55); g.fillStyle(0xb8c0cc, 1).fillCircle(wx, wy, r * 0.45); g.fillStyle(0xe8eef4, 1).fillCircle(wx - r * 0.12, wy - r * 0.12, r * 0.25);
+      for (let k = 0; k < 5; k++) { const a = k * 1.2566 + 0.3; g.fillStyle(0x5a6472, 1).fillCircle(wx + Math.cos(a) * r * 0.32, wy + Math.sin(a) * r * 0.32, 0.9 * S); } };
     if (V === 'PAIL') {      // (v3.159) a proper galvanised milk pail: tapered tin with two pressed ribs, a seam, a shiny rolled rim, milk inside, a wire handle with a wooden grip
       const wt = 58 * S, wb = 42 * S, h = 46 * S, yt = y - h, RAMP = [0x5a6472, 0x7a8492, 0x9ea8b6, 0xc8d0da, 0xeef2f6, 0xd2dae2, 0xaab4c0, 0x88929e, 0x68727e], n = 18;
       const hwAt = f2 => wt / 2 + (wb / 2 - wt / 2) * f2;
@@ -1574,19 +1622,113 @@ class FruityScene extends Phaser.Scene {
       for (const sd of [-1, 1]) { g.fillStyle(K, 1).fillCircle(x + sd * (wt / 2 + 1 * S), yt + 4 * S, 3.4 * S); g.fillStyle(0xc8d0da, 1).fillCircle(x + sd * (wt / 2 + 1 * S), yt + 4 * S, 2.2 * S); }
       const gy = yt + 4 * S - h * 0.78; g.fillStyle(K, 1).fillRoundedRect(x - 9 * S, gy - 3.5 * S, 18 * S, 7 * S, 3.5 * S); g.fillStyle(0xa8682a, 1).fillRoundedRect(x - 8 * S, gy - 2.5 * S, 16 * S, 5 * S, 2.5 * S); g.fillStyle(0xd89a4a, 1).fillRect(x - 6 * S, gy - 2 * S, 12 * S, 1.2 * S);
     }
-    else if (V === 'CHURN') { const w = 44 * S, h = 70 * S; box(x - w / 2 - 2 * S, y - h - 2 * S, w + 4 * S, h + 4 * S, K); box(x - w / 2, y - h, w, h, ST); box(x - w / 2, y - h + 18 * S, w, 4 * S, ST2); box(x - w / 2, y - 14 * S, w, 4 * S, ST2);
-      box(x - 14 * S, y - h - 14 * S, 28 * S, 14 * S, K); box(x - 12 * S, y - h - 12 * S, 24 * S, 12 * S, ST); box(x - 6 * S, y - h - 20 * S, 12 * S, 8 * S, ST2); box(x - w / 2 + 4 * S, y - h + 2 * S, 4 * S, h - 4 * S, 0xe8eef8);
-      box(x - w / 2 + 10 * S, y - 6 * S - (h - 30 * S) * fill, 6 * S, 4 * S, MILK); }
-    else if (V === 'BATHTUB') { const w = 120 * S, h = 46 * S; g.fillStyle(K, 1).fillRoundedRect(x - w / 2 - 3 * S, y - h - 3 * S, w + 6 * S, h + 6 * S, 18 * S); g.fillStyle(0xf8f8fc, 1).fillRoundedRect(x - w / 2, y - h, w, h, 16 * S);
-      g.fillStyle(MILK, 1).fillRect(x - w / 2 + 6 * S, y - h + 4 * S, w - 12 * S, 6 * S); g.fillStyle(0xd8dce8, 1).fillRect(x - w / 2 + 6 * S, y - h + 10 * S, w - 12 * S, 2 * S);
-      for (const fx of [x - w / 2 + 14 * S, x + w / 2 - 22 * S]) { box(fx, y, 8 * S, 8 * S, 0xd8b040); } for (let k = 0; k < 4; k++) g.fillStyle(MILK, 0.9).fillCircle(x - 30 * S + k * 20 * S, y - h + 2 * S - Math.abs(Math.sin(t * 2 + k)) * 6 * S * fill, 5 * S); }
-    else if (V === 'MILK FLOAT') { const w = 150 * S, h = 56 * S; box(x - w / 2 - 2 * S, y - h - 2 * S, w + 4 * S, h - 8 * S, K); box(x - w / 2, y - h, w * 0.7, h - 12 * S, 0x2a8a4a); box(x + w * 0.2, y - h + 8 * S, w * 0.3, h - 20 * S, 0xf0f0f0);
-      box(x + w * 0.25, y - h + 12 * S, w * 0.2, 14 * S, 0x8ac8e8); for (let k = 0; k < 6; k++) { box(x - w / 2 + 8 * S + k * 16 * S, y - h + 10 * S, 10 * S, 24 * S, K); box(x - w / 2 + 9 * S + k * 16 * S, y - h + 11 * S, 8 * S, 22 * S, k / 6 < fill + 0.3 ? MILK : 0x6a8aa0); }
-      box(x - w / 2, y - h - 10 * S, w * 0.7, 10 * S, 0xffd23f); for (const wx of [x - w / 2 + 24 * S, x + w / 2 - 24 * S]) { g.fillStyle(K, 1).fillCircle(wx, y - 8 * S, 11 * S); g.fillStyle(0x8a8a9a, 1).fillCircle(wx, y - 8 * S, 5 * S); } }
-    else { const w = 200 * S, h = 60 * S; g.fillStyle(K, 1).fillRoundedRect(x - w / 2 - 3 * S, y - h - 3 * S, w * 0.75 + 6 * S, h - 10 * S, 22 * S); g.fillStyle(0xe8ecf4, 1).fillRoundedRect(x - w / 2, y - h, w * 0.75, h - 16 * S, 20 * S);
-      g.fillStyle(0x8a92a0, 1).fillRect(x - w / 2 + 10 * S, y - h + 18 * S, w * 0.75 - 20 * S, 3 * S); box(x + w * 0.27, y - h + 6 * S, w * 0.23, h - 22 * S, 0x2a6ab0); box(x + w * 0.32, y - h + 10 * S, w * 0.12, 16 * S, 0x8ac8e8);
-      g.fillStyle(MILK, 1).fillRoundedRect(x - w / 2 + 20 * S, y - h + 26 * S, (w * 0.75 - 40 * S) * fill, 6 * S, 3 * S);
-      for (const wx of [x - w / 2 + 26 * S, x - w / 2 + 56 * S, x + w * 0.1, x + w * 0.4]) { g.fillStyle(K, 1).fillCircle(wx, y - 8 * S, 12 * S); g.fillStyle(0x8a8a9a, 1).fillCircle(wx, y - 8 * S, 5 * S); } }
+    // (v3.217) THE REST OF THE VESSELS, drawn like the pail: shaded in slices from a light-from-the-left ramp, dark ink
+    // outlines, rivets, rims and highlights (they were flat boxes)
+    else if (V === 'CHURN') {   // a tall dairy churn: belly, sloping shoulders, neck, a lid with a knob; two handles, pressed bands; the lid's lifted, milk foaming at the neck
+      const wb = 44 * S, hb = 50 * S, wn = 24 * S, hs = 16 * S, hn = 12 * S, yb = y - hb, ys = yb - hs, yn = ys - hn;
+      g.fillStyle(K, 1).fillEllipse(x, y, wb + 8 * S, 9 * S);
+      vSlab(x, y, yb, wb + 5 * S, wb + 5 * S, [K]); vSlab(x, yb + 1 * S, ys, wb + 5 * S, wn + 5 * S, [K]); vSlab(x, ys + 1 * S, yn - 1 * S, wn + 5 * S, wn + 5 * S, [K]);
+      vSlab(x, y - 1 * S, yb, wb, wb, STEEL); vSlab(x, yb, ys, wb, wn, STEEL); vSlab(x, ys, yn, wn, wn, STEEL);
+      g.fillStyle(0x5a6472, 1).fillEllipse(x, y - 1 * S, wb, 5 * S);
+      for (const yy of [y - 8 * S, yb + 10 * S, yb + hb * 0.5]) { g.fillStyle(K, 0.5).fillRect(x - wb / 2, yy + 1.5 * S, wb, 1.5 * S); g.fillStyle(0xf4f8fc, 0.85).fillRect(x - wb / 2, yy, wb, 1.5 * S); }
+      g.fillStyle(K, 1).fillEllipse(x, yb, wb + 4 * S, 7 * S); g.fillStyle(0xdfe6ee, 1).fillEllipse(x, yb, wb, 5 * S);    // the shoulder ring
+      for (const sd of [-1, 1]) { const hx = x + sd * (wb / 2 + 3 * S), hy = yb + 6 * S;                                // handles: loops off the shoulder
+        g.lineStyle(5 * S, K, 1).beginPath().arc(hx, hy, 6 * S, sd < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, sd < 0 ? Math.PI * 1.5 : Math.PI * 0.5, false).strokePath();
+        g.lineStyle(2.5 * S, 0xc8d0da, 1).beginPath().arc(hx, hy, 6 * S, sd < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, sd < 0 ? Math.PI * 1.5 : Math.PI * 0.5, false).strokePath(); }
+      g.fillStyle(K, 0.35).fillRect(x + wb * 0.2, yb + 2 * S, 1.5 * S, hb - 4 * S);                                       // the seam
+      g.fillStyle(0xd8a040, 1).fillRoundedRect(x - 9 * S, yb + hb * 0.62, 18 * S, 9 * S, 2 * S); g.fillStyle(K, 1).fillRect(x - 6 * S, yb + hb * 0.62 + 3 * S, 12 * S, 1.2 * S).fillRect(x - 4 * S, yb + hb * 0.62 + 5.5 * S, 8 * S, 1.2 * S);   // a brass dairy plate
+      // the mouth, milk in it and frothing over as it fills; the lid tipped up on top
+      g.fillStyle(K, 1).fillEllipse(x, yn, wn + 5 * S, 8 * S); g.fillStyle(0xe4eaf0, 1).fillEllipse(x, yn, wn + 1 * S, 6 * S); g.fillStyle(fill > 0.05 ? MILK : 0x3a424e, 1).fillEllipse(x, yn + 0.5 * S, wn - 3 * S, 4 * S);
+      if (fill > 0.55) for (let k = 0; k < 6; k++) { const a = k * 1.1 + t * 0.8; g.fillStyle(0xffffff, 1).fillCircle(x + Math.cos(a) * wn * 0.32, yn - (fill - 0.55) * 8 * S + Math.sin(a) * 1.5 * S, (1.6 + (k % 2)) * S); }
+      const ly = yn - 6 * S - fill * 4 * S, la = -0.25 - fill * 0.15;
+      g.fillStyle(K, 1).fillPoints([{ x: x - wn / 2 - 3 * S, y: ly + Math.sin(la) * -wn * 0.5 }, { x: x + wn / 2 + 3 * S, y: ly + Math.sin(la) * wn * 0.5 }, { x: x + wn / 2 + 3 * S, y: ly + Math.sin(la) * wn * 0.5 - 6 * S }, { x: x - wn / 2 - 3 * S, y: ly + Math.sin(la) * -wn * 0.5 - 6 * S }], true);
+      g.fillStyle(0xc8d0da, 1).fillPoints([{ x: x - wn / 2 - 1.5 * S, y: ly + Math.sin(la) * -wn * 0.5 - 1 * S }, { x: x + wn / 2 + 1.5 * S, y: ly + Math.sin(la) * wn * 0.5 - 1 * S }, { x: x + wn / 2 + 1.5 * S, y: ly + Math.sin(la) * wn * 0.5 - 4.5 * S }, { x: x - wn / 2 - 1.5 * S, y: ly + Math.sin(la) * -wn * 0.5 - 4.5 * S }], true);
+      g.fillStyle(K, 1).fillCircle(x, ly - 6 * S, 3.4 * S); g.fillStyle(0xeef2f6, 1).fillCircle(x - 0.6 * S, ly - 6.6 * S, 1.8 * S);
+      g.fillStyle(0xffffff, 0.85).fillRect(x - wb * 0.36, yb + 4 * S, 2 * S, hb - 14 * S);                                 // the shine down the belly
+    }
+    else if (V === 'BATHTUB') {   // a roll-top clawfoot bath: white enamel, a rolled rim, gold claw feet and taps, full of milk and bubbles
+      const w = 120 * S, h = 40 * S, yt = y - 9 * S - h, r = 18 * S;
+      for (const fx of [x - w * 0.36, x + w * 0.36]) { g.fillStyle(K, 1).fillEllipse(fx, y - 4 * S, 16 * S, 11 * S); g.fillStyle(0xd8a040, 1).fillEllipse(fx, y - 5 * S, 12 * S, 8 * S); g.fillStyle(0xffe08a, 1).fillEllipse(fx - 2 * S, y - 7 * S, 4 * S, 3 * S);
+        for (let c = -1; c <= 1; c++) { g.fillStyle(K, 1).fillCircle(fx + c * 4 * S, y - 0.5 * S, 2.4 * S); g.fillStyle(0xc88a30, 1).fillCircle(fx + c * 4 * S, y - 1 * S, 1.5 * S); } }
+      g.fillStyle(K, 1).fillRoundedRect(x - w / 2 - 3 * S, yt - 3 * S, w + 6 * S, h + 6 * S, { tl: 6 * S, tr: 6 * S, bl: r + 3 * S, br: r + 3 * S });
+      const EN = [0xa8b4c8, 0xc8d2e2, 0xe2e8f2, 0xf6f8fc, 0xffffff, 0xf0f4fa, 0xd8e0ec, 0xbcc8da];
+      for (let k = 0; k < EN.length; k++) { const y0 = yt + h * k / EN.length, y1 = yt + h * (k + 1) / EN.length, f0 = k / EN.length;
+        const inset = f0 > 0.55 ? Math.pow((f0 - 0.55) / 0.45, 2) * r * 0.9 : 0;
+        g.fillStyle(EN[EN.length - 1 - Math.abs(k - 4)] || 0xffffff, 1).fillRect(x - w / 2 + inset, y0, w - inset * 2, y1 - y0 + 0.6); }
+      g.fillStyle(0x9aa8bc, 0.6).fillRoundedRect(x - w / 2 + 4 * S, yt + h - 8 * S, w - 8 * S, 6 * S, 3 * S);              // shadow along the underside
+      g.fillStyle(0xffffff, 0.9).fillRect(x - w * 0.38, yt + 9 * S, w * 0.5, 1.6 * S);                                    // shine
+      // the rolled rim and the milk inside it
+      g.fillStyle(K, 1).fillEllipse(x, yt, w + 8 * S, 14 * S); g.fillStyle(0xffffff, 1).fillEllipse(x, yt - 0.5 * S, w + 3 * S, 10 * S); g.fillStyle(0xc8d2e2, 1).fillEllipse(x, yt + 1 * S, w - 4 * S, 7 * S);
+      g.fillStyle(fill > 0.05 ? MILK : 0x8a94a8, 1).fillEllipse(x, yt + 1.5 * S, w - 8 * S, 5.5 * S); g.fillStyle(0xfff6dc, 0.6).fillEllipse(x + 10 * S, yt + 2 * S, w * 0.4, 2.5 * S);
+      for (let k = 0; k < 9; k++) { const bx = x - w * 0.38 + k * w * 0.095, by = yt - Math.abs(Math.sin(t * 2.2 + k * 1.7)) * 5 * S * fill - 1 * S, br = (2.2 + (k % 3) * 1.3) * S * (0.5 + fill * 0.5);
+        g.fillStyle(K, 0.5).fillCircle(bx, by + 0.6 * S, br + 0.6 * S); g.fillStyle(0xffffff, 1).fillCircle(bx, by, br); g.fillStyle(0xd8e4f4, 1).fillCircle(bx + br * 0.3, by + br * 0.3, br * 0.45); }
+      const tx = x + w / 2 - 8 * S;                                                                                      // the gold mixer tap, dripping
+      g.fillStyle(K, 1).fillRoundedRect(tx - 9 * S, yt - 13 * S, 18 * S, 7 * S, 3 * S); g.fillStyle(0xd8a040, 1).fillRoundedRect(tx - 8 * S, yt - 12 * S, 16 * S, 5 * S, 2.5 * S);
+      g.fillStyle(K, 1).fillRect(tx - 2.5 * S, yt - 8 * S, 5 * S, 7 * S); g.fillStyle(0xffd060, 1).fillRect(tx - 1.5 * S, yt - 8 * S, 3 * S, 6 * S);
+      for (const sd of [-1, 1]) { g.fillStyle(K, 1).fillCircle(tx + sd * 8 * S, yt - 15 * S, 3.2 * S); g.fillStyle(0xffe08a, 1).fillCircle(tx + sd * 8 * S, yt - 15.5 * S, 2 * S); }
+      const dp = (t * 1.3) % 1; g.fillStyle(MILK, 1).fillCircle(tx, yt - 1 * S + dp * 4 * S, 1.6 * S * (1 - dp * 0.4));
+    }
+    else if (V === 'MILK FLOAT') {   // a proper British milk float: the cab up front with its wraparound windscreen, a white canopy, crates of pint bottles on the back (they fill), green livery with a gold stripe
+      const w = 150 * S, x0 = x - w / 2, x1 = x + w / 2, yd = y - 12 * S, hb = 22 * S, yr = yd - hb - 40 * S, GR = [0x1a5a32, 0x237a42, 0x2e9a54, 0x3aae62, 0x2e9a54];
+      g.fillStyle(K, 0.35).fillEllipse(x, y + 1 * S, w * 0.95, 6 * S);
+      for (const wx of [x0 + 26 * S, x1 - 26 * S]) wheel(wx, y - 9 * S, 9.5 * S);
+      g.fillStyle(K, 1).fillRect(x0 - 2 * S, yd - hb - 2 * S, w + 4 * S, hb + 4 * S);                                     // the body
+      for (let k = 0; k < GR.length; k++) g.fillStyle(GR[k], 1).fillRect(x0, yd - hb + k * hb / GR.length, w, hb / GR.length + 0.6);
+      g.fillStyle(0xffd23f, 1).fillRect(x0, yd - hb * 0.55, w, 2.5 * S); g.fillStyle(0xb88a20, 1).fillRect(x0, yd - hb * 0.55 + 2.5 * S, w, 1 * S);
+      for (const wx of [x0 + 26 * S, x1 - 26 * S]) { g.fillStyle(K, 1).fillCircle(wx, yd + 1 * S, 13 * S); g.fillStyle(GR[0], 1).fillCircle(wx, yd + 1 * S, 11 * S); }
+      for (const wx of [x0 + 26 * S, x1 - 26 * S]) wheel(wx, y - 9 * S, 9.5 * S);
+      // the cab at the front (right): door, wraparound windscreen with a shine, a headlamp
+      const cx0 = x1 - 34 * S; g.fillStyle(K, 1).fillRect(cx0 - 2 * S, yr, 36 * S, yd - hb - yr + 2 * S);
+      g.fillStyle(0xf2f2ea, 1).fillRect(cx0, yr + 2 * S, 32 * S, yd - hb - yr - 2 * S); g.fillStyle(0xd8d8cc, 1).fillRect(cx0, yr + 2 * S, 3 * S, yd - hb - yr - 2 * S);
+      g.fillStyle(K, 1).fillRect(cx0 + 6 * S, yr + 6 * S, 24 * S, 20 * S); g.fillStyle(0x7ac0e8, 1).fillRect(cx0 + 7 * S, yr + 7 * S, 22 * S, 18 * S); g.fillStyle(0xbfe6ff, 1).fillPoints([{ x: cx0 + 9 * S, y: yr + 7 * S }, { x: cx0 + 15 * S, y: yr + 7 * S }, { x: cx0 + 9 * S, y: yr + 19 * S }], true);
+      g.fillStyle(K, 1).fillCircle(x1 - 2 * S, yd - hb + 6 * S, 4 * S); g.fillStyle(0xfff4a0, 1).fillCircle(x1 - 2.5 * S, yd - hb + 5.5 * S, 2.6 * S);
+      // the canopy over the back on two posts, and the crates of bottles under it
+      g.fillStyle(K, 1).fillRect(x0 - 3 * S, yr - 3 * S, w - 30 * S, 7 * S); g.fillStyle(0xffffff, 1).fillRect(x0 - 2 * S, yr - 2 * S, w - 32 * S, 4 * S); g.fillStyle(0xd0d8e0, 1).fillRect(x0 - 2 * S, yr + 1 * S, w - 32 * S, 1.5 * S);
+      for (const px2 of [x0 + 2 * S, cx0 - 6 * S]) { g.fillStyle(K, 1).fillRect(px2 - 1.5 * S, yr + 3 * S, 3.5 * S, yd - hb - yr - 3 * S); g.fillStyle(0xc8d0da, 1).fillRect(px2 - 0.5 * S, yr + 3 * S, 1.5 * S, yd - hb - yr - 3 * S); }
+      const nb = 14, bw = (cx0 - x0 - 12 * S) / nb;
+      for (let row = 0; row < 2; row++) { const cy0 = yd - hb - (row + 1) * 16 * S;
+        g.fillStyle(K, 1).fillRect(x0 + 4 * S, cy0 + 9 * S, cx0 - x0 - 12 * S, 7 * S); g.fillStyle(row ? 0x3a6ae8 : 0xe83a3a, 1).fillRect(x0 + 5 * S, cy0 + 10 * S, cx0 - x0 - 14 * S, 5 * S);   // a crate
+        for (let k = 0; k < nb; k++) { const bx = x0 + 5 * S + k * bw + bw / 2, full = (k + row * nb) / (2 * nb) < fill;
+          g.fillStyle(K, 1).fillRoundedRect(bx - bw * 0.42, cy0 - 1 * S, bw * 0.84, 12 * S, 1.5 * S);
+          g.fillStyle(full ? MILK : 0xbfdce8, 1).fillRoundedRect(bx - bw * 0.32, cy0 + 1 * S, bw * 0.64, 9.5 * S, 1 * S);
+          g.fillStyle(full ? (k % 3 ? 0xc0c8d4 : 0xffd23f) : 0x9aa8b6, 1).fillRect(bx - bw * 0.3, cy0 - 1 * S, bw * 0.6, 2 * S); } }   // silver and gold tops
+    }
+    else {   // THE TANKER: a polished stainless milk tank on a trailer, a big cab, three axles; its sight gauge shows the milk
+      const w = 214 * S, x0 = x - w / 2, x1 = x + w / 2, ct = x1 - 46 * S, yd = y - 16 * S, tr = 24 * S, tcy = yd - 4 * S - tr, tx0 = x0 + 4 * S, tx1 = ct - 8 * S;
+      g.fillStyle(K, 0.35).fillEllipse(x, y + 1 * S, w * 0.98, 6 * S);
+      g.fillStyle(K, 1).fillRect(x0, yd - 3 * S, ct - x0 + 6 * S, 8 * S); g.fillStyle(0x3a3846, 1).fillRect(x0 + 1 * S, yd - 2 * S, ct - x0 + 4 * S, 6 * S);   // the chassis
+      for (const wx of [x0 + 24 * S, x0 + 46 * S, x0 + 68 * S, ct + 12 * S, x1 - 12 * S]) wheel(wx, y - 9.5 * S, 10 * S);
+      for (const wx of [x0 + 35 * S, x0 + 57 * S]) { g.fillStyle(K, 1).fillRect(wx - 22 * S, yd - 6 * S, 44 * S, 5 * S); g.fillStyle(0x2a2832, 1).fillRect(wx - 21 * S, yd - 5 * S, 42 * S, 3 * S); }   // mudguards
+      // the tank: a fat horizontal cylinder, polished, with rounded ends, three bands, a walkway and hatches
+      g.fillStyle(K, 1).fillRoundedRect(tx0 - 3 * S, tcy - tr - 3 * S, tx1 - tx0 + 6 * S, tr * 2 + 6 * S, tr + 3 * S);
+      const TS = [0x6a7482, 0x9aa4b2, 0xc8d0dc, 0xeef2f8, 0xffffff, 0xe2e8f0, 0xc0c8d4, 0xa0aab8, 0x808a98, 0x5e6876];
+      for (let k = 0; k < TS.length; k++) { const a0 = -1 + 2 * k / TS.length, a1 = -1 + 2 * (k + 1) / TS.length, y0 = tcy + a0 * tr, y1 = tcy + a1 * tr, mid = (a0 + a1) / 2, ins = tr * (1 - Math.sqrt(Math.max(0, 1 - mid * mid)));
+        g.fillStyle(TS[k], 1).fillRect(tx0 + ins, y0, tx1 - tx0 - ins * 2, y1 - y0 + 0.6); }
+      for (const ex of [tx0 + 2 * S, tx1 - 2 * S]) { g.fillStyle(0xb0bac8, 0.7).fillEllipse(ex, tcy, 8 * S, tr * 1.6); }
+      for (const bx of [tx0 + (tx1 - tx0) * 0.25, tx0 + (tx1 - tx0) * 0.5, tx0 + (tx1 - tx0) * 0.75]) { g.fillStyle(K, 0.55).fillRect(bx, tcy - tr, 2 * S, tr * 2); g.fillStyle(0xffffff, 0.7).fillRect(bx - 1.5 * S, tcy - tr + 2 * S, 1.5 * S, tr * 2 - 4 * S); }
+      g.fillStyle(0xffffff, 0.95).fillRect(tx0 + tr * 0.6, tcy - tr * 0.55, tx1 - tx0 - tr * 1.2, 2 * S);                 // the long shine
+      g.fillStyle(K, 1).fillRect(tx0 + 14 * S, tcy - tr - 6 * S, tx1 - tx0 - 28 * S, 4 * S); g.fillStyle(0x9aa4b2, 1).fillRect(tx0 + 15 * S, tcy - tr - 5 * S, tx1 - tx0 - 30 * S, 2 * S);   // walkway rail
+      for (const hx of [tx0 + (tx1 - tx0) * 0.3, tx0 + (tx1 - tx0) * 0.62]) { g.fillStyle(K, 1).fillEllipse(hx, tcy - tr - 1 * S, 16 * S, 7 * S); g.fillStyle(0xd8dee8, 1).fillEllipse(hx, tcy - tr - 1.5 * S, 12 * S, 4.5 * S); }
+      // MILK in big blue letters on the side, and the sight gauge under it filling white
+      const lx0 = tx0 + 26 * S, gw = tx1 - tx0 - 52 * S;
+      g.fillStyle(K, 1).fillRoundedRect(lx0 - 2 * S, tcy + tr * 0.35 - 2 * S, gw + 4 * S, 7 * S, 3 * S); g.fillStyle(0x3a4a5e, 1).fillRoundedRect(lx0, tcy + tr * 0.35, gw, 3 * S, 1.5 * S);
+      g.fillStyle(MILK, 1).fillRoundedRect(lx0, tcy + tr * 0.35, Math.max(2 * S, gw * fill), 3 * S, 1.5 * S);
+      const LET = { M: ['10001', '11011', '10101', '10001', '10001'], I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'], K: ['1001', '1010', '1100', '1010', '1001'] }; let lx = x0 + (tx1 - tx0) / 2 - 26 * S; const ps = 2.6 * S;
+      for (const ch of 'MILK') { const P = LET[ch]; P.forEach((row, ry) => [...row].forEach((b, rx) => { if (b === '1') { g.fillStyle(K, 1).fillRect(lx + rx * ps - 0.6 * S, tcy - tr * 0.45 + ry * ps - 0.6 * S, ps + 1.2 * S, ps + 1.2 * S); } })); 
+        P.forEach((row, ry) => [...row].forEach((b, rx) => { if (b === '1') g.fillStyle(0x2a6ae8, 1).fillRect(lx + rx * ps, tcy - tr * 0.45 + ry * ps, ps, ps); })); lx += (P[0].length + 1) * ps; }
+      // the cab: tall, square-nosed, a big windscreen, chrome grille and bumper, an exhaust stack, roof lamps
+      const cy0 = yd - 52 * S; g.fillStyle(K, 1).fillRoundedRect(ct - 2 * S, cy0 - 2 * S, x1 - ct + 4 * S, yd - cy0 + 4 * S, 5 * S);
+      const CB = [0xa02a2a, 0xc83a3a, 0xe04a4a, 0xc83a3a]; for (let k = 0; k < CB.length; k++) g.fillStyle(CB[k], 1).fillRect(ct + k * (x1 - ct) / CB.length, cy0 + 2 * S, (x1 - ct) / CB.length + 0.6, yd - cy0 - 2 * S);
+      g.fillStyle(0xe04a4a, 1).fillRoundedRect(ct, cy0, x1 - ct, 8 * S, 4 * S);
+      g.fillStyle(K, 1).fillRect(ct + 14 * S, cy0 + 7 * S, x1 - ct - 16 * S, 18 * S); g.fillStyle(0x7ac0e8, 1).fillRect(ct + 15 * S, cy0 + 8 * S, x1 - ct - 18 * S, 16 * S); g.fillStyle(0xbfe6ff, 1).fillPoints([{ x: ct + 17 * S, y: cy0 + 8 * S }, { x: ct + 24 * S, y: cy0 + 8 * S }, { x: ct + 17 * S, y: cy0 + 20 * S }], true);
+      g.fillStyle(K, 1).fillRect(ct + 3 * S, cy0 + 9 * S, 9 * S, 13 * S); g.fillStyle(0x5a92b8, 1).fillRect(ct + 4 * S, cy0 + 10 * S, 7 * S, 11 * S);   // the side window
+      g.fillStyle(K, 1).fillRect(x1 - 9 * S, cy0 + 28 * S, 9 * S, 14 * S); for (let k = 0; k < 4; k++) g.fillStyle(0xd8dee8, 1).fillRect(x1 - 8 * S, cy0 + 29 * S + k * 3.3 * S, 7 * S, 2 * S);   // the grille
+      g.fillStyle(K, 1).fillCircle(x1 - 3 * S, cy0 + 45 * S, 3.6 * S); g.fillStyle(0xfff4a0, 1).fillCircle(x1 - 3.5 * S, cy0 + 44.5 * S, 2.3 * S);
+      g.fillStyle(K, 1).fillRect(ct + 4 * S, yd - 2 * S, x1 - ct, 5 * S); g.fillStyle(0xd8dee8, 1).fillRect(ct + 5 * S, yd - 1 * S, x1 - ct - 2 * S, 3 * S);   // the bumper
+      g.fillStyle(K, 1).fillRect(ct - 6 * S, cy0 - 12 * S, 5 * S, yd - cy0 + 6 * S); g.fillStyle(0xc8d0da, 1).fillRect(ct - 5 * S, cy0 - 12 * S, 3 * S, yd - cy0 + 6 * S);   // the exhaust stack
+      g.fillStyle(0x4a4656, 0.5).fillCircle(ct - 3.5 * S + Math.sin(t * 3) * 2 * S, cy0 - 16 * S - ((t * 12) % 10) * S, 3 * S);
+      for (let k = 0; k < 3; k++) { g.fillStyle(K, 1).fillRect(ct + 10 * S + k * 8 * S, cy0 - 3 * S, 5 * S, 3 * S); g.fillStyle(0xffb030, 1).fillRect(ct + 11 * S + k * 8 * S, cy0 - 2.5 * S, 3 * S, 2 * S); }
+    }
   }
   winCell(rr, row) { return this.winLines.some(w => (w.dir === 'R' ? rr >= 5 - w.n : rr < w.n) && SLOT.LINES[w.line][rr] === row); }
 }

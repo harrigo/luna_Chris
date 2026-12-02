@@ -3447,3 +3447,28 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - **The daze on landing** was there but hidden: the landing dust cloud rolled right over Chris and the wobble only lasted 0.85s.
   - The dust now rolls out from either side of him.
   - The daze lasts 1.5s: a squash on impact, then big slow swings on his heels that settle, with knees buckling slightly at the bottom of each swing, and stars circling his head.
+
+## v3.217 – The slot's milking and hold and spin smartened up
+- **Milking multipliers calmed by 10%** (each round's average x0.9):
+
+  | Round | Was | Now |
+  |---|---|---|
+  | Pail | 2/3/4/5 | 2/3/3/5 |
+  | Churn | 6/8/10/15 | 5/7/9/14 |
+  | Bathtub | 18/22/30/40 | 16/20/27/36 |
+  | Milk float | 50/70/90/120 | 45/63/81/108 |
+  | Tanker | 150/200/250/300 | 135/180/225/270 |
+
+- **The vessels redrawn** to match the pail (shaded in slices from a light-from-the-left ramp, ink outlines, highlights). They were flat boxes.
+  - Churn: belly, shoulders, neck, handles, pressed bands, a brass plate; the lid is tipped up and the milk froths at the neck.
+  - Bathtub: a roll-top clawfoot with white enamel, gold claw feet, a gold mixer tap dripping, and bubbles rising as it fills.
+  - Milk float: a British float with the cab and wraparound windscreen, a white canopy, two crates of pint bottles that fill one by one (silver and gold tops), green livery with a gold stripe, proper wheels.
+  - Tanker: a polished stainless tank with bands, walkway and hatches, MILK lettering and a sight gauge that fills; a red cab with chrome grille and bumper, exhaust smoke, roof lamps, five wheels.
+- **The Milk Run panel** (the side ladder) is a bevelled cabinet panel with brass screws and a gold title plate. Each round sits in its own slot with a little picture of its vessel (filling as you go), its name and range.
+  - The current round has a pulsing gold frame.
+  - Finished rounds are green with a tick.
+  - Rounds still to come are dimmed.
+- **Hold and spin now visibly spins.** The empty cells only shimmered faintly before.
+  - Each empty cell is a mini reel: blurred cheeses, onions and wedges whizz down through it, stretched with speed and settling as it slows.
+  - The reels stop left to right (85ms apart), each with a tick and a gold jolt.
+  - Every cell has reel-curve shading top and bottom.
