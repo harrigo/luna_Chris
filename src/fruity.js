@@ -899,7 +899,7 @@ class FruityScene extends Phaser.Scene {
     this.comic(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'), { big: true, sub: 'BONUS!' }); Sound.sfx('reveal'); this.cameras.main.flash(250, 120, 255, 160); this.say(NAMES[0], '#' + NAMES[1].toString(16).padStart(6, '0'));
     this.overlay(o => {
       const G = this.geom(); this.colCells = [];
-      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); const sp = ['fm_gouda', 'fm_onion', 'fm_wedge', 'fm_gouda'].map(k => this.add.image(c.x, c.y, k).setVisible(false)), sh = this.add.graphics();   // (v3.217) a little reel strip per cell, and its curve shading
+      for (let i = 0; i < 15; i++) { const c = this.cell(Math.floor(i / 3), i % 3), g = this.add.graphics(), im = this.add.image(c.x, c.y, 'fm_gouda').setScale(G.z * 1.2).setVisible(false), t = this.add.text(c.x, c.y, '', { fontFamily: PIXEL, fontSize: Math.round(6 * G.z) + 'px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5); const sp = ['fm_gouda', 'fm_gouda', 'fm_gouda'].map(k => this.add.image(c.x, c.y, k).setVisible(false)), sh = this.add.graphics();   // (v3.217) a little reel strip per cell, and its curve shading
         o.add([g, ...sp, sh, im, t]); this.colCells.push({ c, G, g, im, t, sp, sh, v: 0, ox: 0 }); }
       // (v3.186) no grater: the cheeses pay straight into the WIN meter (it counts the total up as they arrive);
       // the respins left sit in the udder window
@@ -925,11 +925,12 @@ class FruityScene extends Phaser.Scene {
       const idx = this.colCells.indexOf(C), stopAt = this.colSpin && this.colSpin.includes(idx) ? this.colSpinT0 + 0.3 + Math.floor(idx / 3) * 0.085 : -1;
       const spinning = !C.v && stopAt > 0 && this.t < stopAt, top = c.y - h / 2, bot = c.y + h / 2; C.sh.clear();
       if (spinning) {
-        const el = this.t - this.colSpinT0, left = stopAt - this.t, step = h * 0.62, sc = G.z * 1.15, sy = 1 + 0.9 * Math.min(1, left / 0.2), off = (el * 15 * step + idx * 17) % (C.sp.length * step);
+        const el = this.t - this.colSpinT0, left = stopAt - this.t, step = h * 0.85, sc = G.z * 1.15, sy = 1 + 0.9 * Math.min(1, left / 0.2), off = (el * 15 * step + idx * 17) % (C.sp.length * step);
         C.sp.forEach((im, j) => { let y = top - step * 0.5 + ((j * step + off) % (C.sp.length * step)); const ih = 22 * sc * sy;
           const cutT = Math.max(0, (top - (y - ih / 2)) / (sc * sy)), cutB = Math.max(0, ((y + ih / 2) - bot) / (sc * sy));
           if (cutT + cutB >= 22) { im.setVisible(false); return; }
-          im.setVisible(true).setPosition(c.x, y).setScale(sc, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.35 + 0.45 / sy).setTint(0xd8d0ff); });
+          const flip = Math.max(0.12, Math.abs(Math.cos(this.t * 13 + j * 1.9 + idx)));   // (v3.218) spinning COINS, as it used to be: cheese coins only, each flipping over as it whizzes through
+          im.setVisible(true).setPosition(c.x, y).setScale(sc * flip, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.5 + 0.4 / sy).setTint(flip < 0.4 ? 0xc89a40 : 0xffffff); });
         for (let q = 0; q < 4; q++) { const yy = top + ((el * 9 + q / 4 + idx * 0.13) % 1) * h; C.sh.fillStyle(0xffffff, 0.08).fillRect(c.x - w / 2 + 2, yy, w - 4, 1.5 * G.z); }   // speed streaks
       } else { C.sp.forEach(im => im.setVisible(false));
         if (stopAt > 0 && this.t - stopAt < 0.14) { const k = 1 - (this.t - stopAt) / 0.14; C.sh.fillStyle(0xffffff, 0.22 * k).fillRect(c.x - w / 2, top, w, h); C.sh.lineStyle(1.5 * G.z, 0xffd23f, 0.8 * k).strokeRect(c.x - w / 2 + 1, top + 1, w - 2, h - 2); } }   // the jolt as it stops

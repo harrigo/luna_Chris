@@ -3472,3 +3472,7 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - Each empty cell is a mini reel: blurred cheeses, onions and wedges whizz down through it, stretched with speed and settling as it slows.
   - The reels stop left to right (85ms apart), each with a tick and a gold jolt.
   - Every cell has reel-curve shading top and bottom.
+
+## v3.218 – Hold and spin: spinning coins again
+- The respin used to flicker cheese coins through the empty cells. v3.185 swapped that for a faint shimmer, which broke the look, and v3.217 used mixed symbols.
+- The empty cells now spin **cheese coins only**: they whizz down through the cell, each flipping over edge-on like a spinning coin (darker gold when edge-on), stretched with speed. The reels still stop left to right with a tick and a jolt.
