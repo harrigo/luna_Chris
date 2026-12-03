@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.220';
+const BUILD = 'v3.221';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -4214,6 +4214,8 @@ class Level1 extends Phaser.Scene {
         if (e.phase === 'solid' && mk > 0.5) e.spr.setTint(0xe0e8ff); else e.spr.clearTint();   // silvered by the moon
         e.roll = Math.sin(e.t * 3) * 0.25;
 
+      } else if (ai === 'ppblimp') {                                        // (v3.221) the Imperial bombers over Parmesan Prime (blimp.js)
+        this.blimpAI(e, dt, P);
       } else if (ai === 'dangler') {                                        // (v3.204) the things on the cave roof (crawler.js)
         this.crawlerAI(e, dt, P);
       } else if (ai === 'ppguard' || ai === 'ppgren' || ai === 'pptax' || ai === 'ppcav' || ai === 'ppminer' || ai === 'ppdyna' || ai === 'ppcart' || ai === 'ppmite' || ai === 'ppslug' || ai === 'ppgolem') {   // L9 (parmesan.js): the Rat Empire's finest
@@ -4704,6 +4706,7 @@ class Level1 extends Phaser.Scene {
       } else if (Math.random() < (e.drop || 0) * (Run.on ? 0.35 : 1)) {   // (v3.136) runs: about a third as many wedges
         this.pickups.push({ kind: 'heal', theta: e.theta, h: e.h + e.ch, vh: 150, life: 12, spr: this.add.image(0, 0, 'wedge').setDepth(6) });
       }
+      if (e.kind === 'ppblimp' && this.blimpDown) this.blimpDown(e);   // (v3.221) goes down burning
       e.spr.destroy();
       if (e.jet) e.jet.destroy();
       if (e.ov) for (const o of Object.values(e.ov)) o.destroy();
@@ -6101,6 +6104,7 @@ sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.p
 { const die = Level1.prototype.die, leaveTo = Level1.prototype.leaveTo;                           // (v3.41) the cavern: knocked out or quitting just takes you back up to camp
   Level1.prototype.die = function () { if (this.def && this.def.cavern) { if (this.cvLeaving || this.cvKO) return; this.cvKO = true; this.state = 'dead'; this.banner('KNOCKED OUT!'); Sound.sfx('ouchBig'); this.time.delayedCall(1600, () => this.cavernLeave(true)); return; } return die.apply(this, arguments); };
   Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // (v3.05) RUN MODE hooks (run.js)   // (v2.97) the labyrinth's rooms
+Object.assign(Level1.prototype, BlimpMixin);         // (v3.221) the Imperial bombers (src/blimp.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // (v3.204) roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)

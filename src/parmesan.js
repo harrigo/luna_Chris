@@ -89,6 +89,7 @@ function makeParmTextures(scene) {
   if (typeof makeParmDeep === 'function') makeParmDeep(scene);
   if (typeof makeParmFolk2 === 'function') makeParmFolk2(scene);
   if (typeof makeCrawlerArt === 'function') makeCrawlerArt(scene);
+  if (typeof makeBlimpArt === 'function') makeBlimpArt(scene);
   if (typeof makeParmCity === 'function') makeParmCity(scene);       // (v2.96) the palace, column, arch, treasury and machines redrawn (parmcity.js)
   if (typeof makeColossus3 === 'function') makeColossus3(scene);     // ...and the Colossus monuments (parmboss.js)   // (v2.91) everyone repainted, and the new folk of the mines and the core   // (v2.90) the mines and the crystal core   // (v2.82) the King's statues, sculpted       // (v2.80) repainted richer: guards, grenadiers, the Taxman, cavalry, the Colossus
 }
@@ -157,7 +158,7 @@ const ParmMixin = {
     // and behind them runs the city wall (parmcity.js ppb_wall): one continuous city along the far side of the street.
     const ROW = ['ppb_palace', 'ppb_minaret', 'ppb_temple', 'ppb_drill', 'ppb_arch', 'ppb_statue', 'ppb_minaret', 'ppb_palace', 'ppb_grater', 'ppb_temple', 'ppb_minaret', 'ppb_arch'];
     ROW.forEach((k, i) => { const im = this.add.image(0, 0, k).setOrigin(0.5, 1).setDepth(1.0); im.bsx = im.bsy = 1; if (i % 2) im.setFlipX(k !== 'ppb_drill' && k !== 'ppb_grater');
-      this.ppCity.push({ im, theta: i * TAU / ROW.length + 0.17, h: k === 'ppb_palace' ? -16 : -8, drill: k === 'ppb_drill' }); });
+      this.ppCity.push({ im, theta: i * TAU / ROW.length + 0.17, h: -Math.max(8, Math.round((im.width / 2) ** 2 / (2 * R)) + 5), drill: k === 'ppb_drill', grater: k === 'ppb_grater' }); });   // (v3.221: sunk by its own width, so no corner floats over the curve)
     { const NW = Math.round(TAU * R / 192); for (let i = 0; i < NW; i++) { const im = this.add.image(0, 0, 'ppb_wall').setOrigin(0.5, 1).setDepth(0.985).setTint(0xe0c8b8); im.bsx = im.bsy = 1; this.ppCity.push({ im, theta: (i + 0.5) * TAU / NW, h: -12, wall: true }); } }
     // (the far skyline is a parallax ring now: depth.js 'skyline' / 'machines')
     this.ppFire = []; this.ppSmoke = [];
@@ -165,8 +166,9 @@ const ParmMixin = {
       const th = i * TAU / 6 + 0.42, base = this.add.image(0, 0, 'ppbrazier').setOrigin(0.5, 1).setDepth(2.55), fl = this.add.image(0, 0, 'ppflame0').setOrigin(0.5, 1).setDepth(2.56), gl = this.add.image(0, 0, 'pxglow').setDepth(2.54).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff9a3a);
       base.bsx = base.bsy = 1.2; fl.bsx = fl.bsy = 1.3; gl.bsx = gl.bsy = 1.8; this.ppFire.push({ th, base, fl, gl, ph: i * 1.7 });
     }
-    this.ppShip = this.add.image(0, 0, 'ppb_ship').setDepth(0.6).setScrollFactor(0).setAlpha(0.95);
+    this.ppShip = null;   // (v3.221) the near one was scenery: real bombers fly there now (blimp.js); the far one still drifts by
     this.ppShip2 = this.add.image(0, 0, 'ppb_ship').setDepth(0.34).setScrollFactor(0).setAlpha(0.7).setTint(0x3a6a70);     // (v2.95) a second one, far off
+    ppWaveFrames(this, 'ppbanner2', 4);   // (v3.221) rippling frames of the street banners
     this.ppHaze = this.add.graphics().setDepth(1.02);                                // (v2.95) heat-haze at the horizon: pushes the palaces back behind the street
     this.ppG = this.add.graphics().setDepth(7.7); this.ppBack = this.add.graphics().setDepth(2.9); this.ppHud = this.add.graphics().setDepth(19);
     // (v2.90) the underground: a dark sheet over the sky, the cavern roof (the underside of the layer above), shafts of light
@@ -203,7 +205,9 @@ const ParmMixin = {
       if (this.ppShip) { this.ppShip.destroy(); this.ppShip = null; } if (this.ppShip2) { this.ppShip2.destroy(); this.ppShip2 = null; } if (this.ppHaze) this.ppHaze.clear();
       for (const p of this.props || []) { p.spr.destroy(); if (p.halo) p.halo.destroy(); } this.props = [];
       const add = (tex, n2, sc, tint, h, depth) => { for (let i = 0; i < n2; i++) { const spr = this.add.image(0, 0, tex).setOrigin(0.5, 1).setDepth(depth || 2.5); if (tint) spr.setTint(tint); spr.bsx = spr.bsy = rnd(sc[0], sc[1]) * 1.35; if (Math.random() < 0.5) spr.setFlipX(true);
-        this.props.push({ spr, halo: null, theta: wrap((i + rnd(0.1, 0.9)) * TAU / n2 + n * 0.37), h: h === undefined ? -2 : h, sway: -1, ph: rnd(0, 6) }); } };
+        let halo = null;   // (v3.221) the crystals glow, pulsing slowly, each in its own time (they were dead props)
+        if (tex.startsWith('ppcrys') && Settings.lights && !(depth < 1)) { halo = this.add.image(0, 0, 'halo').setDepth((depth || 2.5) - 0.01).setTint(n === 3 ? 0xff8a3a : n === 1 ? 0xffd880 : 0x6ad8ff).setBlendMode(Phaser.BlendModes.ADD); halo.bsx = halo.bsy = spr.bsx * (spr.width / 128) * 2.4; halo.baseA = 0.5; halo.blink = 0; }
+        this.props.push({ spr, halo, theta: wrap((i + rnd(0.1, 0.9)) * TAU / n2 + n * 0.37), h: h === undefined ? -2 : h, sway: -1, ph: rnd(0, 6) }); } };
       if (n === 1) { add('ppmine_prop', 7, [0.75, 0.95]); add('ppmine_cart', 4, [0.6, 0.75]); add('ppmine_wheel', 3, [0.8, 1], 0x9a8070, -6, 0.97); add('ppcrys2', 4, [0.45, 0.6]); add('pprubble', 4, [0.9, 1.2]); add('ppcolbroke', 3, [0.9, 1.1], 0x8a7a6a); }
       else if (n === 3) { add('ppcrys3', 3, [0.8, 1.1], 0xc06040); add('ppcrys1', 3, [1.2, 1.5], 0x8a3a20, -10, 0.97); add('pprubble', 3, [0.9, 1.1], 0xa06a4a); }
       else { add('ppcrys1', 6, [0.7, 1]); add('ppcrys3', 4, [0.6, 0.85]); add('ppcrys2', 6, [0.5, 0.7]); add('ppcrys1', 4, [1.4, 1.8], 0x3a86a8, -10, 0.97); add('ppcolbroke', 2, [0.8, 1], 0x7a9ab0); }
@@ -462,6 +466,7 @@ const ParmMixin = {
     }
   },
   parmUpdate(dt, bossUp) {
+    if (this.blimpUpdate) this.blimpUpdate(dt);
     this.ppRunJobs(5);
     const S = this.pp, P = this.pl; if (!S || this.state !== 'play') return;
     if (S.drop) this.ppDropUpdate(dt);
@@ -725,7 +730,11 @@ const ParmMixin = {
       const th = B.theta;   // (v3.199) fixed to the planet: no parallax slide
       const vis = Math.abs(angDiff(th, vt)) < vh + 0.5; B.im.setVisible(vis); if (!vis) continue;
       if (B.drill) { B.im.setTexture(Math.floor(t * 8 + B.theta * 5) % 2 ? 'ppb_drill_b' : 'ppb_drill'); if (Math.random() < 0.15) this.burst(th, 2, 'spark', 1, 0.5); }
-      this.place(B.im, th, B.h, 0);
+      if (B.grater) { this.place(B.im, th, B.h + Math.round(Math.sin(t * 34) * 0.8), Math.sin(t * 2.2) * 0.006);   // (v3.221) the crawler's engine shakes it, its stack puffs
+        if (inView(th) && Math.random() < 0.12) { const q = this.screenPos(wrap(th + 57 / R), B.h + 108); this.ppSmoke.push({ x: q.x - this.cameras.main.scrollX, y: q.y - this.cameras.main.scrollY, r: 2.5, a: 0.4 }); } }
+      else if (B.drill) { this.place(B.im, th, B.h, Math.sin(t * 41) * 0.004);
+        if (inView(th) && Math.random() < 0.1) { const q = this.screenPos(wrap(th + (Math.random() < 0.5 ? -14 : 12) / R), B.h + 232); this.ppSmoke.push({ x: q.x - this.cameras.main.scrollX, y: q.y - this.cameras.main.scrollY, r: 2.5, a: 0.4 }); } }
+      else this.place(B.im, th, B.h, 0);
     }
     for (const F of this.ppFire || []) {
       const vis = Math.abs(angDiff(F.th, vt)) < vh; [F.base, F.fl, F.gl].forEach(o => o.setVisible(vis)); if (!vis) continue;
@@ -747,6 +756,7 @@ const ParmMixin = {
         const n = 40, a0 = vt - vh - 0.05, st = (vh * 2 + 0.1) / n;
         for (const [h0, h1, al] of [[-30, 22, 0.14], [22, 60, 0.07]]) for (let i = 0; i < n; i++) { const p1 = this.screenPos(wrap(a0 + i * st), h0), p2 = this.screenPos(wrap(a0 + (i + 1) * st), h0), p3 = this.screenPos(wrap(a0 + (i + 1) * st), h1), p4 = this.screenPos(wrap(a0 + i * st), h1); hz.fillStyle(this.def.hazeCol || 0xff8a3a, al).fillTriangle(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y).fillTriangle(p1.x, p1.y, p3.x, p3.y, p4.x, p4.y); }
       } }
+    for (const p of this.props) if (p.spr.texture.key.startsWith('ppbanner2')) p.spr.setTexture('ppbanner2_' + (1 + Math.floor(t * 7 + p.ph * 3) % 4));   // (v3.221) the banners ripple in the wind
     for (const p of this.props) if (p.spr.texture.key.startsWith('ppfountain')) p.spr.setTexture('ppfountain' + ['', '_1', '_2', '_3'][Math.floor(t * 9 + p.ph * 3) % 4]);   // the fountains play
     for (let k = 0; k < 90; k++) {
       const th = wrap(k * 0.0698 + Math.sin(k * 7.1) * 0.02); if (!inView(th)) continue;
@@ -1032,12 +1042,12 @@ Object.assign(ParmMixin, {
       C.an = (C.an || 0) + dt; C.flinch = Math.max(0, (C.flinch || 0) - dt); C.slam = Math.max(0, (C.slam || 0) - dt);
       let rot = 0, sx = 1, sy = 1, lift = 0;
       if (C.lift > 0) { const u = 1 - C.lift / 0.6, q = Math.sin(u * Math.PI * 0.5); rot = -side * 0.15 * q; sy = 1 + 0.08 * q; sx = 1 - 0.04 * q; lift = 10 * q; }
-      else if (walking) { const gp = (C.gait || 0) * Math.PI, st = Math.abs(Math.sin(gp)); rot = Math.sin(gp) * 0.07; sy = 1 + 0.035 * st; lift = 8 * st; }
-      else { sy = 1 + 0.02 * Math.sin(C.an * 2.3); sx = 1 - 0.01 * Math.sin(C.an * 2.3); rot = 0.014 * Math.sin(C.an * 1.4); }
+      else if (walking) { const gp = (C.gait || 0) * Math.PI / 2, st = Math.abs(Math.sin(gp)); rot = Math.sin(gp) * 0.05; sy = 1 + 0.02 * st; lift = 2 * st; }   // (v3.221: the frames carry the walk now - this is just his weight rolling from foot to foot)
+      else { sy = 1 + 0.012 * Math.sin(C.an * 2.1); sx = 1 - 0.008 * Math.sin(C.an * 2.1); rot = 0.014 * Math.sin(C.an * 1.4); }
       if (C.slam > 0) { const u = C.slam / 0.3, q = Math.sin(u * Math.PI); sy *= 1 - 0.13 * q; sx *= 1 + 0.08 * q; rot += side * 0.06 * u; }
       if (C.flinch > 0) rot += -side * 0.07 * (C.flinch / 0.14);
       e.xrot = rot; e.spr.bsx = 1.35 * sx; e.spr.bsy = 1.35 * sy; e.h = lift;   // (xrot: main.js hands it to place(), which adds it to the planet's angle; setting rotation here would just be overwritten)
-      e.spr.setTexture(C.lift > 0 ? base + '_s' : firing ? base + '_l' : walking ? base + ['', '_w1', '_w2', '_w3'][Math.floor(C.gait || 0) % 4] : base);
+      e.spr.setTexture(C.slam > 0.08 ? base + '_m' : C.lift > 0 ? base + '_s' : firing ? base + (Math.floor(C.an * 11) % 2 ? '_l2' : '_l') : walking ? base + '_k' + (Math.floor((C.gait || 0) * 2) % 8) : base + ['', '_i1', '_i2', '_i3'][Math.floor(C.an * 2.6) % 4]);
     } else {
       // ---- the head: bounces after you in big arcs, a shockwave each landing, spits rubble, crown laser
       e.vh -= 900 * dt; e.h += e.vh * dt; e.theta = wrap(e.theta + (C.vt || 0) / R * dt); C.spin = (C.spin || 0) + (C.vt || 0) / 200 * dt; e.xrot = C.spin;   // (v3.202: the head really tumbles in the air now; its rotation was being overwritten)
@@ -1055,7 +1065,7 @@ Object.assign(ParmMixin, {
       }
       C.laserCd -= dt; if (C.laserCd <= 0 && e.h <= 31) { this.colLaser(e, 60); C.laserCd = 4.2; }
       e.dir = side; e.spr.setFlipX(side < 0);
-      e.spr.setTexture(e.h > 34 || C.spitCd < 0.35 ? 'colhead_o' : 'colhead');   // screaming through the air, spitting
+      e.spr.setTexture(e.h > 34 || C.spitCd < 0.35 ? 'colhead_o' : Math.floor(C.t * 8) % 2 ? 'colhead_c' : 'colhead');   // (v3.221: gnashing while it sits)   // screaming through the air, spitting
     }
   },
   // shockwaves and the crown laser (called from parmUpdate; they need to run during the boss)
@@ -1096,7 +1106,11 @@ Object.assign(ParmMixin, {
     // (v3.202) his bad eye burns: a red glow that pulses, flaring when a laser's coming
     for (const e of this.enemies) { const C = e.cs; if (!C || e.hp <= 0 || C.st === 'wake' || C.ph >= 3 || C.st === 'snap') continue;
       const sc = e.spr.bsy / 1.35, hot = S.beams.some(B => B.from === e) ? 1 : 0, q = this.screenPos(wrap(e.theta + (e.dir || 1) * 22 * sc / R), e.h + 166 * sc), pu = 0.5 + 0.5 * Math.sin(t * (hot ? 26 : 4));
-      g.fillStyle(0xff2a1a, 0.10 + 0.08 * pu + 0.12 * hot).fillCircle(q.x, q.y, (16 + 6 * pu + 10 * hot) * z); g.fillStyle(0xffb080, 0.18 + 0.14 * pu).fillCircle(q.x, q.y, (5 + 2 * pu) * z); }
+      g.fillStyle(0xff2a1a, 0.10 + 0.08 * pu + 0.12 * hot).fillCircle(q.x, q.y, (16 + 6 * pu + 10 * hot) * z); g.fillStyle(0xffb080, 0.18 + 0.14 * pu).fillCircle(q.x, q.y, (5 + 2 * pu) * z);
+      // (v3.221) once he's cracked the crystals in him throb (the weak points), one after another; molten cheese drips from his jaw
+      if (C.ph === 2) [[35, 40], [43, 95], [32, 150]].forEach(([dx, hh], i) => { const c = this.screenPos(wrap(e.theta + (e.dir || 1) * dx * sc / R), e.h + hh * sc), p2 = 0.5 + 0.5 * Math.sin(t * 5 - i * 1.4);
+        g.fillStyle(0xffe89a, 0.10 + 0.14 * p2).fillCircle(c.x, c.y, (13 + 7 * p2) * z); g.fillStyle(0xffffff, 0.25 * p2).fillCircle(c.x, c.y, 4 * z); });
+      if (Math.random() < 0.05) this.burst(wrap(e.theta + (e.dir || 1) * 60 * sc / R), e.h + 150 * sc, 'spark', 1, 0.25); }
   },
 
   // ================= THE ESCAPE =================

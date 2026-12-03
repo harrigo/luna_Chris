@@ -947,3 +947,20 @@ function* makeParmJoinTop(scene, key, upKey, L, ac, span) {
   } }
   return C.done();
 }
+
+// (v3.221) RIPPLING FRAMES of a flag: key_1..key_n, the cloth's columns slid up and down along a travelling wave that
+// grows away from the pole (the pole, on the left, and the foot stay put)
+function ppWaveFrames(scene, key, n) {
+  if (!scene.textures.exists(key) || scene.textures.exists(key + '_1')) return;
+  const fr = scene.textures.getFrame(key), W = fr.cutWidth, H = fr.cutHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(fr.source.image, fr.cutX, fr.cutY, W, H, 0, 0, W, H); const src = x.getImageData(0, 0, W, H).data;
+  // the pole: the first column that's solid most of the way down
+  let pole = 0; for (let cx = 0; cx < W; cx++) { let k = 0; for (let y = 0; y < H; y++) if (src[(y * W + cx) * 4 + 3] > 128) k++; if (k > H * 0.6) { pole = cx; break; } }
+  let right = 0; for (let cx = pole + 2; cx < W; cx++) { let k = 0; for (let y = 0; y < H; y++) if (src[(y * W + cx) * 4 + 3] > 128) k++; if (k > H * 0.6) right = cx; }   // (a pole on the right instead?)
+  for (let f = 1; f <= n; f++) {
+    const tex = scene.textures.createCanvas(key + '_' + f, W, H), ctx = tex.getContext(), img = ctx.createImageData(W, H), D = img.data, ph = (f - 1) / n * Math.PI * 2;
+    for (let cx = 0; cx < W; cx++) { const d = Math.abs(cx - pole) - 3, sh = d <= 0 ? 0 : Math.round(Math.sin(cx * 0.42 - ph) * 2.2 * Math.min(1, d / 10));
+      for (let y = 0; y < H; y++) { const sy = y - (y < H - 14 ? sh : 0); if (sy < 0 || sy >= H) continue; const si = (sy * W + cx) * 4, di = (y * W + cx) * 4; D[di] = src[si]; D[di + 1] = src[si + 1]; D[di + 2] = src[si + 2]; D[di + 3] = src[si + 3]; } }
+    ctx.putImageData(img, 0, 0); tex.refresh();
+  }
+}

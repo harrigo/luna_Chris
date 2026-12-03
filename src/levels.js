@@ -423,8 +423,8 @@ const LEVELS = {
     ledges: [{ theta: 0.6, half: 0.09, h: 90 }, { theta: 1.5, half: 0.08, h: 170 }, { theta: 2.6, half: 0.09, h: 90 }, { theta: 3.6, half: 0.08, h: 170 }, { theta: 4.6, half: 0.09, h: 90 }, { theta: 5.5, half: 0.08, h: 170 }],
     props: [
       // (v2.81) composed like L2: big dark statues and columns looming behind the horizon, and rubble right in front of the camera
-      { tex: 'ppstatue_big', at: [[0.6, 2.3], [2.9, 2.1, 1], [5.0, 2.4]], depth: 0.95, tint: 0x5a8a90, h: -30 },   // (v2.96) the Colossus monuments, solid, hazed with distance
-      { tex: 'ppcolbroke', at: [[1.5, 2.2, 1], [3.9, 2.0], [5.8, 2.3, 1]], depth: 0.95, tint: 0x2a4a58, alpha: 0.72, h: -20 },
+      { tex: 'ppstatue_big', at: [[0.6, 0.95], [2.9, 0.88, 1], [5.0, 1.0]], depth: 0.95, tint: 0x5a8a90, h: -22 },   // (v3.221: they were at 3x - a wall of statue filling the sky, tilting, its plinth's corners floating clear of the horizon)   // (v2.96) the Colossus monuments, solid, hazed with distance
+      { tex: 'ppcolbroke', at: [[1.5, 1.25, 1], [3.9, 1.1], [5.8, 1.3, 1]], depth: 0.95, tint: 0x2a4a58, alpha: 0.72, h: -8 },
       // (v2.95) nothing parked in front of the camera any more (it hid the enemies); the street furniture is smaller and sits behind the action
       { tex: 'ppstatue2', n: 2, sc: [0.62, 0.7] }, { tex: 'ppstatue3', n: 2, sc: [0.62, 0.7] }, { tex: 'ppcol2', n: 4, sc: [0.8, 1] }, { tex: 'ppcolbroke', n: 3, sc: [0.8, 1] }, { tex: 'ppbanner2', n: 4, sc: [0.8, 0.95] }, { tex: 'ppfountain', n: 3, sc: [1.2, 1.3], h: 0 }, { tex: 'pprubble', n: 3, sc: [0.6, 0.8] }],
     debris: { every: [1.3, 2.4], tex: ['pp_column', 'pp_head', 'pp_dome', 'db_rock'] },          // (v2.78) palace rubble
@@ -437,7 +437,7 @@ const LEVELS = {
                { style: 'machines', n: 11, off: 10, amp: 18, col: [6, 24, 34], top: [90, 200, 190], glow: [255, 170, 80], k: 0.55, depth: 0.36, seed: 94, size: 1.4 }],
       fg: { style: 'ruins', col: [6, 22, 30], glow: [255, 190, 110] } },
     waves: [                                                                                          // (v2.91) a crowd for each layer
-      { name: 'WAVE 1', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
+      { name: 'WAVE 1', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppblimp', 2.1), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppblimp', 6.7), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
       // (v3.204) the roof-crawlers (crawler.js): two Danglers in the mines; in the core two more and a pair of the little ones
       { name: 'WAVE 2', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('dangler', 2), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('dangler', 6), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
       { name: 'WAVE 3', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('danglet', 0.6), S('ppslug', 1), S('dangler', 1.4), S('ppmite', 1.8), S('ppgolem', 2.6), S('danglet', 4.6), S('dangler', 6.8), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },

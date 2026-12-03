@@ -59,26 +59,30 @@ function makeColossus3(scene) {
   };
 
   const statue = (a, o) => {
-    const f = o.f || 0, by = 176, dmg = o.dmg, stomp = o.pose === 's', bob = stomp ? -2 : [0, -1, 0, -1][f], y = by + bob;
-    const liftN = stomp ? 22 : [0, 8, 0, 0][f], liftF = stomp ? 0 : [0, 0, 0, 8][f];
+    // (v3.221) posable, so he can be ANIMATED properly (the walk was four frames with the feet shifting a few pixels):
+    // o.bob (body up/down), o.nL / o.fL [dx, lift] (near and far foot), o.cape / o.tail (sway), o.sw / o.scL (the arm
+    // swinging the sceptre, and its foot off the ground), o.breath (the belly), o.hd (head), o.look, o.open (jaw 0-2)
+    const f = o.f || 0, by = 176, dmg = o.dmg, stomp = o.pose === 's', bob = o.bob !== undefined ? o.bob : stomp ? -2 : [0, -1, 0, -1][f], y = by + bob;
+    const liftN = o.nL ? o.nL[1] : stomp ? 22 : [0, 8, 0, 0][f], liftF = o.fL ? o.fL[1] : stomp ? 0 : [0, 0, 0, 8][f], dxN = o.nL ? o.nL[0] : 0, dxF = o.fL ? o.fL[0] : 0;
+    const cs = o.cape || 0, tw = o.tail || 0, br = o.breath || 0, hd = o.hd || 0, scL = o.scL || 0;
     // the tail
-    a.line([[36, y - 28], [20, y - 24], [9, y - 32], [7, y - 46], [14, y - 56]], MARB[2], 7); a.line([[36, y - 30], [20, y - 26], [10, y - 33], [8, y - 46]], MARB[1], 4);
+    a.line([[36, y - 28], [20, y - 24], [9 - tw, y - 32 + tw], [7 - tw * 2, y - 46], [14 - tw * 3, y - 56 - tw]], MARB[2], 7); a.line([[36, y - 30], [20, y - 26], [10 - tw, y - 33 + tw], [8 - tw * 2, y - 46]], MARB[1], 4);
     // the porphyry cape, an ermine hem
-    a.poly([[40, y - 112], [22, y - 94], [12, y - 54], [7, by - 5], [42, by - 7], [54, y - 56]], RED);
-    for (const pts of [[[30, y - 96], [22, y - 50], [18, by - 8]], [[42, y - 90], [36, y - 50], [32, by - 8]]]) a.line(pts, RED[2], 2);
-    a.rect(7, by - 8, 42, by - 4, 0xffffff); for (let x = 10; x < 42; x += 6) a.rect(x, by - 7, x, by - 5, DARK);
+    a.poly([[40, y - 112], [22, y - 94], [12 - Math.round(cs * 0.5), y - 54], [7 - cs, by - 5 - Math.abs(cs)], [42 - Math.round(cs * 0.6), by - 7], [54, y - 56]], RED);
+    for (const pts of [[[30, y - 96], [22 - Math.round(cs * 0.4), y - 50], [18 - cs, by - 8 - Math.abs(cs)]], [[42, y - 90], [36 - Math.round(cs * 0.3), y - 50], [32 - Math.round(cs * 0.7), by - 8]]]) a.line(pts, RED[2], 2);
+    a.poly([[7 - cs, by - 8 - Math.abs(cs)], [42 - Math.round(cs * 0.6), by - 9], [42 - Math.round(cs * 0.6), by - 5], [7 - cs, by - 4 - Math.abs(cs)]], 0xffffff); for (let x = 10; x < 40; x += 6) a.rect(x - Math.round(cs * (1 - (x - 7) / 50)), by - 7 - Math.round(Math.abs(cs) * (1 - (x - 7) / 35)), x - Math.round(cs * (1 - (x - 7) / 50)), by - 6 - Math.round(Math.abs(cs) * (1 - (x - 7) / 35)), DARK);
     if (dmg) { a.poly([[10, y - 60], [20, y - 70], [18, y - 48]], -1); a.poly([[8, by - 30], [16, by - 36], [14, by - 20]], -1); }
     // the far arm (gone once he's wrecked: a jagged stump of crystal)
     if (!dmg) { a.line([[44, y - 100], [30, y - 82], [34, y - 66]], MARB[2], 12); a.line([[44, y - 101], [31, y - 83], [34, y - 68]], MARB[1], 8); a.ell(36, y - 62, 8, 8, MARB); }
     else { a.line([[44, y - 100], [36, y - 90]], MARB[2], 12); crystals(a, 34, y - 88, 3, 2.6); }
     // the far leg
-    a.poly([[44, y - 40], [62, y - 40], [60, by - 6 - liftF], [46, by - 6 - liftF]], MARBD); a.ell(56, by - 4 - liftF, 14, 5, MARBD);
+    a.poly([[44, y - 40], [62, y - 40], [60 + dxF, by - 6 - liftF], [46 + dxF, by - 6 - liftF]], MARBD); a.ell(56 + dxF, by - 4 - liftF, 14, 5, MARBD);
     // the great belly
-    a.ell(62, y - 66, 36, 38, MARB);
-    a.ell(74, y - 58, 20, 22, [0xffffff, 0xf6f1e8, 0xc6beb2]);
+    a.ell(62, y - 66, 36 + br, 38, MARB);
+    a.ell(74 + br, y - 58, 20 + br, 22, [0xffffff, 0xf6f1e8, 0xc6beb2]);
     // the near leg (hauled right up for the stomp)
-    a.poly([[66, y - 38], [88, y - 38], [88, by - 6 - liftN], [70, by - 6 - liftN]], MARB); a.ell(84, by - 4 - liftN, 16, 5.5, MARB);
-    for (const x of [92, 96, 99]) a.line([[x, by - 5 - liftN], [x + 3, by - 2 - liftN]], MARBD[2]);
+    a.poly([[66, y - 38], [88, y - 38], [88 + dxN, by - 6 - liftN], [70 + dxN, by - 6 - liftN]], MARB); a.ell(84 + dxN, by - 4 - liftN, 16, 5.5, MARB);
+    for (const x of [92, 96, 99]) a.line([[x + dxN, by - 5 - liftN], [x + 3 + dxN, by - 2 - liftN]], MARBD[2]);
     if (stomp) for (const [x, yy] of [[70, by - 8], [84, by - 3], [98, by - 9]]) a.px(x, yy, MARB[2]);
     // the gold belt
     a.line([[28, y - 60], [50, y - 52], [78, y - 50], [97, y - 58]], GOLD[2], 6); a.line([[28, y - 61], [50, y - 53], [78, y - 51], [97, y - 59]], GOLD[1], 3);
@@ -94,13 +98,13 @@ function makeColossus3(scene) {
     for (const [x, yy] of [[50, by - 5], [64, by - 3], [80, by - 2], [90, by - 4]]) a.px(x, yy, MOSS);
     a.rect(44, y - 104, 46, y - 98, 0xffffff); a.px(45, y - 96, 0xffffff);
     // the head
-    head(a, 70, y - 110 + (stomp ? -1 : 0), { open: o.pose === 'l' ? 2 : stomp ? 1 : (f % 2 ? 1 : 0), blaze: o.pose === 'l', dmg, f, stone: o.stone, look: stomp ? [0.5, 0.8] : o.pose === 'l' ? [0.8, 0.5] : [0.7, 0.3] });
+    head(a, 70 + (o.hx || 0), y - 110 + (stomp ? -1 : 0) + hd, { open: o.open !== undefined ? o.open : o.pose === 'l' ? 2 : stomp ? 1 : (f % 2 ? 1 : 0), blaze: o.pose === 'l', dmg, f, stone: o.stone, look: o.look || (stomp ? [0.5, 0.8] : o.pose === 'l' ? [0.8, 0.5] : [0.7, 0.3]) });
     // the near arm and the sceptre: a walking stick... raised like a club for the stomp
     if (stomp) { a.line([[86, y - 100], [102, y - 112], [108, y - 128]], MARB[2], 12); a.line([[86, y - 101], [102, y - 113], [108, y - 128]], MARB[1], 8); a.ell(109, y - 131, 8, 8, MARB);
       a.line([[104, y - 118], [118, y - 158]], GOLD[2], 4); a.line([[104, y - 118], [118, y - 158]], GOLD[1], 2); a.ell(119, y - 162, 6, 6, GOLD); }
-    else { const sw = [0, 2, 0, -2][f];
+    else { const sw = o.sw !== undefined ? o.sw : [0, 2, 0, -2][f];
       a.line([[86, y - 100], [102, y - 86], [108 + sw, y - 72]], MARB[2], 12); a.line([[86, y - 101], [102, y - 87], [108 + sw, y - 73]], MARB[1], 8);
-      a.line([[108 + sw, y - 82], [118 + sw * 2, by - 4]], GOLD[2], 4); a.line([[108 + sw, y - 82], [118 + sw * 2, by - 4]], GOLD[1], 2); a.ell(107 + sw, y - 86, 6, 6, GOLD); a.ell(107 + sw, y - 86, 2.4, 2.4, RED);
+      a.line([[108 + sw, y - 82], [118 + sw * 2, by - 4 - scL]], GOLD[2], 4); a.line([[108 + sw, y - 82], [118 + sw * 2, by - 4 - scL]], GOLD[1], 2); a.ell(107 + sw, y - 86, 6, 6, GOLD); a.ell(107 + sw, y - 86, 2.4, 2.4, RED);
       a.ell(109 + sw, y - 72, 8, 8, MARB); a.line([[104 + sw, y - 72], [114 + sw, y - 72]], MARBD[2]); }
   };
 
@@ -109,6 +113,20 @@ function makeColossus3(scene) {
     for (let f = 0; f < 4; f++) pixSprite(scene, base + (f ? '_w' + f : ''), 132, 180, a => statue(a, { f, dmg }));
     pixSprite(scene, base + '_s', 132, 180, a => statue(a, { pose: 's', dmg }));
     pixSprite(scene, base + '_l', 132, 180, a => statue(a, { pose: 'l', dmg }));
+    // (v3.221) THE NEW FRAMES
+    //  _k0.._k7  an eight-frame lumbering WALK: each foot hauled up and swung forward in turn (a long stride, so they
+    //            don't slide), the body rising over the planted leg and dropping onto the next, the cape and tail
+    //            swinging behind, the sceptre arm pumping and planting, the head nodding, the jaw working
+    //  _i1.._i3  STANDING: breathing (the belly swelling), the live eye rolling about, the tail curling, drool
+    //  _l2       the laser's second frame (he judders with it)
+    //  _m        the SLAM: crouched right down on the stomp, sceptre driven in, jaw wide
+    for (let k = 0; k < 8; k++) { const ph = k / 8 * Math.PI * 2, s1 = Math.sin(ph), c1 = Math.cos(ph);
+      pixSprite(scene, base + '_k' + k, 132, 180, a => statue(a, { dmg, f: k % 4, bob: -Math.round(Math.abs(s1) * 3), nL: [Math.round(-c1 * 11), Math.round(Math.max(0, s1) * 14)], fL: [Math.round(c1 * 11), Math.round(Math.max(0, -s1) * 14)],
+        cape: Math.round(Math.sin(ph - 1) * 4), tail: Math.round(Math.sin(ph * 2) * 2), sw: Math.round(c1 * 4), scL: Math.round(Math.max(0, -Math.sin(ph + 0.6)) * 9), hd: Math.round(Math.abs(Math.sin(ph - 0.5)) * 2) - 1, hx: Math.round(Math.abs(s1)), open: k % 4 === 1 ? 1 : 0, look: [0.7, 0.3 + 0.3 * Math.abs(s1)] })); }
+    const LOOK = [[0.7, 0.3], [0.9, -0.1], [0.5, 0.7], [-0.3, 0.3]];
+    for (let k = 1; k < 4; k++) pixSprite(scene, base + '_i' + k, 132, 180, a => statue(a, { dmg, f: k, bob: [0, 0, -1, -1][k], nL: [0, 0], fL: [0, 0], breath: [0, 1, 2, 1][k], cape: [0, 1, 2, 1][k], tail: [0, 1, 2, 1][k], sw: 0, hd: [0, 0, -1, 0][k], open: k === 2 ? 1 : 0, look: LOOK[k] }));
+    pixSprite(scene, base + '_l2', 132, 180, a => statue(a, { pose: 'l', dmg, f: 2, bob: -1, nL: [0, 0], fL: [0, 0], cape: 3, tail: 2, sw: -2, hd: -1, hx: 1, breath: 1 }));
+    pixSprite(scene, base + '_m', 132, 180, a => statue(a, { dmg, f: 3, bob: 5, nL: [3, 0], fL: [-2, 0], cape: -5, tail: -2, sw: 5, hd: 2, hx: 2, breath: 2, open: 2, look: [0.6, 0.8] }));
   }
   // (v2.96) the same statue as a MONUMENT, eyes still stone, on a great plinth: ppstatue_big (looming behind the
   // horizon) and ppb_statue (in the city, scaffolded for the miners)
@@ -137,6 +155,9 @@ function makeColossus3(scene) {
     crystals(a, 30, 72, 2, 1.8); crystals(a, 46, 72, 2, 1.3);
     head(a, 38, 70, { open: op ? 2 : 0, blaze: !!op, dmg: true, look: op ? [0.6, 0.7] : [0.7, 0.3] });
   });
+  pixSprite(scene, 'colhead_c', 96, 84, a => {                                       // (v3.221) jaw half open: he gnashes his teeth on the ground
+    a.poly([[18, 62], [58, 62], [52, 74], [44, 70], [38, 78], [30, 70], [22, 76]], MARBD); crystals(a, 30, 72, 2, 1.8); crystals(a, 46, 72, 2, 1.3);
+    head(a, 38, 70, { open: 1, dmg: true, f: 2, look: [0.9, 0] }); });
   // what's left of the rest: a heap of marble, the cape, a leg sticking up, the sceptre, crystals
   pixSprite(scene, 'colrubble', 132, 76, a => {
     a.poly([[6, 74], [14, 50], [40, 44], [56, 52], [50, 74]], RED); a.rect(6, 71, 50, 74, 0xffffff); for (let x = 10; x < 50; x += 6) a.rect(x, 72, x, 73, DARK);

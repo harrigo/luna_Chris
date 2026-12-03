@@ -3482,3 +3482,25 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 
 ## v3.220 – Ridic Louise: bottom-row flags show
 - The SCATTER / WILD / BONUS / WALK flags hung about 4 units below their cell. A flag is hidden whenever it crosses the reel window's edge, so bottom-row symbols lost theirs (and on other rows the flags poked into the cell below). Each flag now sits inside its own cell, at the symbol's foot.
+
+## v3.221 – Parmesan Prime: bomber blimps, monuments down to size, the Colossus properly animated
+- **The Imperial Bomber** (`src/blimp.js`, enemy `ppblimp`, two on wave 1): the blimps were scenery; these fight.
+  - Art: a patched red gasbag with gold ribs and the crown, a wooden gondola with a goggled rat pilot, a thrashing propeller; bay-open and damaged variants.
+  - Behaviour: bombing runs. It cruises over at 150–186 up; as it comes up on Chris the bay doors drop open (0.55s tell with a '!'), it lets a rind bomb go, sails past and comes about. It speeds up to catch him if he runs off.
+  - Hurt (under 45% hp): it smokes, lists, flies 30% faster and drops two bombs a run.
+  - Shot down: the wreck falls burning and explodes where it lands, doing 6 damage to any rats underneath. It doesn't hurt Chris.
+  - The near scenery blimp is gone (the real ones fly there); the far one still drifts by.
+- **Monuments and buildings**
+  - The three Colossus monuments were drawn at about 3x: a tilting wall of statue filling the sky, with the plinth's corners floating clear of the horizon. They're now roughly city-statue size, hazed in the distance. The far broken columns are scaled down the same way.
+  - Every city building is now sunk by an amount worked out from its own width, so no corner can float above the planet's curve.
+- **The Parmesan Colossus** (`parmboss.js` `statue()` is now posable)
+  - An eight-frame walk with a long stride (so the feet don't slide), the body rising and dropping, cape and tail swinging, the sceptre arm pumping, the head nodding.
+  - Standing frames: breathing, the live eye rolling about, the tail curling.
+  - A second laser frame (he judders), and a slam frame (crouched on the stomp, jaw wide).
+  - The loose head gnashes its teeth while it sits.
+  - Once cracked, his three crystal weak points throb in turn, and molten cheese drips from his jaw.
+- **Scenery animation**
+  - Street banners ripple (`ppWaveFrames`: four generated frames).
+  - The grater crawler shakes and its stack puffs smoke; the drill rig shudders and smokes.
+  - Crystals in the mines, crystal core and molten heart glow and pulse.
+- Not changed: the rats' own walk cycles (already four frames plus the cartoon squash-and-stretch pass).
