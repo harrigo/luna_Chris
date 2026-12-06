@@ -449,44 +449,96 @@ function makeKingTextures(scene) {
     if (eyeOpen) { a.ell(x + c * 7 * s, y + sn * 7 * s - 1, 1.6, 1.6, 0xffffff); a.px(Math.round(x + c * 7 * s + c), Math.round(y + sn * 7 * s - 1), INK); }
     a.line([[x - c * 5 * s, y - sn * 5 * s], [x - c * 9 * s + sn * 3, y - sn * 9 * s - c * 3], [x - c * 12 * s, y - sn * 12 * s + 2]], PINK[1]);
   };
-  const knot = (a, cx, cy, ang, len) => {                                  // an arm made of rats: a writhing tangle along a line
-    for (let k = 0; k < 5; k++) { const u = k / 4, x = cx + Math.cos(ang) * len * u + Math.sin(k * 2.1) * 4, y = cy + Math.sin(ang) * len * u + Math.cos(k * 1.7) * 4; minirat(a, x, y, ang + Math.sin(k * 2.7) * 1.4 + (k % 2 ? Math.PI : 0), 1 - u * 0.15, k % 2 === 0); }
-    for (let k = 0; k < 6; k++) { const u = (k + 0.5) / 6, x = cx + Math.cos(ang) * len * u, y = cy + Math.sin(ang) * len * u; a.line([[x - 4, y - 3], [x + 2, y + 4], [x + 5, y - 2]], PINK[1]); }   // the tangled tails
-    const ex = cx + Math.cos(ang) * (len + 6), ey = cy + Math.sin(ang) * (len + 6); a.ell(ex, ey, 7, 6, FUR); a.ell(ex + 2, ey - 1, 2.6, 2.6, 0xffffff); a.px(Math.round(ex + 3), Math.round(ey - 1), INK); a.rect(Math.round(ex + 4), Math.round(ey + 2), Math.round(ex + 6), Math.round(ey + 4), 0xfffbe8);   // a fist of a rat on the end, teeth bared
-  };
-  const body = (key, pose) => pixSprite(scene, key, 140, 130, a => {
-    const sq = pose === 2 ? 6 : 0, up = pose === 1;
-    // the knots behind (the far arm)
-    knot(a, 46, 70, up ? -2.2 : 2.5, up ? 40 : 34);
-    // robe, tattered at the hem; a sagging belly out of it
-    a.poly([[30, 72 + sq], [46, 52 + sq], [94, 52 + sq], [110, 72 + sq], [112, 118], [100, 124], [92, 116], [82, 126], [70, 118], [58, 126], [48, 116], [36, 124], [28, 118]], ROBE);
-    for (let x = 34; x < 108; x += 7) a.line([[x, 70 + sq], [x + 2, 116]], ROBE[2]);
-    a.ell(70, 96 + sq * 0.5, 26, 22 - sq * 0.3, MANGE); a.ell(66, 92 + sq * 0.5, 16, 12, FUR); a.ell(70, 98 + sq * 0.5, 2.4, 2, PINK[2]);   // the belly, a deep navel
-    for (const [x, y] of [[54, 104], [84, 88], [76, 110], [60, 86]]) { a.px(x, y + sq * 0.5, MANGE[2]); a.px(x + 1, y + sq * 0.5, PINK[1]); }   // sores
-    a.ell(70, 52 + sq, 42, 8, ERM); for (let x = 34; x < 108; x += 8) { a.px(x, 51 + sq, INK); a.px(x + 1, 52 + sq, INK); }                       // ermine collar
-    // the head: jowly, mangy, one huge eye, a crown jammed on
-    const hy = 34 + sq;
-    a.ell(40, hy - 14, 10, 13, PINK); a.ell(100, hy - 14, 10, 13, PINK); a.ell(40, hy - 13, 5, 8, PINK[2]); a.ell(100, hy - 13, 5, 8, PINK[2]); a.poly([[104, hy - 24], [110, hy - 20], [105, hy - 17]], INK);
-    a.ell(70, hy, 32, 26, FUR); a.ell(52, hy + 14, 14, 10, MANGE); a.ell(88, hy + 14, 14, 10, MANGE);
-    for (const [x, y] of [[50, hy - 8], [92, hy - 2], [62, hy + 20], [80, hy - 16]]) { a.ell(x, y, 2.4, 2, PINK); a.px(x - 1, y - 1, 0xffd0d8); }   // warts
-    a.line([[46, hy - 10], [62, hy - 4]], INK, 4); a.line([[96, hy - 14], [78, hy - 4]], INK, 5);
-    a.ell(56, hy, 4.6, 2.6, INK); a.ell(56, hy, 3.4, 1.4, 0xffe8d0); a.px(57, hy, INK);
-    a.ell(84, hy + 1, 12, 11, INK); a.ell(84, hy + 1, 10.6, 9.6, [0xffffff, 0xfff0e0, 0xd8c0b0]);
-    for (let k = 0; k < 7; k++) { const t2 = k / 7 * 6.283; a.line([[84 + Math.cos(t2) * 9.5, hy + 1 + Math.sin(t2) * 8.6], [84 + Math.cos(t2 + 0.3) * 6, hy + 1 + Math.sin(t2 + 0.3) * 5.5]], 0xe0301a); }
-    a.ell(85 + (up ? 0 : 1), hy + 2, 4, 4.5, [0xffd23f, 0xc8901a, 0x7a5210]); a.ell(85 + (up ? 0 : 1), hy + 2, 1.8, 2.8, INK); a.px(81, hy - 3, 0xffffff);
-    a.ell(70, hy + 14, 7, 5.5, PINK); a.px(67, hy + 12, 0xffffff);
-    if (up || pose === 2) { a.ell(70, hy + 22, 11, 7, [0x8a1a1a, 0x5a0a0a, 0x2a0404]); a.rect(64, hy + 15, 69, hy + 22, 0xf0e090); a.rect(71, hy + 15, 76, hy + 21, 0xfffbe8); a.ell(70, hy + 26, 5, 2, [0xff8a9a, 0xd04a5a, 0x8a1a2a]); a.line([[60, hy + 26], [58, hy + 36]], 0x9ae8ff); }
-    else { a.poly([[58, hy + 19], [82, hy + 19], [78, hy + 26], [62, hy + 26]], [0x8a1a1a, 0x5a0a0a, 0x2a0404]); a.rect(64, hy + 19, 69, hy + 27, 0xf0e090); a.rect(71, hy + 19, 76, hy + 25, 0xfffbe8); a.line([[62, hy + 26], [61, hy + 33]], 0x9ae8ff); }
-    for (const sd of [-1, 1]) for (const dy of [-2, 1, 4]) a.line([[70 + sd * 8, hy + 13 + dy * 0.3], [70 + sd * 30, hy + 9 + dy * 2]], 0xe8ecf8);
-    const cy2 = hy - 26 - (up ? 2 : 0);
-    a.poly([[56, cy2 + 8], [58, cy2 - 4], [63, cy2 + 2], [70, cy2 - 7], [77, cy2 + 2], [82, cy2 - 4], [84, cy2 + 8]], GOLD); a.rect(57, cy2 + 6, 83, cy2 + 9, GOLD[1]);
-    a.px(70, cy2 - 4, 0xff3a2a); a.px(63, cy2 + 7, 0x5ce1ff); a.px(77, cy2 + 7, 0x7dff8a); a.line([[80, cy2 + 2], [83, cy2 + 6]], GOLD[2]);   // dented
-    // the near arm: a knot of rats
-    knot(a, 96, 70, up ? -1.0 : (pose === 2 ? 0.3 : 0.9), up ? 40 : 34);
-    // stubby legs, splayed toes
-    for (const x of [52, 88]) { a.rrect(x - 7, 116, x + 7, 128, 3, MANGE); for (const t2 of [-5, 0, 5]) a.ell(x + t2, 128, 2, 1.6, PINK); }
+  // ---- the King himself, posable: every frame is the same rat in a different pose (v3.231). The canvas is 160x140 with
+  // his feet on the bottom edge; `o` = { by: body bob, sq: squash, legs: 'stand'|'stepL'|'stepR'|'spread'|'tuck',
+  // aN/aF: [angle, length] of the near / far knot-arm, ph: how the knots writhe, mouth: 'shut'|'open'|'roar'|'grin',
+  // eye: 'open'|'blink'|'squint'|'glow', look: pupil shift, mad: phase-two (bloodshot, foaming, crown knocked askew),
+  // glowN / glowF: the knot glows (an attack's tell), tilt: head tilt px }
+  const shift = (a, dx, dy) => ({
+    ell: (x, y, ...r) => a.ell(x + dx, y + dy, ...r), rect: (x0, y0, x1, y1, c) => a.rect(x0 + dx, y0 + dy, x1 + dx, y1 + dy, c),
+    rrect: (x0, y0, x1, y1, r, c) => a.rrect(x0 + dx, y0 + dy, x1 + dx, y1 + dy, r, c), px: (x, y, c) => a.px(Math.round(x + dx), Math.round(y + dy), c),
+    poly: (pts, c) => a.poly(pts.map(([x, y]) => [x + dx, y + dy]), c), line: (pts, c, w) => a.line(pts.map(([x, y]) => [x + dx, y + dy]), c, w),
   });
-  body('kingboss', 0); body('kingboss_b', 1); body('kingboss_c', 2);
+  const knotP = (a, cx, cy, ang, len, ph, glow) => {                     // an arm made of rats, writhing (ph), maybe glowing
+    if (glow) for (let k = 0; k <= 6; k++) { const u = k / 6; a.ell(cx + Math.cos(ang) * (len + 6) * u, cy + Math.sin(ang) * (len + 6) * u, 9, 8, [0xfff6b0, 0xffd23f, 0xd88a1a]); }
+    for (let k = 0; k < 5; k++) { const u = k / 4, x = cx + Math.cos(ang) * len * u + Math.sin(k * 2.1 + ph) * 4, y = cy + Math.sin(ang) * len * u + Math.cos(k * 1.7 + ph * 1.3) * 4; minirat(a, x, y, ang + Math.sin(k * 2.7 + ph) * 1.4 + (k % 2 ? Math.PI : 0), 1 - u * 0.15, (k + Math.round(ph * 2)) % 2 === 0); }
+    for (let k = 0; k < 6; k++) { const u = (k + 0.5) / 6, x = cx + Math.cos(ang) * len * u, y = cy + Math.sin(ang) * len * u, w = Math.sin(ph + k) * 2; a.line([[x - 4, y - 3 + w], [x + 2, y + 4], [x + 5, y - 2 - w]], PINK[1]); }
+    const ex = cx + Math.cos(ang) * (len + 6), ey = cy + Math.sin(ang) * (len + 6); a.ell(ex, ey, 7, 6, FUR); a.ell(ex + 2, ey - 1, 2.6, 2.6, 0xffffff); a.px(Math.round(ex + 3), Math.round(ey - 1), INK); a.rect(Math.round(ex + 4), Math.round(ey + 2), Math.round(ex + 6), Math.round(ey + 4), 0xfffbe8);
+  };
+  const king = (key, o) => pixSprite(scene, key, 160, 140, a0 => {
+    const legs = o.legs || 'stand', by = (o.by || 0) + (legs === 'tuck' ? -8 : 0), sq = o.sq || 0, ph = o.ph || 0;
+    const L = shift(a0, 10, 10), a = shift(a0, 10, 10 + by);          // legs stay planted (L); everything else bobs (a)
+    // legs first (behind the robe hem)
+    const legX = legs === 'spread' ? [44, 96] : [52, 88];
+    legX.forEach((x, i) => {
+      let lift = 0, dx = 0;
+      if (legs === 'stepL' && i === 0) { lift = 6; dx = 3; } if (legs === 'stepR' && i === 1) { lift = 6; dx = -3; }
+      if (legs === 'tuck') { lift = 14; dx = i ? -6 : 6; }
+      L.rrect(x + dx - 7, 112 - lift, x + dx + 7, 128 - lift, 3, MANGE); for (const t2 of [-5, 0, 5]) L.ell(x + dx + t2, 128 - lift, 2, 1.6, PINK);
+    });
+    const aF = o.aF || [2.5, 34], aN = o.aN || [0.9, 34];
+    knotP(a, 46, 70 + sq, aF[0], aF[1], ph + 1.3, o.glowF);              // the far knot, behind him
+    // robe, tattered at the hem; the sagging belly
+    a.poly([[30, 72 + sq], [46, 52 + sq], [94, 52 + sq], [110, 72 + sq], [112 + sq, 118 - by], [100, 124 - by], [92, 116 - by], [82, 126 - by], [70, 118 - by], [58, 126 - by], [48, 116 - by], [36, 124 - by], [28 - sq, 118 - by]], ROBE);
+    for (let x = 34; x < 108; x += 7) a.line([[x, 70 + sq], [x + 2 + Math.sin(ph + x) * 2, 116 - by]], ROBE[2]);
+    a.ell(70, 96 + sq * 0.5, 26 + sq * 0.4, 22 - sq * 0.3, MANGE); a.ell(66, 92 + sq * 0.5, 16, 12, FUR); a.ell(70, 98 + sq * 0.5, 2.4, 2, PINK[2]);
+    for (const [x, y] of [[54, 104], [84, 88], [76, 110], [60, 86]]) { a.px(x, y + sq * 0.5, MANGE[2]); a.px(x + 1, y + sq * 0.5, PINK[1]); }
+    a.ell(70, 52 + sq, 42, 8, ERM); for (let x = 34; x < 108; x += 8) { a.px(x, 51 + sq, INK); a.px(x + 1, 52 + sq, INK); }
+    // the head
+    const hy = 34 + sq, tl = o.tilt || 0, H = shift(a0, 10 + tl, 10 + by);
+    H.ell(40, hy - 14, 10, 13, PINK); H.ell(100, hy - 14 + (o.mad ? 3 : 0), 10, 13, PINK); H.ell(40, hy - 13, 5, 8, PINK[2]); H.ell(100, hy - 13 + (o.mad ? 3 : 0), 5, 8, PINK[2]); H.poly([[104, hy - 24], [110, hy - 20], [105, hy - 17]], INK);
+    H.ell(70, hy, 32, 26, FUR); H.ell(52, hy + 14, 14, 10, MANGE); H.ell(88, hy + 14, 14, 10, MANGE);
+    for (const [x, y] of [[50, hy - 8], [92, hy - 2], [62, hy + 20], [80, hy - 16]]) { H.ell(x, y, 2.4, 2, PINK); H.px(x - 1, y - 1, 0xffd0d8); }
+    const bw = o.mad || o.eye === 'glow' ? 4 : 0;                       // angrier brows
+    H.line([[46, hy - 10 - bw * 0.5], [62, hy - 4 + bw * 0.5]], INK, 4); H.line([[96, hy - 14 - bw * 0.5], [78, hy - 4 + bw * 0.5]], INK, 5);
+    // the little eye, and the huge one
+    if (o.eye === 'blink' || o.eye === 'squint') H.line([[52, hy], [60, hy + 1]], INK, 2); else { H.ell(56, hy, 4.6, 2.6, INK); H.ell(56, hy, 3.4, 1.4, 0xffe8d0); H.px(57, hy, INK); }
+    if (o.eye === 'blink') { H.ell(84, hy + 1, 12, 11, INK); H.ell(84, hy + 1, 10.6, 9.6, MANGE); H.line([[74, hy + 2], [94, hy + 2]], INK, 2); }
+    else if (o.eye === 'squint') { H.ell(84, hy + 1, 12, 8, INK); H.ell(84, hy + 1, 10.6, 4, [0xffffff, 0xfff0e0, 0xd8c0b0]); H.line([[73, hy - 4], [95, hy + 4]], INK, 3); H.line([[73, hy + 6], [95, hy - 2]], INK, 2); }
+    else {
+      const glow = o.eye === 'glow';
+      H.ell(84, hy + 1, 12, 11, INK); H.ell(84, hy + 1, 10.6, 9.6, glow ? [0xffffff, 0xffd0a0, 0xff6a3a] : [0xffffff, 0xfff0e0, 0xd8c0b0]);
+      for (let k = 0; k < (o.mad ? 11 : 7); k++) { const t2 = k / (o.mad ? 11 : 7) * 6.283; H.line([[84 + Math.cos(t2) * 9.5, hy + 1 + Math.sin(t2) * 8.6], [84 + Math.cos(t2 + 0.3) * 6, hy + 1 + Math.sin(t2 + 0.3) * 5.5]], 0xe0301a); }
+      const lx = 85 + (o.look || 0);
+      if (glow) { H.ell(lx, hy + 2, 5.5, 5.5, [0xffffff, 0xff8a3a, 0xc8201a]); H.ell(lx, hy + 2, 2.4, 2.4, 0xffffff); for (const [dx, dy] of [[-9, -9], [9, -9], [-10, 8], [10, 9]]) H.line([[lx + dx * 0.6, hy + 2 + dy * 0.6], [lx + dx * 1.2, hy + 2 + dy * 1.2]], 0xffd23f); }
+      else { H.ell(lx, hy + 2, 4, 4.5, o.mad ? [0xff8a6a, 0xe0301a, 0x8a1408] : [0xffd23f, 0xc8901a, 0x7a5210]); H.ell(lx, hy + 2, 1.8, 2.8, INK); H.px(81, hy - 3, 0xffffff); }
+    }
+    H.ell(70, hy + 14, 7, 5.5, PINK); H.px(67, hy + 12, 0xffffff);
+    // the mouth
+    const m = o.mouth || 'shut';
+    if (m === 'roar') { H.ell(70, hy + 24, 15, 11, [0x8a1a1a, 0x5a0a0a, 0x2a0404]); H.rect(62, hy + 14, 68, hy + 22, 0xf0e090); H.rect(72, hy + 14, 78, hy + 21, 0xfffbe8); H.ell(70, hy + 30, 7, 3, [0xff8a9a, 0xd04a5a, 0x8a1a2a]); for (const x of [58, 82]) H.poly([[x, hy + 32], [x + 3, hy + 32], [x + 1.5, hy + 27]], 0xfffbe8); }
+    else if (m === 'open') { H.ell(70, hy + 22, 11, 7, [0x8a1a1a, 0x5a0a0a, 0x2a0404]); H.rect(64, hy + 15, 69, hy + 22, 0xf0e090); H.rect(71, hy + 15, 76, hy + 21, 0xfffbe8); H.ell(70, hy + 26, 5, 2, [0xff8a9a, 0xd04a5a, 0x8a1a2a]); }
+    else if (m === 'grin') { H.poly([[54, hy + 18], [86, hy + 18], [80, hy + 25], [60, hy + 25]], [0x8a1a1a, 0x5a0a0a, 0x2a0404]); for (let x = 57; x < 84; x += 4) H.rect(x, hy + 18, x + 2, hy + 21, 0xfffbe8); }
+    else { H.poly([[58, hy + 19], [82, hy + 19], [78, hy + 26], [62, hy + 26]], [0x8a1a1a, 0x5a0a0a, 0x2a0404]); H.rect(64, hy + 19, 69, hy + 27, 0xf0e090); H.rect(71, hy + 19, 76, hy + 25, 0xfffbe8); }
+    H.line([[62, hy + 26], [61, hy + 33 + (o.mad ? 4 : 0)]], 0x9ae8ff);                                        // drool
+    if (o.mad) for (const [x, y] of [[56, hy + 27], [60, hy + 29], [80, hy + 28], [84, hy + 26], [77, hy + 30]]) { H.ell(x, y, 2, 1.6, 0xffffff); }   // foaming
+    for (const sd of [-1, 1]) for (const dy of [-2, 1, 4]) H.line([[70 + sd * 8, hy + 13 + dy * 0.3], [70 + sd * 30, hy + 9 + dy * 2 + (m === 'roar' ? -3 : 0)]], 0xe8ecf8);
+    // the crown, jammed on (knocked askew when he's mad)
+    const cy2 = hy - 26 - (m === 'roar' ? 3 : 0), cx = o.mad ? 8 : 0, ct = o.mad ? 4 : 0;
+    H.poly([[56 + cx, cy2 + 8 + ct], [58 + cx, cy2 - 4 + ct], [63 + cx, cy2 + 2 + ct * 0.7], [70 + cx, cy2 - 7 + ct * 0.5], [77 + cx, cy2 + 2 + ct * 0.3], [82 + cx, cy2 - 4], [84 + cx, cy2 + 8]], GOLD);
+    H.line([[57 + cx, cy2 + 7 + ct], [83 + cx, cy2 + 7]], GOLD[1], 3);
+    H.px(70 + cx, cy2 - 4 + ct * 0.5, 0xff3a2a); H.px(63 + cx, cy2 + 6 + ct * 0.7, 0x5ce1ff); H.px(77 + cx, cy2 + 6 + ct * 0.3, 0x7dff8a);
+    // the near knot, in front
+    knotP(a, 96, 70 + sq, aN[0], aN[1], ph, o.glowN);
+  });
+  const W = (st, ph, by, mad) => ({ legs: st, ph, by, mad, aN: [0.9 + Math.sin(ph) * 0.25, 34], aF: [2.5 - Math.sin(ph) * 0.25, 34], mouth: mad ? 'grin' : 'shut', look: 1 });
+  [['stepL', 0, -2], ['stand', 1.6, 1], ['stepR', 3.1, -2], ['stand', 4.7, 1]].forEach(([st, ph, by], i) => { king('k_w' + i, W(st, ph, by, false)); king('k_mw' + i, W(st, ph, by, true)); });
+  king('k_i0', { ph: 0.4, by: 0 }); king('k_i1', { ph: 0.9, by: 1, sq: 1 }); king('k_bl', { ph: 0.6, eye: 'blink' });
+  king('k_mi0', { ph: 0.4, mad: true, mouth: 'grin' }); king('k_mi1', { ph: 0.9, by: 1, sq: 1, mad: true, mouth: 'open' });
+  king('k_wl', { aN: [2.7, 36], aF: [2.9, 30], glowN: true, sq: 2, mouth: 'grin', eye: 'squint', legs: 'spread', ph: 1 });    // wind-up, LOW sweep: knot hauled back low
+  king('k_wh', { aN: [-2.2, 38], aF: [-2.6, 30], glowN: true, by: -3, mouth: 'grin', ph: 2 });                                 // wind-up, HIGH sweep: knot raised behind
+  king('k_sl', { aN: [0.25, 40], aF: [1.6, 30], mouth: 'roar', legs: 'spread', sq: 3, ph: 3 });                               // the sweep, low
+  king('k_sh', { aN: [-0.55, 40], aF: [2.0, 30], mouth: 'roar', by: -2, ph: 4 });                                             // the sweep, high
+  king('k_toss', { aN: [-1.1, 40], aF: [2.4, 34], mouth: 'open', look: 2, ph: 5 });
+  king('k_cr', { sq: 7, legs: 'spread', aN: [1.6, 30], aF: [1.9, 30], mouth: 'grin', eye: 'squint', by: 4 });                 // crouch before the leap
+  king('k_air', { legs: 'tuck', aN: [-1.3, 38], aF: [-1.9, 38], mouth: 'roar', ph: 2 });                                       // in the air, arms up
+  king('k_land', { sq: 9, legs: 'spread', aN: [0.6, 38], aF: [2.6, 38], mouth: 'open', eye: 'squint', by: 6 });               // SLAM
+  king('k_hurt', { eye: 'squint', mouth: 'open', by: 2, tilt: -4, aN: [1.4, 30], aF: [2.2, 30], ph: 1.5 });
+  king('k_roar', { mouth: 'roar', aN: [-0.6, 40], aF: [-2.5, 40], by: -4, mad: true, eye: 'glow', ph: 3 });
+  king('k_eye', { eye: 'glow', mouth: 'grin', tilt: 3, aN: [1.2, 32], aF: [2.3, 32], ph: 1 });                                // the eye charging
+  king('k_swat', { aN: [-1.2, 58], aF: [-1.95, 58], mouth: 'roar', by: -5, glowN: true, glowF: true, ph: 2.5 });            // both knots straight up: GET OFF
+  // the old three keys, for anything else that shows him (the slot machine's symbol)
+  king('kingboss', { ph: 0.4 }); king('kingboss_b', { aN: [-1.0, 40], aF: [-2.2, 40], mouth: 'open' }); king('kingboss_c', { sq: 6, aN: [0.3, 34], mouth: 'open' });
   pixSprite(scene, 'sdome_broken', 180, 124, a => {                         // what's left: a jagged ring of glass teeth, a buckled rib, scorching, a wrecked console
     const r = rng(77), GL = [0xe8f8ff, 0x9ad0f0, 0x3a7aa8];
     // the interior, blackened and open to the sky
@@ -521,18 +573,33 @@ Object.assign(SaucerMixin, {
   // the boss turns up in the dome: he shakes, the glass cracks... and he bursts out
   kingSetup(e) {
     const G = this.sz;
-    e.theta = 0; e.h = 20; e.phased = true; e.ch = 80; e.r = 58; e.ks = { st: 'breakout', t: 0, cd: 1.5, seq: 0 };
+    e.theta = 0; e.h = 20; e.phased = true; e.ch = 80; e.r = 58; e.ks = { st: 'breakout', t: 0, cd: 1.5, seq: 0, gait: 0, last: '', stomps: [], zap: 0, flinch: 0, swatCd: 0, phase: 1 };
+    e.stompTop = 172;                                     // (his head and crown, not the middle of his belly: main.js stomp check)
     e.spr.setOrigin(0.5, 1).setDepth(6); e.spr.bsx = e.spr.bsy = 1.5; e.spr.setVisible(false);
+    e.ov = e.ov || {}; e.ov.kg = this.add.graphics().setDepth(7.45);            // his beam, its aim line, falling-rat shadows, the crown's sparks
     G.breakout = 0.001; this.banner('THE RAT KING IS COMING OUT!');
   },
+  // ---- THE RAT KING (v3.231): he never stands still for long, and there's no safe spot.
+  //   KNOT SWEEP   haul a knot back (it glows), then sweep it across in front: LOW (jump) or HIGH (duck). Mad: a second
+  //                sweep straight after at the other height.
+  //   BELLY SLAM   crouch, leap at you, drop: shockwaves both ways (jump them), the ship pitches. Mad: 2 in a row, then 3.
+  //   EYE BEAM     the huge eye glows and a thin red line follows you; it LOCKS (flashes white) - then fires a beam
+  //                along that line. Move off the line after the flash.
+  //   RAT RAIN     a roar, shadows on the deck: rats drop out of the sky onto them.
+  //   MINION TOSS  plucks rats off his knot and lobs them.
+  //   GET OFF!     stand (or bounce) on his head and both knots swat straight up. Bounce on him three times in a few
+  //                seconds and his crown CRACKLES: landing on it then hurts.
+  //   Half health he roars, his crown's knocked askew, he's faster and chains moves; a fifth left, faster again.
   kingAI(e, dt, P) {
-    const G = this.sz, K = e.ks, toP = angDiff(P.theta, e.theta), dirP = Math.sign(toP) || 1, p2 = e.hp < e.maxHp * 0.5, sp = p2 ? 1.3 : 1;
+    const G = this.sz, K = e.ks, toP = angDiff(P.theta, e.theta), dirP = Math.sign(toP) || 1, dist = Math.abs(toP) * R;
+    const ph = e.hp < e.maxHp * 0.2 ? 3 : e.hp < e.maxHp * 0.5 ? 2 : 1, sp = ph === 3 ? 1.45 : ph === 2 ? 1.3 : 1, mad = ph >= 2;
+    const g = e.ov.kg; g.clear();
     K.t += dt;
     if (K.st === 'breakout') {
       // he HAMMERS on the glass: blows coming faster and harder, each one a thud, a shake, spreading cracks and a
-      // spray of shards; the last one, at ~4.3 s, takes the dome out
-      e.spr.setAlpha(0);                                  // (his full-size body only appears once he's out: in the dome he's the sketch)
-      const HITS = [0.3, 0.8, 1.25, 1.65, 2.0, 2.3, 2.55, 2.75];          // (v2.68: all over in 3 s)
+      // spray of shards; the last one takes the dome out
+      e.spr.setAlpha(0);
+      const HITS = [0.3, 0.8, 1.25, 1.65, 2.0, 2.3, 2.55, 2.75];
       K.hitN = K.hitN || 0;
       G.windup = K.hitN < HITS.length ? Math.max(0, Math.min(1, 1 - (HITS[K.hitN] - K.t) / 0.28)) : 0; G.nextSide = (K.hitN + 1) % 2 ? -1 : 1;
       if (K.hitN < HITS.length && K.t >= HITS[K.hitN]) {
@@ -546,7 +613,7 @@ Object.assign(SaucerMixin, {
         if (K.hitN === 3) this.banner('THE GLASS IS GIVING WAY...');
       }
       if (K.t > 3.0) {
-        K.st = 'land'; K.t = 0; e.phased = false; e.spr.setVisible(true).setAlpha(1); if (G.crackG) G.crackG.clear(); e.spr.setTexture('kingboss_b');
+        K.st = 'land'; K.t = 0; e.phased = false; e.spr.setVisible(true).setAlpha(1); if (G.crackG) G.crackG.clear(); e.spr.setTexture('k_air');
         e.h = 140; e.vh = 360; e.vt = dirP * 90;
         G.broken = true; G.breakout = 0; G.fall = 0.001; if (G.fists) { G.fists.forEach(f => f.destroy()); G.armG.destroy(); G.fists = null; }
         for (let k = 0; k < 40; k++) { const im = this.add.image(0, 0, 'glassshard').setDepth(8); im.bsx = im.bsy = rnd(0.7, 1.6); this.parts.push({ theta: wrap(rnd(-60, 60) / R), h: rnd(40, 140), vt: rnd(-300, 300), vh: rnd(150, 520), life: rnd(0.8, 1.4), spr: im, rot: 0, rv: rnd(-14, 14) }); }
@@ -555,32 +622,47 @@ Object.assign(SaucerMixin, {
       }
       return;
     }
+    // ---- phase changes: a roar that stops everything for a moment
+    if (ph > K.phase) { K.phase = ph; if (K.st !== 'land') { K.st = 'roar'; K.t = 0; } else K.roarNext = true; Sound.sfx('growl'); Sound.sfx('wail'); this.cameras.main.shake(500, 0.014); buzz([60, 30, 90]); }
+    K.flinch = Math.max(0, K.flinch - dt); K.zap = Math.max(0, K.zap - dt); K.swatCd -= dt;
+    K.stomps = K.stomps.filter(t => this.t - t < 4);
+    if (ph === 3 && K.zap <= 0 && (K.zapCd = (K.zapCd || 6) - dt) <= 0) { K.zapCd = rnd(6, 9); K.zap = 2.5; Sound.sfx('zap'); }   // last fifth: the crown crackles now and then anyway
+    if (K.zap > 0) this.kingZapFx(e, g);
+    let frame = null;
     if (K.st === 'land') {                                // in the air (out of the dome, or a slam): ballistic
       e.vh -= this.gAt(e.theta) * dt; e.h += e.vh * dt; e.theta = wrap(e.theta + e.vt / R * dt);
+      frame = 'k_air';
       if (e.h <= 0 && e.vh < 0) {
         e.h = 0; e.vh = 0;
         this.kingShock(e, K.slam ? 1 : 0.6);
-        K.slam = false; K.st = 'walk'; K.t = 0; K.cd = rnd(0.9, 1.4) / sp; e.spr.setTexture('kingboss_c'); K.squash = 0.35;
+        K.squash = 0.3;
+        if (K.slam && K.combo > 0) { K.combo--; K.st = 'slamup'; K.t = 0.75 / sp - 0.35; }            // mad: straight back up for another
+        else { K.slam = false; K.st = K.roarNext ? 'roar' : 'walk'; K.roarNext = false; K.t = 0; K.cd = rnd(0.7, 1.1) / sp; }
       }
-      return;
+      this.kingFrame(e, K, frame, mad); return;
     }
-    // slides with the deck, and staggers toward Chris between attacks
+    // slides with the deck; holds on at the rim
     if (Math.abs(G.tilt) > 0.02) e.theta = wrap(e.theta + G.tilt * 70 / R * dt);
-    if (Math.abs(angDiff(e.theta, 0)) > G.DH - 40 / R) e.theta = wrap(Math.sign(angDiff(e.theta, 0)) * (G.DH - 40 / R));   // (he holds on at the rim)
+    if (Math.abs(angDiff(e.theta, 0)) > G.DH - 40 / R) e.theta = wrap(Math.sign(angDiff(e.theta, 0)) * (G.DH - 40 / R));
     K.squash = Math.max(0, (K.squash || 0) - dt);
+    // GET OFF! - he hates you on (or right over) his head: both knots swat straight up
+    const above = Math.abs(toP) * R < 75 && P.h > 70 && P.h < 300;
+    K.aboveT = above ? (K.aboveT || 0) + dt : 0;
+    if (K.st === 'walk' && K.swatCd <= 0 && K.aboveT > (mad ? 0.12 : 0.25)) { K.st = 'swat'; K.t = 0; K.hit = false; Sound.sfx('growl'); }
     if (K.st === 'walk') {
-      if (K.squash <= 0) e.spr.setTexture('kingboss');
-      if (Math.abs(toP) * R > 90) e.theta = wrap(e.theta + dirP * 55 * sp / R * dt);
+      if (K.squash > 0) frame = 'k_land';
+      const moving = dist > 90;
+      if (moving) { const v = 62 * sp; e.theta = wrap(e.theta + dirP * v / R * dt); K.gait += v * dt / 24; }
       e.spr.setFlipX(dirP < 0);
-      if ((K.cd -= dt) <= 0) {
-        const moves = ['sweep', 'toss', 'sweep', 'slam'];
-        const m = moves[K.seq++ % moves.length];
-        if (m === 'sweep') { K.st = 'sweep'; K.t = 0; K.high = Math.random() < 0.5; K.dir = dirP; e.spr.setTexture('kingboss_b'); Sound.sfx('charge'); this.popup(e.theta, e.h + 170, K.high ? 'DUCK!' : 'JUMP!', '#ffd23f'); }
-        else if (m === 'toss') { K.st = 'toss'; K.t = 0; K.n = p2 ? 3 : 2; e.spr.setTexture('kingboss_b'); if (this.bossWarn) this.bossWarn(e, 0.45); }
-        else { K.st = 'slamup'; K.t = 0; e.spr.setTexture('kingboss_b'); Sound.sfx('charge'); if (this.bossWarn) this.bossWarn(e, 0.75 / sp); }   // the tell
-      }
-    } else if (K.st === 'sweep') {                        // wind-up (0.7 s), then the knot sweeps across in front of him
-      const wind = 0.7 / sp;
+      if (!frame) frame = moving ? (mad ? 'k_mw' : 'k_w') + (Math.floor(K.gait) % 4) : (Math.sin(this.t * 7) > 0.97 && !mad ? 'k_bl' : (mad ? 'k_mi' : 'k_i') + (Math.floor(this.t * 2.5) % 2));
+      if ((K.cd -= dt) <= 0) this.kingPick(e, K, P, dist, dirP, ph, sp);
+    } else if (K.st === 'roar') {                          // phase change: rats rain down with it
+      frame = 'k_roar'; e.spr.setFlipX(dirP < 0);
+      if (K.t > 0.15 && !K.roared) { K.roared = true; this.popup(e.theta, e.h + 210, 'ROOOAAAR!', '#ff5a3a', true); }
+      if (K.t > 1.1) { K.roared = false; K.st = 'rain'; K.t = 0; K.n = 0; }
+    } else if (K.st === 'sweep') {                        // wind-up, then the knot sweeps across in front of him
+      const wind = (K.second ? 0.4 : 0.7) / sp;
+      frame = K.t < wind ? (K.high ? 'k_wh' : 'k_wl') : (K.high ? 'k_sh' : 'k_sl');
       if (K.t > wind && !K.hit) {
         K.hit = true; Sound.sfx('whoosh'); this.cameras.main.shake(120, 0.006);
         K.swing = { t: 0, dir: K.dir, high: K.high };
@@ -588,17 +670,137 @@ Object.assign(SaucerMixin, {
         const hitLow = low && P.h < 46, hitHigh = !low && P.h + (P.duck ? 30 : 62) > 64 && P.h < 150;
         if (dx > -20 && dx < 170 && (hitLow || hitHigh) && P.invuln <= 0 && this.state === 'play') { this.hurt(); P.vx = K.dir * 320; P.vh = Math.max(P.vh, 260); }
       }
-      if (K.t > wind + 0.5) { K.st = 'walk'; K.cd = rnd(1.0, 1.6) / sp; K.hit = false; }
+      if (K.t > wind + 0.45) {
+        if (mad && !K.second && Math.random() < (ph === 3 ? 0.75 : 0.45)) { K.second = true; K.high = !K.high; K.t = 0; K.hit = false; K.dir = dirP; Sound.sfx('charge'); this.popup(e.theta, e.h + 200, K.high ? 'DUCK!' : 'JUMP!', '#ffd23f'); }
+        else { K.st = 'walk'; K.second = false; K.cd = rnd(0.8, 1.3) / sp; K.hit = false; }
+      }
     } else if (K.st === 'toss') {                         // plucks rats off his arm and lobs them
+      frame = Math.floor(K.t * 6) % 2 ? 'k_toss' : 'k_i0';
       if (K.t > 0.45 && K.n > 0) {
         K.t = 0.2; K.n--;
-        const r = this.makeEnemy('steward', e.theta, dirP); r.h = 110; r.vh = 420; r.tossV = dirP * rnd(120, 220); this.enemies.push(r);
-        Sound.sfx('squeak'); this.burst(e.theta, 110, 'spark', 4, 0.6);
+        const r = this.makeEnemy('steward', e.theta, dirP); r.h = 150; r.vh = 420; r.tossV = dirP * rnd(140, 260); this.enemies.push(r);
+        Sound.sfx('squeak'); this.burst(e.theta, 150, 'spark', 4, 0.6);
       }
-      if (K.n <= 0 && K.t > 0.6) { K.st = 'walk'; K.cd = rnd(1.0, 1.5) / sp; }
-    } else if (K.st === 'slamup') {                       // a crouch, then a huge leap at where Chris is
-      if (K.t > 0.75 / sp) { K.st = 'land'; K.slam = true; e.vh = 640; e.vt = Math.max(-260, Math.min(260, toP * R / 1.3)); e.spr.setTexture('kingboss_c'); Sound.sfx('jump'); }
+      if (K.n <= 0 && K.t > 0.6) { K.st = 'walk'; K.cd = rnd(0.7, 1.2) / sp; }
+    } else if (K.st === 'slamup') {                       // a crouch, then a huge leap at where Chris is (where he's heading, when mad)
+      frame = 'k_cr';
+      if (K.t > 0.75 / sp) {
+        K.st = 'land'; K.slam = true; e.vh = 640;
+        const lead = mad ? (P.vx || 0) * 0.6 : 0;
+        e.vt = Math.max(-300, Math.min(300, (toP * R + lead) / 1.3)); Sound.sfx('jump');
+      }
+    } else if (K.st === 'beam') {                         // EYE BEAM: track... LOCK (white flash)... FIRE
+      frame = 'k_eye'; e.spr.setFlipX(dirP < 0);
+      const track = 0.95 / sp, lock = 0.3, fire = 0.32, eye = this.kingEye(e);
+      if (K.t < track) { K.aim = { theta: P.theta, h: P.h + 24 }; }
+      if (K.t >= track && !K.locked) { K.locked = true; Sound.sfx('charged'); }
+      const A = this.kingBeamLine(e, eye, K.aim);
+      if (K.t < track + lock) {                            // the aim line: thin and red, flashing white once it's locked
+        const pa = this.screenPos(eye.theta, eye.h), pb = this.screenPos(A.theta, A.h), lk = K.t >= track;
+        g.lineStyle((lk ? 3 : 2) * this.zoom, lk && Math.floor(K.t * 24) % 2 ? 0xffffff : 0xff3a2a, lk ? 1 : 0.8).lineBetween(pa.x, pa.y, pb.x, pb.y); g.fillStyle(0xff3a2a, 0.9).fillCircle(pb.x, pb.y, 4 * this.zoom);
+      } else if (K.t < track + lock + fire) {             // the beam itself
+        if (!K.fired) { K.fired = true; Sound.sfx('beam'); this.cameras.main.shake(180, 0.008); this.burst(A.theta, Math.max(4, A.h), 'spark', 14, 1.2); this.addLight(A.theta, Math.max(10, A.h), 120, 0xff4a2a, 1, 0.3); }
+        const pa = this.screenPos(eye.theta, eye.h), pb = this.screenPos(A.theta, A.h), z = this.zoom, w = 1 - (K.t - track - lock) / fire;
+        g.lineStyle(16 * z * (0.5 + w * 0.5), 0xff3a2a, 0.55).lineBetween(pa.x, pa.y, pb.x, pb.y); g.lineStyle(6 * z, 0xffffff, 0.95).lineBetween(pa.x, pa.y, pb.x, pb.y);
+        if (!K.beamHit && P.invuln <= 0 && this.state === 'play' && this.kingBeamHits(e, eye, A, P)) { K.beamHit = true; this.hurt(); P.vh = Math.max(P.vh, 240); }
+        if (Math.random() < dt * 40) this.burst(A.theta, Math.max(4, A.h), 'flame', 1, 0.5);
+      } else {
+        K.locked = K.fired = K.beamHit = false;
+        if (mad && !K.again && Math.random() < 0.5) { K.again = true; K.t = 0.35; } else { K.again = false; K.st = 'walk'; K.cd = rnd(0.7, 1.2) / sp; }
+      }
+    } else if (K.st === 'rain') {                         // RAT RAIN: shadows on the deck, then rats drop on them
+      frame = K.t < 0.5 ? 'k_roar' : (mad ? 'k_mi' : 'k_i') + (Math.floor(this.t * 2.5) % 2);
+      if (!K.drops) {
+        const n = ph === 3 ? 6 : ph === 2 ? 5 : 3; K.drops = [];
+        for (let k = 0; k < n; k++) {                      // one right on him, the rest spread round him (never two on top of each other)
+          let th = k === 0 ? P.theta : wrap(P.theta + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * rnd(70, 110) / R);
+          if (Math.abs(angDiff(th, 0)) > G.DH - 30 / R) th = wrap(Math.sign(angDiff(th, 0)) * (G.DH - 30 / R));
+          K.drops.push({ theta: th, t: -0.15 * k - 0.9 });
+        }
+        Sound.sfx('alarm');
+      }
+      let live = false;
+      for (const D of K.drops) {
+        D.t += dt; if (D.done) continue; live = true;
+        const p = this.screenPos(D.theta, 0), z = this.zoom, u = Math.min(1, Math.max(0, (D.t + 0.9) / 0.9));
+        if (D.t > -0.9) {                                  // the shadow grows as the rat comes down; a ring round it, flashing at the end
+          g.fillStyle(0x000000, 0.35 + 0.35 * u).fillEllipse(p.x, p.y, (14 + 30 * u) * z, (5 + 7 * u) * z);
+          g.lineStyle(2 * z, 0xff5a3a, D.t > -0.3 && Math.floor(this.t * 16) % 2 ? 1 : 0.6).strokeEllipse(p.x, p.y, 46 * z, 14 * z);
+          const q = this.screenPos(D.theta, 30 + 400 * (1 - u)); g.fillStyle(0xc4c8dc, 0.9).fillEllipse(q.x, q.y, 10 * z, 8 * z); g.fillStyle(0xffb0c0, 1).fillCircle(q.x - 3 * z, q.y - 4 * z, 2 * z).fillCircle(q.x + 3 * z, q.y - 4 * z, 2 * z);   // the rat itself, falling
+        }
+        if (D.t >= 0) {
+          D.done = true;
+          if (this.enemies.length < 10) { const r = this.makeEnemy('steward', D.theta, dirP); r.h = 34; r.vh = -500; this.enemies.push(r); }
+          this.burst(D.theta, 4, 'crumb', 8, 0.9); Sound.sfx('splat'); this.cameras.main.shake(60, 0.004);
+          if (Math.abs(angDiff(P.theta, D.theta)) * R < 22 && P.h < 34 && P.invuln <= 0 && this.state === 'play') this.hurt();   // landed right on him
+        }
+      }
+      if (!live && K.t > 1) { K.drops = null; K.st = 'walk'; K.cd = rnd(0.6, 1.0) / sp; }
+    } else if (K.st === 'swat') {                         // GET OFF!: both knots shoot straight up
+      const tell = mad ? 0.28 : 0.38;
+      frame = K.t < tell ? 'k_cr' : 'k_swat';
+      if (K.t >= tell && !K.hit) {
+        K.hit = true; Sound.sfx('whoosh'); Sound.sfx('squeak'); this.cameras.main.shake(140, 0.008);
+        if (Math.abs(angDiff(P.theta, e.theta)) * R < 82 && P.h > 40 && P.h < 290 && P.invuln <= 0 && this.state === 'play') { this.hurt(); P.vx = (Math.sign(angDiff(P.theta, e.theta)) || P.facing || 1) * 380; P.vh = Math.max(P.vh, 380); }
+      }
+      if (K.t > tell + 0.35) { K.st = 'walk'; K.swatCd = mad ? 1.1 : 1.6; K.cd = Math.max(K.cd, 0.4); K.hit = false; }
     }
+    this.kingFrame(e, K, frame, mad);
+  },
+  kingFrame(e, K, frame, mad) {
+    if (K.flinch > 0 && (K.st === 'walk' || K.st === 'toss')) frame = 'k_hurt';
+    if (frame && e.spr.texture.key.replace(/@d$/, '') !== frame) e.spr.setTexture(frame);
+  },
+  // what next: mostly at random (never the same thing twice running), but it suits the distance
+  kingPick(e, K, P, dist, dirP, ph, sp) {
+    const W = { sweep: dist < 230 ? 3 : 0.4, slam: 2, beam: dist > 180 ? 3 : 1, rain: ph >= 2 ? 2.2 : 1.2, toss: this.enemies.length < 6 ? 1 : 0 };
+    W[K.last] = 0;
+    let tot = 0; for (const k in W) tot += W[k];
+    let r = Math.random() * tot, m = 'slam'; for (const k in W) { r -= W[k]; if (r <= 0) { m = k; break; } }
+    K.last = m; K.t = 0;
+    if (m === 'sweep') { K.st = 'sweep'; K.high = Math.random() < 0.5; K.dir = dirP; K.hit = false; Sound.sfx('charge'); this.popup(e.theta, e.h + 200, K.high ? 'DUCK!' : 'JUMP!', '#ffd23f'); }
+    else if (m === 'toss') { K.st = 'toss'; K.n = ph >= 2 ? 3 : 2; if (this.bossWarn) this.bossWarn(e, 0.45); }
+    else if (m === 'beam') { K.st = 'beam'; Sound.sfx('charge'); if (this.bossWarn) this.bossWarn(e, 0.9 / sp); }
+    else if (m === 'rain') { K.st = 'roar'; K.roared = true; Sound.sfx('growl'); }
+    else { K.st = 'slamup'; K.combo = ph === 3 ? 2 : ph === 2 ? 1 : 0; Sound.sfx('charge'); if (this.bossWarn) this.bossWarn(e, 0.75 / sp); }
+  },
+  // the big eye, in the world (his art is 160x140 at 1.5x, feet at the bottom middle; the eye at (94, 45))
+  kingEye(e) { const f = e.spr.flipX ? -1 : 1, k = e.spr.bsx || 1.5; return { theta: wrap(e.theta + f * 14 * k / (R + e.h + 95 * k)), h: e.h + 95 * k }; },
+  // the beam runs from the eye through where it was aimed, on until it hits the deck (or 620 px)
+  kingBeamLine(e, eye, aim) {
+    const ax = angDiff(aim.theta, eye.theta) * R, ah = aim.h - eye.h, L = Math.hypot(ax, ah) || 1, ux = ax / L, uh = ah / L;
+    let len = 620; if (uh < -0.05) len = Math.min(len, eye.h / -uh);
+    return { theta: wrap(eye.theta + ux * len / R), h: eye.h + uh * len, ux, uh, len };
+  },
+  kingBeamHits(e, eye, A, P) {                            // Chris's middle within 18 px of the beam (his body's ~12: a graze doesn't count)
+    for (const yy of [P.h + 10, P.h + 26, P.h + 40]) {
+      const px = angDiff(P.theta, eye.theta) * R, ph = yy - eye.h, s = Math.max(0, Math.min(A.len, px * A.ux + ph * A.uh));
+      if (Math.hypot(px - A.ux * s, ph - A.uh * s) < (P.duck && yy > P.h + 20 ? 0 : 14)) return true;
+    }
+    return false;
+  },
+  // his crown crackling: sparks and little arcs (landing on him now hurts)
+  kingZapFx(e, g) {
+    const k = e.spr.bsx || 1.5, top = { theta: e.theta, h: e.h + 172 }, z = this.zoom, c = this.screenPos(top.theta, top.h);
+    for (let i = 0; i < 3; i++) { let x = c.x + rnd(-30, 30) * z, y = c.y - rnd(0, 10) * z; const pts = [{ x, y }]; for (let j = 0; j < 4; j++) { x += rnd(-10, 10) * z; y -= rnd(4, 12) * z; pts.push({ x, y }); } g.lineStyle(2 * z, Math.random() < 0.5 ? 0x9ae8ff : 0xffffff, 0.9).strokePoints(pts, false); }
+    if (Math.random() < 0.3) this.burst(top.theta, top.h, 'spark', 1, 0.6);
+  },
+  // jumped on: a little damage, a flinch - and three in a few seconds sets the crown crackling. Landing on it then HURTS.
+  kingStomped(e, top, pound) {
+    const K = e.ks, P = this.pl;
+    P.vh = pound ? 560 : 480; P.h = top + 1; P.diving = false; P.bounceT = 0.45; P.jetArmed = false;
+    P.vx = (Math.sign(angDiff(P.theta, e.theta)) || P.facing || 1) * 230;
+    if (K.zap > 0) {
+      this.hurt(); this.burst(P.theta, top, 'spark', 16, 1.3); Sound.sfx('zap'); this.cameras.main.shake(120, 0.008);
+      if (!this.kingZapTip) { this.kingZapTip = true; this.banner('ZAP! NOT THE CROWN!'); }
+      return;
+    }
+    e.hp -= pound ? 8 : 4; K.flinch = 0.25; K.stomps.push(this.t);
+    this.stompBoost(); P.invuln = Math.max(P.invuln, 0.2);
+    e.flash = 0.08; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1.3; this.hitStop = Math.max(this.hitStop || 0, 0.05);
+    this.burst(e.theta, top, 'spark', 8, 0.9); Sound.sfx('jump'); Sound.sfx('squeak'); buzz(20);
+    if (K.stomps.length >= 3) { K.stomps = []; K.zap = K.phase >= 2 ? 3.2 : 2.6; Sound.sfx('zap'); }
+    K.swatCd = Math.min(K.swatCd, 0.2);                   // ...and he wants you OFF
   },
   // the slam: a shockwave runs both ways along the deck, and the ship pitches toward it
   kingShock(e, power) {

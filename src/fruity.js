@@ -136,7 +136,7 @@ function makeFruityTiles(scene) {
 }
 // THE BOSSES ON THE REELS: the four top-paying symbols are now the game's bosses (portraits cut from their real
 // sprites, at twice the detail of the other symbols): the Magma Golem, Baron von Blue, the Mandoline and the Rat King.
-const FM_BOSS = { plate: ['magmagolem', 18, 0, 114, 104], power: ['baron', 0, 0, 157, 135], heart: ['mandoline', 0, 0, 120, 128], scatter: ['lou_wink', 7, 0, 30, 30], wheel: ['kingboss', 14, 0, 112, 108] };
+const FM_BOSS = { plate: ['magmagolem', 18, 0, 114, 104], power: ['baron', 0, 0, 157, 135], heart: ['mandoline', 0, 0, 120, 128], scatter: ['lou_wink', 7, 0, 30, 30], wheel: ['kingboss', 24, 10, 112, 108] };
 const FM_BOSS_NAME = { scatter: 'LOUISE - SCATTER', plate: 'THE MAGMA GOLEM', power: 'BARON VON BLUE', heart: 'THE MANDOLINE', wheel: 'THE RAT KING' };
 function makeBossSyms(scene) {
   for (const [sym, [src, sx, sy, sw, sh]] of Object.entries(FM_BOSS)) {

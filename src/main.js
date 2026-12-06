@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.230';
+const BUILD = 'v3.231';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -717,7 +717,7 @@ class Level1 extends Phaser.Scene {
     { // redraw this level's enemies' frames finer now, a couple a frame (drawFrame), not the moment each one first appears
       const Q = this.densQ = [], seen = new Set(), add = (k, f) => { if (k && !seen.has(k) && !TEX_DENS[k]) { seen.add(k); Q.push([k, f]); } };
       for (const w of (this.def.waves || [])) for (const sp of (w.spawns || [])) { const st = ENEMY[sp.type], k = st && (st.k || 1.22); if (st && k >= DENS_K) { add(st.tex, k); for (const fr of (st.frames || [])) add(fr, k); for (const fr of (st.allFrames || [])) add(fr, k); } }
-      const bd = this.def.boss && BOSS_DENS[this.def.boss.tex]; if (bd) add(this.def.boss.tex, bd); }
+      const bd = this.def.boss && BOSS_DENS[this.def.boss.tex]; if (bd) { add(this.def.boss.tex, bd); for (const f of (this.def.boss.frames || [])) add(f, bd); } }
     this.pxInit();                                        // the pixel look trial (pixellook.js): after fxBang, which it restyles
     // heat haze: little stepped pixel glows that dim in three hard steps (was a soft blob fading out)
     this.fxHaze = this.add.particles(0, 0, 'pxglow', { lifespan: { min: 1100, max: 1700 }, speedY: { min: -40, max: -18 }, speedX: { min: -10, max: 10 }, scale: { start: 0.14, end: 0.36 }, alpha: { onEmit: () => 0.34, onUpdate: (p, k, t) => t < 0.4 ? 0.34 : t < 0.7 ? 0.22 : t < 0.9 ? 0.12 : 0 }, tint: [0xff9a2a, 0xffc04a], blendMode: 'ADD', emitting: false }).setDepth(2.9);
@@ -3284,7 +3284,7 @@ class Level1 extends Phaser.Scene {
       // stomp: little enemies get squashed and Chris ploughs on down through them; big ones bounce him back off and take two
       if (P.hurtHop && ((P.h <= (P.floor || 0) + 1 && P.vh <= 0 && P.invuln < CFG.invuln - 0.15) || P.invuln < CFG.invuln - 0.4)) P.hurtHop = false;   // back on his feet: stomps count again (v3.86: or 0.4 s after the hit, even in the air - you can stomp while you're still flashing)
       if (P.vh < -40 && e.hp > 0 && this.state === 'play' && !e.noStomp && !P.hurtHop) {
-        const top = e.h + e.ch + e.r * 0.6;
+        const top = e.stompTop !== undefined ? e.h + e.stompTop : e.h + e.ch + e.r * 0.6;   // (stompTop: a boss whose head is way above its middle)
         if (Math.abs(angDiff(P.theta, e.theta)) * (R + e.h) < e.r + 11 && P.h >= top - 22 && P.h <= top + 22) {   // (v3.230: a touch wider - landing on its edge counts)
           const pound = P.diving && P.vh < -380;
           if (this.sfIs(e) && this.sfStomp(e, top)) continue;             // a Rind Beetle's wax: you bounce off
@@ -3336,6 +3336,7 @@ class Level1 extends Phaser.Scene {
           }
           if (e.stompCd > 0) continue;                                    // one stomp per landing: no double hits
           e.stompCd = 0.45;
+          if (e.ai === 'saucerking') { this.kingStomped(e, top, pound); continue; }   // the Rat King has his own ideas about that (saucer.js)
           if (e.ai === 'baron') { e.hp -= pound ? 22 : 15; e.slam.t = 99; this.hitStop = Math.max(this.hitStop || 0, 0.07); this.cameras.main.shake(160, 0.01); this.popup(e.theta, top + 30, pound ? 'SQUELCH!!' : 'SQUELCH!', '#7dff8a', true); }   // a dazed stomp: big, and it wakes him
           else if (e.type === 'boss') e.hp -= pound ? 12 : 6;
           else { e.stomps = (e.stomps || 0) + 1; if (e.stomps >= 2) e.hp = 0; else e.hp = Math.max(1, e.hp - (pound ? 5 : 3)); }   // big ones always take two
