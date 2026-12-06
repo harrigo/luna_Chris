@@ -196,8 +196,10 @@ const SaucerMixin = {
   },
   // the crew climb out of whichever hatch is a fair way from Chris
   saucerSpawnTheta() {
-    const G = this.sz, P = this.pl, far = G.hatches.filter(h => Math.abs(angDiff(h.theta, P.theta)) * R > 170);
-    const h = (far.length ? far : G.hatches)[Math.floor(Math.random() * (far.length || G.hatches.length))];
+    // (v3.229) never a hatch that already has a turret bolted over it (two used to stack on one hatch now and then)
+    const G = this.sz, P = this.pl, free = G.hatches.filter(h => !this.enemies.some(e => e.kind === 'lturret' && e.hp > 0 && Math.abs(angDiff(e.theta, h.theta)) * R < 40));
+    const pool = free.length ? free : G.hatches, far = pool.filter(h => Math.abs(angDiff(h.theta, P.theta)) * R > 170);
+    const h = (far.length ? far : pool)[Math.floor(Math.random() * (far.length || pool.length))];
     if (h.open <= 0) { Sound.sfx('clunk'); this.burst(h.theta, 8, 'spark', 5, 0.7); }
     h.open = 1.3;
     return h.theta;

@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.228';
+const BUILD = 'v3.229';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -3261,6 +3261,7 @@ class Level1 extends Phaser.Scene {
         const k = e.pace * (1 + 0.28 * Math.sin(e.t * e.paceF + e.seed * 3)) * (e.lull > 0 ? 0.2 : 1), d = angDiff(e.theta, pt0);
         if (Math.abs(d) * R < 40) e.theta = wrap(pt0 + d * k);
       }
+      this.crowdStep(e, dt);                                       // elbow room + its own tempo (crowd.js)
       const idt = Math.max(dt, 1e-4);
       e.vx = angDiff(e.theta, pt) * R / idt;
       e.dh = (e.h - ph) / idt;
@@ -4791,7 +4792,7 @@ class Level1 extends Phaser.Scene {
   }
 }
 Object.assign(Level1.prototype, CaveMixin);   // (src/cave.js)
-Object.assign(Level1.prototype, HudMixin);   // (src/hud.js)
+Object.assign(Level1.prototype, HudMixin); Object.assign(Level1.prototype, CrowdMixin);   // (src/hud.js)
 Object.assign(Level1.prototype, FactoryMixin);   // (src/factory.js)
 Object.assign(Level1.prototype, SwampMixin);   // (src/swamp.js)
 

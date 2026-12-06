@@ -3586,3 +3586,12 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - Enemy brains that live in their own files are now one table (ENEMY_AI / brain(...) at the top of main.js) instead of a long if/else chain. New enemies: add one brain(...) line.
 - LEVEL RULES: a level can override win / finishWin / die / retry / wonNext with a `rules` object in its def (each gets next() = the normal behaviour). The Frozen Feta Fjords uses it instead of wrapping the scene's methods.
 - Hidden FPS readout: open the game once with ?fps on the end of the address (remembered on that phone; ?fps=0 turns it off). Bottom-left: frames per second, the slowest frame in the last second, and the object count.
+
+## v3.229 — Crowds stop acting as one (all levels)
+- New src/crowd.js (crowdStep, run on every non-boss enemy after its own brain each frame, on top of the older own-pace and own-spot homing):
+  - ELBOW ROOM: overlapping enemies are eased apart along the ground (and up/down when both are flying), so packs spread into a line instead of stacking on one spot.
+  - OWN TEMPO: each enemy's attack/move timers (any field ending cd/Cd, including in its state object; not flashCd/stompCd) run at its own speed (0.75–1.3x), so a group drifts out of step instead of firing/hopping in unison.
+  - FIRST MOVE: the first time a timer appears on an enemy it's shuffled (0.45–1.6x), so a pack that arrives together doesn't make its first move on the same frame.
+  - Opt-out: e.noCrowd / ENEMY[kind].noCrowd; skipped by default for iceblock (curling stones), lturret, dangler, rindtick, gnawer, grub.
+- Measured across every level (same-kind pairs within 16px, sampled through 25s of play): e.g. L4 rats on top of each other 11% → 1%, shield rats 17% → 0%, L5.5 forkrats 17% → 3%, dipped 16% → 0%, L7 nibblers 12% → 7% (they still swim in schools), L9 guards 6% → 0%.
+- Fixed: on the saucer, two deck turrets could bolt onto the same hatch; spawns now skip hatches that already have one.
