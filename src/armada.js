@@ -23,7 +23,8 @@ function makeArmadaTextures(scene, toonRat) {
   const FUR = [0xc4c8dc, 0x868ca6, 0x4a4f6a], PINK = [0xffb0c0, 0xe07a90, 0xa04a60], GLOW = [0xfff6c0, 0xffd23f, 0xd8901a];
   // ---- an IRONCLAD: a riveted rusty hull riding low (waterline at y 52 of 80), a red boot-topping stripe, portholes,
   // a squat funnel, a deck gun in a turret, a bridge, a skull-and-crossforks flag, three rats at the rail, the keel glowing.
-  const hull = (key, W2, H2, wl, keels, big) => pixSprite(scene, key, W2, H2, p => {
+  const hull = (key, W2, H2, wl, keels, big, f) => pixSprite(scene, key, W2, H2, p => {   // (v3.223) f: an animation frame (crew bob, spyglass, flag)
+    const fq = f || 0;
     const r = rng(W2 * 7 + H2);
     const x0 = 4, x1 = W2 - 5, bow = x1 - (big ? 26 : 18);
     // hull below the waterline (darker, weeded) and above it
@@ -51,17 +52,19 @@ function makeArmadaTextures(scene, toonRat) {
     // the flag: a rat skull over crossed forks
     const fpx = bx + 10;
     p.line([[fpx, wl - 46], [fpx, wl - (big ? 78 : 68)]], 0x3a2a1a, 1);
-    p.rect(fpx + 1, wl - (big ? 78 : 68), fpx + 16, wl - (big ? 68 : 58), INK); p.ell(fpx + 8, wl - (big ? 74 : 64), 3, 2.6, 0xfffbe8); p.px(fpx + 7, wl - (big ? 74 : 64), INK); p.px(fpx + 9, wl - (big ? 74 : 64), INK);
+    p.rect(fpx + 1, wl - (big ? 78 : 68), fpx + 16, wl - (big ? 68 : 58), INK); if (f !== undefined) { const fy0 = wl - (big ? 78 : 68); for (let x = fpx + 4; x <= fpx + 16; x++) { const d = Math.round(Math.sin(x * 0.7 - fq * 1.57) * 1.2); if (d > 0) p.rect(x, fy0, x, fy0 + d - 1, -1); else if (d < 0) p.rect(x, fy0 + 10 + d + 1, x, fy0 + 10, -1); } } p.ell(fpx + 8, wl - (big ? 74 : 64), 3, 2.6, 0xfffbe8); p.px(fpx + 7, wl - (big ? 74 : 64), INK); p.px(fpx + 9, wl - (big ? 74 : 64), INK);
     p.line([[fpx + 3, wl - (big ? 70 : 60)], [fpx + 13, wl - (big ? 76 : 66)]], 0xdfe6f0); p.line([[fpx + 3, wl - (big ? 76 : 66)], [fpx + 13, wl - (big ? 70 : 60)]], 0xdfe6f0);
     // the crew at the rail: grubby rat heads, one in a bosun's cap, one with a spyglass
-    for (const [hx, cap, glass] of big ? [[20, 0, 0], [46, 1, 0], [104, 0, 1], [160, 1, 0]] : [[18, 0, 0], [96, 1, 0], [110, 0, 1]]) {
+    for (const [hx, cap, glass, ci] of (big ? [[20, 0, 0], [46, 1, 0], [104, 0, 1], [160, 1, 0]] : [[18, 0, 0], [96, 1, 0], [110, 0, 1]]).map((q, i) => [...q, i])) {
+      const wl0 = wl; { const wl = wl0 + (f === undefined ? 0 : [0, -1, 0, 1][(fq + ci) % 4]);
       p.ell(hx, wl - 28, 4.5, 4, FUR); p.ell(hx - 3, wl - 33, 2.2, 2.6, PINK); p.ell(hx + 3, wl - 33, 2.2, 2.6, PINK); p.px(hx + 4, wl - 28, PINK[1]);
       p.ell(hx + 1, wl - 29, 1.8, 1.8, 0xffffff); p.px(hx + 2, wl - 29, INK); p.px(hx, wl - 25, 0xfffbe8);
       if (cap) { p.rect(hx - 4, wl - 34, hx + 3, wl - 32, 0x2a3478); p.rect(hx - 1, wl - 33, hx + 6, wl - 32, INK); }
-      if (glass) { p.line([[hx + 3, wl - 30], [hx + 11, wl - 32]], GLOW[2], 2); p.px(hx + 11, wl - 32, 0x9fd8ff); }
-    }
+      if (glass) { const gd = f !== undefined && fq >= 2 ? -1 : 1; p.line([[hx + 3 * gd, wl - 30], [hx + 11 * gd, wl - 32 - (fq % 2)]], GLOW[2], 2); p.px(hx + 11 * gd, wl - 32 - (fq % 2), 0x9fd8ff); }   // (the lookout swings his spyglass round)
+    } }
   });
   hull('ironclad', 140, 82, 58, [70], false);
+  for (let f = 0; f < 4; f++) hull('ironclad_k' + f, 140, 82, 58, [70], false, f);   // (v3.223) its animation frames (enemyanim.js)
   hull('dreadnought', 230, 104, 76, [60, 115, 170], true);
   pixSprite(scene, 'keelglow', 24, 16, a => { a.ell(12, 8, 11, 7, 0xd8901a); a.ell(12, 8, 7, 4.5, 0xffd23f); a.ell(12, 8, 3.5, 2.2, 0xfff6c0); }, 0);
   pixSprite(scene, 'keelplate', 22, 14, a => { a.ell(11, 7, 10, 6, [0xffffff, 0xf0f0f0, 0xb8b8b8]); a.ell(11, 7, 5, 3, 0xffffff); for (const x of [3, 19]) a.px(x, 7, 0x6a6a6a); });   // (tinted: green -> amber -> red as it takes damage)

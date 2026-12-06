@@ -2066,6 +2066,7 @@ function makeRoadmapTextures(scene) {
   makeMilkmaidTextures(scene);
   makeMozzTextures(scene);
   makeFondueTextures(scene);
+  if (typeof makeEnemyAnimArt === 'function') makeEnemyAnimArt(scene);   // (v3.223) the stiff enemies' frame sets (enemyanim.js)
   makeToonTextures(scene);                                      // the redrawn cartoon enemies (toons.js) - after everything they replace                                    // L5.5: the Fondue Fountain, its rats and Le Grand Fromage (fondue.js)                                      // L4: the Magma-Golem, boulders, anchovies, the volcano (mozz.js)                                  // L3: the Phantom Milkmaid, her parts and her ghost cows (milkmaid.js)
   pixSprite(scene, 'wheel', 96, 96, p => {                      // L6: the gargantuan Spicy Pepper Jack
     p.ell(48, 48, 46, 46, [0xf0d890, 0xd8b050, 0x9a7020]);

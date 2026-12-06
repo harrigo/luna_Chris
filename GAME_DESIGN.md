@@ -3520,3 +3520,16 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - Fondue Fountain: the bunting ripples (generated frames, `plWaveFrames`); goblets glint; mushrooms breathe.
 - Rocks, crates, carts and stone statues stay still on purpose.
 - The particles go on three Graphics layers (behind, among and in front of the scenery), only for props on screen, capped at 260, and none on low graphics.
+
+## v3.223 – The stiff enemies, animated (enemyanim.js)
+- Nine enemies had one drawing each. They now have frame sets, picked from what their AI is doing (`EN_ANIM`, called from `toonUpdate`). The squash-and-stretch still runs on top.
+  - **Drone:** a goggled rat now rides the pizza-cutter rocket, scarf streaming. The wheel spins with a one-eyed grinning face and the flame flickers. On the aim he leans in, the wheel squints and its tongue pokes out. Jammed in the floor, the rocket coughs smoke, the wheel's eye spirals and the rider is thrown forward seeing stars.
+  - **Slicer:** two mismatched googly eyes and a chomping mouth of teeth. Revving, the eyes go huge and it screams.
+  - **Polterwedge:** its ghost tail waves and its fangs gnash. Flickering, it goes "O!"; solid, it shrieks with its tongue lolling.
+  - **Magma golem:** a four-frame stomp with the cheese on its head bubbling and popping, and the jaw chewing. It roars with both fists up when it lobs. The molten (cracked) form has the same set.
+  - **Dipped:** scuttles on four spindly legs, googly eyes rolling and toadstool wobbling. Its eyes go red when it locks on and its mouth opens wide on the dive.
+  - **Goggle rat:** marches with boots stamping and tail swishing. On the tell he pops up over the shield holding the blowtorch high; blowtorching, he grins.
+  - **Paladin:** clanks along with plume and shield bobbing, and now and then flips his visor up for a gawp.
+  - **Oven drone:** its fire roars and flickers, the pizza bobs, the eyes flare; white-hot on the tell (`makeOvenDroneFrames`, mozz.js).
+  - **Ironclad:** the crew bob at the rail, the lookout swings his spyglass and the flag ripples (`hull(..., f)` frames, armada.js).
+- Walk frames advance with distance covered, so nobody moonwalks. Every frame is queued for the level's finer redraw (`allFrames` → main.js densQ).

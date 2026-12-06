@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.222';
+const BUILD = 'v3.223';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -683,7 +683,7 @@ class Level1 extends Phaser.Scene {
     this.fxBang = this.add.particles(0, 0, 'spark', { lifespan: { min: 300, max: 750 }, speed: { min: 60, max: 300 }, angle: { min: 0, max: 360 }, scale: { start: 1.5, end: 0 }, alpha: { start: 1, end: 0 }, gravityY: 260, color: [0xfff3a0, 0xff9a2a, 0x8a2a10], colorEase: 'quad.out', blendMode: 'ADD', emitting: false }).setDepth(9);
     { // (v3.88) redraw this level's enemies' frames finer now, a couple a frame (drawFrame), not the moment each one first appears
       const Q = this.densQ = [], seen = new Set(), add = (k, f) => { if (k && !seen.has(k) && !TEX_DENS[k]) { seen.add(k); Q.push([k, f]); } };
-      for (const w of (this.def.waves || [])) for (const sp of (w.spawns || [])) { const st = ENEMY[sp.type], k = st && (st.k || 1.22); if (st && k >= DENS_K) { add(st.tex, k); for (const fr of (st.frames || [])) add(fr, k); } }
+      for (const w of (this.def.waves || [])) for (const sp of (w.spawns || [])) { const st = ENEMY[sp.type], k = st && (st.k || 1.22); if (st && k >= DENS_K) { add(st.tex, k); for (const fr of (st.frames || [])) add(fr, k); for (const fr of (st.allFrames || [])) add(fr, k); } }
       const bd = this.def.boss && BOSS_DENS[this.def.boss.tex]; if (bd) add(this.def.boss.tex, bd); }
     this.pxInit();                                        // (v3.81) the pixel look trial (pixellook.js): after fxBang, which it restyles
     // (v3.115) heat haze: little stepped pixel glows that dim in three hard steps (was a soft blob fading out)
@@ -6106,7 +6106,8 @@ sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.p
   Level1.prototype.die = function () { if (this.def && this.def.cavern) { if (this.cvLeaving || this.cvKO) return; this.cvKO = true; this.state = 'dead'; this.banner('KNOCKED OUT!'); Sound.sfx('ouchBig'); this.time.delayedCall(1600, () => this.cavernLeave(true)); return; } return die.apply(this, arguments); };
   Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // (v3.05) RUN MODE hooks (run.js)   // (v2.97) the labyrinth's rooms
 Object.assign(Level1.prototype, BlimpMixin);
-Object.assign(Level1.prototype, PropLifeMixin);      // (v3.222) the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // (v3.221) the Imperial bombers (src/blimp.js)
+Object.assign(Level1.prototype, PropLifeMixin);
+Object.assign(Level1.prototype, EnemyAnimMixin);     // (v3.223) the stiff enemies animated (src/enemyanim.js)      // (v3.222) the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // (v3.221) the Imperial bombers (src/blimp.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // (v3.204) roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)

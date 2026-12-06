@@ -466,3 +466,38 @@ const MozzMixin = {
     e.dir = dirP;
   }
 };
+
+// (v3.223) the oven drone's animation frames: its fire roaring and flickering, the pizza bobbing, thrusters pulsing, its
+// eyes flaring - and white-hot on the tell (enemyanim.js picks them)
+function makeOvenDroneFrames(scene) {
+  if (scene.textures.exists('ovendrone_k0')) return;
+  const od = (key, o) => pixSprite(scene, key, 110, 88, p => {
+    const BR = [0xd8805a, 0xa04a2a, 0x5a2414], SOOT = [0x4a3a36, 0x2a201e, 0x141010], IRON = [0x9aa0aa, 0x5a606a, 0x2a2e36];
+    p.rrect(70, 0, 82, 26, 2, IRON); p.rect(68, 0, 84, 4, 0x2a2e36); p.rect(72, 4, 80, 14, 0x2a201e);                 // chimney, black at the top
+    p.ell(55, 44, 50, 34, BR);                                                                                      // the dome
+    for (let y = 16; y < 64; y += 7) { const hw = Math.sqrt(Math.max(0, 1 - Math.pow((y - 44) / 34, 2))) * 48;      // bricks
+      p.line([[55 - hw, y], [55 + hw, y]], 0x6a2a16); for (let x = 55 - hw + ((y / 7) % 2) * 6; x < 55 + hw; x += 12) p.line([[x, y], [x, y + 6]], 0x6a2a16); }
+    { let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;          // soot: a dithered blackening, heaviest at the top and round the chimney
+      for (let y = 10; y < 46; y++) for (let x = 8; x < 102; x++) {
+        const dx = (x - 55) / 50, dy = (y - 44) / 34; if (dx * dx + dy * dy > 0.98) continue;
+        const k = Math.max(0, (40 - y) / 30) * 0.8 + Math.max(0, 1 - Math.hypot(x - 76, y - 12) / 16) * 0.7;
+        if (r() < k * 0.75) p.px(x, y, r() < 0.5 ? 0x2a1814 : 0x3e241a);
+      } }
+    for (const [x, y] of [[24, 30], [88, 34], [34, 20], [70, 20], [46, 12]]) { p.px(x, y, 0x141010); p.px(x + 1, y, 0x2a201e); }
+    p.rrect(4, 56, 106, 66, 3, IRON); for (let x = 10; x < 104; x += 10) { p.px(x, 59, 0xdfe6f0); p.px(x + 1, 60, 0x1a1020); }   // the iron band, riveted
+    p.ell(55, 62, 24, 14, 0x140808); p.rect(31, 62, 79, 74, 0x140808);                                               // the mouth
+    p.ell(55, 70 - o.fy, 20 + o.fw, 5 + o.fy, o.hot ? [0xffffff, 0xfff0a0, 0xffa030] : [0xffe27a, 0xff8a1a, 0xc0301a]); for (const [x, h] of o.tongues) p.poly([[x - 3, 72], [x + 3, 72], [x + (h % 2 ? 1 : -1), 72 - h]], o.hot ? [0xffffff, 0xfff0a0, 0xffa030] : [0xfff6a0, 0xffa21a, 0xd04a10]);                                                           // fire
+    p.ell(55, 64 + o.pz, 12, 4, [0xfff0b0, 0xf0c050, 0xa86a20]); for (const x of [49, 55, 61]) p.ell(x, 64 + o.pz, 2, 1.5, [0xff7a6a, 0xd0301a, 0x8a1a10]);   // a pizza cooking
+    p.poly([[28, 38], [46, 43], [44, 49], [28, 45]], o.eye); p.poly([[82, 38], [64, 43], [66, 49], [82, 45]], o.eye);   // furnace eyes
+    p.line([[26, 34], [46, 40]], 0x141010, 2); p.line([[84, 34], [64, 40]], 0x141010, 2);                                  // scowl
+    p.rrect(16, 74, 94, 80, 2, IRON);                                                                               // the base plate
+    for (const x of [24, 55, 86]) { p.rrect(x - 6, 79, x + 6, 84, 2, IRON); p.poly([[x - 4, 84], [x + 4, 84], [x, 84 + o.th]], [0xfff6c0, 0xffb52a, 0xff6a1a]); }   // thrusters
+    p.px(12, 50, 0xffd0a0); p.px(98, 50, 0xffd0a0);
+  });
+  const EY = [0xffe27a, 0xffb020, 0xc05a10], EYH = [0xffffff, 0xfff0a0, 0xffb020];
+  od('ovendrone_k0', { fy: 0, fw: 0, tongues: [[46, 5], [55, 8], [64, 4]], pz: 0, th: 3, eye: EY });
+  od('ovendrone_k1', { fy: 1, fw: 2, tongues: [[48, 7], [57, 5], [63, 7]], pz: -1, th: 4, eye: EY });
+  od('ovendrone_k2', { fy: 0, fw: 1, tongues: [[45, 4], [53, 7], [62, 6]], pz: 0, th: 2, eye: EYH });
+  od('ovendrone_t0', { fy: 2, fw: 3, tongues: [[44, 9], [52, 11], [60, 10], [67, 8]], pz: -2, th: 4, eye: EYH, hot: 1 });
+  od('ovendrone_t1', { fy: 1, fw: 2, tongues: [[46, 11], [55, 9], [63, 11]], pz: -1, th: 3, eye: EYH, hot: 1 });
+}
