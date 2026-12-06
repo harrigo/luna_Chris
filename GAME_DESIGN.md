@@ -3576,3 +3576,13 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - Startup textures: while the ~900 sprites are drawn, their GPU uploads are held back (most are copied onto the shared sheet and thrown away straight after); polygons fill a row at a time; the backdrop hill rings work out the hill height once per sliver of angle instead of per pixel. All sprites come out pixel-identical (the hill rings differ by a handful of edge pixels).
 - Fixed: the Rat King's hit callouts could crash the game (the popup rationing meant there wasn't always a popup to enlarge).
 - Removed 11 unused functions and ~900 "(vX.YY)" history tags from code comments (the history lives here).
+
+## v3.228 — Code structure tidy + hidden FPS readout
+- main.js slimmed from ~6,270 to ~4,970 lines. Moved out (same methods, mixed into Level1 straight after the class, so every later install still wraps them as before):
+  - src/hud.js — layout, HUD, overlay, banners, popups, hearts, rank letter, buff/shield readouts, boss card and warnings, pause menu;
+  - src/swamp.js — frogs, goop, psychic ray, Baron von Blue and his acid;
+  - src/cave.js — the level 8 cave (rings, holes, valves, map, cave HUD);
+  - src/factory.js — welders, claw drops, cheese strings, factory floor.
+- Enemy brains that live in their own files are now one table (ENEMY_AI / brain(...) at the top of main.js) instead of a long if/else chain. New enemies: add one brain(...) line.
+- LEVEL RULES: a level can override win / finishWin / die / retry / wonNext with a `rules` object in its def (each gets next() = the normal behaviour). The Frozen Feta Fjords uses it instead of wrapping the scene's methods.
+- Hidden FPS readout: open the game once with ?fps on the end of the address (remembered on that phone; ?fps=0 turns it off). Bottom-left: frames per second, the slowest frame in the last second, and the object count.

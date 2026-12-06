@@ -305,35 +305,31 @@ const IceMixin = {
   },
 };
 
-// ---- the bonus room's rules on top of the normal level: no lives lost, 3 goes at the prize, back to the map after
-function iceInstall(L) {
-  const P = L.prototype;
-  Object.assign(P, IceMixin);
-  const finishWin = P.finishWin, die = P.die, wonNext = P.wonNext, retry = P.retry, win = P.win;
-  P.win = function () { if (this.def.iceBonus) { this.finishWin(); return; } return win.call(this); };   // (no Bessie rescue scene: straight to the result)
-  P.finishWin = function () {
-    if (!this.def.iceBonus) return finishWin.call(this);
+// ---- the bonus room's rules (LEVELS[6.6].rules - see LEVEL RULES at the end of main.js): no lives lost, 3 goes at
+// the prize, back to the map after. Each gets next() = what a normal level would do.
+const ICE_RULES = {
+  win() { this.finishWin(); },                                   // (no Bessie rescue scene: straight to the result)
+  finishWin() {
     this.state = 'won'; this.endT = this.t; Sound.music('win'); Sound.say('woohoo', { force: true });
     let extra = '';
     if (Run.on) { Shop.earn(this.registry, 60); extra = '\n+60 CHEDDAR'; }
     else if (!this.icePractice) { const first = !Progress.bonusWon(ICE_ID); Progress.bonusWin(ICE_ID); const spare = Math.max(0, 3 - this.iceTry);
       const n = (first ? ICE_PRIZE : 0) + spare * 50; if (n) Shop.earn(this.registry, n); extra = '\n+' + n + ' CHEDDAR' + (spare ? ' (' + spare + ' SPARE GO' + (spare > 1 ? 'ES' : '') + ')' : ''); }
     this.showOverlay('THE FJORDS ARE CLEAR!', 'The Halloumi Yeti squeaks off into the snow.' + extra + '\n\nTap for the map');
-  };
-  P.die = function () {
-    if (!this.def.iceBonus) return die.call(this);
+  },
+  die() {
     if (this.bossDown && this.state === 'play') { this.pl.hp = Math.max(1, this.pl.hp); this.updateHearts(); return; }
     buzz([120, 60, 250]); Sound.sfx('ouchBig'); this.state = 'dead'; Sound.jet(false); Sound.music('lose'); this.endT = this.t;
     const left = this.icePractice ? -1 : 3 - this.iceTry;
     this.showOverlay('FROZEN SOLID', (this.icePractice ? 'Practice run.' : left > 0 ? 'Goes left at the prize: ' + left : 'That was the last go at the prize.') + '\n\nTap for the map');
-  };
-  P.retry = function () { if (this.def.iceBonus && this.state === 'dead') { this.scene.start('select'); return; } return retry.call(this); };
-  P.wonNext = function () { if (this.def.iceBonus && !Run.on) { this.scene.start('select'); return; } return wonNext.call(this); };
-}
+  },
+  retry(next) { if (this.state === 'dead') this.scene.start('select'); else next(); },
+  wonNext(next) { if (Run.on) next(); else this.scene.start('select'); },
+};
 
 // ---- the level itself: a small frosty moon. Snow drifts = grip; pale glassy strips = thin ice.
 LEVELS[ICE_ID] = {
-  id: ICE_ID, hpMul: 1.4, iceBonus: true, ice: true, name: 'The Frozen Feta Fjords', short: 'FETA FJORDS', blurb: 'A slippery little moon of frozen feta.',
+  id: ICE_ID, hpMul: 1.4, iceBonus: true, ice: true, rules: ICE_RULES, name: 'The Frozen Feta Fjords', short: 'FETA FJORDS', blurb: 'A slippery little moon of frozen feta.',
   music: 'level2', bossName: 'THE HALLOUMI YETI', tip: 'SNOW = GRIP',
   radius: 380, sky: [0x0a1a40, 0x2a5a8a], skyCols: [0x060c2a, 0x0a1a40, 0x123060, 0x1a4a7a, 0x2a6a90, 0x4a90a8], bg: '#060c2a', starTint: 0xd8f4ff, dustAlpha: 0.8, bgDecor: 'cosmic',
   surface: { pal: [0x2a4a7a, 0x4a7ab0, 0x7aaad8, 0xa8d0f0, 0xd8ecff, 0xffffff], seed: 6606, clean: true }, skyClean: true,
