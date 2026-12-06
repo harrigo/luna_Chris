@@ -46,6 +46,11 @@ const PROP_LIFE = {
   p_bunting: { wave: 4 },
   p_goblet: { fx: [{ k: 'glint', pts: [[3, 30]] }] },
   p_mushroom: { breathe: 0.04, sp: 1.7 },
+  // (v3.225) the Royal Saucer's deck
+  sc_mast: { fx: [{ k: 'blink', pts: [[0, 86]], col: 0xff3030 }] },
+  sc_radar: { frames: 4, fps: 3 },
+  sc_vent: { fx: [{ k: 'steam', x: [-10, 10], y: [10, 12], rate: 5 }] },
+  sc_flag: { flag: 4 },
 };
 
 const PropLifeMixin = {
@@ -59,10 +64,13 @@ const PropLifeMixin = {
         const key = q.spr.texture.key.replace(/_\d+$/, ''); q.life = PROP_LIFE[key] || null; q.lkey = key; q.b0x = q.spr.bsx; q.b0y = q.spr.bsy; q.lph = Math.random() * 6; q.em = [];
         if (q.life && q.life.sway && q.sway < 0) { q.sway = Math.random() * 6; q.swayA = q.life.sway; q.swaySp = q.life.sp || 1.6; }
         if (q.life && q.life.wave) plWaveFrames(this, key, q.life.wave);
+        if (q.life && q.life.flag && typeof ppWaveFrames === 'function') ppWaveFrames(this, key, q.life.flag);
       }
       const L = q.life; if (!L || q.hidden) continue;
       if (L.breathe) { const b = Math.sin(t * (L.sp || 1) + q.lph); q.spr.bsy = q.b0y * (1 + L.breathe * b); q.spr.bsx = q.b0x * (1 - L.breathe * 0.5 * b); }
       if (L.wave) q.spr.setTexture(q.lkey + '_' + (1 + Math.floor(t * 6 + q.lph) % L.wave));
+      if (L.flag) q.spr.setTexture(q.lkey + '_' + (1 + Math.floor(t * 9 + q.lph) % L.flag));
+      if (L.frames) q.spr.setTexture(q.lkey + '_' + (1 + Math.floor(t * (L.fps || 6) + q.lph) % L.frames));
       if (!L.fx || low || Math.abs(angDiff(q.theta, vt)) > vh) continue;
       const g = (q.spr.depth < 2 ? this.plG0 : q.spr.depth < 8 ? this.plG1 : this.plG2), s = q.b0x, fl = q.spr.flipX ? -1 : 1;
       const at = (x, y) => { const hh = q.h + y * s; return { th: wrap(q.theta + fl * x * s / (R + hh)), h: hh }; };

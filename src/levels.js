@@ -459,7 +459,14 @@ const LEVELS = {
     dust: [0xffffff, 0x9fd8ff, 0xffd8a0, 0xc8d8ff], decorTint: 0x8a94a6, decorAlpha: 0.5,
     gravity: 1, ledgeTypes: ['energy', 'girder', 'energy'], ledgeTex: 'ledge3',
     ledges: [{ theta: -0.27, half: 0.055, h: 96 }, { theta: 0, half: 0.06, h: 172 }, { theta: 0.27, half: 0.055, h: 96 }],   // (the middle one is the gantry over the dome)
-    props: [],
+    // (v3.225) working kit on the deck (clear of the hatches at +-190 / +-400 and the dome): masts at the rims, a radar
+    // dish, vents, and the Rat King's flags either side of the dome
+    props: [
+      { tex: 'sc_mast', at: [[-520 / 1100, 1.0], [530 / 1100, 0.9, 1]], depth: 2.15, h: -1 },
+      { tex: 'sc_radar_1', at: [[-300 / 1100, 1.0]], depth: 2.15, h: -1 },
+      { tex: 'sc_vent', at: [[-110 / 1100, 0.9], [300 / 1100, 0.9], [-470 / 1100, 0.8]], depth: 2.15, h: -1 },
+      { tex: 'sc_flag', at: [[-140 / 1100, 0.85], [140 / 1100, 0.85, 1]], depth: 2.15, h: -1 },
+    ],
     waves: [
       { name: 'WAVE 1', spawns: [S('lturret', 0), S('steward', 0.4), S('steward', 0.4), S('steward', 0.4), S('steward', 0.4), S('steward', 0.6), S('steward', 1.2), S('steward', 1.9), S('toff', 2.3), S('admiral', 2.8), S('steward', 3.3), S('toff', 3.8), S('steward', 4.4), S('lturret', 5), S('steward', 5.5), S('steward', 6), S('admiral', 6.5), S('admiral', 7.1), S('admiral', 7.6), S('steward', 8.2), S('steward', 8.7), S('steward', 9.2), S('steward', 9.8), S('toff', 10.3), S('steward', 10.9), S('toff', 11.4), S('steward', 12), S('admiral', 12.6), S('steward', 13.3), S('steward', 14.1), S('toff', 14.8), S('steward', 15.6)] },
       { name: 'WAVE 2', spawns: [S('lturret', 0), S('steward', 0.4), S('steward', 0.4), S('toff', 0.4), S('toff', 0.5), S('toff', 1.1), S('steward', 1.7), S('steward', 2.1), S('lturret', 2.6), S('toff', 3.1), S('admiral', 3.6), S('steward', 4), S('toff', 4.5), S('admiral', 5), S('steward', 5.5), S('toff', 6), S('steward', 6.5), S('steward', 7), S('toff', 7.5), S('admiral', 8), S('toff', 8.4), S('steward', 8.9), S('steward', 9.4), S('lturret', 9.6), S('steward', 10), S('steward', 10.4), S('steward', 10.9), S('toff', 11.3), S('toff', 11.9), S('toff', 12.4), S('toff', 12.9), S('admiral', 13.5), S('steward', 14.1), S('steward', 14.6), S('steward', 15.1), S('steward', 15.6), S('steward', 16.1), S('toff', 16.5), S('toff', 16.9), S('steward', 17.4)] },

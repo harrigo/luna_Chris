@@ -19,6 +19,7 @@ const SAUCER_HALF = 560;                                  // half the deck, px a
 
 function makeSaucerTextures(scene, toonRat) {
   makeKingTextures(scene);
+  makeSaucerFlyTextures(scene);
   if (scene.game.__saucerTex) return; scene.game.__saucerTex = true;
   const INK = 0x1a1020, STEEL = [0xdfe6f0, 0x8a94a6, 0x4a5262], DARK = [0x5a6688, 0x2a3044, 0x141826], GOLD = [0xfff0a0, 0xffc83a, 0xb07a1a];
   const BLK = [0x4a4a5e, 0x1e1e2c, 0x0a0a12], RED = [0xff7a5a, 0xd8301a, 0x8a1408], FUR = [0xc4c8dc, 0x868ca6, 0x4a4f6a], PINK = [0xffb0c0, 0xe07a90, 0xa04a60];
@@ -301,12 +302,7 @@ const SaucerMixin = {
       const x = s.x * W, y = s.y * H * 0.8, len = s.len * (1 + Math.abs(G.tilt) * 1.5);
       sk.lineStyle(s.sp > 1.3 ? 2 : 1, s.c, 0.25 + 0.3 * s.sp / 1.7).lineBetween(x, y, x + len, y - G.tilt * len * 0.12);
     }
-    { const fk = G.fall ? Math.min(1, G.fall / 40) : 0, pr = H * (0.2 + 0.9 * fk), px = W * (0.2 + 0.3 * fk) - angDiff(P.theta, 0) * 40, py = H * (0.34 + 0.75 * fk);   // (it swells as we plunge toward it)                          // Parmesan Prime, far below and behind: small, on fire
-      sk.fillStyle(0xffb070, 0.07).fillCircle(px, py, pr + 26); sk.fillStyle(0xffb070, 0.1).fillCircle(px, py, pr + 12);
-      sk.fillStyle(0x8a7a4a, 1).fillCircle(px, py, pr); sk.fillStyle(0xc0b07a, 1).fillCircle(px - pr * 0.02, py - pr * 0.02, pr * 0.975); sk.fillStyle(0xdcd0a0, 1).fillCircle(px - pr * 0.05, py - pr * 0.05, pr * 0.93);
-      for (let k = 0; k < 9; k++) { const a = k * 0.7 + 0.3, dd = pr * (0.25 + (k % 4) * 0.16), cxp = px + Math.cos(a) * dd, cyp = py + Math.sin(a) * dd; sk.fillStyle(k % 3 ? 0xa8985a : 0xff7a3a, k % 3 ? 0.8 : 0.6 + 0.3 * Math.sin(t * 5 + k)).fillEllipse(cxp, cyp, pr * (0.12 + (k % 3) * 0.05), pr * (0.07 + (k % 2) * 0.03)); }
-      sk.fillStyle(0x03040e, 0.45).fillCircle(px + pr * 0.22, py + pr * 0.2, pr * 0.9);   // craters, and fires (it's coming apart)
-    }
+    if (this.scFlyDraw) this.scFlyDraw();   // (v3.225) Parmesan Prime far below, the clouds, the escort fleet (SaucerFlyMixin)
     // ---- the hull
     const g = G.g, N = 44, E = SAUCER_HALF, RIM = 40; g.clear();
     const top = [], low = [], bowl = [];
@@ -636,3 +632,98 @@ Object.assign(SaucerMixin, {
     if (Math.random() < dt * 1.5) this.cameras.main.shake(80, 0.003);
   }
 });
+
+// =====================================================================================================================
+//  (v3.225) THE SAUCER, FLYING. It sat in a flat purple sky with a little disc of a planet in the corner. Now:
+//   - PARMESAN PRIME far below, curving across the bottom of the screen (the real planet, hazed by the height), turning
+//     slowly under us - we're flying over it. Diving at the end, it swells up to meet us.
+//   - CLOUDS rushing past in two layers below the deck (and the odd wisp whipping past in front), banking with the helm
+//   - THE ESCORT FLEET: little saucers keeping station in the distance, lights blinking, banking with us
+//   - working kit on the deck: radio masts with blinking tips, a radar dish sweeping round, vents letting off steam,
+//     the Rat King's flags snapping in the wind (props + proplife.js)
+// =====================================================================================================================
+function makeSaucerFlyTextures(scene) {
+  if (scene.textures.exists('sc_mast')) return;
+  const INK = 0x1a1020, STEEL = [0xdfe6f0, 0x8a94a6, 0x4a5262], DARKS = [0x6a7488, 0x3a4256, 0x1e2232], GOLD = [0xfff0a0, 0xffc83a, 0xb07a1a], RED = [0xff7a5a, 0xd8301a, 0x8a1408];
+  pixSprite(scene, 'sc_mast', 20, 90, a => {                       // a radio mast: lattice, cross-arms, a red lamp on top
+    a.rrect(4, 82, 16, 89, 2, DARKS); a.rect(9, 6, 11, 84, STEEL[1]); a.rect(9, 6, 9, 84, STEEL[0]);
+    for (let y = 14; y < 82; y += 8) { a.line([[6, y], [14, y + 6]], DARKS[1]); a.line([[14, y], [6, y + 6]], DARKS[1]); }
+    for (const [y, w] of [[18, 7], [34, 5], [50, 6]]) { a.rect(10 - w, y, 10 + w, y + 1, STEEL[1]); a.px(10 - w, y + 2, STEEL[2]); a.px(10 + w, y + 2, STEEL[2]); }
+    a.ell(10, 4, 3, 3, RED);
+  });
+  for (let f = 1; f <= 4; f++) pixSprite(scene, 'sc_radar_' + f, 40, 46, a => {   // the radar dish, sweeping round (4 frames: the dish turning)
+    const w = [1, 0.55, 0.15, 0.55][f - 1], fl = f === 4 ? -1 : 1;
+    a.rrect(13, 38, 27, 45, 2, DARKS); a.rect(18, 24, 22, 39, STEEL[1]);
+    const cx = 20, cy = 18;
+    if (w > 0.2) { a.ell(cx, cy, 17 * w, 12, STEEL); a.ell(cx + fl * 2 * w, cy, 13 * w, 9, [0xc8d0dc, 0x8a94a6, 0x5a6478]); a.line([[cx, cy], [cx + fl * 10 * w, cy - 8]], STEEL[2]); a.ell(cx + fl * 10 * w, cy - 8, 1.6, 1.6, GOLD); }
+    else { a.rect(cx - 2, cy - 12, cx + 2, cy + 12, STEEL[1]); a.rect(cx - 2, cy - 12, cx - 2, cy + 12, STEEL[0]); }
+  });
+  pixSprite(scene, 'sc_vent', 34, 18, a => {                       // a deck vent: a grille in a raised housing
+    a.rrect(1, 6, 33, 17, 3, DARKS); a.rrect(5, 8, 29, 14, 2, [0x2a3044, 0x1a1e2c, 0x0e101a]);
+    for (let x = 7; x < 28; x += 4) a.rect(x, 8, x + 1, 14, STEEL[2]);
+    a.px(3, 9, STEEL[0]); a.px(31, 9, STEEL[0]);
+  });
+  pixSprite(scene, 'sc_flag', 40, 64, a => {                       // the Rat King's flag on a gold pole: purple, a crowned rat skull
+    a.rect(2, 4, 3, 63, GOLD[1]); a.ell(2.5, 3, 2.5, 2.5, GOLD);
+    a.poly([[4, 6], [38, 8], [34, 18], [38, 30], [4, 28]], [0x9a4ae0, 0x6a2aa8, 0x3a1470]);
+    a.rect(4, 6, 38, 7, GOLD[1]);
+    a.ell(19, 18, 5, 4.5, 0xfffbe8); a.px(17, 18, INK); a.px(21, 18, INK); a.rect(17, 21, 21, 22, 0xfffbe8); a.px(18, 22, INK); a.px(20, 22, INK);
+    a.poly([[14, 13], [16, 9], [19, 12], [22, 9], [24, 13]], GOLD);
+  });
+  pixSprite(scene, 'sc_escort', 44, 20, a => {                     // a distant escort saucer (drawn small, tinted into the haze)
+    a.ell(22, 12, 21, 5, [0x8a94a6, 0x4a5262, 0x232a3e]); a.ell(22, 8, 9, 6, [0xbfe6ff, 0x5aa0d0, 0x2a5a8a]); a.rect(4, 13, 40, 14, 0x141826);
+    for (const x of [9, 16, 28, 35]) a.px(x, 12, 0xffd86a);
+  });
+}
+
+const SaucerFlyMixin = {
+  scFlyInit() {
+    const G = this.sz; if (!G || G.fly) return;
+    makeSaucerFlyTextures(this);
+    if (!this.textures.exists('sc_below')) makeParmPlanet(this, 'sc_below', 520);
+    const F = G.fly = { clouds: [], fleet: [], t: 0 };
+    F.planet = this.add.image(0, 0, 'sc_below').setDepth(0.42).setScrollFactor(0);
+    F.atmo = this.add.graphics().setDepth(0.425).setScrollFactor(0);
+    F.haze = this.add.graphics().setDepth(0.43).setScrollFactor(0);
+    // clouds: a far layer just above the planet's horizon, a near one under the deck, and a few wisps that whip past in front
+    for (let i = 0; i < 14; i++) F.clouds.push({ im: this.add.image(0, 0, 'fogbank' + (i % 2)).setDepth(0.44).setScrollFactor(0), lay: 0, x: Math.random() * 1.4 - 0.2, y: 0.55 + Math.random() * 0.12, s: 2 + Math.random() * 2, sp: 0.03 + Math.random() * 0.02 });
+    for (let i = 0; i < 8; i++) F.clouds.push({ im: this.add.image(0, 0, 'fogbank' + (i % 2)).setDepth(1.04).setScrollFactor(0), lay: 1, x: Math.random() * 1.4 - 0.2, y: 0.9 + Math.random() * 0.1, s: 3.5 + Math.random() * 2.5, sp: 0.11 + Math.random() * 0.05 });
+    for (let i = 0; i < 2; i++) F.clouds.push({ im: this.add.image(0, 0, 'fogbank' + (i % 2)).setDepth(8.45).setScrollFactor(0), lay: 2, x: 1.3 + i * 1.2, y: 0.9 + Math.random() * 0.08, s: 5 + Math.random() * 2, sp: 0.34 });
+    // the escort fleet keeping station out there, at different distances
+    for (const [x, y, s] of [[0.12, 0.3, 1.0], [0.82, 0.22, 0.7], [0.66, 0.46, 1.25], [0.3, 0.16, 0.55]]) F.fleet.push({ im: this.add.image(0, 0, 'sc_escort').setDepth(0.455).setScrollFactor(0), x, y, s, ph: Math.random() * 6 });
+    F.lights = this.add.graphics().setDepth(0.46).setScrollFactor(0).setBlendMode(Phaser.BlendModes.ADD);
+  },
+  scFlyDraw() {
+    const G = this.sz; if (!G) return; if (!G.fly) this.scFlyInit(); const F = G.fly; if (!F) return;
+    const dt = this.lastDt || 0.016, W = this.W, H = this.H, t = this.t, tilt = G.tilt || 0, sky = 0x2a2a5a;
+    F.t += dt;
+    const fk = G.fall ? Math.min(1, G.fall / 40) : 0, bank = tilt * 0.06;          // (diving: the planet swells up to meet us)
+    // ---- the planet below
+    const pr = W * (0.85 + 0.9 * fk), top = H * (0.56 - 0.4 * fk) + tilt * 10, cx = W * 0.5 - tilt * W * 0.05, cy = top + pr;
+    const sc = pr * 2 / F.planet.width; F.planet.setPosition(cx, cy).setScale(sc).setRotation(-F.t * 0.02 + bank).setTint(0xc8d4f0).setAlpha(1);
+    const A = F.atmo; A.clear();
+    for (let k = 0; k < 5; k++) A.lineStyle((14 - k * 2.5) * (W / 870), [0x9fd8ff, 0xb8e4ff, 0xd8f0ff, 0xeef8ff, 0xffffff][k], 0.10 + k * 0.05).strokeCircle(cx, cy, pr + (10 - k * 2) * (W / 870));   // the atmosphere's rim
+    const Hz = F.haze; Hz.clear();                                                                // the height: everything below hazed into the sky
+    for (let k = 0; k < 4; k++) Hz.fillStyle(sky, 0.07).fillCircle(cx, cy, pr - k * 10 * (W / 870));
+    Hz.fillStyle(0x5a6a9a, 0.12).fillCircle(cx, cy, pr);
+    // ---- clouds
+    for (const C of F.clouds) {
+      C.x -= (C.sp * (1 + Math.abs(tilt) * 0.6) + (C.lay === 2 ? 0 : 0)) * dt * (G.fall ? 0.4 : 1);
+      if (G.fall) C.y -= C.sp * 0.8 * dt;
+      if (C.x < -0.35) { C.x += 1.7 + Math.random() * 0.2; C.y = C.lay === 0 ? 0.55 + Math.random() * 0.12 : C.lay === 1 ? 0.9 + Math.random() * 0.1 : 0.9 + Math.random() * 0.08; }
+      if (C.y < -0.2) C.y += 1.3;
+      const y = H * (C.y - fk * 0.3) + tilt * (C.lay + 1) * 14 + Math.sin(t * 0.4 + C.x * 6) * 3;
+      C.im.setPosition(C.x * W, y).setScale(C.s * (W / 870), C.s * 0.8 * (W / 870)).setRotation(bank * (C.lay + 1) * 0.5)
+        .setAlpha(C.lay === 0 ? 0.45 : C.lay === 1 ? 0.38 : 0.28).setTint(C.lay === 0 ? 0xc8c0e8 : 0xe8e4ff);
+    }
+    // ---- the escort fleet
+    const L = F.lights; L.clear();
+    for (const E of F.fleet) {
+      const x = W * E.x + Math.sin(t * 0.3 + E.ph) * 12 - tilt * 20 * E.s, y = H * E.y + Math.sin(t * 0.7 + E.ph) * 4 + tilt * 8 * E.s - fk * H * 0.3;
+      E.im.setPosition(x, y).setScale(E.s * 1.6 * (W / 870)).setRotation(bank * 2).setTint(E.s > 1 ? 0xb0b8d0 : 0x8088a8).setAlpha(0.55 + 0.35 * E.s / 1.25);
+      const on = Math.floor(t * 2 + E.ph) % 2, w2 = 22 * E.s * 1.6 * (W / 870);
+      L.fillStyle(on ? 0xff3a2a : 0x3aff8a, 0.9).fillCircle(x - w2 * 0.9, y + 2, 1.6 * E.s); L.fillStyle(on ? 0x3aff8a : 0xff3a2a, 0.9).fillCircle(x + w2 * 0.9, y + 2, 1.6 * E.s);
+      L.fillStyle(0x9fd8ff, 0.25).fillEllipse(x, y + 8 * E.s, w2 * 0.6, 4 * E.s);              // its underside glow
+    }
+  },
+};

@@ -3550,3 +3550,15 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   | hpMul | 1.2 | 1.25 | 1.3 | 1.38 | 1.46 | 1.54 | 1.62 | 1.7 | 1.78 | 1.88 |
 
   Levels 5–6 get a touch easier, 8–10 harder. Bosses and one-hit enemies are unchanged.
+
+## v3.225 – The Royal Saucer, flying
+- The final level sat in a flat sky with a small disc of a planet in the corner. Now (`SaucerFlyMixin`, saucer.js):
+  - **Parmesan Prime far below:** the real planet texture (`makeParmPlanet` → `sc_below`) curves across the lower screen under the saucer with an atmosphere rim and height haze. It turns slowly as we fly over it and banks with the helm. On the closing dive it swells up to meet us (replacing the old swelling disc).
+  - **Clouds rushing past:** a far cloud sea just above the planet's horizon, a near layer streaming under the deck in front of the hull's underside, and an occasional wisp whipping past in front. All bank and speed up when the King throws the ship over, and rush upward during the dive.
+  - **The escort fleet:** four small saucers keep station at different distances, with blinking red/green nav lights and underside glows, bobbing and banking with us.
+- **Working kit on the deck** (props, animated by proplife.js), placed clear of the hatches and the dome:
+  - radio masts at both rims with blinking red tips;
+  - a radar dish sweeping round (4 frames; new `frames` support in PROP_LIFE);
+  - vents letting off steam;
+  - the Rat King's purple flags either side of the dome, snapping in the wind (`flag` → ppWaveFrames).
+- No champagne.
