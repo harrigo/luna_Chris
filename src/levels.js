@@ -173,7 +173,7 @@ const LEVELS = {
   },
 
   4: {
-    id: 4, hpMul: 1.35, name: 'Mount Mozzarella', short: 'MOUNT MOZZARELLA', blurb: 'The Pizza Inferno: a charred crust planet\nwith molten mozzarella pools and an angry volcano.',
+    id: 4, hpMul: 1.38, name: 'Mount Mozzarella', short: 'MOUNT MOZZARELLA', blurb: 'The Pizza Inferno: a charred crust planet\nwith molten mozzarella pools and an angry volcano.',
     music: 'level4', bloom: 0.28, bossName: 'THE MOZZARELLA MAGMA-GOLEM', tip: 'MOLTEN CHEESE GRABS YOU: MASH OR HOLD JUMP TO RIP FREE!',
     radius: 440, sky: [0x22080a, 0x8e280a], bg: '#22080a', starTint: 0xffb080, dustAlpha: 0.8, bgDecor: 'oven', lava: 12, mozz: true, skyCols: [0x22080a, 0x380e0a, 0x4d150a, 0x631b0a, 0x78220a, 0x8e280a],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
     // (v3.187) DAY AND NIGHT: the inferno by day: a smoky, ashen orange sky under a huge red sun; the night side is the dark red heat (the lava still lights it)
@@ -215,7 +215,7 @@ const LEVELS = {
   },
 
   5: {
-    id: 5, hpMul: 1.58, name: 'The Great Grater', short: 'THE GREAT GRATER', blurb: 'An industrial asteroid.\nThe floor is a giant grater!',
+    id: 5, hpMul: 1.46, name: 'The Great Grater', short: 'THE GREAT GRATER', blurb: 'An industrial asteroid.\nThe floor is a giant grater!',
     music: 'levelmetal', bossName: 'THE MEGA-MANDOLINE',   // (v3.92: metal! was 'level3') tip: 'WATCH THE SKY: RED RINGS = INCOMING! JUMP THE LASER!',
     radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory', skyCols: [0x04050a, 0x080a11, 0x0d0e18, 0x11131e, 0x161725, 0x1a1c2c],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
     // (v3.187) DAY AND NIGHT: the factory by day: a steely blue-grey sky; sodium-orange sunsets; night is the grey factory dark
@@ -260,7 +260,7 @@ const LEVELS = {
   },
 
   6: {
-    id: 6, hpMul: 1.58, name: 'Cheddar Gorge', short: 'CHEDDAR GORGE', blurb: 'A canyon right round a tiny cheddar moon.\nThe Great Pepper Jack is rolling after you.',
+    id: 6, hpMul: 1.54, name: 'Cheddar Gorge', short: 'CHEDDAR GORGE', blurb: 'A canyon right round a tiny cheddar moon.\nThe Great Pepper Jack is rolling after you.',
     music: 'level6', bossName: 'THE GREAT PEPPER JACK', tip: 'RUN! SHOOT THE WHEEL TO STAGGER IT. JET THE SALSA PITS!', gorge: true,
     // depth (depth.js) - a sunset canyon: low red sun, long wine-dark shadows, a hot dusty haze; salsa veins glowing in the
     // crust; banded cheddar mesas and buttes on the horizon, nearer cliffs with slot canyons; giant tortilla chips and a
@@ -302,7 +302,7 @@ const LEVELS = {
   },
 
   7: {
-    id: 7, hpMul: 1.58, name: 'The Astro-Rat Armada', short: 'ASTRO-RAT ARMADA', blurb: 'An ocean world. Rat ironclads rule the waves.\nDive under them and hit the glowing keels.',
+    id: 7, hpMul: 1.62, name: 'The Astro-Rat Armada', short: 'ASTRO-RAT ARMADA', blurb: 'An ocean world. Rat ironclads rule the waves.\nDive under them and hit the glowing keels.',
     music: 'level7', bossName: 'THE RAT DREADNOUGHT', tip: 'THEIR IRON IS TOO THICK: DIVE UNDER AND HIT THE KEEL!',
     ocean: true, viewY: 1.3, jetCeil: 420,              // (v2.63) a rock core under a thick ocean (armada.js); v2.64: deeper
     radius: 170, runK: 0.8 /* (v3.198) the smallest planet: full speed spun the world past unreally fast */, sky: [0x02040c, 0x18265a], skyCols: [0x02040c, 0x060c1c, 0x0a1430, 0x101c44, 0x18265a, 0x22306a], bg: '#02040c', starTint: 0xffffff, dustAlpha: 1.2, bgDecor: 'cosmic',
@@ -340,7 +340,7 @@ const LEVELS = {
   },
 
   8: {
-    id: 8, hpMul: 1.58, name: 'Lactose Labyrinth', short: 'LACTOSE LABYRINTH', blurb: 'A dead, quiet moon of Swiss.\nSomething is down there. In the dark.',
+    id: 8, hpMul: 1.7, name: 'Lactose Labyrinth', short: 'LACTOSE LABYRINTH', blurb: 'A dead, quiet moon of Swiss.\nSomething is down there. In the dark.',
     music: 'level8', bossName: 'THE MILKMASTER', tip: 'YOUR SHOTS RICOCHET IN HERE!',
     radius: 1100, sky: [0x05040a, 0x2a2430], skyCols: [0x05040a, 0x0e0c14, 0x16131e, 0x1e1a28, 0x2a2430, 0x343040], bg: '#05040a', starTint: 0x8a8498, dustAlpha: 0.8, bgDecor: 'motes',
     // (v3.187) DAY AND NIGHT: the dead moon barely changes: a dim grey 'day' under a small, weak sun; the night is the same quiet dark (and the stars stay out)
@@ -404,7 +404,7 @@ const LEVELS = {
   },
 
   9: {
-    id: 9, hpMul: 1.58, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
+    id: 9, hpMul: 1.78, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
     // (v3.201) PEACOCK TEAL AND GOLD: orange and red already carried the oven world and the sunset one, and this was a third. Nothing else in the game is teal: a deep peacock sky down to pale jade, the gold wheel and the cream city against it.
     radius: 520, roof: { fn: 'ppRoofAt' }, sky: [0x06222e, 0x58b8a0], skyCols: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], bg: '#06222e', starTint: 0xd0fff0, dustAlpha: 1.2, bgDecor: 'none', hazeCol: 0x7fd8c0,
@@ -448,7 +448,7 @@ const LEVELS = {
 
   // LEVEL 10 (the finale, in progress - open on the map for testing): the Rat King's flying saucer (saucer.js)
   10: {
-    id: 10, hpMul: 1.7, name: "The Rat King's Saucer", short: 'THE ROYAL SAUCER', blurb: 'The top deck of the Royal Saucer, high over Parmesan Prime.\nThe Rat King is at the wheel. Do not fall off.',
+    id: 10, hpMul: 1.88, name: "The Rat King's Saucer", short: 'THE ROYAL SAUCER', blurb: 'The top deck of the Royal Saucer, high over Parmesan Prime.\nThe Rat King is at the wheel. Do not fall off.',
     music: 'level9', bossMusic: 'final', bossName: 'THE RAT KING', tip: 'HE STEERS, YOU SLIDE: WATCH THE DECK LIGHTS. MIND THE EDGE!', saucer: true,
     radius: 1100, sky: [0x03040e, 0x1a1238], skyCols: [0x03040e, 0x070a1c, 0x0c1030, 0x141440, 0x1e164a, 0x2a1a50], bg: '#03040e', starTint: 0xc8d8ff, dustAlpha: 0.5, bgDecor: 'cosmic',
     // (v3.187) DAY AND NIGHT: high above the planet by day: a deep, bright blue with the sun glaring; violet sunsets; night is the starry dark it always was
@@ -1182,7 +1182,7 @@ class SelectScene extends Phaser.Scene {
     return [
       { id: 1, x: 0.05, y: 0.62 }, { id: 2, x: 0.15, y: 0.47 }, { id: 3, x: 0.255, y: 0.6 },
       { id: 4, x: 0.37, y: 0.42 }, { id: 5, x: 0.48, y: 0.35 }, { id: 6, x: 0.59, y: 0.42 },
-      { id: 7, x: 0.72, y: 0.6 }, { id: 8, x: 0.83, y: 0.47 }, { id: 9, x: 0.94, y: 0.62 }, { id: 10, x: 0.945, y: 0.3 },   // (10: the Royal Saucer - open for testing)
+      { id: 7, x: 0.72, y: 0.6 }, { id: 8, x: 0.83, y: 0.47 }, { id: 9, x: 0.94, y: 0.62 }, { id: 10, x: 0.945, y: 0.2 },   // (10: the Royal Saucer - open for testing)
       { id: 'zerog', x: 0.3, y: 0.02, kind: 'bonus', name: 'BONUS: ZERO-G ROOM', blurb: bonus },
       { id: 'freefall', x: 0.655, y: 0.02, kind: 'bonus', name: 'BONUS: CERAMIC GRILL FREEFALL', blurb: 'BONUS: drop down a giant kamado grill to the coals.\nFind the gaps in the grates, dodge the flare-ups, hold JUMP to brake.' },
       { id: 5.5, x: 0.56, y: 0.97, kind: 'warp', name: 'WARP: FONDUE FOUNTAIN', blurb: 'WARP ZONE: a molten cheese moon, deep in a warp.\nReached through the Centrifuge. Comes out at level 7.' },
@@ -2691,7 +2691,7 @@ class WeaponScene extends Phaser.Scene {
       z.on('pointerup', () => { if (this.sel === i) this.pick(i); else if (open) { this.sel = i; this.pick(i); } else this.pick(i); });
       this.ui.add(z);
     });
-    const hint = Pad.state.connected ? 'D-PAD TO CHOOSE   A TO GO   B BACK' : 'TAP A WEAPON   (KEYS: 1/2 OR ARROWS + ENTER, ESC BACK)';
+    const hint = Pad.state.connected ? 'D-PAD TO CHOOSE   A TO GO   B BACK' : inputDevice() === 'kb' ? 'CLICK A WEAPON  (1/2 + ENTER)' : 'TAP A WEAPON';   // (v3.224: the long keys line was too long for its font and turned to mush)
     this.ui.add(this.add.text(W / 2, H - 12, hint, f(8, '#6b7390')).setOrigin(0.5, 1));
     const back = this.add.text(12, 12, '< BACK', f(8, '#9fa6c2', ink)).setInteractive({ useHandCursor: true });
     back.on('pointerup', () => this.back());

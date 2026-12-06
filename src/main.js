@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.223';
+const BUILD = 'v3.224';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -292,6 +292,11 @@ const dist2 = (t1, h1, t2, h2) => {
 // (v3.85) HITBOXES FITTED TO THE ART. A texture's solid shape, measured once from its pixels (texture px, y down): the box
 // holding the middle 90% of its solid pixels on each axis, and the radius holding 90% of them round the texture's centre.
 const TEX_SHAPE = {};
+// (v3.224) MUCH LESS TEXT. Big banners only for what you need to know or do: a wave starting, a boss arriving or
+// running off with Bessie, an instruction (JUMP!/DUCK!/PULL UP!), a secret opening. Rewards and pick-ups become a small
+// word over Chris. Everything else - hazard commentary, boss taunts, flavour - isn't shown (the sound and shake carry it).
+const BANNER_KEEP = /^WAVE|^LAP|^FINAL|BOSS|^JUMP!|^DUCK!|^PULL UP|^FREE FALL|HARD TO|IS COMING|COMING OUT|COMING HOME|ON FOOT|BESSIE AGAIN|GOT BESSIE|TAKING BESSIE|SAUCER|GOING DOWN|WARP|HAS OPENED|^CHECKPOINT| \(/;
+const BANNER_SMALL = /^1UP|HEART|CHEESEBURGER|LEVEL \d|MAX LEVEL|TREASURE|THE BIG ONE|GOLDEN|HOARD|SLOW-MO|CROWN|SHIELD!|REFUND|CROUTONS|ZIPLINE|^SPARE|CHEESE TIME|DOUBLE CHEDDAR|SECONDS/;
 const BANNER_DROP = /WORN OFF|POWER-UP LOST|GUN BACK TO LEVEL|^SHIELD|^SQUASHED|^STUNNED|^FLATTENED|^OUCH|^KNOCKED OUT|^BROKE FREE|^CLANG|^BONK|^ONE MORE|COMBO!$|^OUT OF PASTA|^A+R+G+H|^ARMOUR CRACKED|^BLACK RIND SHATTERED|^GORED|^GRABBED|^STICKY|^STUCK IN THE GOOP|^STRING CHEESE|^YOU CAN'T STOMP|^SPARE /;   // (v3.95) status chatter, not shown
 const PERF_OFF = /[?&]noauto/.test(location.search) || !!navigator.webdriver;   // (automated test browsers run slowly on purpose)
 const HITBOX_DEBUG = /[?&]hitbox/.test(location.search);   // ?hitbox: draw every hitbox (see drawHitboxes)
@@ -930,10 +935,14 @@ class Level1 extends Phaser.Scene {
     text = String(text);
     if (BANNER_DROP.test(text)) return;
     text = text.split('\n')[0];
+    if (!BANNER_KEEP.test(text)) {
+      if (BANNER_SMALL.test(text) && this.pl) this.popup(this.pl.theta, this.pl.h + 64, text.replace(/[!.]+$/, '!'), '#ffd23f', false);
+      return;
+    }
     this.bannerAt = this.t;
     if (this.mkText) { this.mkText.destroy(); this.mkText = null; }
     this.tweens.killTweensOf(this.bannerText);
-    this.bannerText.setText(text).setAlpha(1).setY(this.H * ((this.enemies && this.enemies.some(e => e.type === 'boss')) || (this.cave && this.cave.ring > 0) ? 0.34 : 0.22));   // below the boss bar in a boss fight
+    this.bannerText.setText(text).setAlpha(1).setY(Math.max(74, this.H * ((this.enemies && this.enemies.some(e => e.type === 'boss')) || (this.cave && this.cave.ring > 0) ? 0.34 : 0.22)));   // below the boss bar in a boss fight (and never up in the HUD)
     this.tweens.add({ targets: this.bannerText, alpha: 0, delay: 1400, duration: 500 });
   }
 
@@ -3483,6 +3492,7 @@ class Level1 extends Phaser.Scene {
     str = String(str);
     if (/CHEDDAR/.test(str)) return;
     if (!big && /^[+-]\d+$/.test(str)) return;
+    if (/[A-Z]/.test(str) && !big) { if (this.t - (this.popWordT || -9) < 0.7) return; this.popWordT = this.t; }   // (v3.224) word callouts rationed
     if (/[A-Z]/.test(str)) for (let i = this.popups.length - 1; i >= 0; i--) { const q = this.popups[i]; if (/[A-Z]/.test(q.t.text)) { q.t.setVisible(false); this.popPool.push(q.t); this.popups.splice(i, 1); } }
     let t = this.popPool.pop();
     if (!t) t = this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(19);
@@ -4736,6 +4746,7 @@ class Level1 extends Phaser.Scene {
     if (M.n < 2) { M.shown = 0; return; }
     if (!this.training) Ach.best('multi', M.n);
     if (M.n === M.shown) return; M.shown = M.n;
+    if (M.n < 3) { Sound.sfx('multi', 2); this.addScore(200); this.styleAdd('multi', 30); return; }   // (v3.224) a double: just the sound
     const words = ['', '', 'DOUBLE KILL!', 'TRIPLE KILL!', 'QUAD KILL!', 'MEGA KILL!', 'CHEESEPOCALYPSE!'], cols = ['', '', '#7dc8ff', '#7dff8a', '#ffd23f', '#ff9d3a', '#ff5a8a'];
     const k = Math.min(6, M.n);
     Sound.sfx('multi', k); Sound.duck(0.45 + k * 0.08);
@@ -4743,9 +4754,9 @@ class Level1 extends Phaser.Scene {
     if (this.mkText) this.mkText.destroy();
     if (this.bannerAt !== undefined && this.t - this.bannerAt < 1.2 && this.bannerText.alpha > 0.2) return;   // (v3.95) a main message is up: just the fanfare
     const W = this.scale.width, H = this.scale.height;
-    const t = this.mkText = this.add.text(W / 2, H * 0.3, words[k], { fontFamily: PIXEL, fontSize: (16 + k * 3) + 'px', color: cols[k], stroke: '#1a1020', strokeThickness: 7 }).setOrigin(0.5).setScrollFactor(0).setDepth(32).setScale(2.2).setAngle(-6);
+    const t = this.mkText = this.add.text(W / 2, Math.max(74, H * 0.22), words[k], { fontFamily: PIXEL, fontSize: (12 + k * 2) + 'px', color: cols[k], stroke: '#1a1020', strokeThickness: 7 }).setOrigin(0.5).setScrollFactor(0).setDepth(32).setScale(2.2).setAngle(-6);
     this.tweens.add({ targets: t, scale: 1, angle: 0, duration: 260, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: t, alpha: 0, y: H * 0.3 - 26, delay: 900, duration: 380, onComplete: () => { t.destroy(); if (this.mkText === t) this.mkText = null; } });
+    this.tweens.add({ targets: t, alpha: 0, y: Math.max(74, H * 0.22) - 20, delay: 700, duration: 380, onComplete: () => { t.destroy(); if (this.mkText === t) this.mkText = null; } });
     if (k >= 4) { this.cameras.main.flash(90, 255, 230, 160); this.camPunch(0.03); }
   }
   // (v3.88) AUTO QUALITY: if the game is really running slowly (under ~45 fps over 3 seconds of play), step the costliest

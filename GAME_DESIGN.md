@@ -3533,3 +3533,20 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - **Oven drone:** its fire roars and flickers, the pizza bobs, the eyes flare; white-hot on the tell (`makeOvenDroneFrames`, mozz.js).
   - **Ironclad:** the crew bob at the rail, the lookout swings his spyglass and the flag ripples (`hull(..., f)` frames, armada.js).
 - Walk frames advance with distance covered, so nobody moonwalks. Every frame is queued for the level's finer redraw (`allFrames` → main.js densQ).
+
+## v3.224 – Less text, small layout fixes, a difficulty curve that keeps climbing
+- **Banners** (`banner()`): big text is now only for things you need to know or do: wave/lap starts, a boss arriving or running off with Bessie, instructions (JUMP!/DUCK!/PULL UP!/HARD TO PORT), secrets opening, checkpoints, the run title (`BANNER_KEEP`).
+  - Rewards and pick-ups (1UP, hearts, gun level, treasure, buffs) become a small word over Chris (`BANNER_SMALL`).
+  - Everything else is gone: hazard commentary (ERUPTION!, THE VOLCANO RUMBLES…), boss taunts and phase lines, first-meeting enemy tips, flavour (IT'S QUIET…), combo counts.
+  - Banners never sit up in the HUD (y ≥ 74).
+- **Multi-kills:** a double is just the sound. Triple and up are called out smaller, up out of the middle.
+- **Word popups** (SMASH!, PARRY!…): at most one every 0.7s.
+- **Cape intro:** the "CAPE ON!" / "GO!" text is gone; it landed on top of the WAVE 1 banner.
+- **Fixes:** the weapon screen's long keyboard hint (too long for its font, rendered as mush) is now "TAP A WEAPON" on touch. Level 10's node on the map is moved up so its "???" no longer sits on level 9.
+- **Difficulty (enemy health, `hpMul`):** it went 1.2–1.35 for levels 1–4, jumped to 1.58, then stayed flat to level 9. Now a steady climb:
+
+  | Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | hpMul | 1.2 | 1.25 | 1.3 | 1.38 | 1.46 | 1.54 | 1.62 | 1.7 | 1.78 | 1.88 |
+
+  Levels 5–6 get a touch easier, 8–10 harder. Bosses and one-hit enemies are unchanged.

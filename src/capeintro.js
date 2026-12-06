@@ -86,9 +86,7 @@ const CapeIntroMixin = {
       }
       if (C.out && !C.go && this.goCam && this.goCam.z < 1.35) {                     // GO!
         C.go = true;
-        const tx = this.add.text(this.W / 2, this.H * 0.36, CAPE_GO[Math.floor(Math.random() * CAPE_GO.length)], { fontFamily: PIXEL, fontSize: '30px', color: '#ffd23f', stroke: '#2a0606', strokeThickness: 8 }).setOrigin(0.5).setDepth(40).setScale(0.2);
-        this.tweens.add({ targets: tx, scale: 1, duration: 220, ease: 'Back.easeOut' });
-        this.tweens.add({ targets: tx, alpha: 0, scale: 1.5, delay: 750, duration: 300, onComplete: () => tx.destroy() });
+        // (v3.224: no 'CAPE ON!' / 'GO!' text - it landed on top of the WAVE 1 banner; the sting and the cape pop say it)
         Sound.sfx('charged');
       }
     }
