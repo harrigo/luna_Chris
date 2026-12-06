@@ -26,7 +26,7 @@ const FactoryMixin = {
     } else if (e.state === 'flame') {
       e.tT -= dt;
       const ahead = angDiff(P.theta, e.theta) * R * e.face;
-      if (ahead > 0 && ahead < 95 && P.h < 50 && P.invuln <= 0 && this.state === 'play') this.hurt();
+      if (ahead > 0 && ahead < 90 && P.h < 40 && P.invuln <= 0 && this.state === 'play') this.hurt();
       if (Math.random() < dt * 40) { const im = this.add.image(0, 0, 'flame').setDepth(7.5); this.parts.push({ theta: wrap(e.theta + e.face * rnd(18, 75) / R), h: rnd(6, 30), vt: e.face * rnd(60, 140), vh: rnd(20, 90), life: rnd(0.2, 0.35), spr: im }); }
       if (e.tT <= 0) { e.state = 'walk'; e.torchCd = 1.3; }
     }

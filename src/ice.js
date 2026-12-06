@@ -179,7 +179,7 @@ const IceMixin = {
       if (C.st === 'hang') { if (this.state === 'play' && Math.abs(angDiff(P.theta, C.theta)) * R < 34 && P.h < C.h0 - 20) { C.st = 'wobble'; C.t = 0.45; Sound.sfx('tink'); } }
       else if (C.st === 'wobble') { C.t -= dt; if (C.t <= 0) { C.st = 'fall'; C.vh = 0; } }
       else if (C.st === 'fall') { C.vh -= 1100 * dt; C.h += C.vh * dt;
-        if (P.invuln <= 0 && this.state === 'play' && Math.abs(angDiff(P.theta, C.theta)) * R < 14 && C.h < P.h + 60 && C.h > P.h) { this.hurt(); C.h = 0; }
+        if (P.invuln <= 0 && this.state === 'play' && Math.abs(angDiff(P.theta, C.theta)) * R < 12 && C.h < P.h + 48 && C.h > P.h) { this.hurt(); C.h = 0; }
         if (C.h <= 0) { C.st = 'gone'; C.t = 6; this.burst(C.theta, 4, 'spark', 8, 0.8); Sound.sfx('tink'); } }
       else if (C.st === 'gone') { C.t -= dt; if (C.t <= 0) { C.st = 'hang'; C.h = C.h0; } }
       const wob = C.st === 'wobble' ? Math.sin(t * 60) * 0.12 : 0, grow = C.st === 'gone' ? 0 : 1;

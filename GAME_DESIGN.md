@@ -3595,3 +3595,10 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - Opt-out: e.noCrowd / ENEMY[kind].noCrowd; skipped by default for iceblock (curling stones), lturret, dangler, rindtick, gnawer, grub.
 - Measured across every level (same-kind pairs within 16px, sampled through 25s of play): e.g. L4 rats on top of each other 11% → 1%, shield rats 17% → 0%, L5.5 forkrats 17% → 3%, dipped 16% → 0%, L7 nibblers 12% → 7% (they still swim in schools), L9 guards 6% → 0%.
 - Fixed: on the saucer, two deck turrets could bolt onto the same hatch; spawns now skip hatches that already have one.
+
+## v3.230 — Hitboxes: generous to Chris, never cheating
+Measured with two new test scripts that sample every enemy and boss on every level (and run in-page against the live hit code):
+- **Your shots** now count if they touch ANY solid pixel of the frame the enemy is showing (± a few px), on top of the old circle and fitted ellipse; and fast shots are checked along the path they travelled each frame (can't skip over a thin enemy at low frame rates). Solid art a shot could pass straight through (well inside the outline) before → after: Croque 12% → 0, Milkmaid 20% → 0, Magma Golem 8% → 0, Mandoline 7% → 0, Halloumi Yeti 9% → 0, Parmesan Colossus 34% → 1%, Rat King 26% → 5%, saw-blade Slicers 24% → 0. Normal enemies were already ~0 and stay there.
+- **Touching enemies** only hurts if their art actually overlaps Chris, not just their round hitbox (which poked into thin air around flat or lumpy enemies — e.g. up to 46% of a Slicer's "touch zone" had no saw in it). Bosses built from several moving parts (Paladin, Magma Golem, Dreadnought, Colossus) keep the circle.
+- **Stomps** a touch wider: landing on an enemy's edge or shoulder counts.
+- **Attacks trimmed to what's drawn:** Parmesan guard spear can't hit boots above it (P.h < 50 → < 32); miner's pickaxe reach 80 → 64; welder torch flames 50 → 40 high; grenade blasts 58/80 → 52/72 and depth charges 64 → 54, both now with a shock ring drawn out to the exact radius that hurts; falling icicles must actually come down on him.

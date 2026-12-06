@@ -568,7 +568,8 @@ const ParmMixin = {
       this.place(N.spr, N.theta, N.h + 6, N.rot);
       if (N.fuse <= 0) {
         this.bang(N.theta, N.h + 6, 30); this.burst(N.theta, N.h + 6, 'spark', 12, 1); this.burst(N.theta, N.h + 6, 'crumb', 10, 1); Sound.sfx('boom'); this.cameras.main.shake(120, 0.008);
-        if (dist2(N.theta, N.h, P.theta, P.h + 20) < (N.dyn ? 80 : 58) ** 2 && P.invuln <= 0) this.hurt();
+        this.blastRing(N.theta, N.h + 6, N.dyn ? 62 : 44, 0xffb040);                    // (v3.230) the blast's real reach, drawn
+        if (dist2(N.theta, N.h, P.theta, P.h + 20) < (N.dyn ? 72 : 52) ** 2 && P.invuln <= 0) this.hurt();
         if (N.dyn) { this.bang(N.theta, N.h + 6, 50); this.burst(N.theta, 4, 'crumb', 20, 1.6); this.cameras.main.shake(260, 0.014);   // dynamite: blows a hole in the ground
           if (N.h < 10 && !this.craters.some(c => Math.abs(angDiff(c.theta, N.theta)) < 0.15)) S.cracks.push({ theta: N.theta, half: 30 / R, st: 'crack', t: 0.05 }); }
         N.spr.destroy(); S.nades.splice(i, 1);
@@ -599,7 +600,7 @@ const ParmMixin = {
         if (distP < 85 && side === e.face && e.cd <= 0 && P.h < 60) { set('wind'); Sound.sfx('swish'); }
       } else if (e.st === 'wind') { if (e.stT > 0.45) { set('jab'); Sound.sfx('swish'); e.theta = wrap(e.theta + e.face * 14 / R); } }
       else if (e.st === 'jab') {
-        if (!e.jabbed && distP < 100 && side === e.face && P.h < 50 && P.invuln <= 0) { e.jabbed = true; this.hurt(); }
+        if (!e.jabbed && distP < 96 && side === e.face && P.h < 32 && P.invuln <= 0) { e.jabbed = true; this.hurt(); }
         if (e.stT > 0.25) { set('walk'); e.cd = 1.5; e.jabbed = false; }
       }
       ground();
@@ -664,7 +665,7 @@ const ParmMixin = {
         ground();
       } else if (e.st === 'swing') {
         e.spr.setTexture(e.stT > 0.3 ? 'ppminer_b' : 'ppminer_r');
-        if (e.stT > 0.3 && !e.hit && distP < 80 && P.h < 50 && P.invuln <= 0) { e.hit = true; this.hurt(); this.burst(P.theta, P.h + 20, 'spark', 6, 0.8); Sound.sfx('clang'); }
+        if (e.stT > 0.3 && !e.hit && distP < 64 && P.h < 40 && P.invuln <= 0) { e.hit = true; this.hurt(); this.burst(P.theta, P.h + 20, 'spark', 6, 0.8); Sound.sfx('clang'); }
         if (e.stT > 0.6) { set('walk2'); e.cd = 1.4; e.hit = false; }
         ground();
       }

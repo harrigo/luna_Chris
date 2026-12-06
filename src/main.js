@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.229';
+const BUILD = 'v3.230';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -294,6 +294,20 @@ const BANNER_SMALL = /^1UP|HEART|CHEESEBURGER|LEVEL \d|MAX LEVEL|TREASURE|THE BI
 const BANNER_DROP = /WORN OFF|POWER-UP LOST|GUN BACK TO LEVEL|^SHIELD|^SQUASHED|^STUNNED|^FLATTENED|^OUCH|^KNOCKED OUT|^BROKE FREE|^CLANG|^BONK|^ONE MORE|COMBO!$|^OUT OF PASTA|^A+R+G+H|^ARMOUR CRACKED|^BLACK RIND SHATTERED|^GORED|^GRABBED|^STICKY|^STUCK IN THE GOOP|^STRING CHEESE|^YOU CAN'T STOMP|^SPARE /;   // (v3.95) status chatter, not shown
 const PERF_OFF = /[?&]noauto/.test(location.search) || !!navigator.webdriver;   // (automated test browsers run slowly on purpose)
 const HITBOX_DEBUG = /[?&]hitbox/.test(location.search);   // ?hitbox: draw every hitbox (see drawHitboxes)
+const TOUCH_RIGGED = new Set(['paladin', 'magmagolem', 'dreadnought', 'colossus']);   // bosses whose body is several sprites
+// the alpha of every pixel of a texture frame (cached): for the pixel-accurate shot test (Level1.artHit)
+const ART_ALPHA = new Map();
+function artAlpha(fr) {
+  let A = ART_ALPHA.get(fr); if (A !== undefined) return A;
+  A = null;
+  try {
+    const w = fr.cutWidth, h = fr.cutHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(fr.source.image, fr.cutX, fr.cutY, w, h, 0, 0, w, h);
+    const D = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = D[i * 4 + 3];
+    A = { w, h, a };
+  } catch (e) { A = null; }
+  ART_ALPHA.set(fr, A); return A;
+}
 function texShape(scene, key) {
   if (key in TEX_SHAPE) return TEX_SHAPE[key];
   let S = null;
@@ -3271,7 +3285,7 @@ class Level1 extends Phaser.Scene {
       if (P.hurtHop && ((P.h <= (P.floor || 0) + 1 && P.vh <= 0 && P.invuln < CFG.invuln - 0.15) || P.invuln < CFG.invuln - 0.4)) P.hurtHop = false;   // back on his feet: stomps count again (v3.86: or 0.4 s after the hit, even in the air - you can stomp while you're still flashing)
       if (P.vh < -40 && e.hp > 0 && this.state === 'play' && !e.noStomp && !P.hurtHop) {
         const top = e.h + e.ch + e.r * 0.6;
-        if (Math.abs(angDiff(P.theta, e.theta)) * (R + e.h) < e.r + 8 && P.h >= top - 18 && P.h <= top + 20) {
+        if (Math.abs(angDiff(P.theta, e.theta)) * (R + e.h) < e.r + 11 && P.h >= top - 22 && P.h <= top + 22) {   // (v3.230: a touch wider - landing on its edge counts)
           const pound = P.diving && P.vh < -380;
           if (this.sfIs(e) && this.sfStomp(e, top)) continue;             // a Rind Beetle's wax: you bounce off
           if (e.kind === 'slicer') {                                      // a spinning saw-blade: you do NOT land on that
@@ -3342,7 +3356,7 @@ class Level1 extends Phaser.Scene {
       if (e.kbT > 0) { e.kbT -= dt; e.theta = wrap(e.theta + e.kbV * dt / (R + e.h)); e.kbV *= Math.max(0, 1 - dt * 7); }   // a boss reeling from a hit
       if (e.kbLift > 0.5) { const back = e.kbLift * Math.min(1, dt * 3); e.h = Math.max(0, e.h - back); e.kbLift -= back; } else e.kbLift = 0;
       if (e.graceT > 0) e.graceT -= dt;
-      if (!(e.graceT > 0) && !fooled && !e.phased && !e.noTouch && !(e.mmS && e.mmS.st === 'teleport') && !(e.kind === 'frog' && e.state === 'stun') && P.invuln <= 0 && dist2(e.theta, e.h + e.ch, P.theta, P.h + (P.duck ? 10 : 22)) < (e.r + (P.duck ? 9 : 12)) * (e.r + (P.duck ? 9 : 12))) {
+      if (!(e.graceT > 0) && !fooled && !e.phased && !e.noTouch && !(e.mmS && e.mmS.st === 'teleport') && !(e.kind === 'frog' && e.state === 'stun') && P.invuln <= 0 && dist2(e.theta, e.h + e.ch, P.theta, P.h + (P.duck ? 10 : 22)) < (e.r + (P.duck ? 9 : 12)) * (e.r + (P.duck ? 9 : 12)) && this.touchFair(e)) {
         this.hurt(e.type === 'boss');                       // a boss landing on him or ramming him is a HEAVY hit
         if (e.type !== 'boss' && this.knock) this.knock(e, P.theta, 180);   // small fry bump off and come again - they no longer blow themselves up on him
       }
@@ -3436,18 +3450,48 @@ class Level1 extends Phaser.Scene {
     }
   }
 
-  // does player shot b hit enemy e? The old circle round its centre, OR an ellipse fitted to its sprite's solid
-  // pixels, so a shot that visibly hits the art always counts (never harder to hit than before, only fairer)
+  // does player shot b hit enemy e? Generous on purpose - a shot that visibly touches the art must count:
+  //  1. the old circle round its middle, or
+  //  2. an ellipse fitted to its sprite's solid pixels (not bosses: theirs are too lumpy for one ellipse), or
+  //  3. (v3.230) the actual pixels of whatever frame it's showing right now, give or take a few px - this is what
+  //     catches big lumpy bosses, saw blades, legs and tails;
+  //  and a fast shot is checked along the way it travelled this frame too, so it can't skip over a thin enemy.
   shotHits(e, b, pad) {
-    if (dist2(b.theta, b.h, e.theta, e.h + e.ch) < (e.r + pad) * (e.r + pad)) return true;
-    if (e.type === 'boss') return false;
-    if (e.shape === undefined) {
-      const S = texShape(this, e.spr.texture.key.replace(/@d$/, '')), k = e.spr.bsx || 1;
-      e.shape = S ? { cx: ((S.x0 + S.x1) / 2 - S.w * e.spr.originX) * k, cy: -((S.y0 + S.y1) / 2 - S.h * e.spr.originY) * k, rx: (S.x1 - S.x0) / 2 * k, ry: (S.y1 - S.y0) / 2 * k } : null;
+    if (this.shotHitsAt(e, b.theta, b.h, pad)) return true;
+    if (b.lt === undefined) return false;
+    const step = Math.hypot(angDiff(b.theta, b.lt) * R, b.h - b.lh), n = Math.min(4, Math.floor(step / 9));
+    for (let k = 1; k <= n; k++) { const f = k / (n + 1); if (this.shotHitsAt(e, wrap(b.lt + angDiff(b.theta, b.lt) * f), b.lh + (b.h - b.lh) * f, pad)) return true; }
+    return false;
+  }
+  shotHitsAt(e, theta, h, pad) {
+    if (dist2(theta, h, e.theta, e.h + e.ch) < (e.r + pad) * (e.r + pad)) return true;
+    if (e.type !== 'boss') {
+      if (e.shape === undefined) {
+        const S = texShape(this, e.spr.texture.key.replace(/@d$/, '')), k = e.spr.bsx || 1;
+        e.shape = S ? { cx: ((S.x0 + S.x1) / 2 - S.w * e.spr.originX) * k, cy: -((S.y0 + S.y1) / 2 - S.h * e.spr.originY) * k, rx: (S.x1 - S.x0) / 2 * k, ry: (S.y1 - S.y0) / 2 * k } : null;
+      }
+      const Q = e.shape;
+      if (Q) { const px = pad * 0.6, dx = angDiff(theta, e.theta) * (R + h) - (e.spr.flipX ? -Q.cx : Q.cx), dy = h - (e.h + (e.lift || 0) + Q.cy);
+        if ((dx * dx) / ((Q.rx + px) * (Q.rx + px)) + (dy * dy) / ((Q.ry + px) * (Q.ry + px)) < 1) return true; }
     }
-    const Q = e.shape; if (!Q) return false;
-    const px = pad * 0.6, dx = angDiff(b.theta, e.theta) * (R + b.h) - (e.spr.flipX ? -Q.cx : Q.cx), dy = b.h - (e.h + (e.lift || 0) + Q.cy);
-    return (dx * dx) / ((Q.rx + px) * (Q.rx + px)) + (dy * dy) / ((Q.ry + px) * (Q.ry + px)) < 1;
+    return this.artHit(e.spr, theta, h, pad * 0.6);
+  }
+  // is world point (theta, h) on a solid pixel of this sprite (or within `pad` world px of one)? Uses the sprite's real
+  // transform (position, scale, squash, rotation, flip), so it matches what's on screen this frame.
+  artHit(spr, theta, h, pad) {
+    if (!spr || !spr.visible || !spr.frame || spr.alpha < 0.15) return false;
+    const z = this.zoom, c = this.screenPos(theta, h), big = Math.max(spr.displayWidth, spr.displayHeight) * 0.75 + pad * z;
+    if (Math.abs(c.x - spr.x) > big || Math.abs(c.y - spr.y) > big) return false;
+    const A = artAlpha(spr.frame); if (!A) return false;
+    const m = spr.getWorldTransformMatrix(), o = pad * z;
+    for (const [ox, oy] of [[0, 0], [o, 0], [-o, 0], [0, o], [0, -o]]) {
+      const p = m.applyInverse(c.x + ox, c.y + oy);
+      let u = p.x + spr.displayOriginX, v = p.y + spr.displayOriginY;
+      if (spr.flipX) u = A.w - u; if (spr.flipY) v = A.h - v;
+      u = Math.floor(u); v = Math.floor(v);
+      if (u >= 0 && v >= 0 && u < A.w && v < A.h && A.a[v * A.w + u] >= 120) return true;
+    }
+    return false;
   }
   // MULTI-KILLS: kills that come within 0.6 s of each other add up; from the second one on, the count is called
   // out big in the middle of the screen with a fanfare that climbs (the music ducks under it), and it earns trophies
@@ -3486,7 +3530,7 @@ class Level1 extends Phaser.Scene {
     else { this.perfNoHalo = true; for (const im of this.lightPool) im.setVisible(false); }
     if (typeof Tel !== 'undefined' && Tel.note) Tel.note('autoQuality ' + F.step + ' at ' + fps.toFixed(0) + 'fps');
   }
-  // ?hitbox: player shots hit the yellow circle OR the cyan ellipse; touching the red circle hurts Chris;
+  // ?hitbox: player shots hit the yellow circle OR the cyan ellipse OR (v3.230) any solid pixel of the enemy's art; touching the red circle hurts Chris;
   // Chris's green circle is where he can be hit (enemy contact adds the enemy's red circle, enemy shots their orange one)
   drawHitboxes() {
     if (!this.hbG || !this.hbG.scene) this.hbG = this.add.graphics().setDepth(9.9);   // (the scene object is reused: a destroyed one is left over from the last run)
@@ -3566,6 +3610,7 @@ class Level1 extends Phaser.Scene {
   updatePlayerBullets(dt) {
     for (let i = this.pBullets.length - 1; i >= 0; i--) {
       const b = this.pBullets[i];
+      b.lt = b.theta; b.lh = b.h;                         // (where it was: shotHits checks the path between)
       b.age += dt;
       b.bt = wrap(b.bt + (b.vt / R) * dt);
       if (b.grav) b.vh -= b.grav * dt;
@@ -4032,6 +4077,21 @@ class Level1 extends Phaser.Scene {
     return { x: this.cx + r * Math.sin(d), y: this.cy - r * Math.cos(d), vis: Math.abs(this.fullCam ? angDiff(theta, this.pl.theta) : d) < 1.45 };
   }
 
+  // (v3.230) touching an enemy only hurts if its ART actually overlaps Chris - not just its round hitbox, which
+  // pokes out into thin air round lumpy or flat enemies. Bosses built from separate moving parts keep the circle.
+  touchFair(e) {
+    const spr = e.spr;
+    if (!spr || !spr.visible || spr.alpha < 0.15 || !artAlpha(spr.frame)) return true;      // drawn some other way: trust the circle
+    if (e.type === 'boss' && TOUCH_RIGGED.has(this.def.boss && this.def.boss.ai)) return true;
+    const P = this.pl, mid = P.h + (P.duck ? 10 : 22);
+    return this.artHit(spr, P.theta, mid, P.duck ? 9 : 12) || this.artHit(spr, P.theta, P.h + 4, 7) || (!P.duck && this.artHit(spr, P.theta, P.h + 40, 7));
+  }
+  // a blast's shock ring, drawn out to exactly the radius that hurts (world px), so you can see whether it got you
+  blastRing(theta, h, r, col) {
+    const s = this.screenPos(theta, h); if (!s.vis) return;
+    const g = this.add.graphics().setDepth(7.7), z = this.zoom, o = { k: 0 };
+    this.tweens.add({ targets: o, k: 1, duration: 260, ease: 'Cubic.easeOut', onUpdate: () => { if (!g.scene) return; g.clear(); g.lineStyle(Math.max(2, 5 * (1 - o.k)) * z, col || 0xffd890, 0.9 * (1 - o.k * 0.7)).strokeCircle(s.x, s.y, r * (0.35 + 0.65 * o.k) * z); g.fillStyle(0xffffff, 0.22 * (1 - o.k)).fillCircle(s.x, s.y, r * (0.35 + 0.65 * o.k) * z); }, onComplete: () => g.destroy() });
+  }
   bang(theta, h, n) {
     const s = this.screenPos(theta, h);
     if (s.vis) this.fxBang.emitParticleAt(s.x, s.y, n);

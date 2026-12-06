@@ -372,7 +372,8 @@ const ArmadaMixin = {
         const near = dist2(b.theta, b.h, P.theta, P.h + 22) < 46 * 46;
         if (near || b.h <= 12 || b.life <= 0.05) {
           b.life = 0; this.bang(b.theta, b.h, 30); this.burst(b.theta, b.h, 'bubl', 20, 1.5); Sound.sfx('crash'); this.cameras.main.shake(140, 0.008);
-          if (dist2(b.theta, b.h, P.theta, P.h + 22) < 64 * 64 && P.invuln <= 0 && this.state === 'play') this.hurt();
+          this.blastRing(b.theta, b.h, 42, 0x9fe8ff);                                     // (v3.230) the blast's real reach, drawn
+          if (dist2(b.theta, b.h, P.theta, P.h + 22) < 54 * 54 && P.invuln <= 0 && this.state === 'play') this.hurt();
         }
       }
     }
