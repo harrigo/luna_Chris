@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.225';
+const BUILD = 'v3.226';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -621,6 +621,7 @@ class Level1 extends Phaser.Scene {
       this.ledgeSprs.push(q);
     });
     if (this.def.fondue) this.fdInit();                   // L5.5: resets the soggy croutons too (fondue.js)
+    this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // (v3.226) the Frozen Feta Fjords (ice.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
       for (let i = 0; i < (pr.at ? pr.at.length : pr.n); i++) {
@@ -1684,6 +1685,7 @@ class Level1 extends Phaser.Scene {
       if (this.def.gorge) this.gorgeUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L6 (gorge.js)
       if (this.def.mozz) this.mozzUpdate(dt);                                         // L4: volcano, boulders, golem puddles (mozz.js)
       if (this.def.parm) this.parmUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L9 (parmesan.js)
+      if (this.ic) this.iceUpdate(dt);                                                      // (v3.226) ice.js
       if (this.def.fondue) this.fondueUpdate(dt, inp);                                     // L5.5: cheese curtains, soggy croutons, waves (fondue.js)
     }
     else if (this.state === 'campmenu') this.campUpdate(dt, {});
@@ -1956,7 +1958,7 @@ class Level1 extends Phaser.Scene {
     if (P.duck && ax) P.facing = ax;
 
     const squishy = this.def.squish && P.h <= (P.floor || 0) + 0.5 && !(P.floor > 0);         // the brie rind: soft, slidey, sluggish (jet boots don't care)
-    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * (P.h > 0 ? 6 : (squishy ? 2.4 : 12)));
+    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * ((this.ic && this.iceGrip(P, ax)) || (P.h > 0 ? 6 : (squishy ? 2.4 : 12))));
     if (P.tripT > 0) { P.tripT -= dt; P.vx = Math.max(-110, Math.min(110, P.vx)); }   // (stumbling)
     if (!(this.def.ocean && P.swim)) this.dashUpdate(dt, inp);   // (v3.20) double-tap a direction: DODGE (style.js); (v3.196) not under water
     P.theta = wrap(P.theta + (P.vx / R) * dt);
@@ -3318,6 +3320,7 @@ class Level1 extends Phaser.Scene {
   // (v3.01) a pit: a ragged crumbling lip with chunks breaking off, layered strata walls going down into the dark, crumbs
   // trickling in; the parmesan chasms glow molten at the bottom
   drawPit(g, C) {
+    if (C.ice) return this.iceDrawPit(g, C);
     const z = this.zoom, t = this.t, n = 22, hsh = k => { const v = Math.sin(C.theta * 977 + k * 12.9898) * 43758.5453; return v - Math.floor(v); };
     const pp = !!C.pp, pal = pp ? [0xd8b86a, 0xa8823a, 0x6e4e1e, 0x3a2410, 0x140a04] : this.def.gorge ? [0xc86a1a, 0x8a3a0e, 0x5a1e08, 0x2e0c04, 0x0e0402] : [0xc88a3a, 0x8a5418, 0x5a300c, 0x2e1606, 0x0c0402];
     const lip = []; for (let k = 0; k <= n; k++) { const u = k / n; lip.push(this.screenPos(wrap(C.theta + (u * 2 - 1) * C.half), 0.5 + (k % 3 === 1 ? hsh(k) * 3 : 0))); }
@@ -4074,6 +4077,7 @@ class Level1 extends Phaser.Scene {
     if (this.def.ocean) this.armadaSetup(e, kind);
     if (type === 'boss' && this.def.boss.ai === 'saucerking') this.kingSetup(e);
     if (type === 'boss' && this.def.boss.ai === 'colossus') this.colossusSetup(e);
+    if (type === 'boss' && this.def.boss.ai === 'yeti') this.yetiSetup(e);
     if (type === 'boss' && this.def.boss.ai === 'paladin') { this.gpSetup(e); (this.gpList || (this.gpList = [])).push(e); }   // (v3.91) the Grand Paladin's rig (bossart.js)
     if (type === 'lturret') this.turretSetup(e);
     return e;
@@ -4224,6 +4228,8 @@ class Level1 extends Phaser.Scene {
         if (e.phase === 'solid' && mk > 0.5) e.spr.setTint(0xe0e8ff); else e.spr.clearTint();   // silvered by the moon
         e.roll = Math.sin(e.t * 3) * 0.25;
 
+      } else if (ai === 'icepeng' || ai === 'icesnow' || ai === 'iceblock') {   // (v3.226) the Frozen Feta Fjords (ice.js)
+        this.iceAI(e, dt, P, dirP, distP);
       } else if (ai === 'ppblimp') {                                        // (v3.221) the Imperial bombers over Parmesan Prime (blimp.js)
         this.blimpAI(e, dt, P);
       } else if (ai === 'dangler') {                                        // (v3.204) the things on the cave roof (crawler.js)
@@ -4324,7 +4330,8 @@ class Level1 extends Phaser.Scene {
         // slow, heavy drifting: Chris (230 units/s) can run clean past it, turn round and shoot back
         if (e.ai === 'dreadnought') this.armadaAI(e, dt, P);   // L7's boss steers itself (armada.js)
         else if (e.ai === 'saucerking') this.kingAI(e, dt, P);  // L10: the Rat King on the deck (saucer.js)
-        else if (e.ai === 'colossus') this.colossusAI(e, dt, P);  // L9: the Parmesan Colossus (parmesan.js)
+        else if (e.ai === 'colossus') this.colossusAI(e, dt, P);
+        else if (e.ai === 'yeti') this.yetiAI(e, dt, P);          // (v3.226) the Halloumi Yeti (ice.js)  // L9: the Parmesan Colossus (parmesan.js)
         else if (e.ai !== 'wheel' && !e.mmLock && !((e.ai === 'croque' || e.ai === 'baron') && e.stage >= 2)) {
           const baron = e.ai === 'baron';
           const target = P.theta + (baron ? Math.sin(e.t * 0.9) * 75 / R : Math.sin(e.t * 0.5) * 0.3);      // the Baron hunts you down, weaving over your head
@@ -5976,6 +5983,7 @@ class Level1 extends Phaser.Scene {
     }
     for (const Cp of (this.chips || [])) if (Cp.alive) { this.place(Cp.spr, Cp.theta, -2, 0); if (Cp.spr.hsq > 0) Cp.spr.hsq = Math.max(0, Cp.spr.hsq - this.lastDt * 4); }
     this.drawCraters();
+    if (this.ic) this.iceDraw();
     for (const L of (this.specLights || [])) { L.theta = wrap(L.theta + L.v * this.lastDt); this.place(L.spr, L.theta, 10, 0); L.spr.setAlpha(0.18 + 0.12 * Math.sin(this.t * 1.3 + L.ph)); }
     for (const F of (this.fogFg || [])) { F.theta = wrap(F.theta + F.v * this.lastDt); this.place(F.spr, F.theta, F.h + Math.sin(this.t * 0.4 + F.ph) * 14, 0); F.spr.setAlpha(0.32 + 0.12 * Math.sin(this.t * 0.5 + F.ph)); }
     for (const g of this.goops) if (g.halo) this.place(g.halo, g.theta, 4, 0);
@@ -6112,7 +6120,7 @@ Object.assign(Level1.prototype, SaucerMixin);
 Object.assign(Level1.prototype, ArmadaMixin);
 Object.assign(Level1.prototype, LabMixin);
 if (typeof LabRoomsMixin !== "undefined") Object.assign(Level1.prototype, LabRoomsMixin);
-sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.prototype, CampMixin, SmashMixin, StyleMixin, TrainingMixin, BallMixin, RushCampMixin, CampGrowMixin, CavernMixin, CampToysMixin); rushInstall(Level1);
+sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.prototype, CampMixin, SmashMixin, StyleMixin, TrainingMixin, BallMixin, RushCampMixin, CampGrowMixin, CavernMixin, CampToysMixin); rushInstall(Level1); if (typeof iceInstall === 'function') iceInstall(Level1);
 { const die = Level1.prototype.die, leaveTo = Level1.prototype.leaveTo;                           // (v3.41) the cavern: knocked out or quitting just takes you back up to camp
   Level1.prototype.die = function () { if (this.def && this.def.cavern) { if (this.cvLeaving || this.cvKO) return; this.cvKO = true; this.state = 'dead'; this.banner('KNOCKED OUT!'); Sound.sfx('ouchBig'); this.time.delayedCall(1600, () => this.cavernLeave(true)); return; } return die.apply(this, arguments); };
   Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // (v3.05) RUN MODE hooks (run.js)   // (v2.97) the labyrinth's rooms

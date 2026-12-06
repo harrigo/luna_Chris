@@ -3562,3 +3562,11 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - vents letting off steam;
   - the Rat King's purple flags either side of the dome, snapping in the wind (`flag` → ppWaveFrames).
 - No champagne.
+
+## v3.226 — Bonus: The Frozen Feta Fjords (ice level)
+- New short bonus stage (map node between levels 6 and 7, opens after beating 6). 3 goes at the prize like the other bonus rooms; first clear pays 250 cheddar + 50 per spare go. Falling costs no lives.
+- Ice physics: on bare ice Chris's speed catches up very slowly (slides, overshoots, skids with spray). White snow drifts give normal grip back. After the boss slams, the floor goes extra glassy for 4s.
+- Hazards: icicles under every ledge wobble then drop when you pass under (grow back); thin ice strips crack when stood on, then break into freezing water (a pit), refreezing after ~7s; blizzard gusts every 11–15s (snow thickens as the warning, then shoves everyone sideways). Light snow falls all the time.
+- Enemies: penguin rats (waddle, then belly-slide and can't stop), snowball rats (roll a growing snowball and boot it at you), rats frozen in ice blocks (harmless; shoot them and they slide off like curling stones, skittling other rats — STRIKE!).
+- Boss: the Halloumi Yeti — ground slam with shockwaves both ways (jump them), ice-shard spit, squeaks when hit; below half health it's faster and double-slams.
+- Code: src/ice.js (art, IceMixin, level def, bonus win/lose rules via iceInstall). Hooks in main.js: run-line grip, iceUpdate/iceDraw, AI dispatch, yeti setup/AI, icy pit drawing.

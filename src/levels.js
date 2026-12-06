@@ -1191,12 +1191,13 @@ class SelectScene extends Phaser.Scene {
       { id: 4, x: 0.37, y: 0.42 }, { id: 5, x: 0.48, y: 0.35 }, { id: 6, x: 0.59, y: 0.42 },
       { id: 7, x: 0.72, y: 0.6 }, { id: 8, x: 0.83, y: 0.47 }, { id: 9, x: 0.94, y: 0.62 }, { id: 10, x: 0.945, y: 0.2 },   // (10: the Royal Saucer - open for testing)
       { id: 'zerog', x: 0.3, y: 0.02, kind: 'bonus', name: 'BONUS: ZERO-G ROOM', blurb: bonus },
+      { id: 6.6, x: 0.665, y: 0.86, kind: 'bonus', name: 'BONUS: FROZEN FETA FJORDS', blurb: 'BONUS: a slippery little moon of frozen feta.\nSnow gives you grip. Beat the Halloumi Yeti.' },
       { id: 'freefall', x: 0.655, y: 0.02, kind: 'bonus', name: 'BONUS: CERAMIC GRILL FREEFALL', blurb: 'BONUS: drop down a giant kamado grill to the coals.\nFind the gaps in the grates, dodge the flare-ups, hold JUMP to brake.' },
       { id: 5.5, x: 0.56, y: 0.97, kind: 'warp', name: 'WARP: FONDUE FOUNTAIN', blurb: 'WARP ZONE: a molten cheese moon, deep in a warp.\nReached through the Centrifuge. Comes out at level 7.' },
       { id: 'centrifuge', x: 0.4, y: 0.99, kind: 'bonus', name: 'WARP: CENTRIFUGE FERMENTER', blurb: 'The warp from the Triangle drops you in a spinning drum.\nSurvive 30s, grab every cheese wheel, then jump for the gun.' }
     ];
   }
-  mapLinks() { return [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [3, 'zerog'], ['zerog', 4], [6, 'freefall'], ['freefall', 7], [3, 'centrifuge'], ['centrifuge', 5.5], [5.5, 7]]; }
+  mapLinks() { return [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [3, 'zerog'], ['zerog', 4], [6, 'freefall'], ['freefall', 7], [6, 6.6], [6.6, 7], [3, 'centrifuge'], ['centrifuge', 5.5], [5.5, 7]]; }
   // pick a stop: Chris boosts there along the route (straight across if they aren't joined)
   travel(id) {
     const from = this.sel; if (from === id) return;
@@ -1244,7 +1245,7 @@ class SelectScene extends Phaser.Scene {
   go(n) {
     if (this.going) return;
     if (!this.isOpen(n)) { Sound.sfx('clunk'); this.cameras.main.shake(80, 0.004); return; }
-    if ((n === 'centrifuge' || n === 'freefall' || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // (v2.77) out of tries
+    if ((n === 'centrifuge' || n === 'freefall' || n === 6.6 || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // (v2.77) out of tries
     if (n === 'centrifuge') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('centrifuge')); return; }
     if (n === 'freefall') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('freefall')); return; }
     if (/^zerog/.test(n)) { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('zerog', { room: n })); return; }
@@ -1342,6 +1343,12 @@ class SelectScene extends Phaser.Scene {
         g.fillStyle(0xff7a1a, 1).fillRect(p.x - r * 0.45, p.y + r * 0.35, r * 0.9, r * 0.22);                  // vent glowing
         g.fillStyle(0xa8b0c0, 1).fillRect(p.x - 3, p.y - r - 3, 6, 5);                                        // chimney cap
         this.ui.add(g);
+      } else if (n.id === 6.6) {                                         // (v3.226) the Feta Fjords: a little frosty moon, an ice crystal on top
+        g.fillStyle(0x9fe8ff, 0.22).fillCircle(p.x, p.y, r + 6);
+        g.fillStyle(0x1a1020, 1).fillCircle(p.x + 2, p.y + 2, r); g.fillStyle(0x7aaad8, 1).fillCircle(p.x, p.y, r); g.fillStyle(0xd8ecff, 1).fillCircle(p.x - r * 0.12, p.y - r * 0.12, r * 0.82);
+        g.fillStyle(0xffffff, 1).fillEllipse(p.x - r * 0.35, p.y - r * 0.4, r * 0.5, r * 0.3); g.fillStyle(0xa8d0f0, 1).fillCircle(p.x + r * 0.3, p.y + r * 0.25, r * 0.16).fillCircle(p.x - r * 0.25, p.y + r * 0.35, r * 0.1);
+        g.fillStyle(0xeaf8ff, 1).fillTriangle(p.x - 4, p.y - r + 2, p.x + 4, p.y - r + 2, p.x, p.y - r - 9); g.lineStyle(1, 0x5aa0d0, 1).strokeTriangle(p.x - 4, p.y - r + 2, p.x + 4, p.y - r + 2, p.x, p.y - r - 9);
+        this.ui.add(g);
       } else if (n.kind === 'bonus') {                                   // bonus stage: a spinning gold star in a ring
         g.fillStyle(0xffd23f, 0.18).fillCircle(p.x, p.y, r + 6);
         const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pts.push({ x: p.x + Math.cos(a) * rr, y: p.y + Math.sin(a) * rr }); }
@@ -1382,7 +1389,7 @@ class SelectScene extends Phaser.Scene {
       // labels: "LV. 3" over the world's name (??? until it's open). Secret stops label to the side.
       const side = !!n.kind, lx = side ? p.x + r + 8 : p.x, ly = side ? p.y - 8 : p.y + r + 6, org = side ? 0 : 0.5;
       const top1 = n.kind === 'bonus' ? 'BONUS' : n.kind === 'warp' ? 'WARP' : 'LV. ' + n.id;
-      const name = n.kind === 'bonus' ? (n.id === 'centrifuge' ? 'CENTRIFUGE' : n.id === 'freefall' ? 'GRILL FREEFALL' : 'ZERO-G ROOM') : n.kind === 'warp' ? 'FONDUE FOUNTAIN' : open ? L.short : '???';
+      const name = n.kind === 'bonus' ? (n.id === 'centrifuge' ? 'CENTRIFUGE' : n.id === 'freefall' ? 'GRILL FREEFALL' : n.id === 6.6 ? 'FETA FJORDS' : 'ZERO-G ROOM') : n.kind === 'warp' ? 'FONDUE FOUNTAIN' : open ? L.short : '???';
       this.ui.add(this.add.text(lx, ly, top1, f(7, open ? '#ffd23f' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3 })).setOrigin(org, 0));
       this.ui.add(this.add.text(lx, ly + 11, name, f(6, open ? '#ffffff' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3, align: side ? 'left' : 'center', lineSpacing: 3, wordWrap: { width: side ? 80 : Math.max(60, W * 0.1) } })).setOrigin(org, 0));
       if (n.kind === 'bonus' && open) {                                  // (v2.77) the bonus rooms' tries: dots, or CLEARED / LOCKED
@@ -1522,7 +1529,7 @@ class SelectScene extends Phaser.Scene {
     if (this.pos) for (const [a, b] of this.mapLinks()) {
       if (!this.ids.includes(a) || !this.ids.includes(b)) continue;          // a secret stop you haven't found: no route either
       const A = this.pos(a), B = this.pos(b), d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.floor(d / 10);
-      const shut = !this.isOpen(a) || !this.isOpen(b), bonus = [a, b].some(id => /^zerog/.test(id) || id === 'freefall' || id === 'centrifuge' || id === 5.5);
+      const shut = !this.isOpen(a) || !this.isOpen(b), bonus = [a, b].some(id => /^zerog/.test(id) || id === 'freefall' || id === 6.6 || id === 'centrifuge' || id === 5.5);
       const cx = (A.x + B.x) / 2 - (B.y - A.y) * 0.18, cy = (A.y + B.y) / 2 + (B.x - A.x) * 0.18;
       for (let k = 1; k < n; k++) {
         const u = k / n, iu = 1 - u, x = iu * iu * A.x + 2 * iu * u * cx + u * u * B.x, y = iu * iu * A.y + 2 * iu * u * cy + u * u * B.y;
@@ -2073,7 +2080,8 @@ function makeRoadmapTextures(scene) {
   makeMilkmaidTextures(scene);
   makeMozzTextures(scene);
   makeFondueTextures(scene);
-  if (typeof makeEnemyAnimArt === 'function') makeEnemyAnimArt(scene);   // (v3.223) the stiff enemies' frame sets (enemyanim.js)
+  if (typeof makeEnemyAnimArt === 'function') makeEnemyAnimArt(scene);
+  if (typeof makeIceArt === 'function') makeIceArt(scene);              // (v3.226) the Frozen Feta Fjords (ice.js)   // (v3.223) the stiff enemies' frame sets (enemyanim.js)
   makeToonTextures(scene);                                      // the redrawn cartoon enemies (toons.js) - after everything they replace                                    // L5.5: the Fondue Fountain, its rats and Le Grand Fromage (fondue.js)                                      // L4: the Magma-Golem, boulders, anchovies, the volcano (mozz.js)                                  // L3: the Phantom Milkmaid, her parts and her ghost cows (milkmaid.js)
   pixSprite(scene, 'wheel', 96, 96, p => {                      // L6: the gargantuan Spicy Pepper Jack
     p.ell(48, 48, 46, 46, [0xf0d890, 0xd8b050, 0x9a7020]);
