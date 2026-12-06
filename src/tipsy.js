@@ -1,4 +1,4 @@
-// ================================================================= TIPSY (v3.121)
+// ================================================================= TIPSY
 // A pint of moon ale from Clank at the Moon Bar. Each one: 30 seconds of Chris being a bit wobbly. Stacks up to four.
 //   - the screen: the edges go blurry (a see-through layer over the page with a backdrop blur, masked so the middle
 //     stays sharp) and the whole picture sways gently. Pure CSS, so it costs the game nothing and works in any scene.
@@ -21,20 +21,20 @@ const Tipsy = (() => {
     el.style.display = 'block'; el.style.backdropFilter = el.style.webkitBackdropFilter = 'blur(' + b.toFixed(1) + 'px) saturate(1.25)';
     el.style.maskImage = el.style.webkitMaskImage = mask;
     el.style.background = 'radial-gradient(ellipse at center, rgba(255,190,90,0) ' + inner + '%, rgba(255,170,60,' + (0.1 * L).toFixed(2) + ') 100%)';
-    // (v3.126) no more tilting the canvas: the CSS transform made the game think the screen had been resized, every
+    // no more tilting the canvas: the CSS transform made the game think the screen had been resized, every
     // frame (scenes rebuilt themselves over and over). The sway is all in Chris now (the rig, chris.js).
     raf = requestAnimationFrame(frame);
   }
   return {
     PER, MAX, left, level,
-    // (v3.122) blast off tipsy and it lasts the whole level (LEGLESS LUNATIC): hold() freezes it, release() lets it fade
+    // blast off tipsy and it lasts the whole level (LEGLESS LUNATIC): hold() freezes it, release() lets it fade
     held: () => held,
     hold() { const L = level(); if (!L) return false; heldL = Math.max(0.6, L); held = true; if (!raf) raf = requestAnimationFrame(frame); return true; },
     release() { if (!held) return; held = false; end = now() + 10000; pints = Math.max(1, pints); if (!raf) raf = requestAnimationFrame(frame); },
     pints: () => (left() ? pints : 0),
     drink() { if (!left()) pints = 0; pints = Math.min(MAX, pints + 1); end = Math.min(now() + PER * MAX, Math.max(end, now()) + PER); if (!raf) raf = requestAnimationFrame(frame); return pints; },
     // a stagger on top of whatever left/right you're pressing (-1..1). Standing still, he still drifts about.
-    // (v3.123) the stagger is in his legs, not the stick: walking goes in a stop-start rhythm (lurch, lurch, wobble...)
+    // the stagger is in his legs, not the stick: walking goes in a stop-start rhythm (lurch, lurch, wobble...)
     // and only a slight drift. Standing still he barely moves.
     steer(ax, ms) { const L = level(); if (!L) return ax; if (!ax) return Math.sin(ms / 1300) * 0.08 * L;
       const beat = (ms / 520) % 1, go = beat < 0.55 ? 1 : beat < 0.7 ? 1 - (beat - 0.55) / 0.15 * (0.85 * L) : 1 - 0.85 * L;

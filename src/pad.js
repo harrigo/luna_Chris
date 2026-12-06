@@ -1,4 +1,4 @@
-// (v3.00) Chrome on Android blocks navigator.vibrate (and logs a warning) until the player has tapped the page, and when the
+// Chrome on Android blocks navigator.vibrate (and logs a warning) until the player has tapped the page, and when the
 // page is hidden - so only buzz once there's been a tap and while the game is on screen.
 function safeVibrate(p) {
   try {

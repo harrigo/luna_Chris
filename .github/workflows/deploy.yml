@@ -33,6 +33,10 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 tools/pack_sprites.py _site/assets/sprites
+      - name: Join the game scripts into one minified file
+        run: |
+          npm install --no-save --silent esbuild@0.24.0
+          node tools/bundle.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

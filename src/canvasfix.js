@@ -1,4 +1,4 @@
-// (v2.99) SPRITES VANISHING AFTER SWITCHING APPS. All the art is drawn in code onto canvases (and packed onto 2048px
+// SPRITES VANISHING AFTER SWITCHING APPS. All the art is drawn in code onto canvases (and packed onto 2048px
 // atlas pages, atlas.js). Phaser makes those canvases in pixel-art mode with willReadFrequently: false, which lets the
 // browser put them on the GPU - and a GPU-backed 2D canvas is thrown away when the app goes to the background on a phone.
 // When the game comes back, Phaser re-uploads the (now blank) canvases and the sprites are gone.

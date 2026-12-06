@@ -1,4 +1,4 @@
-// ===== L9 PARMESAN PRIME: the Imperial City's buildings, redrawn (v2.96) =====
+// ===== L9 PARMESAN PRIME: the Imperial City's buildings, redrawn =====
 // The big set-pieces on the horizon in the house pixel style (pixSprite: hard pixels, flat tones, dark outline), and
 // grander - a rat EMPIRE's capital, not a place of worship:
 //   ppb_palace   THE ROYAL PALACE: a wide baroque front - grand stair, colonnade, tall lit windows, a pediment with the
@@ -12,7 +12,7 @@
 
 function makeParmCity(scene) {
   if (scene.game.__ppCity2) return; scene.game.__ppCity2 = true;
-  // (v3.200) THE CITY IS CARVED FROM THE CHEESE: warm cream stone (it was cold white marble, which washed out against
+  // THE CITY IS CARVED FROM THE CHEESE: warm cream stone (it was cold white marble, which washed out against
   // the gold sky), and every building is SHADED after it's drawn (PS below): its right-hand quarter falls into shadow
   // with a dithered edge, and its foot darkens towards the ground, so each one has a lit side and a dark side and
   // weight - they were flat cut-outs.
@@ -167,7 +167,7 @@ function makeParmCity(scene) {
     a.rect(168, G - 76, 172, G - 62, STEEL[1]); a.ell(170, G - 82, 5, 4, [0x8a7a80, 0x6a5a62, 0x4a3c44]);
   });
 
-  // ================= (v3.199) THE CITY WALL =================
+  // ================= THE CITY WALL =================
   // What joins the city up: a run of marble arcade (three deep arches, lit windows glowing inside two of them, pilasters
   // with gold capitals between, a balustrade along the top, a red banner on the middle pier). It tiles end to end, so a
   // ring of it runs right round the horizon behind the street and the palaces stand IN a city, not on their own.

@@ -73,7 +73,7 @@ function makeSaucerTextures(scene, toonRat) {
       for (const [x, y] of [[12, 28], [24, 28]]) { a.rect(ox + x, oy + y - 1, ox + x + 3, oy + y, WH[1]); a.poly([[ox + x, oy + y + 1], [ox + x + 3, oy + y + 1], [ox + x + 1.5, oy + y + 4 + (i % 2)]], [0xfff6c0, 0xffb52a, 0xff6a1a]); }   // rocket spats
     }));
   }
-  // (v2.67) a deck LASER TURRET: an armoured base bolted to the deck, a glass bubble with a rat gunner squinting through
+  // a deck LASER TURRET: an armoured base bolted to the deck, a glass bubble with a rat gunner squinting through
   // it (goggles), and a separate twin-barrelled gun that tracks Chris
   pixSprite(scene, 'lturret', 44, 34, a => {
     a.rrect(2, 22, 41, 33, 3, DARK); a.rect(4, 24, 39, 25, DARK[0]); for (const x of [6, 14, 29, 37]) { a.px(x, 29, STEEL[0]); a.px(x + 1, 30, INK); }
@@ -203,7 +203,7 @@ const SaucerMixin = {
     return h.theta;
   },
   saucerEdgeBack() { const P = this.pl, sd = Math.sign(angDiff(P.theta, 0)) || 1; return wrap(sd * (SAUCER_HALF - 120) / R); },
-  // (v3.15) OVERBOARD: he slips off the lip, tumbles away down past the hull, and the ship's tractor beam catches him
+  // OVERBOARD: he slips off the lip, tumbles away down past the hull, and the ship's tractor beam catches him
   // (that costs a heart), hauls him back up in a green column of light, still spinning, and sets him down on deck.
   saucerOB(dt) {
     const P = this.pl, O = P.ob; if (!O) return;
@@ -245,7 +245,7 @@ const SaucerMixin = {
     }
     // ---- the edges: no deck, no floor
     const d = angDiff(P.theta, 0);
-    // (v3.15) the rim is deck too: he stands on its curved lip (sinking down its slope), and only goes over past it
+    // the rim is deck too: he stands on its curved lip (sinking down its slope), and only goes over past it
     const px = Math.abs(d) * R, lip = Math.max(0, px - SAUCER_HALF) / 40;
     if (!P.ob && !P.pit && P.h <= 0.5 && !(P.floor > 0)) P.sink = px > SAUCER_HALF ? 22 * lip * lip : 0;
     if (px > SAUCER_HALF + 27 && P.h <= 0.5 && !(P.floor > 0) && !P.ob && !P.pit && this.state === 'play') {
@@ -302,7 +302,7 @@ const SaucerMixin = {
       const x = s.x * W, y = s.y * H * 0.8, len = s.len * (1 + Math.abs(G.tilt) * 1.5);
       sk.lineStyle(s.sp > 1.3 ? 2 : 1, s.c, 0.25 + 0.3 * s.sp / 1.7).lineBetween(x, y, x + len, y - G.tilt * len * 0.12);
     }
-    if (this.scFlyDraw) this.scFlyDraw();   // (v3.225) Parmesan Prime far below, the clouds, the escort fleet (SaucerFlyMixin)
+    if (this.scFlyDraw) this.scFlyDraw();   // Parmesan Prime far below, the clouds, the escort fleet (SaucerFlyMixin)
     // ---- the hull
     const g = G.g, N = 44, E = SAUCER_HALF, RIM = 40; g.clear();
     const top = [], low = [], bowl = [];
@@ -317,7 +317,7 @@ const SaucerMixin = {
     g.lineStyle(3 * z, 0x1a1020, 1).strokePoints(top, false); g.lineStyle(2 * z, 0xb8c4e0, 1).strokePoints(top.filter((q, k) => Math.abs((k / N * 2 - 1) * (E + RIM)) <= E + 4).map(q => ({ x: q.x, y: q.y + 2 * z })), false);
     // ---- lights (ADD): the rim, the deck chevrons that run the way you're about to slide, thrusters, the underside lamp
     const L = G.lights; L.clear();
-    if (P.ob && P.ob.st === 'beam') {                                                                   // (v3.15) the tractor beam hauling him back
+    if (P.ob && P.ob.st === 'beam') {                                                                   // the tractor beam hauling him back
       const sd = P.ob.sd, src = sp(sd * (E - 40), -70), dst = this.screenPos(P.theta, P.h + 34), ux = dst.x - src.x, uy = dst.y - src.y, ln = Math.hypot(ux, uy) || 1, nx = -uy / ln, ny = ux / ln;
       const w0 = 8 * z, w1 = 46 * z, a = 0.85 - 0.6 * Math.min(1, P.ob.t / 1.35);
       for (const [k, al] of [[1, 0.14], [0.6, 0.18], [0.25, 0.3]]) L.fillStyle(0x7dffb0, al * a).fillPoints([{ x: src.x + nx * w0 * k, y: src.y + ny * w0 * k }, { x: src.x - nx * w0 * k, y: src.y - ny * w0 * k }, { x: dst.x - nx * w1 * k, y: dst.y - ny * w1 * k }, { x: dst.x + nx * w1 * k, y: dst.y + ny * w1 * k }], true);
@@ -354,7 +354,7 @@ const SaucerMixin = {
       G.lunge = Math.max(0, (G.lunge || 0) - (this.lastDt || 0.016));
       const l = G.lunge / 0.18; G.king.x += Math.sin(t * 50) * 3 + l * 10 * Math.sin(t * 9); G.king.y -= l * 22 * z; G.king.setScale(G.king.scaleX * (1 + 0.32 * l), G.king.scaleY * (1 - 0.14 * l));   // slamming his face into it
       for (const m of G.minions) m.x += Math.sin(t * 60 + m.sd) * 3;
-      // (v2.68) his FISTS: one winds right back, then slams into the glass at the crack; they alternate, left, right, left...
+      // his FISTS: one winds right back, then slams into the glass at the crack; they alternate, left, right, left...
       if (!G.fists) { G.armG = this.add.graphics().setDepth(2.41); G.fists = [-1, 1].map(() => this.add.image(0, 0, 'kfist').setDepth(2.42)); }
       const kr = G.king.rotation, dh = G.king.displayHeight, cs = Math.cos(kr), sn = Math.sin(kr), rot = (dx, dy) => ({ x: G.king.x + dx * cs - dy * sn, y: G.king.y + dx * sn + dy * cs });
       const last = G.impacts && G.impacts.length ? G.impacts[G.impacts.length - 1] : null, lastSide = last ? Math.sign(last.x) : 0, ext = G.lunge / 0.18;
@@ -417,7 +417,7 @@ const SaucerMixin = {
   }
 };
 
-// ---------------------------------------------------------------- STAGE 2 (v2.65): THE RAT KING BREAKS OUT
+// ---------------------------------------------------------------- STAGE 2 : THE RAT KING BREAKS OUT
 // When the waves are done he smashes out through the dome glass and comes for Chris on the open deck. With nobody at the
 // wheel the saucer goes into a dive: it pitches about at random (short warnings), and FREE FALL / PULL UP spells swing the
 // gravity - floaty while it plunges, crushing when it lurches level. Parmesan Prime swells up below, streaks rush past.
@@ -432,7 +432,7 @@ function makeKingTextures(scene) {
   if (scene.game.__kingTex) return; scene.game.__kingTex = true;
   const INK = 0x1a1020, FUR = [0xc4c8dc, 0x868ca6, 0x4a4f6a], MANGE = [0x9aa0b8, 0x6a7088, 0x3a3f54], PINK = [0xffb0c0, 0xe07a90, 0xa04a60];
   const GOLD = [0xfff0a0, 0xffc83a, 0xb07a1a], ERM = [0xffffff, 0xeef2f8, 0xc8d0e0], ROBE = [0xc84a6a, 0x8a1a3a, 0x4a0a1e];
-  pixSprite(scene, 'kfist', 40, 36, a => {                                      // (v2.68) the King's big mangy fist, knuckles front-on, for hammering the dome
+  pixSprite(scene, 'kfist', 40, 36, a => {                                      // the King's big mangy fist, knuckles front-on, for hammering the dome
     a.ell(20, 20, 16, 14, FUR); a.ell(14, 14, 6, 4, 0xe0e4f0);
     for (const x of [9, 16, 23, 30]) { a.ell(x, 10, 4.5, 5, MANGE); a.ell(x, 9, 2.5, 2.5, PINK); a.poly([[x - 2, 6], [x, 1], [x + 2, 6]], [0xfffbe8, 0xe8dcb0, 0xa89a6a]); }   // knuckles and claws
     a.line([[12, 15], [12, 22]], 0x4a4f6a); a.line([[19, 15], [19, 23]], 0x4a4f6a); a.line([[26, 15], [26, 22]], 0x4a4f6a);
@@ -485,7 +485,7 @@ function makeKingTextures(scene) {
     for (const x of [52, 88]) { a.rrect(x - 7, 116, x + 7, 128, 3, MANGE); for (const t2 of [-5, 0, 5]) a.ell(x + t2, 128, 2, 1.6, PINK); }
   });
   body('kingboss', 0); body('kingboss_b', 1); body('kingboss_c', 2);
-  pixSprite(scene, 'sdome_broken', 180, 124, a => {                         // (v2.68) what's left: a jagged ring of glass teeth, a buckled rib, scorching, a wrecked console
+  pixSprite(scene, 'sdome_broken', 180, 124, a => {                         // what's left: a jagged ring of glass teeth, a buckled rib, scorching, a wrecked console
     const r = rng(77), GL = [0xe8f8ff, 0x9ad0f0, 0x3a7aa8];
     // the interior, blackened and open to the sky
     a.ell(90, 112, 76, 30, [0x2a2a38, 0x16161e, 0x08080c]);
@@ -527,7 +527,7 @@ Object.assign(SaucerMixin, {
     const G = this.sz, K = e.ks, toP = angDiff(P.theta, e.theta), dirP = Math.sign(toP) || 1, p2 = e.hp < e.maxHp * 0.5, sp = p2 ? 1.3 : 1;
     K.t += dt;
     if (K.st === 'breakout') {
-      // (v2.67) he HAMMERS on the glass: blows coming faster and harder, each one a thud, a shake, spreading cracks and a
+      // he HAMMERS on the glass: blows coming faster and harder, each one a thud, a shake, spreading cracks and a
       // spray of shards; the last one, at ~4.3 s, takes the dome out
       e.spr.setAlpha(0);                                  // (his full-size body only appears once he's out: in the dome he's the sketch)
       const HITS = [0.3, 0.8, 1.25, 1.65, 2.0, 2.3, 2.55, 2.75];          // (v2.68: all over in 3 s)
@@ -540,7 +540,7 @@ Object.assign(SaucerMixin, {
         this.cameras.main.shake(160 + 160 * pw, 0.008 + 0.012 * pw); Sound.sfx('crash'); Sound.sfx(K.hitN % 2 ? 'clunk' : 'boom'); buzz(40 + 50 * pw);
         this.hitStop = Math.max(this.hitStop || 0, 0.05 + 0.04 * pw); this.cameras.main.flash(70, 255, 255, 255);
         this.addLight(wrap(hx / R), hh, 120, 0xd8f4ff, 1, 0.25);
-        this.popup(wrap(hx / R), hh + 30, ['BANG!', 'THUD!', 'BANG!', 'CRACK!', 'WHAM!', 'BANG!', 'CRUNCH!', 'SMASH!'][K.hitN - 1], K.hitN > 5 ? '#ff5a3a' : '#ffffff'); { const pp = this.popups[this.popups.length - 1]; pp.t.bsx = pp.t.bsy = 2.4 + 0.25 * K.hitN; pp.vh = 40; }
+        this.popup(wrap(hx / R), hh + 30, ['BANG!', 'THUD!', 'BANG!', 'CRACK!', 'WHAM!', 'BANG!', 'CRUNCH!', 'SMASH!'][K.hitN - 1], K.hitN > 5 ? '#ff5a3a' : '#ffffff', true); { const pp = this.popups[this.popups.length - 1]; if (pp) { pp.t.bsx = pp.t.bsy = 2.4 + 0.25 * K.hitN; pp.vh = 40; } }
         if (K.hitN === 3) this.banner('THE GLASS IS GIVING WAY...');
       }
       if (K.t > 3.0) {
@@ -575,7 +575,7 @@ Object.assign(SaucerMixin, {
         const m = moves[K.seq++ % moves.length];
         if (m === 'sweep') { K.st = 'sweep'; K.t = 0; K.high = Math.random() < 0.5; K.dir = dirP; e.spr.setTexture('kingboss_b'); Sound.sfx('charge'); this.popup(e.theta, e.h + 170, K.high ? 'DUCK!' : 'JUMP!', '#ffd23f'); }
         else if (m === 'toss') { K.st = 'toss'; K.t = 0; K.n = p2 ? 3 : 2; e.spr.setTexture('kingboss_b'); if (this.bossWarn) this.bossWarn(e, 0.45); }
-        else { K.st = 'slamup'; K.t = 0; e.spr.setTexture('kingboss_b'); Sound.sfx('charge'); if (this.bossWarn) this.bossWarn(e, 0.75 / sp); }   // (v3.86) the tell
+        else { K.st = 'slamup'; K.t = 0; e.spr.setTexture('kingboss_b'); Sound.sfx('charge'); if (this.bossWarn) this.bossWarn(e, 0.75 / sp); }   // the tell
       }
     } else if (K.st === 'sweep') {                        // wind-up (0.7 s), then the knot sweeps across in front of him
       const wind = 0.7 / sp;
@@ -634,7 +634,7 @@ Object.assign(SaucerMixin, {
 });
 
 // =====================================================================================================================
-//  (v3.225) THE SAUCER, FLYING. It sat in a flat purple sky with a little disc of a planet in the corner. Now:
+//  THE SAUCER, FLYING. It sat in a flat purple sky with a little disc of a planet in the corner. Now:
 //   - PARMESAN PRIME far below, curving across the bottom of the screen (the real planet, hazed by the height), turning
 //     slowly under us - we're flying over it. Diving at the end, it swells up to meet us.
 //   - CLOUDS rushing past in two layers below the deck (and the odd wisp whipping past in front), banking with the helm

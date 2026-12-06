@@ -1,4 +1,4 @@
-// ================================================================= THE BEACH BALL (v3.32): a toy for Moon Camp
+// ================================================================= THE BEACH BALL : a toy for Moon Camp
 // A big stripy beach ball that can't be popped. Shoot it, bash it, uppercut it, spike it, bounce on it, or just walk it
 // along. It bounces off the moon (and the ledges) with a squash and a spin, and Biscuit chases it about and headbutts it
 // back to you - which keeps him out from under Chris's feet.
@@ -29,7 +29,7 @@ function makeBallTexture(scene) {
 
 const BallMixin = {
   ballInit() {
-    if (this.toyOpen && !this.toyOpen('hoop')) { this.ball = null; return; }   // (v3.132) Zib's toy
+    if (this.toyOpen && !this.toyOpen('hoop')) { this.ball = null; return; }   // Zib's toy
     makeBallTexture(this);
     const spr = this.add.image(0, 0, 'cr_ball').setOrigin(0.5, 0.5).setDepth(5.5);
     spr.bsx = spr.bsy = BALL.r * 2 / 24;

@@ -1,10 +1,10 @@
-// ================================================================= SKILL MOVES (v3.16): parry, air combos, the style meter
+// ================================================================= SKILL MOVES : parry, air combos, the style meter
 //  PARRY       bash just as an enemy shot reaches you (the first ~0.16s of the swing) and you swat it straight back at
 //              whoever's nearest: slow-mo flash, "PARRY!", your gun's heat cleared and topped up. Boss shots too (not the
 //              huge stuff: falling rocks, bombs, anything bigger than a fist).
 //  JUGGLE      shoot a rat that's been bashed into the air and it stays up (and it's going down for good): JUGGLE xN.
 //  UPPERCUT    hold DOWN and BASH on the ground: Chris springs up into a rising uppercut that BOSHES whatever's in front
-//              of him straight up - then shoot them to juggle. (v3.18)
+//              of him straight up - then shoot them to juggle.
 //  SPIKE       in the air, hold DOWN and BASH: whatever's below you is driven into the ground (a shockwave knocks the rats
 //              round it), and you POGO back up off it.
 //  AIR CHAIN   stomps, spikes and juggles strung together before your feet touch down: AIR x2, x3...
@@ -25,10 +25,10 @@ const Style = { mult: 1 };
   Shop.earn = function (reg, n) { if (Style.noEarn && n > 0) return; if (n > 0 && Style.mult > 1) n = Math.round(n * Style.mult); return earn.call(this, reg, n); };
 })();
 
-const DODGE_WIN = 300;                                                 // (v3.30) whole double tap, first press to second, in 0.3s
-const DODGE_ANG = 10 * Math.PI / 180;                                  // (v3.29) how closely the two dodge flicks must match
-const SPIKE = { fwd: 44, back: 24, under: 34, over: 18 };                  // (v3.45) the spike's sweet spot: px in front / behind, how far below your boots its head can be
-const PARRY = { win: 0.1, winCT: 0.18, fwd: 22, reach: 18 };              // (v3.38) the parry: timing window (s), sweet spot ahead of Chris, its radius (px)
+const DODGE_WIN = 300;                                                 // whole double tap, first press to second, in 0.3s
+const DODGE_ANG = 10 * Math.PI / 180;                                  // how closely the two dodge flicks must match
+const SPIKE = { fwd: 44, back: 24, under: 34, over: 18 };                  // the spike's sweet spot: px in front / behind, how far below your boots its head can be
+const PARRY = { win: 0.1, winCT: 0.18, fwd: 22, reach: 18 };              // the parry: timing window (s), sweet spot ahead of Chris, its radius (px)
 const StyleMixin = {
   styleInit() {
     this.styleP = 0; this.styleRank = 0; this.styleRecent = []; this.styleIdle = 0; this.styleSWave = -1; Style.mult = 1;
@@ -80,7 +80,7 @@ const StyleMixin = {
     this.styleT.setVisible(show); this.styleW.setVisible(show); this.styleG.clear();
     if (!show) return;
     const K = STYLE_RANKS[this.styleRank], x = this.W - 40, y = 150;
-    if (this.styleT.__k !== this.styleRank) {                             // (v3.88) restyle the text only when the rank changes (each change re-uploads it)
+    if (this.styleT.__k !== this.styleRank) {                             // restyle the text only when the rank changes (each change re-uploads it)
       this.styleT.__k = this.styleRank;
       this.styleT.setText(K.r).setColor(K.col);
       this.styleW.setText(K.word + (K.mult > 1 ? '\nCHEDDAR x' + K.mult : '')).setColor(K.col).setAlign('center');
@@ -93,17 +93,17 @@ const StyleMixin = {
     g.fillStyle(Phaser.Display.Color.HexStringToColor(K.col).color, 1).fillRect(x - bw / 2, by, bw * Math.max(0, Math.min(1, k)), 5);
   },
 
-  // ---- DODGE (v3.20): double-tap LEFT or RIGHT for a quick dash that way - nothing can touch him for the length of it.
+  // ---- DODGE : double-tap LEFT or RIGHT for a quick dash that way - nothing can touch him for the length of it.
   // Dash through a shot or a rat at the last moment for a CLOSE CALL: slow-mo, style, a little ammo back.
   dashUpdate(dt, inp) {
-    // (v3.21) a proper double TAP: two short presses (each let go within ~0.2s) with a clean gap between them. Holding a
+    // a proper double TAP: two short presses (each let go within ~0.2s) with a clean gap between them. Holding a
     // direction, or a thumb wobbling round the stick's edge, never counts - the touch stick needs a strong flick (past 60%)
     // and has to come right back (inside 25%) before it counts as let go.
     const P = this.pl, now = this.time.now;
     for (const [k, d] of [['left', -1], ['right', 1]]) {
       const was = !!this['dh_' + k];
       const on = inp.mvx !== undefined ? (was ? d * inp.mvx > 0.25 : d * inp.mvx > (inp.mvxHi || 0.6)) : !!inp[k];
-      // (v3.29) on a stick, the angle it was flicked at: the two flicks have to point the same way (within ~10 degrees),
+      // on a stick, the angle it was flicked at: the two flicks have to point the same way (within ~10 degrees),
       // so going up-and-a-bit-right then right is just moving, but right-right is a dodge
       const ang = inp.mvx !== undefined ? Math.atan2(-(inp.mvy || 0), Math.abs(inp.mvx)) : 0;
       if (on && !was) {                                                  // pressed
@@ -156,7 +156,7 @@ const StyleMixin = {
   },
 
   // ---- PARRY: called every frame while the bash is in its opening window
-  // (v3.38) PRECISE PARRY: the shot has to be right on the gun-butt - within ~30px in front of Chris (not 80) - inside
+  // PRECISE PARRY: the shot has to be right on the gun-butt - within ~30px in front of Chris (not 80) - inside
   // a 0.1s window from the swing (0.18s in Cheese Time). The check sweeps along the shot's path this frame, so a
   // fast shot can't skip through. Swing too early or too far off and it's a MISS: you're mid-swing and it hits you.
   parryCheck() {
@@ -179,7 +179,7 @@ const StyleMixin = {
       const px = ex0 + sx * k, py = ey0 + sy * k;
       if (px * dir < -10 || Math.hypot(px - bx, py) > PARRY.reach + (b.r || 6)) continue;
       // swat it back at whoever's nearest in front, harder than it came
-      let tgt = b.from && b.from.hp > 0 && this.enemies.includes(b.from) ? b.from : null, bd = tgt ? -1 : 1e9;   // (v3.35) a sniper's bolt goes home to its sniper
+      let tgt = b.from && b.from.hp > 0 && this.enemies.includes(b.from) ? b.from : null, bd = tgt ? -1 : 1e9;   // a sniper's bolt goes home to its sniper
       if (!tgt) for (const e of this.enemies) { if (e.hp <= 0 || e.phased) continue; const dx = angDiff(e.theta, P.theta) * R; if (dx * dir < -40) continue; const d = Math.abs(dx) + Math.abs(e.h - P.h) * 0.5; if (d < bd) { bd = d; tgt = e; } }
       const sp = Math.max(420, Math.hypot(b.vt, b.vh) * 1.8);
       if (tgt) { const tx = angDiff(tgt.theta, b.theta) * R, ty = tgt.h + tgt.ch - b.h, L = Math.hypot(tx, ty) || 1; b.vt = tx / L * sp; b.vh = ty / L * sp; }
@@ -204,7 +204,7 @@ const StyleMixin = {
       if (e.hp <= 0 || e.phased) continue;
       const rr = (e.r || 14) + (b.r || 6) + 4;
       if (dist2(b.theta, b.h, e.theta, e.h + e.ch) < rr * rr) {
-        if (this.sfIs && this.sfIs(e)) this.sfReflect(e);                    // (v3.35) a sniper's own bolt knocks it out
+        if (this.sfIs && this.sfIs(e)) this.sfReflect(e);                    // a sniper's own bolt knocks it out
         e.hp -= e.type === 'boss' ? 6 : 5; e.flash = 0.08; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1;
         this.bang(b.theta, b.h, 14); this.burst(b.theta, b.h, 'spark', 8, 0.8); Sound.sfx('bonk');
         if (e.type !== 'boss' && this.canLaunch(e)) this.launchEnemy(e, Math.sign(b.vt) || 1, 0.9, e.hp <= 0);
@@ -232,7 +232,7 @@ const StyleMixin = {
     if (P.airChain >= 2) { this.popup(P.theta, P.h + 96, 'AIR x' + P.airChain + '!', '#ffd23f', P.airChain >= 4); this.addScore(40 * P.airChain); this.styleAdd('air', 18 + 6 * P.airChain); }
   },
 
-  // ---- UPPERCUT (v3.17): DOWN + BASH, on the ground or in the air. Chris springs up into a rising gun-butt uppercut
+  // ---- UPPERCUT : DOWN + BASH, on the ground or in the air. Chris springs up into a rising gun-butt uppercut
   // and BOSHES whatever's in front of him straight up into the air - perfect for juggling with shots afterwards.
   uppercutStart() {
     const P = this.pl, onGround = P.h <= (P.floor || 0) + 0.5;
@@ -247,7 +247,7 @@ const StyleMixin = {
       if (e.hp <= 0 || e.phased) continue;
       const a = angDiff(e.theta, P.theta) * R * dir, top = e.h + e.ch;
       if (a < -24 || a > 82 + (e.r || 14) * 0.5 || top < P.h - 24 || top > P.h + 150) continue;
-      if (this.sfIs && this.sfIs(e) && this.sfUpper(e)) continue;          // (v3.35) flips a shield rat's shield
+      if (this.sfIs && this.sfIs(e) && this.sfUpper(e)) continue;          // flips a shield rat's shield
       e.hp -= e.type === 'boss' ? 4 : CFG.bashDmg + 1; hit++;
       if (e.type === 'boss') this.bossRecoil(e, P.facing || 1, 'upper', 4);
       e.flash = 0.08; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1;
@@ -269,7 +269,7 @@ const StyleMixin = {
     return hit;
   },
   // ---- SPIKE: DOWN + BASH in the air (v3.18: back alongside the ground uppercut)
-  // (v3.45) THE SPIKE NEEDS TIMING. Only a rat right under your boots - its head within ~34px below you, just in front -
+  // THE SPIKE NEEDS TIMING. Only a rat right under your boots - its head within ~34px below you, just in front -
   // gets the full SPIKE: one rat, slammed into the ground, and ITS landing shockwave does the crowd damage. Swing from
   // further up (or off to the side) and it's a light tap on the nearest one and a little hop off, like a normal stomp.
   spikeHit() {
@@ -285,7 +285,7 @@ const StyleMixin = {
     }
     if (best) {
       const e = best, top = e.h + e.ch;
-      if (this.sfIs && this.sfIs(e)) this.sfCrack(e);                       // (v3.35) cracks a Rind Beetle's wax
+      if (this.sfIs && this.sfIs(e)) this.sfCrack(e);                       // cracks a Rind Beetle's wax
       e.hp -= e.type === 'boss' ? 4 : CFG.bashDmg + 1;
       if (e.type === 'boss') this.bossRecoil(e, dir, 'spike', 4);
       e.flash = 0.08; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1;

@@ -13,7 +13,7 @@
 //                      2 s behind it (jetpack, or stand on a bone ledge).
 //   TRIANGULATION      neon-purple triangles fly out and lock into a laser cage round you: two walls and a lid that
 //                      close in for 8 s. Touching the lasers hurts and throws you back in.
-//   MILK SPOUTS        (v2.52) she rams the churn's dasher down: a row of foaming rings appears along the ground, all at
+//   MILK SPOUTS        she rams the churn's dasher down: a row of foaming rings appears along the ground, all at
 //                      once, and they burst one after another into knee-high spouts of milk marching at you. Hop each one
 //                      as it reaches you (they're jump height). Act 2: two rows march in from both sides and stop short of a
 //                      gap (no ring there) - stand in it.
@@ -137,7 +137,7 @@ function makeMilkmaidTextures(scene) {
 
   pixSprite(scene, 'curd', 12, 12, p => { p.ell(6, 6, 5, 5, [0xfffbe0, 0xffe68a, 0xd8b040]); }, 1, (g, w) => { for (const [x, y] of [[5, 5], [6, 5], [5, 6], [6, 6]]) g[y * w + x] = -2; });
   pixSprite(scene, 'mm_rag', 7, 6, p => { p.poly([[0, 1], [6, 0], [5, 5], [1, 4]], [0xf8f8ff, 0xd8dcec, 0x9aa0bc]); }, 1);
-  // (v3.39) GHOST-FIRE WISPS: purple spirit flames, bright head leading, a ragged tail licking out behind (3 flicker frames)
+  // GHOST-FIRE WISPS: purple spirit flames, bright head leading, a ragged tail licking out behind (3 flicker frames)
   const WISP_O = [0xc890ff, 0x8a3ae0, 0x3a0a7a], WISP_I = [0xf8e8ff, 0xe0b8ff, 0xb070ff];
   [[0, 0], [1, 2], [2, -2]].forEach(([f, w]) => pixSprite(scene, 'mm_wisp' + f, 22, 14, p => {
     p.poly([[21, 7], [16, 1], [9, 3 + (f === 1 ? -1 : 0)], [2 + f, 1 + w * 0.5], [6, 6], [0, 8 - w * 0.5], [8, 11 + (f === 2 ? 1 : 0)], [16, 13]], WISP_O);   // the outer flame
@@ -176,7 +176,7 @@ const MilkmaidMixin = {
     // ACT 2 begins
     if (phase2 && !S.p2 && S.st !== 'rage') { this.mmEnd(e); S.p2 = true; S.st = 'rage'; S.t = 0; e.mmLock = true; S.h0 = e.h; this.banner('THE SOUR STAMPEDE!'); Sound.sfx('wail'); }
     const arenaOn = M.arena && M.arena.st !== 'break';
-    // (v3.39) TOO CLOSE: she swings the milk churn at you - a quick wind-up (churn back, a flash), then WHACK
+    // TOO CLOSE: she swings the milk churn at you - a quick wind-up (churn back, a flash), then WHACK
     S.whackCd = (S.whackCd || 0) - dt;
     if (S.st === 'idle' && S.whackCd <= 0 && Math.abs(angDiff(P.theta, e.theta)) * R < 105 && Math.abs(P.h + 30 - e.h) < 120) { this.mmStart(e, 'whack', P); S.whackCd = 2.6; }
     switch (S.st) {
@@ -215,7 +215,7 @@ const MilkmaidMixin = {
       }
       case 'rings': {                                  // three volleys of spinning curd rings, then skimmers both ways
         e.mmLock = false; S.wide = 0.2;
-        // (v3.39) two rings of ghost-fire wisps, not three rings of curds - she was filling the sky
+        // two rings of ghost-fire wisps, not three rings of curds - she was filling the sky
         if (S.t > 0.55 && S.n < 2 && S.t > 0.55 + S.n * 0.7) {
           const m = this.mmMouth(e), n = S.p2 ? 10 : 8, curl = (S.n % 2 ? -1 : 1) * (S.p2 ? 0.95 : 0.75), off = S.n * TAU / n / 2;
           for (let k = 0; k < n; k++) {
@@ -263,7 +263,7 @@ const MilkmaidMixin = {
         if (k >= 1) { e.spr.setAlpha(0.9); this.mmIdle(e, 0.5); }
         break;
       }
-      case 'spouts': {                                 // (v2.52) the dasher slams down; a marching row of milk spouts
+      case 'spouts': {                                 // the dasher slams down; a marching row of milk spouts
         e.mmLock = true; S.wide = 0.2;
         if (S.t < 0.5) { S.tiltGoal = -0.5; e.h += (95 - e.h) * Math.min(1, dt * 5); }
         else if (!S.spawned) {

@@ -1,4 +1,4 @@
-// L7: THE ASTRO-RAT ARMADA, an OCEAN WORLD (v2.63).
+// L7: THE ASTRO-RAT ARMADA, an OCEAN WORLD .
 //
 //   TWO RINGS       a small cratered rock core (the seabed, R) and a thick translucent cyan ocean on top of it, up to the
 //                   waterline at WL. Open space above that for jetpack breaches.
@@ -12,7 +12,7 @@
 //   THE DREADNOUGHT the boss: the biggest ironclad, three keels, broadsides, depth-charge barrages, torpedo rats.
 
 const WL = 270;                                        // the waterline, px above the seabed (v2.64: a deeper ocean, more room to swim)
-// (v3.196) THE STORM SIDE: half the little planet is under a storm (centred opposite where Chris lands). The sea there
+// THE STORM SIDE: half the little planet is under a storm (centred opposite where Chris lands). The sea there
 // is choppy (big, sharp, overlapping swells that toss ships and swimmers), dark clouds hang over it, it pours (the
 // rain is runhub.js's dnWeather, zoned by stormK), and lightning hits the sea.
 const STORM_AT = Math.PI, STORM_IN = 0.8, STORM_OUT = 1.5;
@@ -23,7 +23,7 @@ function makeArmadaTextures(scene, toonRat) {
   const FUR = [0xc4c8dc, 0x868ca6, 0x4a4f6a], PINK = [0xffb0c0, 0xe07a90, 0xa04a60], GLOW = [0xfff6c0, 0xffd23f, 0xd8901a];
   // ---- an IRONCLAD: a riveted rusty hull riding low (waterline at y 52 of 80), a red boot-topping stripe, portholes,
   // a squat funnel, a deck gun in a turret, a bridge, a skull-and-crossforks flag, three rats at the rail, the keel glowing.
-  const hull = (key, W2, H2, wl, keels, big, f) => pixSprite(scene, key, W2, H2, p => {   // (v3.223) f: an animation frame (crew bob, spyglass, flag)
+  const hull = (key, W2, H2, wl, keels, big, f) => pixSprite(scene, key, W2, H2, p => {   // f: an animation frame (crew bob, spyglass, flag)
     const fq = f || 0;
     const r = rng(W2 * 7 + H2);
     const x0 = 4, x1 = W2 - 5, bow = x1 - (big ? 26 : 18);
@@ -64,7 +64,7 @@ function makeArmadaTextures(scene, toonRat) {
     } }
   });
   hull('ironclad', 140, 82, 58, [70], false);
-  for (let f = 0; f < 4; f++) hull('ironclad_k' + f, 140, 82, 58, [70], false, f);   // (v3.223) its animation frames (enemyanim.js)
+  for (let f = 0; f < 4; f++) hull('ironclad_k' + f, 140, 82, 58, [70], false, f);   // its animation frames (enemyanim.js)
   hull('dreadnought', 230, 104, 76, [60, 115, 170], true);
   pixSprite(scene, 'keelglow', 24, 16, a => { a.ell(12, 8, 11, 7, 0xd8901a); a.ell(12, 8, 7, 4.5, 0xffd23f); a.ell(12, 8, 3.5, 2.2, 0xfff6c0); }, 0);
   pixSprite(scene, 'keelplate', 22, 14, a => { a.ell(11, 7, 10, 6, [0xffffff, 0xf0f0f0, 0xb8b8b8]); a.ell(11, 7, 5, 3, 0xffffff); for (const x of [3, 19]) a.px(x, 7, 0x6a6a6a); });   // (tinted: green -> amber -> red as it takes damage)
@@ -141,7 +141,7 @@ function makeArmadaTextures(scene, toonRat) {
     for (const [x, y] of [[20, 30], [52, 32], [68, 34]]) a.ell(x, y, 2.6, 2.6, 0x0a0806);
     a.line([[10, 22], [12, 30], [8, 38]], 0x3a8a3a); a.line([[60, 28], [64, 36]], 0x3a8a3a);
   });
-  if (typeof makeSeaArt === 'function') makeSeaArt(scene);   // (v2.83) the sculpted deep-sea art (seaart.js)
+  if (typeof makeSeaArt === 'function') makeSeaArt(scene);   // the sculpted deep-sea art (seaart.js)
   pixSprite(scene, 'clam', 36, 24, a => {
     a.poly([[2, 22], [6, 10], [18, 4], [30, 10], [34, 22]], [0xd8b8c8, 0xa8889a, 0x6a4a5a]); for (const x of [10, 18, 26]) a.line([[18, 5], [x, 22]], 0x6a4a5a);
     a.ell(18, 21, 15, 3, [0xffe0f0, 0xd8a8c0, 0x8a5a70]); a.ell(18, 19, 3, 2.6, [0xffffff, 0xe8f0ff, 0xb8c8e0]); a.px(17, 18, 0xffffff);
@@ -167,8 +167,8 @@ const ArmadaMixin = {
     A.back = this.add.graphics().setDepth(1.15);                  // the ocean, behind everything that lives in it
     A.front = this.add.graphics().setDepth(7.45);                 // a faint wash over everything under the water
     A.foam = this.add.graphics().setDepth(7.5);                   // the foamy wave line
-    A.cloud = this.add.graphics().setDepth(1.1);                  // (v3.197) the overcast: the storm side's sky goes slate-dark, its water murky
-    // (v3.197) THE STORM CLOUDS: hand-pixelled cloud banks (three shapes: lumpy tops lit from above, a dark flat
+    A.cloud = this.add.graphics().setDepth(1.1);                  // the overcast: the storm side's sky goes slate-dark, its water murky
+    // THE STORM CLOUDS: hand-pixelled cloud banks (three shapes: lumpy tops lit from above, a dark flat
     // underside, rain hanging off it in dithered streaks), riding low over the waves and drifting downwind. They're
     // drawn mid-grey and TINTED dark, so a lightning flash can light them up (the tint lifts to white).
     for (let v = 0; v < 3; v++) if (!this.textures.exists('stcl' + v)) {
@@ -227,7 +227,7 @@ const ArmadaMixin = {
       if (dist > (S.big ? 160 : 260)) S.dir = Math.sign(toP) || 1; else if (Math.random() < dt * 0.15) S.dir = -S.dir;
       e.theta = wrap(e.theta + S.dir * (S.big ? 26 : 38) / R * dt);
       S.bob += dt;
-      { // (v3.196) ride the swell: up and down with the sea under the hull, pitched to its slope (tossed about in the storm)
+      { // ride the swell: up and down with the sea under the hull, pitched to its slope (tossed about in the storm)
         const hw = (S.big ? 90 : 55) / R, wf = this.waveAt(wrap(e.theta + hw)), wb = this.waveAt(wrap(e.theta - hw)), sk = this.stormK(e.theta);
         e.h = WL + (wf + wb) * 0.5 * (S.big ? 0.6 : 0.85) + Math.sin(S.bob * 1.6) * 2.5;
         e.spr.rotation = Math.sin(S.bob * 1.1) * 0.03 + Math.atan2(wf - wb, 2 * hw * R) * (S.big ? 0.5 : 0.8) * (0.4 + 0.6 * sk);
@@ -388,7 +388,7 @@ const ArmadaMixin = {
     P.splashCd = Math.max(0, (P.splashCd || 0) - dt);
     if (P.swim !== was) {
       if (P.splashCd <= 0) { P.splashCd = 0.35; this.bigSplash(P.theta, Math.min(1, (Math.abs(P.vh) + Math.abs(P.vx) * 0.3) / 420), P.swim, P.vx); }
-      if (!P.swim) P.dripT = 1.1;                                                      // (v3.198) out: he streams water for a moment
+      if (!P.swim) P.dripT = 1.1;                                                      // out: he streams water for a moment
       if (P.swim) { P.vh *= 0.35; } else if (P.vh > 120 && inp.jump) { P.vh = Math.max(P.vh, 440); P.jetArmed = true; P.holdT = 99; this.banner('BREACH!'); }   // out of the water with a kick
     }
     // AIR: 15 s under water; 2.5 s above it fills him back up. Out of air: a heart every 1.4 s until he surfaces.
@@ -405,7 +405,7 @@ const ArmadaMixin = {
     if (P.air <= 0 && this.state === 'play') { P.drownT = (P.drownT || 0) - dt; if (P.drownT <= 0) { P.drownT = 1.4; P.invuln = 0; this.hurt(); this.burst(P.theta, P.h + 50, 'bubl', 14, 1.2); } }
     P.thrusting = false; if (this.jetOn) { this.jetOn = false; Sound.jet(false); }
     P.fuel = Math.min(1, P.fuel + CFG.jetRegen * 0.6 * dt);
-    // (v3.196) SWIMMING IS HARD WORK: no running about under water. He swims in STROKES - a surge on each pull, then a
+    // SWIMMING IS HARD WORK: no running about under water. He swims in STROKES - a surge on each pull, then a
     // glide that the water drags away - so he's slow (under half his running speed), slow to get going and slow to turn
     // round (the momentum has to die first). Tap JUMP for a big kick upward, but only once a stroke has finished;
     // hold it to paddle up, hold DOWN to dive. The arms and legs (chris.js) follow the same stroke.
@@ -418,7 +418,7 @@ const ArmadaMixin = {
     P.vx *= Math.exp(-(ax ? 1.9 : 2.4) * dt);
     P.vx = Math.max(-TOP * 1.25, Math.min(TOP * 1.25, P.vx));
     P.strokeCd = Math.max(0, (P.strokeCd || 0) - dt);
-    // (v3.198) PUMP IT, Mario-style: every tap of JUMP is a stroke - a kick upward AND a shove the way you're
+    // PUMP IT, Mario-style: every tap of JUMP is a stroke - a kick upward AND a shove the way you're
     // holding - and you can tap them out quickly (one every 0.2s). Tapping fast is the quick way to swim; just holding
     // a direction is a slower cruise.
     if (inp.jump && !P.swimJ && P.strokeCd <= 0) { P.strokeCd = 0.2; P.vh = Math.max(P.vh, 0) * 0.6 + 170; if (ax) P.vx += ax * TOP * 0.45; P.swimPh = 6.283 * Math.ceil(P.swimPh / 6.283) - 1.2; Sound.sfx('bubble'); this.burst(P.theta, P.h + 10, 'bubl', 5, 0.7); }   // a kick (and the stroke jumps to its pull)
@@ -437,7 +437,7 @@ const ArmadaMixin = {
     P.jetArmed = true; P.holdT = 99;                                                   // (so the jet lights the moment he breaks the surface)
     P.diving = false;
   },
-  // (v3.196) under water he isn't standing up: he leans forward into the stroke (more the faster he goes, less as he
+  // under water he isn't standing up: he leans forward into the stroke (more the faster he goes, less as he
   // swims up, more as he dives), turning about his middle, with a slow bob. Firing straightens him up a lot, so the gun
   // still points where the shots go.
   rigSwim(P) {
@@ -453,7 +453,7 @@ const ArmadaMixin = {
     Sound.sfx('fishpop'); this.burst(e.theta, e.h, 'bubl', 12, 1.2); this.addLight(e.theta, e.h, 50, e.fishBlue ? 0x8ae8ff : 0xffc85a, 0.8, 0.2);
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, im = this.add.image(0, 0, 'wdrop').setDepth(7.7).setTint(e.fishBlue ? 0x8ae8ff : 0xffc85a); this.parts.push({ theta: e.theta, h: e.h, vt: Math.cos(a) * 120, vh: Math.sin(a) * 120, life: 0.35, noGrav: true, spr: im }); }
   },
-  // (v3.198) A PROPER SPLASH going in or coming out, sized by how hard he hit the water (k 0..1): a crown of
+  // A PROPER SPLASH going in or coming out, sized by how hard he hit the water (k 0..1): a crown of
   // droplets thrown out and up (carried along the way he was going), a spout straight up when it's a big one, rings
   // running out along the surface, a white burst of foam, and going in, a cloud of bubbles chasing him down
   bigSplash(theta, k, into, vx) {
@@ -483,7 +483,7 @@ const ArmadaMixin = {
       }
     }
     const z = this.zoom, t = this.t, vt = this.viewT ? this.viewT() : this.pl.theta, span = Math.PI, N = 120;   // (the whole ring: the core's small, the edges of a partial band showed)
-    // (v2.84) a ring as a strip of quads: one big polygon round the whole ring sometimes triangulated wrong and flooded
+    // a ring as a strip of quads: one big polygon round the whole ring sometimes triangulated wrong and flooded
     // half the screen with green-blue for a frame
     const band = (h0, h1) => { const out = [], inn = []; for (let k = 0; k <= N; k++) { const th = vt - span + 2 * span * k / N; out.push(this.screenPos(th, h1 + (h1 >= WL ? this.waveAt(th) : Math.sin(th * 18 + t * 2.2) * 2))); inn.push(this.screenPos(th, h0)); } return { out, inn }; };
     const fillBand = (gr, col, al, B) => { gr.fillStyle(col, al); for (let k = 0; k < N; k++) { const a = B.out[k], b = B.out[k + 1], c = B.inn[k + 1], d = B.inn[k]; gr.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y); gr.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y); } };
@@ -492,14 +492,14 @@ const ArmadaMixin = {
     for (const r of A.rays) {                                   // shafts of light from the surface, swaying
       const th = r.a + Math.sin(t * 0.4 + r.ph) * 0.04; if (Math.abs(angDiff(th, vt)) > span) continue;
       const a = this.screenPos(th - r.w * 0.5, WL), b = this.screenPos(th + r.w * 0.5, WL), c = this.screenPos(th + r.w * 0.9 + 0.05, 10), d = this.screenPos(th + r.w * 0.2 + 0.05, 10);
-      g.fillStyle(0xc8f8ff, (0.05 + 0.02 * Math.sin(t * 1.3 + r.ph)) * (1 - this.stormK(th))).fillPoints([a, b, c, d], true);   // (v3.197) no sunbeams under the storm
+      g.fillStyle(0xc8f8ff, (0.05 + 0.02 * Math.sin(t * 1.3 + r.ph)) * (1 - this.stormK(th))).fillPoints([a, b, c, d], true);   // no sunbeams under the storm
     }
     const f = A.front; f.clear(); fillBand(f, 0x3ad0f0, 0.12, band(0, WL));
     const fo = A.foam; fo.clear();                              // the wave line: a white crest, foam blobs riding it
     const top = [], tops = []; for (let k = 0; k <= N * 2; k++) { const th = vt - span + 2 * span * k / (N * 2), w = this.waveAt(th); top.push(this.screenPos(th, WL + w + Math.sin(th * 41 - t * 3.1) * 1.2)); tops.push(w); }
     fo.lineStyle(7 * z, 0xffffff, 0.35).strokePoints(top, false); fo.lineStyle(3.5 * z, 0xffffff, 1).strokePoints(top, false); fo.lineStyle(1.5 * z, 0x9fe8ff, 1).strokePoints(top.map(q => ({ x: q.x, y: q.y + 3 * z })), false);
     for (let k = 0; k < 40; k++) { const th = vt - span + 2 * span * ((k * 0.618 + t * 0.03) % 1), q = this.screenPos(th, WL + 2 + this.waveAt(th)); fo.fillStyle(0xffffff, 0.85).fillCircle(q.x, q.y, (1.5 + (k % 3)) * z); }
-    // (v3.198) splash rings: two little crests running out along the surface either side, and a white burst of foam
+    // splash rings: two little crests running out along the surface either side, and a white burst of foam
     if (A.ripples) for (let i = A.ripples.length - 1; i >= 0; i--) {
       const Q = A.ripples[i]; Q.t += this.lastDt || 0.016; const u = Q.t / 0.9; if (u >= 1) { A.ripples.splice(i, 1); continue; }
       const al = (1 - u) * (0.6 + 0.4 * Q.k), d = (6 + 70 * Q.k) * Math.sqrt(u) + 4;
@@ -507,17 +507,17 @@ const ArmadaMixin = {
         fo.lineStyle(2.5 * z, 0xffffff, al).strokePoints(pts, false); }
       if (u < 0.35) { const b = 1 - u / 0.35; for (let j = -3; j <= 3; j++) { const th = Q.th + j * (3 + 5 * Q.k) / R, q = this.screenPos(th, WL + this.waveAt(th) + 3); fo.fillStyle(0xffffff, 0.9 * b).fillCircle(q.x, q.y, (2 + 3 * Q.k) * z * (1 - Math.abs(j) / 5)); } }
     }
-    // (v3.196) whitecaps: on the storm side every crest that's up high breaks into a ragged cap of foam
+    // whitecaps: on the storm side every crest that's up high breaks into a ragged cap of foam
     for (let k = 1; k < N * 2; k++) {
       const w = tops[k]; if (w < 8 || w < tops[k - 1] || w < tops[k + 1]) continue;   // a peak, and a tall one
       const th = vt - span + 2 * span * k / (N * 2), sk = this.stormK(th); if (sk < 0.3) continue;
       for (let j = -2; j <= 2; j++) { const q = this.screenPos(th + j * 3 / R, WL + w + 1 - Math.abs(j) * 1.5); fo.fillStyle(0xffffff, 0.9 * sk).fillCircle(q.x, q.y, (2.6 - Math.abs(j) * 0.5) * z); }
-      for (let j = 0; j < 4; j++) {   // (v3.197) spray torn off the crest and blown downwind
+      for (let j = 0; j < 4; j++) {   // spray torn off the crest and blown downwind
         const u = ((t * 1.6 + j * 0.25 + k * 0.137) % 1), q = this.screenPos(th + (4 + u * 26) / R, WL + w + 2 + 10 * Math.sin(u * Math.PI) - u * 4);
         fo.fillStyle(0xffffff, 0.75 * sk * (1 - u)).fillRect(q.x - z, q.y - z, 2 * z, 2 * z);
       }
     }
-    // (v3.197) THE OVERCAST: strip by strip round the ring, the storm side's sky goes a heavy slate (hiding the nebula),
+    // THE OVERCAST: strip by strip round the ring, the storm side's sky goes a heavy slate (hiding the nebula),
     // and the water under it murky (it's behind the translucent sea, so the sea reads darker and greyer there)
     const cg = A.cloud; cg.clear();
     { const sky = band(WL - 4, WL + 520), sea = band(0, WL - 4);

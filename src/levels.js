@@ -57,7 +57,7 @@ const LEVELS = {
       ridges: [{ style: 'rolling', holes: true, shade: true, n: 22, off: 84, amp: 46, col: [96, 72, 168], top: [150, 128, 214], k: 0.4, depth: 0.33, seed: 5 },
                { style: 'rolling', holes: true, shade: true, n: 16, off: 40, amp: 38, col: [118, 72, 92], top: [214, 160, 104], k: 0.68, depth: 0.37, seed: 9 }],
       fg: { style: 'cheese', col: [44, 22, 84], glow: [255, 214, 120] } },
-    // (v3.177) DAY AND NIGHT (runhub.js dayNight): the Globe turns under a sun. Its night is the purple cosmic sky it
+    // DAY AND NIGHT (runhub.js dayNight): the Globe turns under a sun. Its night is the purple cosmic sky it
     // always had (and the same moody ambient, so a fight reads as before); the day side is a bright periwinkle sky with
     // the stars washed out; sunset and sunrise go magenta and peach. day/gold/dark = what the world is lit by.
     dn: { skies: { day: [0x2a3aa8, 0x3d55c4, 0x5a72d8, 0x7a8ee6, 0xa0a8f0, 0xd0c0f4], dusk: [0x1a1460, 0x3a1c82, 0x6a2a9a, 0xa83a96, 0xe0607a, 0xf8a070],
@@ -83,8 +83,8 @@ const LEVELS = {
   2: {
     id: 2, hpMul: 1.25, name: 'Gorgonzola Gulch', short: 'GORGONZOLA GULCH', blurb: 'Stinky blue-cheese swamp.\nSpores bend gravity. Quicksand goop.\nGerms, tongue-lashing rat-frogs, stink-flies.',
     music: 'level2', bossName: 'BARON VON BLUE', tip: 'SPORES BEND GRAVITY!',
-    radius: 580, sky: [0x000204, 0x021a16], bg: '#000204', starTint: 0xe8fff8, dustAlpha: 0.6, bgDecor: 'motes', skyCols: [0x000204, 0x000708, 0x010c0b, 0x01100f, 0x021512, 0x021a16],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
-    // (v3.187) DAY AND NIGHT: the swamp by day: a murky, sickly green-teal haze; bile-yellow sunsets; night is the stinking dark it always was
+    radius: 580, sky: [0x000204, 0x021a16], bg: '#000204', starTint: 0xe8fff8, dustAlpha: 0.6, bgDecor: 'motes', skyCols: [0x000204, 0x000708, 0x010c0b, 0x01100f, 0x021512, 0x021a16],   // the same two-colour sky, as bands (the day and night needs them)
+    // DAY AND NIGHT: the swamp by day: a murky, sickly green-teal haze; bile-yellow sunsets; night is the stinking dark it always was
     dn: { skies: { day: [0x1a4a3a, 0x2a6a50, 0x3e8a62, 0x5aa874, 0x84c48a, 0xb8dca0], dusk: [0x041a12, 0x1a3a1a, 0x3a5a1a, 0x6a7a1a, 0xa8a02a, 0xd8c84a],
                  night: null, dawn: [0x041612, 0x10302a, 0x2a4a3a, 0x5a6a4a, 0x8a8a5a, 0xb8b07a] },
           day: 0xf0fff0, gold: 0xe8ffb0, dark: 0xa8c2b4, stars: 0.3, rain: { n: 80, col: 0xc8f0e0, wind: 0.06 }, fav: 'day', hint: "STAY IN THE LIGHT - THE SWAMP BITES AT NIGHT", sunScale: 1.5, cycle: 240, tw: 0.4, floor: 0.1 /* mid-latitude, a touch of gloom even by day */ },
@@ -107,7 +107,7 @@ const LEVELS = {
       // the skyline, composed by hand round the planet: [theta, scale, flipX]. Big and small pieces alternate so it reads
       // as a rhythm (tall mushroom, ribcage, little pair, skull...) rather than random clumps. They stand behind the horizon.
       { tex: 'bg_shroom', at: [[0.35, 1.5], [2.75, 1.3, 1], [4.55, 1.6], [5.95, 1.2, 1]], depth: 2.38, tint: 0x8ac8cc, oy: 98 / 104, h: -1, glow: 0x3ae8ff, glowA: 0.38 },   // standing ON the planet, behind everything else on it
-      // (v3.73) creepy swamp trees instead of the bones (those belong to the Brie-muda Triangle): gnarled, moss-hung, a face in the bark
+      // creepy swamp trees instead of the bones (those belong to the Brie-muda Triangle): gnarled, moss-hung, a face in the bark
       { tex: 'bg_swamptree', at: [[1.2, 1.7], [3.55, 1.6, 1], [5.25, 1.75]], depth: 0.95, tint: 0x9ac0b4, alpha: 0.85, h: -18 },
       { tex: 'bg_shroom2', at: [[0.75, 1.4, 1], [1.85, 1.2], [3.05, 1.5], [4.2, 1.3, 1], [6.25, 1.2]], depth: 2.39, tint: 0x9ad0d0, oy: 58 / 64, h: -1, glow: 0x3ae8ff, glowA: 0.4 },
       { tex: 'bg_swamptree2', at: [[2.25, 1.5, 1], [4.95, 1.45]], depth: 0.95, tint: 0x8ab4a8, alpha: 0.82, h: -16 },
@@ -133,8 +133,8 @@ const LEVELS = {
   3: {
     id: 3, hpMul: 1.3, name: 'The Brie-muda Triangle', short: 'BRIE-MUDA TRIANGLE', blurb: 'A graveyard of lost ships and cows in a wheel of brie.\nPhantom pirates and poltergeist wedges.',
     music: 'level5', bossName: 'THE PHANTOM MILKMAID', tip: 'WEDGES ARE ONLY SOLID SOMETIMES - TIME YOUR SHOTS!',
-    bloom: 0.28, radius: 500, sky: [0x0c0618, 0x3a2058], bg: '#0c0618', starTint: 0xd8c8ff, dustAlpha: 0.9, bgDecor: 'haze', skyCols: [0x0c0618, 0x150b25, 0x1e1032, 0x28163e, 0x311b4b, 0x3a2058],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
-    // (v3.187) DAY AND NIGHT: the graveyard in daylight: a pale lavender fog; sickly pink sunsets; night is the ghostly violet dark
+    bloom: 0.28, radius: 500, sky: [0x0c0618, 0x3a2058], bg: '#0c0618', starTint: 0xd8c8ff, dustAlpha: 0.9, bgDecor: 'haze', skyCols: [0x0c0618, 0x150b25, 0x1e1032, 0x28163e, 0x311b4b, 0x3a2058],   // the same two-colour sky, as bands (the day and night needs them)
+    // DAY AND NIGHT: the graveyard in daylight: a pale lavender fog; sickly pink sunsets; night is the ghostly violet dark
     dn: { skies: { day: [0x221a3e, 0x2e264e, 0x3c3462, 0x4c4474, 0x5e5886, 0x746c98], dusk: [0x1a0a2a, 0x3a1640, 0x6a2a5a, 0x9a4a72, 0xc87a8a, 0xe8b0a0],
                  night: null, dawn: [0x141020, 0x2a2440, 0x4a4062, 0x76688a, 0xa898aa, 0xd0c4c8] },
           day: 0xf4f0ff, gold: 0xffd0e0, dark: 0x9890c0, stars: 0.25, fav: 'night', hint: "MOONLIGHT MAKES THE GHOSTS SOLID", sunScale: 1.4, cycle: 300, tw: 0.75, spread: 2, floor: 0.55 /* near a pole: the light lingers and it never really gets bright */ },
@@ -161,7 +161,7 @@ const LEVELS = {
       { tex: 'p_tuft2', n: 12, sc: [0.8, 1.3], fg: true, tint: 0xd8d0f0 }],
     // SECRET: the Brie-muda Triangle itself. Three ghostly ship's lanterns drift high over the wreckage; shoot them out and a
     // triangular rift tears open in the sky: a warp to the Fondue Fountain (5.5), which comes out at level 7.
-    // (v2.47) no lanterns any more: beat the Milkmaid and she drops her shining CHURN; smash it and the Triangle opens where it was
+    // no lanterns any more: beat the Milkmaid and she drops her shining CHURN; smash it and the Triangle opens where it was
     warp: { to: 5.5, style: 'triangle', afterBoss: true, theta: 2.6, h: 160, relics: [] },
     waves: [
       { name: 'WAVE 1', spawns: [S('ghostpirate', 0), S('polterwedge', 1), S('ghostpirate', 2), S('polterwedge', 2.8), S('phantom', 4), S('ghostpirate', 5), S('polterwedge', 6), S('ghostpirate', 7)] },
@@ -175,8 +175,8 @@ const LEVELS = {
   4: {
     id: 4, hpMul: 1.38, name: 'Mount Mozzarella', short: 'MOUNT MOZZARELLA', blurb: 'The Pizza Inferno: a charred crust planet\nwith molten mozzarella pools and an angry volcano.',
     music: 'level4', bloom: 0.28, bossName: 'THE MOZZARELLA MAGMA-GOLEM', tip: 'MOLTEN CHEESE GRABS YOU: MASH OR HOLD JUMP TO RIP FREE!',
-    radius: 440, sky: [0x22080a, 0x8e280a], bg: '#22080a', starTint: 0xffb080, dustAlpha: 0.8, bgDecor: 'oven', lava: 12, mozz: true, skyCols: [0x22080a, 0x380e0a, 0x4d150a, 0x631b0a, 0x78220a, 0x8e280a],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
-    // (v3.187) DAY AND NIGHT: the inferno by day: a smoky, ashen orange sky under a huge red sun; the night side is the dark red heat (the lava still lights it)
+    radius: 440, sky: [0x22080a, 0x8e280a], bg: '#22080a', starTint: 0xffb080, dustAlpha: 0.8, bgDecor: 'oven', lava: 12, mozz: true, skyCols: [0x22080a, 0x380e0a, 0x4d150a, 0x631b0a, 0x78220a, 0x8e280a],   // the same two-colour sky, as bands (the day and night needs them)
+    // DAY AND NIGHT: the inferno by day: a smoky, ashen orange sky under a huge red sun; the night side is the dark red heat (the lava still lights it)
     dn: { skies: { day: [0x3a1a14, 0x5a2a18, 0x7a3e1e, 0x9a5426, 0xb86e34, 0xd08c48], dusk: [0x220406, 0x4a0a08, 0x7a1a0a, 0xa83010, 0xd0501a, 0xf07a2a],
                  night: null, dawn: [0x1a080a, 0x3a1210, 0x5a2014, 0x8a361a, 0xb85424, 0xd87a3a] },
           day: 0xfff0e4, gold: 0xffb080, dark: 0xc09a8c, stars: 0.2, fav: 'night', hint: "AT NIGHT THE LAVA CRUSTS OVER", sunScale: 2.2, cycle: 200, tw: 0.2, spread: 4 /* equator: fierce days, quick sunsets */ },
@@ -217,9 +217,9 @@ const LEVELS = {
   5: {
     id: 5, hpMul: 1.46, name: 'The Great Grater', short: 'THE GREAT GRATER', blurb: 'An industrial asteroid.\nThe floor is a giant grater!',
     music: 'levelmetal', bossName: 'THE MEGA-MANDOLINE',   // (v3.92: metal! was 'level3') tip: 'WATCH THE SKY: RED RINGS = INCOMING! JUMP THE LASER!',
-    radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory', skyCols: [0x04050a, 0x080a11, 0x0d0e18, 0x11131e, 0x161725, 0x1a1c2c],   // (v3.187) the same two-colour sky, as bands (the day and night needs them)
-    // (v3.187) DAY AND NIGHT: the factory by day: a steely blue-grey sky; sodium-orange sunsets; night is the grey factory dark
-    // (v3.197) NO SUN AT ALL: two moons and two kinds of night. Under the big COPPER moon the smog glows rust and the
+    radius: 300, sky: [0x04050a, 0x1a1c2c], bg: '#04050a', starTint: 0x9aa8c8, dustAlpha: 0.7, bgDecor: 'factory', skyCols: [0x04050a, 0x080a11, 0x0d0e18, 0x11131e, 0x161725, 0x1a1c2c],   // the same two-colour sky, as bands (the day and night needs them)
+    // DAY AND NIGHT: the factory by day: a steely blue-grey sky; sodium-orange sunsets; night is the grey factory dark
+    // NO SUN AT ALL: two moons and two kinds of night. Under the big COPPER moon the smog glows rust and the
     // factory's lit a dim amber (the kinder side); under the little steel moon alone it's the cold blue-grey dark. In between,
     // a short violet gloaming. The stars never go in.
     dn: { skies: { day: [0x0a0608, 0x180c10, 0x2a1416, 0x42201c, 0x603022, 0x7e422a], dusk: [0x06060c, 0x0e0a16, 0x1a1222, 0x2a1a2c, 0x3e2432, 0x543034],
@@ -271,7 +271,7 @@ const LEVELS = {
                { style: 'gorge', n: 14, off: 30, amp: 46, col: [198, 96, 36], top: [255, 176, 70], strata: [150, 62, 24], k: 0.7, depth: 0.37, seed: 67 }],
       fg: { style: 'chips', col: [40, 10, 22], glow: [255, 150, 60] } },
     radius: 270, sky: [0x1a0a20, 0xd86a20], skyCols: [0x1a0a20, 0x3a1430, 0x6a2030, 0xa03a28, 0xd86a20, 0xf0a030], bg: '#1a0a20', starTint: 0xffd8a0, dustAlpha: 1.2, bgDecor: 'cosmic',
-    // (v3.187) DAY AND NIGHT: the canyon by day: a hot desert blue fading to dust; night is a deep indigo (its usual sunset sky becomes the dusk)
+    // DAY AND NIGHT: the canyon by day: a hot desert blue fading to dust; night is a deep indigo (its usual sunset sky becomes the dusk)
     dn: { skies: { day: [0x3a6ab0, 0x4e80c0, 0x6a98cc, 0x8cb0d4, 0xb4c8d8, 0xe0d8c8], dusk: null,
                  night: [0x060a20, 0x0c1230, 0x141a42, 0x1e2452, 0x2a2e60, 0x363a6c], dawn: [0x1a1a40, 0x3a2a5a, 0x6a3e6a, 0xa8566a, 0xe0806a, 0xf8b87a] },
           day: 0xfff8ec, gold: 0xffc890, dark: 0xb8a290, stars: 0.2, fav: 'day', hint: "STAY IN THE SUN - THE GORGE GETS NASTY AT NIGHT", sunScale: 2.0, cycle: 120, tw: 0.25, spread: 3.5 /* a tiny moon on the equator: short, sharp days */ },
@@ -281,7 +281,7 @@ const LEVELS = {
     gravity: 1, ledgeTypes: ['panini', 'girder', 'panini', 'girder'], ledgeTex: 'ledge1',
     ledges: [{ theta: 0.8, half: 0.2, h: 90 }, { theta: 2.4, half: 0.18, h: 165 }, { theta: 4.0, half: 0.18, h: 90 }, { theta: 5.5, half: 0.18, h: 165 }],
     props: [
-      { tex: 'gorge_arch', at: [[0.3, 1.0], [2.5, 0.85, 1], [4.3, 1.1]], tint: 0xe8b8a0, h: -6 },              // (v2.61) cheddar rock arches, chip spires, chilli cacti (gorge.js)
+      { tex: 'gorge_arch', at: [[0.3, 1.0], [2.5, 0.85, 1], [4.3, 1.1]], tint: 0xe8b8a0, h: -6 },              // cheddar rock arches, chip spires, chilli cacti (gorge.js)
       { tex: 'chip_spire', at: [[1.45, 0.8], [3.55, 0.95, 1], [5.35, 0.75]], tint: 0xf0c8a8, h: -4 },
       { tex: 'chili_cactus', at: [[0.8, 0.9], [1.9, 0.75, 1], [2.9, 1.0], [3.95, 0.8], [5.0, 0.9, 1], [5.95, 0.8]], h: -2 },
       { tex: 'rock_dark', at: [[1.2, 0.9], [3.6, 1.0, 1], [5.2, 0.9]], tint: 0xc0703a, h: -3 },
@@ -304,9 +304,9 @@ const LEVELS = {
   7: {
     id: 7, hpMul: 1.62, name: 'The Astro-Rat Armada', short: 'ASTRO-RAT ARMADA', blurb: 'An ocean world. Rat ironclads rule the waves.\nDive under them and hit the glowing keels.',
     music: 'level7', bossName: 'THE RAT DREADNOUGHT', tip: 'THEIR IRON IS TOO THICK: DIVE UNDER AND HIT THE KEEL!',
-    ocean: true, viewY: 1.3, jetCeil: 420,              // (v2.63) a rock core under a thick ocean (armada.js); v2.64: deeper
+    ocean: true, viewY: 1.3, jetCeil: 420,              // a rock core under a thick ocean (armada.js); v2.64: deeper
     radius: 170, runK: 0.8 /* (v3.198) the smallest planet: full speed spun the world past unreally fast */, sky: [0x02040c, 0x18265a], skyCols: [0x02040c, 0x060c1c, 0x0a1430, 0x101c44, 0x18265a, 0x22306a], bg: '#02040c', starTint: 0xffffff, dustAlpha: 1.2, bgDecor: 'cosmic',
-    // (v3.187) DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
+    // DAY AND NIGHT: the ocean world by day: a bright sea-and-sky blue; coral sunsets; night is the deep navy it always was
     dn: { skies: { day: [0x2a6ac0, 0x3a80d0, 0x52a0dc, 0x74bce4, 0x9ad2ea, 0xc8e6f0], dusk: [0x0a0c30, 0x2a1a50, 0x5a2a68, 0x9a4070, 0xe06a6a, 0xf8a07a],
                  night: null, dawn: [0x060c26, 0x142a50, 0x2e5078, 0x6a80a0, 0xb0a8b8, 0xe8d0c0] },
           day: 0xf0f8ff, gold: 0xffd8c0, dark: 0x8e9ec4, stars: 0.2, rain: { zone: true, n: 150, len: 1.5, col: 0xd8ecff, wind: 0.16, bolts: true, flashCol: 0xe0ecff }, fav: 'night', hint: "THE NIGHT SIDE PAYS MORE", sunScale: 1.8, cycle: 100, tw: 0.3 /* a tiny ocean world: it spins fast */ },
@@ -315,7 +315,7 @@ const LEVELS = {
     dust: [0x5ce1ff, 0x6a8cff, 0xff9a5a, 0xffffff], decorTint: 0xffffff, decorAlpha: 1,
     gravity: 1, ledgeTypes: ['girder', 'energy', 'girder', 'energy', 'girder', 'energy', 'girder'], ledgeTex: 'ledge3',
     ledges: [{ theta: 1.1, half: 0.2, h: 350 }, { theta: 3.2, half: 0.2, h: 365 }, { theta: 5.2, half: 0.2, h: 350 }],   // (floating wreckage, high above the waves)
-    // (v2.83) a deep-sea parallax: a far reef (coral towers, sea fans, kelp, rock arches; the coral tips glow), sunken
+    // a deep-sea parallax: a far reef (coral towers, sea fans, kelp, rock arches; the coral tips glow), sunken
     // ships nearer, a nearer reef; the water washes over them all so the far ones fade blue. Coral right in front of the
     // camera. On the seabed, sculpted coral, sea fans, anemones, kelp, giant clams, and a sunken ironclad.
     depth: { light: [-0.5, -0.8, 0.4], dark: [6, 10, 24], shadeA: [0, 60, 110, 150], rim: [150, 230, 255], atmo: [80, 200, 255], atmoW: 0.04, atmoA: 30,
@@ -343,7 +343,7 @@ const LEVELS = {
     id: 8, hpMul: 1.7, name: 'Lactose Labyrinth', short: 'LACTOSE LABYRINTH', blurb: 'A dead, quiet moon of Swiss.\nSomething is down there. In the dark.',
     music: 'level8', bossName: 'THE MILKMASTER', tip: 'YOUR SHOTS RICOCHET IN HERE!',
     radius: 1100, sky: [0x05040a, 0x2a2430], skyCols: [0x05040a, 0x0e0c14, 0x16131e, 0x1e1a28, 0x2a2430, 0x343040], bg: '#05040a', starTint: 0x8a8498, dustAlpha: 0.8, bgDecor: 'motes',
-    // (v3.187) DAY AND NIGHT: the dead moon barely changes: a dim grey 'day' under a small, weak sun; the night is the same quiet dark (and the stars stay out)
+    // DAY AND NIGHT: the dead moon barely changes: a dim grey 'day' under a small, weak sun; the night is the same quiet dark (and the stars stay out)
     dn: { skies: { day: [0x18161e, 0x24202c, 0x302c3a, 0x3e3a48, 0x4c4858, 0x5c5868], dusk: [0x0a080e, 0x16121a, 0x241a24, 0x342630, 0x44343a, 0x544448],
                  night: null, dawn: [0x08080e, 0x12121c, 0x1e1e2c, 0x2c2c3c, 0x3a3a4c, 0x4a4a5c] },
           day: 0xf4f2f8, gold: 0xf0e0d8, dark: 0xb8b8c6, stars: 0.7, fav: 'day', hint: "KEEP TO THE LIGHT. SOMETHING HUNTS IN THE DARK", sunScale: 1.0, cycle: 360, tw: 0.8, spread: 2, floor: 0.7 /* a huge, dead polar moon: barely any day at all */ },
@@ -355,15 +355,15 @@ const LEVELS = {
     planet: { fill: 0x857652, inner: 0x6e6040, rim: 0xb8ac88, glow: 0x5a5066 },
     dust: [0x8a8070, 0x6a6458, 0xb8ac88, 0x5a5448], decorTint: 0xa8a090, decorAlpha: 0.6,
     gravity: 1, ledgeTypes: ['crystal', 'panini', 'crystal', 'girder', 'panini', 'crystal'], ledgeTex: 'ledge1',
-    ledges: [],                                                                                       // (v2.71) a dead, flat, quiet surface
+    ledges: [],                                                                                       // a dead, flat, quiet surface
     props: [{ tex: 'labpipe', n: 5, sc: [0.9, 1.3] }, { tex: 'labribs', n: 4, sc: [1, 1.4] }, { tex: 'labcart', n: 2, sc: [1, 1.2] }, { tex: 'p_skull', n: 6, sc: [1, 1.4], tint: 0xd8d0c0 }, { tex: 'p_tuft2', n: 10, sc: [0.8, 1.2], fg: true, tint: 0x8a7a50 }],
     ricochet: true,
     // TEST: a labyrinth inside the planet (main.js: the cave). Angles are relative to the hole in the surface.
     // Ring 1: a wall just to the right, so go LEFT round to the hole; ring 2: a wall to the left, so go RIGHT; the core: Bessie.
-    // (v2.71) THE LABYRINTH (src/labyrinth.js). Angles are relative to the hole in the surface. Each ring: walls split it into
+    // THE LABYRINTH (src/labyrinth.js). Angles are relative to the hole in the surface. Each ring: walls split it into
     // chambers; `holes` in its floor drop to the ring below; `path` is the hole that leads on; `pipes` [from, to, flowsTo]
     // run along the roof of the true route's chambers; `spawn` [type, angle]; `loot` [kind, angle, cheddar] sits in dead ends.
-    // (v2.89) A REAL MAZE. Each ring is split into chambers by rock walls; floor holes join a chamber to the one below
+    // A REAL MAZE. Each ring is split into chambers by rock walls; floor holes join a chamber to the one below
     // (jet up through them to go back). The true route goes DOWN three rings, back UP three, down, up, then all the way
     // down to the hatch - ~5,500px of tunnel and twelve drops/climbs - with dead-end pockets (hoards, rat nests) and a
     // secret shaft by the start that plunges three rings to a big hoard. The roof pipes on the true route pulse towards the
@@ -406,14 +406,14 @@ const LEVELS = {
   9: {
     id: 9, hpMul: 1.78, name: 'Parmesan Prime', short: 'PARMESAN PRIME', parm: true, blurb: 'The rats\' homeworld: one colossal wheel of Parmesan,\nand they\'re grating it to bits.',
     music: 'level9', bossMusic: 'final', bossName: 'THE PARMESAN COLOSSUS', tip: 'THE PLANET IS FALLING APART UNDER YOU - HOLD ON!',
-    // (v3.201) PEACOCK TEAL AND GOLD: orange and red already carried the oven world and the sunset one, and this was a third. Nothing else in the game is teal: a deep peacock sky down to pale jade, the gold wheel and the cream city against it.
+    // PEACOCK TEAL AND GOLD: orange and red already carried the oven world and the sunset one, and this was a third. Nothing else in the game is teal: a deep peacock sky down to pale jade, the gold wheel and the cream city against it.
     radius: 520, roof: { fn: 'ppRoofAt' }, sky: [0x06222e, 0x58b8a0], skyCols: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], bg: '#06222e', starTint: 0xd0fff0, dustAlpha: 1.2, bgDecor: 'none', hazeCol: 0x7fd8c0,
-    // (v3.187) DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
-    // (v3.200) the day sky was a pale gold haze: with the cream city in front of it everything washed out. It's a deep burning sky now (plum down to orange) and a smaller sun, so the city stands out against it.
+    // DAY AND NIGHT: the rats' homeworld by day: a hot golden haze and a fat golden sun; night is a dark maroon-purple (its usual red sky becomes the dusk)
+    // the day sky was a pale gold haze: with the cream city in front of it everything washed out. It's a deep burning sky now (plum down to orange) and a smaller sun, so the city stands out against it.
     dn: { skies: { day: [0x06222e, 0x0a3a48, 0x106068, 0x1e8a86, 0x58b8a0, 0xbfe0b8], dusk: [0x0a1a30, 0x1a2a50, 0x4a3068, 0x9a4a78, 0xe07a80, 0xffc8a0],
                  night: [0x020a12, 0x041620, 0x08222e, 0x0c303c, 0x12404a, 0x1a5258], dawn: [0x06182a, 0x0e3048, 0x2a5a70, 0x6a9a98, 0xc8d0b0, 0xffe8c0] },
           day: 0xf4fff8, gold: 0xffe0e4, dark: 0x8aa8b8, stars: 0.25, fav: 'night', hint: "THE RATS GET LAZY AT NIGHT - SNEAK ROUND THE DARK SIDE",
-          // (v3.199) it snows grated Parmesan (the mothership's grating the place); underground, a thin fall of crumbs from the roof
+          // it snows grated Parmesan (the mothership's grating the place); underground, a thin fall of crumbs from the roof
           rain: { flakes: true, fn: 'ppSnowK', n: 90, len: 1.4, col: 0xfffbe0, col2: 0xe09a38, wind: 0.05, flash: false }, washFn: 'ppWash',
           sunScale: 1.5, cycle: 240, tw: 0.2, spread: 4 /* equator: hot days, quick sunsets */ },
     surface: { pal: [0x5a4a2a, 0x8a7a4a, 0xc0b07a, 0xdcd0a0, 0xeee6c4, 0xfff8e0], seed: 9595, parm: true },          // (v2.80: painted in parmart.js)
@@ -422,27 +422,27 @@ const LEVELS = {
     gravity: 1, ledgeTypes: ['marble'], ledgeTex: 'ledge3',
     ledges: [{ theta: 0.6, half: 0.09, h: 90 }, { theta: 1.5, half: 0.08, h: 170 }, { theta: 2.6, half: 0.09, h: 90 }, { theta: 3.6, half: 0.08, h: 170 }, { theta: 4.6, half: 0.09, h: 90 }, { theta: 5.5, half: 0.08, h: 170 }],
     props: [
-      // (v2.81) composed like L2: big dark statues and columns looming behind the horizon, and rubble right in front of the camera
-      { tex: 'ppstatue_big', at: [[0.6, 0.95], [2.9, 0.88, 1], [5.0, 1.0]], depth: 0.95, tint: 0x5a8a90, h: -22 },   // (v3.221: they were at 3x - a wall of statue filling the sky, tilting, its plinth's corners floating clear of the horizon)   // (v2.96) the Colossus monuments, solid, hazed with distance
+      // composed like L2: big dark statues and columns looming behind the horizon, and rubble right in front of the camera
+      { tex: 'ppstatue_big', at: [[0.6, 0.95], [2.9, 0.88, 1], [5.0, 1.0]], depth: 0.95, tint: 0x5a8a90, h: -22 },   // (v3.221: they were at 3x - a wall of statue filling the sky, tilting, its plinth's corners floating clear of the horizon)   // the Colossus monuments, solid, hazed with distance
       { tex: 'ppcolbroke', at: [[1.5, 1.25, 1], [3.9, 1.1], [5.8, 1.3, 1]], depth: 0.95, tint: 0x2a4a58, alpha: 0.72, h: -8 },
-      // (v2.95) nothing parked in front of the camera any more (it hid the enemies); the street furniture is smaller and sits behind the action
+      // nothing parked in front of the camera any more (it hid the enemies); the street furniture is smaller and sits behind the action
       { tex: 'ppstatue2', n: 2, sc: [0.62, 0.7] }, { tex: 'ppstatue3', n: 2, sc: [0.62, 0.7] }, { tex: 'ppcol2', n: 4, sc: [0.8, 1] }, { tex: 'ppcolbroke', n: 3, sc: [0.8, 1] }, { tex: 'ppbanner2', n: 4, sc: [0.8, 0.95] }, { tex: 'ppfountain', n: 3, sc: [1.2, 1.3], h: 0 }, { tex: 'pprubble', n: 3, sc: [0.6, 0.8] }],
-    debris: { every: [1.3, 2.4], tex: ['pp_column', 'pp_head', 'pp_dome', 'db_rock'] },          // (v2.78) palace rubble
-    nebula: { pal: [0x06222e, 0x0a3a48, 0x146a70, 0x2aa090, 0x9ae8c8], n: 3, sparkles: [0xffffff, 0xd0fff0, 0x9ae8c8, 0xfff2c0] },   // (v2.81) a burning nebula
-    // (v2.81) parallax like the early levels: the imperial city's skyline far off (domes, minarets, colonnades, arches, lit
+    debris: { every: [1.3, 2.4], tex: ['pp_column', 'pp_head', 'pp_dome', 'db_rock'] },          // palace rubble
+    nebula: { pal: [0x06222e, 0x0a3a48, 0x146a70, 0x2aa090, 0x9ae8c8], n: 3, sparkles: [0xffffff, 0xd0fff0, 0x9ae8c8, 0xfff2c0] },   // a burning nebula
+    // parallax like the early levels: the imperial city's skyline far off (domes, minarets, colonnades, arches, lit
     // windows), the mining machines nearer (drill rigs with warning lamps, cranes swinging graters, grater crawlers), and the
     // ruins up close in front (a snapped column, the King's toppled head, a lit lamp post, a banner, a shard of the dome)
     depth: { light: [-0.5, -0.8, 0.4], dark: [40, 8, 6], shadeA: [0, 60, 110, 150], rim: [220, 255, 240], atmo: [120, 230, 200], atmoW: 0.1, atmoA: 60,
       ridges: [{ style: 'skyline', n: 26, off: 40, amp: 26, col: [10, 40, 52], top: [120, 220, 200], glow: [255, 214, 120], k: 0.3, depth: 0.33, seed: 93, size: 2.0 },
                { style: 'machines', n: 11, off: 10, amp: 18, col: [6, 24, 34], top: [90, 200, 190], glow: [255, 170, 80], k: 0.55, depth: 0.36, seed: 94, size: 1.4 }],
       fg: { style: 'ruins', col: [6, 22, 30], glow: [255, 190, 110] } },
-    waves: [                                                                                          // (v2.91) a crowd for each layer
+    waves: [                                                                                          // a crowd for each layer
       { name: 'WAVE 1', spawns: [S('ppguard', 0), S('ppgren', 0.6), S('ppguard', 1.2), S('pptax', 1.8), S('ppblimp', 2.1), S('ppcav', 2.6), S('ppgren', 3.2), S('ppguard', 3.8), S('flyer', 4.4), S('ppcav', 5.2), S('pptax', 5.8), S('ppguard', 6.4), S('ppblimp', 6.7), S('ppgren', 7), S('ppguard', 7.6), S('ppcav', 8.4)] },
-      // (v3.204) the roof-crawlers (crawler.js): two Danglers in the mines; in the core two more and a pair of the little ones
+      // the roof-crawlers (crawler.js): two Danglers in the mines; in the core two more and a pair of the little ones
       { name: 'WAVE 2', spawns: [S('ppminer', 0), S('ppdyna', 0.8), S('ppminer', 1.6), S('dangler', 2), S('ppcart', 2.4), S('ppminer', 3.2), S('ppdyna', 3.8), S('ppguard', 4.4), S('ppminer', 5), S('ppcart', 5.8), S('dangler', 6), S('ppdyna', 6.4), S('ppminer', 7), S('ppminer', 7.6), S('ppcart', 8.4), S('ppdyna', 9)] },
       { name: 'WAVE 3', spawns: [S('ppmite', 0), S('ppmite', 0.3), S('danglet', 0.6), S('ppslug', 1), S('dangler', 1.4), S('ppmite', 1.8), S('ppgolem', 2.6), S('danglet', 4.6), S('dangler', 6.8), S('ppmite', 3.2), S('ppmite', 3.5), S('ppslug', 4.2), S('ppmite', 5), S('ppgolem', 5.8), S('ppmite', 6.4), S('ppslug', 7), S('ppmite', 7.6), S('ppmite', 7.9), S('ppgolem', 8.8)] },
     ],
-    boss: { tex: 'ratking', hp: 480, ai: 'colossus', scale: 1.35 },                                // (v2.79) THE PARMESAN COLOSSUS (parmesan.js; its own textures)
+    boss: { tex: 'ratking', hp: 480, ai: 'colossus', scale: 1.35 },                                // THE PARMESAN COLOSSUS (parmesan.js; its own textures)
     win: 'The Grand Rat-King\'s mech is scrap!\nBessie is free - and this time she is STAYING free.\nLuna Chris: hero of the galaxy. MOO!'
   },
 
@@ -451,7 +451,7 @@ const LEVELS = {
     id: 10, hpMul: 1.88, name: "The Rat King's Saucer", short: 'THE ROYAL SAUCER', blurb: 'The top deck of the Royal Saucer, high over Parmesan Prime.\nThe Rat King is at the wheel. Do not fall off.',
     music: 'level9', bossMusic: 'final', bossName: 'THE RAT KING', tip: 'HE STEERS, YOU SLIDE: WATCH THE DECK LIGHTS. MIND THE EDGE!', saucer: true,
     radius: 1100, sky: [0x03040e, 0x1a1238], skyCols: [0x03040e, 0x070a1c, 0x0c1030, 0x141440, 0x1e164a, 0x2a1a50], bg: '#03040e', starTint: 0xc8d8ff, dustAlpha: 0.5, bgDecor: 'cosmic',
-    // (v3.187) DAY AND NIGHT: high above the planet by day: a deep, bright blue with the sun glaring; violet sunsets; night is the starry dark it always was
+    // DAY AND NIGHT: high above the planet by day: a deep, bright blue with the sun glaring; violet sunsets; night is the starry dark it always was
     dn: { skies: { day: [0x12205a, 0x1e3478, 0x2e4c96, 0x4466b0, 0x6084c4, 0x88a4d4], dusk: [0x0a0a2a, 0x1e1446, 0x3e1e62, 0x6e2a78, 0xa84a8a, 0xe07a96],
                  night: null, dawn: [0x06102a, 0x0e2244, 0x1a3a5e, 0x2e5a78, 0x4e7e90, 0x7aa8a8] },
           day: 0xf0f4ff, gold: 0xffd8e0, dark: 0x9696b6, stars: 0.3, fav: 'day', hint: "THE GUARDS GET TOUGHER AFTER DARK", sunScale: 1.8, cycle: 300, tw: 0.4 /* high and slow */ },
@@ -459,7 +459,7 @@ const LEVELS = {
     dust: [0xffffff, 0x9fd8ff, 0xffd8a0, 0xc8d8ff], decorTint: 0x8a94a6, decorAlpha: 0.5,
     gravity: 1, ledgeTypes: ['energy', 'girder', 'energy'], ledgeTex: 'ledge3',
     ledges: [{ theta: -0.27, half: 0.055, h: 96 }, { theta: 0, half: 0.06, h: 172 }, { theta: 0.27, half: 0.055, h: 96 }],   // (the middle one is the gantry over the dome)
-    // (v3.225) working kit on the deck (clear of the hatches at +-190 / +-400 and the dome): masts at the rims, a radar
+    // working kit on the deck (clear of the hatches at +-190 / +-400 and the dome): masts at the rims, a radar
     // dish, vents, and the Rat King's flags either side of the dome
     props: [
       { tex: 'sc_mast', at: [[-520 / 1100, 1.0], [530 / 1100, 0.9, 1]], depth: 2.15, h: -1 },
@@ -472,7 +472,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('lturret', 0), S('steward', 0.4), S('steward', 0.4), S('toff', 0.4), S('toff', 0.5), S('toff', 1.1), S('steward', 1.7), S('steward', 2.1), S('lturret', 2.6), S('toff', 3.1), S('admiral', 3.6), S('steward', 4), S('toff', 4.5), S('admiral', 5), S('steward', 5.5), S('toff', 6), S('steward', 6.5), S('steward', 7), S('toff', 7.5), S('admiral', 8), S('toff', 8.4), S('steward', 8.9), S('steward', 9.4), S('lturret', 9.6), S('steward', 10), S('steward', 10.4), S('steward', 10.9), S('toff', 11.3), S('toff', 11.9), S('toff', 12.4), S('toff', 12.9), S('admiral', 13.5), S('steward', 14.1), S('steward', 14.6), S('steward', 15.1), S('steward', 15.6), S('steward', 16.1), S('toff', 16.5), S('toff', 16.9), S('steward', 17.4)] },
       { name: 'WAVE 3', spawns: [S('lturret', 0), S('admiral', 0.4), S('steward', 0.4), S('steward', 0.4), S('admiral', 0.4), S('admiral', 0.4), S('toff', 0.4), S('toff', 0.4), S('admiral', 0.4), S('steward', 0.4), S('admiral', 0.4), S('steward', 0.4), S('steward', 0.4), S('lturret', 1.2), S('toff', 1.7), S('steward', 2.4), S('steward', 3.1), S('admiral', 3.8), S('steward', 4.5), S('toff', 5.3), S('toff', 6.1), S('steward', 6.6), S('lturret', 7.1), S('toff', 7.5), S('admiral', 8), S('admiral', 8.4), S('steward', 8.8), S('steward', 9.2), S('steward', 9.7), S('admiral', 10.1), S('toff', 10.6), S('toff', 11), S('toff', 11.4), S('toff', 12.2), S('admiral', 12.6), S('lturret', 13), S('steward', 13), S('steward', 13.4), S('toff', 13.9), S('admiral', 14.4), S('admiral', 14.9), S('steward', 15.4), S('steward', 15.8), S('admiral', 16.2), S('toff', 16.6), S('steward', 17.4), S('steward', 17.8), S('steward', 18.2)] }
     ],
-    boss: { tex: 'kingboss', hp: 300, ai: 'saucerking', scale: 1.15 },      // (v2.65) he smashes out of the dome; the saucer dives (saucer.js)
+    boss: { tex: 'kingboss', hp: 300, ai: 'saucerking', scale: 1.15 },      // he smashes out of the dome; the saucer dives (saucer.js)
     win: 'The Rat King is beaten!\n(Bessie, the ending and the credits are still to come.)'
   },
 
@@ -481,7 +481,7 @@ const LEVELS = {
     id: 5.5, secret: true, name: 'The Forbidden Fondue Fountain', short: 'FONDUE FOUNTAIN', blurb: 'A gilded fondue fountain in a party nebula.\nCurtains of hot cheese, soggy croutons -\nand a very posh rat.',
     music: 'level55', bloom: 0.42, bossName: 'LE GRAND FROMAGE', tip: 'DODGE THE CHEESE CURTAINS - OR BASH THEM APART!', fondue: true,
     radius: 460, sky: [0x0c0420, 0x4a1a6a], skyCols: [0x0a0418, 0x160830, 0x240c46, 0x34125a, 0x4a1a6a, 0x66247a], bg: '#0a0418', starTint: 0xffe0ff, dustAlpha: 1.3, bgDecor: 'cosmic', lava: 0,
-    // (v3.187) DAY AND NIGHT: the party nebula by day: candy pinks and lilacs; hot pink sunsets; night is the carnival dusk it always was
+    // DAY AND NIGHT: the party nebula by day: candy pinks and lilacs; hot pink sunsets; night is the carnival dusk it always was
     dn: { skies: { day: [0x4a2a7a, 0x6a3a9a, 0x8e52b4, 0xb070c8, 0xd096d8, 0xecc0e8], dusk: [0x1a0830, 0x3a1050, 0x6a1a6a, 0xa82a7a, 0xe04a8a, 0xff8aa0],
                  night: null, dawn: [0x140828, 0x301650, 0x5a2a7a, 0x8a4a96, 0xc07aac, 0xf0b4c4] },
           day: 0xfff0ff, gold: 0xffd0e8, dark: 0xac9cb4, stars: 0.25, fav: 'night', hint: "THE PARTY'S BETTER AT NIGHT", sunScale: 1.6, cycle: 200, tw: 0.4 /* mid-latitude */ },
@@ -1065,7 +1065,7 @@ function makeLevelTextures(scene) {
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.fillRect(90 + Math.cos(a) * 28 - 5, 90 + Math.sin(a) * 28 - 5, 10, 10); }
   });
   // spore-cloud puff for the gravity zones
-  // (v3.76) smoke: a chunky cel-shaded pixel cloud (2x2 pixels, three greys lit from the top left, a soft grey edge),
+  // smoke: a chunky cel-shaded pixel cloud (2x2 pixels, three greys lit from the top left, a soft grey edge),
   // not a soft see-through blob. puff_1..3: the same cloud thinning and breaking into wisps as it goes - the lobes
   // shrink, and the cloud splits into smaller pieces - instead of fading
   { const L0 = [[11, 19, 7.5], [17, 12, 8.5], [24, 16, 7], [22, 23, 7.5], [13, 25, 6], [7, 14, 5]];
@@ -1078,12 +1078,12 @@ function makeLevelTextures(scene) {
         let best = 0, lit = 0;
         for (const [cx, cy, r] of frames[f]) { const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, q = 1 - (dx * dx + dy * dy); if (q > best) { best = q; lit = -0.65 * dx - 0.75 * dy; } }
         if (best <= 0) continue;
-        // (v3.114) more volume: a dark rim on the shaded side, and the shadow joins the mid-tone through a dither
+        // more volume: a dark rim on the shaded side, and the shadow joins the mid-tone through a dither
         const c = best < 0.2 ? (lit < -0.1 ? 0x8e96a6 : 0xc4cad6) : lit > 0.25 ? 0xffffff : lit > -0.2 ? 0xe4e8ee : lit > -0.45 ? ((x + y) % 2 ? 0xe4e8ee : 0xc0c6d2) : 0xc0c6d2;
         put(x * 2, y * 2, c); put(x * 2 + 1, y * 2, c); put(x * 2, y * 2 + 1, c); put(x * 2 + 1, y * 2 + 1, c);
       }
     }));
-    // (v3.115) pxglow: a light, the pixel way - four hard bands of brightness joined by checkerboard dither, for ADD
+    // pxglow: a light, the pixel way - four hard bands of brightness joined by checkerboard dither, for ADD
     // blending (darker = less light). Replaces the smoke puff wherever it was being used as a glow.
     pixTex(scene, 'pxglow', 64, 64, put => {
       const B = [0xffffff, 0xa4a4a4, 0x5c5c5c, 0x2a2a2a], E = [0.28, 0.52, 0.76, 1], DW = 0.09;
@@ -1095,7 +1095,7 @@ function makeLevelTextures(scene) {
         put(x * 2, y * 2, c); put(x * 2 + 1, y * 2, c); put(x * 2, y * 2 + 1, c); put(x * 2 + 1, y * 2 + 1, c);
       }
     });
-    // (v3.114) puff_d: the same cloud as a checkerboard, for smoke you need to see through (no soft alpha)
+    // puff_d: the same cloud as a checkerboard, for smoke you need to see through (no soft alpha)
     pixTex(scene, 'puff_d', 64, 64, put => {
       for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
         if ((x + y) % 2) continue; let best = 0;
@@ -1106,7 +1106,7 @@ function makeLevelTextures(scene) {
     });
   }
 }
-// (v3.114) NEO-RETRO SMOKE helpers. No soft see-through blobs anywhere: smoke is hard pixels that break up as they go.
+// NEO-RETRO SMOKE helpers. No soft see-through blobs anywhere: smoke is hard pixels that break up as they go.
 // pxCloud: one lobe of a chunky cloud on a Graphics - rows of px-sized blocks, lit from the top left, shaded underneath.
 function pxCloud(g, x, y, r, px, cols) {
   px = Math.max(1, Math.round(px)); x = Math.round(x / px) * px; y = Math.round(y / px) * px;
@@ -1139,8 +1139,8 @@ class SelectScene extends Phaser.Scene {
   constructor() { super('select'); }
 
   create() {
-    if (typeof BarRoom !== 'undefined') BarRoom.back = false; if (typeof Tipsy !== 'undefined' && Tipsy.held()) Tipsy.release();              // (v3.113) back on the map: a bonus is the map's again
-    this.cheddarB = null;                                                 // (v3.46) the top-left cheddar badge (made with the info box)
+    if (typeof BarRoom !== 'undefined') BarRoom.back = false; if (typeof Tipsy !== 'undefined' && Tipsy.held()) Tipsy.release();              // back on the map: a bonus is the map's again
+    this.cheddarB = null;                                                 // the top-left cheddar badge (made with the info box)
     makeTextures(this); makeLevelTextures(this); makePowerupTextures(this);
     this.cameras.main.setBackgroundColor('#0b1020');
     this.cameras.main.fadeIn(250, 0, 0, 0);
@@ -1214,10 +1214,10 @@ class SelectScene extends Phaser.Scene {
   isOpen(id) {
     const best = Progress.best;
     if (id === 1 || Progress.testMode) return true;
-    if (id === 10) return best >= 9;                               // (v2.79) the finale: straight on from Parmesan Prime
+    if (id === 10) return best >= 9;                               // the finale: straight on from Parmesan Prime
     if (id === 'zerog') return best >= 3;
     if (id === 'freefall') return best >= 6;
-    if (id === 'centrifuge') return Progress.found(5.5);          // (v2.40) the warp road: Triangle -> CENTRIFUGE -> Fondue Fountain -> level 7
+    if (id === 'centrifuge') return Progress.found(5.5);          // the warp road: Triangle -> CENTRIFUGE -> Fondue Fountain -> level 7
     if (id === 5.5) return Progress.centBeat || (Progress.bonusLocked('centrifuge') && Progress.found(5.5));
     if (id === 7 && Progress.secretBeat(5.5)) return true;
     return typeof id === 'number' && best >= id - 1;
@@ -1245,7 +1245,7 @@ class SelectScene extends Phaser.Scene {
   go(n) {
     if (this.going) return;
     if (!this.isOpen(n)) { Sound.sfx('clunk'); this.cameras.main.shake(80, 0.004); return; }
-    if ((n === 'centrifuge' || n === 'freefall' || n === 6.6 || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // (v2.77) out of tries
+    if ((n === 'centrifuge' || n === 'freefall' || n === 6.6 || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // out of tries
     if (n === 'centrifuge') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('centrifuge')); return; }
     if (n === 'freefall') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('freefall')); return; }
     if (/^zerog/.test(n)) { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('zerog', { room: n })); return; }
@@ -1253,7 +1253,7 @@ class SelectScene extends Phaser.Scene {
     this.going = true;
     Sound.sfx('wave');
     this.cameras.main.fadeOut(200, 0, 0, 0);
-    if (gunsOwned() < 2) {                                                     // (v3.136) only the one gun: no point choosing
+    if (gunsOwned() < 2) {                                                     // only the one gun: no point choosing
       try { localStorage.setItem('lc_weapon', '0'); } catch (e) { /* ignore */ }
       const next = { level: n, direct: true }, train = n === 1 && !(typeof Run !== 'undefined' && Run.on) && !(() => { try { return localStorage.getItem('lc_trained'); } catch (e) { return '1'; } })();
       this.time.delayedCall(230, () => this.scene.start('level1', train ? { training: { from: 'campaign', next } } : next));
@@ -1343,7 +1343,7 @@ class SelectScene extends Phaser.Scene {
         g.fillStyle(0xff7a1a, 1).fillRect(p.x - r * 0.45, p.y + r * 0.35, r * 0.9, r * 0.22);                  // vent glowing
         g.fillStyle(0xa8b0c0, 1).fillRect(p.x - 3, p.y - r - 3, 6, 5);                                        // chimney cap
         this.ui.add(g);
-      } else if (n.id === 6.6) {                                         // (v3.226) the Feta Fjords: a little frosty moon, an ice crystal on top
+      } else if (n.id === 6.6) {                                         // the Feta Fjords: a little frosty moon, an ice crystal on top
         g.fillStyle(0x9fe8ff, 0.22).fillCircle(p.x, p.y, r + 6);
         g.fillStyle(0x1a1020, 1).fillCircle(p.x + 2, p.y + 2, r); g.fillStyle(0x7aaad8, 1).fillCircle(p.x, p.y, r); g.fillStyle(0xd8ecff, 1).fillCircle(p.x - r * 0.12, p.y - r * 0.12, r * 0.82);
         g.fillStyle(0xffffff, 1).fillEllipse(p.x - r * 0.35, p.y - r * 0.4, r * 0.5, r * 0.3); g.fillStyle(0xa8d0f0, 1).fillCircle(p.x + r * 0.3, p.y + r * 0.25, r * 0.16).fillCircle(p.x - r * 0.25, p.y + r * 0.35, r * 0.1);
@@ -1360,14 +1360,14 @@ class SelectScene extends Phaser.Scene {
         g.fillStyle(L.planet.glow, open ? 0.22 : 0.06).fillCircle(p.x, p.y, r + 7);
         this.ui.add(g);
         const ship = levelIcon(this, n.id) === 'ratship';
-        if (ship) {                                                // (v3.99f) the Royal Saucer: no planet, so the saucer itself, side on, Bessie in its beam
+        if (ship) {                                                // the Royal Saucer: no planet, so the saucer itself, side on, Bessie in its beam
           const beam = this.add.image(p.x, p.y - r * 0.15, 'beam0').setOrigin(0.5, 0).setScale(0.34, 0.2).setAlpha(open ? 0.7 : 0.25);
           const cow = this.add.image(p.x, p.y + r * 0.55, 'bessie').setScale(0.24);
           const ufo = fitIcon(this.add.image(p.x, p.y - r * 0.3, 'ratship'), r * 2.5, r * 1.6);
           if (!open) { ufo.setTint(0x6a7098); cow.setTint(0x6a7098); }
           this.ui.add([beam, cow, ufo]); this.flair.push({ kind: 'ufo', self: true, x: p.x, y: p.y, r, beam, cow, ufo });
         } else {
-          const img = this.add.image(p.x, p.y, levelIcon(this, n.id)).setDisplaySize(r * 2, r * 2);   // (v2.83) the ocean world looks like one
+          const img = this.add.image(p.x, p.y, levelIcon(this, n.id)).setDisplaySize(r * 2, r * 2);   // the ocean world looks like one
           if (!open) img.setTint(0x2a3050);
           this.ui.add(img);
           this.ui.add(this.add.image(p.x, p.y, 'map_shade').setDisplaySize(r * 2 + 1, r * 2 + 1));
@@ -1392,7 +1392,7 @@ class SelectScene extends Phaser.Scene {
       const name = n.kind === 'bonus' ? (n.id === 'centrifuge' ? 'CENTRIFUGE' : n.id === 'freefall' ? 'GRILL FREEFALL' : n.id === 6.6 ? 'FETA FJORDS' : 'ZERO-G ROOM') : n.kind === 'warp' ? 'FONDUE FOUNTAIN' : open ? L.short : '???';
       this.ui.add(this.add.text(lx, ly, top1, f(7, open ? '#ffd23f' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3 })).setOrigin(org, 0));
       this.ui.add(this.add.text(lx, ly + 11, name, f(6, open ? '#ffffff' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3, align: side ? 'left' : 'center', lineSpacing: 3, wordWrap: { width: side ? 80 : Math.max(60, W * 0.1) } })).setOrigin(org, 0));
-      if (n.kind === 'bonus' && open) {                                  // (v2.77) the bonus rooms' tries: dots, or CLEARED / LOCKED
+      if (n.kind === 'bonus' && open) {                                  // the bonus rooms' tries: dots, or CLEARED / LOCKED
         const won = Progress.bonusWon(n.id), lk = Progress.bonusLocked(n.id), used = Progress.bonusTries(n.id);
         this.ui.add(this.add.text(lx, ly + 33, won ? 'CLEARED' : lk ? 'LOCKED' : 'TRIES ' + (3 - Math.min(3, used)) + '/3', f(6, won ? '#7dff8a' : lk ? '#ff6a5a' : '#ffd23f', { stroke: '#1a1020', strokeThickness: 3 })).setOrigin(org, 0));
         if (lk) { const lg = this.add.graphics(); lg.lineStyle(4, 0x1a1020, 1).lineBetween(p.x - r * 0.6, p.y - r * 0.6, p.x + r * 0.6, p.y + r * 0.6).lineBetween(p.x - r * 0.6, p.y + r * 0.6, p.x + r * 0.6, p.y - r * 0.6); lg.lineStyle(2, 0xff5a3a, 1).lineBetween(p.x - r * 0.6, p.y - r * 0.6, p.x + r * 0.6, p.y + r * 0.6).lineBetween(p.x - r * 0.6, p.y + r * 0.6, p.x + r * 0.6, p.y - r * 0.6); this.ui.add(lg); }
@@ -1436,12 +1436,12 @@ class SelectScene extends Phaser.Scene {
       this.modeBtn = this.add.text(W - 8, 8, on ? 'TEST MODE: ON  (ALL UNLOCKED)' : 'UNLOCK ALL (TEST MODE)', f(7, on ? '#1a1020' : '#ffffff', { backgroundColor: on ? '#7dff8a' : '#3a2a5a', padding: { x: 7, y: 5 } })).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setDepth(5);
       this.modeBtn.on('pointerup', () => { Progress.setTestMode(!Progress.testMode); Sound.sfx(Progress.testMode ? 'power' : 'clunk'); this.build(); });
       this.ui.add(this.modeBtn); this.testBtns.unshift(this.modeBtn);
-      // (v2.97) the TEST LAB switch, beside it: the on-screen telemetry panel (kills, damage, coins per wave - EXPORT for the Balance Lab)
+      // the TEST LAB switch, beside it: the on-screen telemetry panel (kills, damage, coins per wave - EXPORT for the Balance Lab)
       let telOn = false; try { telOn = localStorage.getItem('lc_tel_hud') === '1'; } catch (e) { /* ignore */ }
       this.labBtn = this.add.text(W - 8 - this.modeBtn.width - 6, 8, telOn ? 'TEST LAB: ON' : 'TEST LAB', f(7, telOn ? '#1a1020' : '#ffffff', { backgroundColor: telOn ? '#ffd23f' : '#3a2a5a', padding: { x: 7, y: 5 } })).setOrigin(1, 0).setInteractive({ useHandCursor: true });
       this.labBtn.on('pointerup', () => { try { localStorage.setItem('lc_tel_hud', telOn ? '0' : '1'); } catch (e) { /* ignore */ } Sound.sfx(telOn ? 'clunk' : 'power'); this.build(); });
       this.ui.add(this.labBtn);
-      // (v3.25) TEST MODE only: a button that fills your pockets - cheddar, slow-mo cheese, and golden crumbs for the camp
+      // TEST MODE only: a button that fills your pockets - cheddar, slow-mo cheese, and golden crumbs for the camp
       if (on) {
         this.cheeseBtn = this.add.text(0, 8, '+CHEESE', f(7, '#1a1020', { backgroundColor: '#ffd23f', padding: { x: 7, y: 5 } })).setOrigin(1, 0).setInteractive({ useHandCursor: true });
         this.cheeseBtn.on('pointerup', () => {
@@ -1503,7 +1503,7 @@ class SelectScene extends Phaser.Scene {
     const hearts = Math.min(CFG.heartCap, CFG.maxHp + (sh.hearts || 0) + (sh.burgers || 0));
     for (let k = 0; k < hearts; k++) this.infoBox.add(this.add.image(rx + 6 + k * 15, ry(0), 'hud_cheese').setScale(1));
     put(rx, 1, 'LIVES ' + lives);
-    if (!this.cheddarB) this.cheddarB = cheddarBadge(this, o => o.setDepth(200), SAFE_X, y0 - 32, sh.coins); else { this.cheddarB.t.setText('CHEDDAR ' + sh.coins); }   // (v3.46) top-left, in from the edge
+    if (!this.cheddarB) this.cheddarB = cheddarBadge(this, o => o.setDepth(200), SAFE_X, y0 - 32, sh.coins); else { this.cheddarB.t.setText('CHEDDAR ' + sh.coins); }   // top-left, in from the edge
     this.wheelIcon = this.add.image(rx + 5, ry(3), 'goldwheel').setScale(0.5); this.infoBox.add(this.wheelIcon); put(rx + 14, 3, 'WHEELS ' + wheels + '/27');
     const lvlFor = typeof this.sel === 'number' ? this.sel : Progress.best + 1;
     WEAPONS.forEach((w, i) => {
@@ -1628,7 +1628,7 @@ function makePlanetTexture(scene, key, Rw, pal, seed, opts) {
   };
   // features
   const craters = [], holes = [];
-  const RS = S / Math.round(Rw / (opts.res || 1));                 // (v3.79) drawn at full resolution: the same features, in finer pixels
+  const RS = S / Math.round(Rw / (opts.res || 1));                 // drawn at full resolution: the same features, in finer pixels
   for (let i = 0; i < 70; i++) { const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * r * 0.86; craters.push({ x: c + Math.cos(a) * d, y: c + Math.sin(a) * d, r: (3 + rand() * rand() * 16) * RS }); }
   for (let i = 0; i < 45; i++) { const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * r * 0.8; holes.push({ x: c + Math.cos(a) * d, y: c + Math.sin(a) * d, r: (2 + rand() * 7) * RS }); }
   const tex = scene.textures.createCanvas(key, S, S), ctx = tex.getContext(), img = ctx.createImageData(S, S), D = img.data;
@@ -1678,7 +1678,7 @@ function makePlanetTexture(scene, key, Rw, pal, seed, opts) {
       if (dd < 1) { took[j] = 1; T[j] = SPOT >= 0 ? (dd > 0.6 && hy < 0 ? SPOT + 1 : SPOT) : (dd > 0.7 && hy > 0 ? 3 : 0); }
     }
   }
-  // (v3.99) BRIE: the plain white wheel was dull, so the rind gets a bloom of grey-lavender mould in soft blotches, and
+  // BRIE: the plain white wheel was dull, so the rind gets a bloom of grey-lavender mould in soft blotches, and
   // splits in it run round the wheel showing the gooey yellow paste inside (dark edge on the shadow side, a glossy core),
   // with a few bigger oozing cuts. extra tones: paste [deep, mid, light, gloss], then bloom [dark, light].
   if (opts.brie) {
@@ -1796,7 +1796,7 @@ function makePlanetShade(scene, key, Rw, rimCol, darkCol) {
 // ---------------------------------------------------------------- pixel-art sky (16-bit parallax layers)
 // Every sky piece is drawn into a small canvas pixel by pixel (dithered, limited palette) and shown scaled up
 // with nearest-neighbour filtering, so it reads as chunky 16-bit art rather than smooth vector shapes.
-// (v3.99f) the picture for a level on the maps and in the info boxes: its own little planet, the ocean globe, or for the
+// the picture for a level on the maps and in the info boxes: its own little planet, the ocean globe, or for the
 // Royal Saucer (no planet) the Rat King's saucer seen side on. sq: true when it must fill a square (an info box).
 function levelIcon(scene, id) {
   const L = LEVELS[id] || {};
@@ -1946,14 +1946,14 @@ function makeSkyDither(scene, key, w, h, cols, clean, arc) {
     const n = cols.length - 1;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        // (v3.99) arc: the bands bend round the planet (rings about its centre) instead of running dead straight across
+        // arc: the bands bend round the planet (rings about its centre) instead of running dead straight across
         // the screen. The colours land where they did before down the middle of the screen: top colour at the top,
         // and the same colour as before at the horizon.
         let v;
         if (arc) { const d = Math.hypot(x - arc.cx, y - arc.cy); v = Math.max(0, Math.min(n, (arc.g / (h - 1)) * n * (1 - (d - arc.R) / arc.g))); }
         else v = (y / (h - 1)) * n;
         const lo = Math.floor(v), f = v - lo;
-        // clean (v3.75): flat bands, with the dither only in a strip where each band meets the next (the SNES way)
+        // clean : flat bands, with the dither only in a strip where each band meets the next (the SNES way)
         const g = clean !== false ? Math.max(0, (f - 0.7) / 0.3) : f;
         put(x, y, cols[Math.min(n, lo + (g > bay(x, y) ? 1 : 0))]);
       }
@@ -2081,7 +2081,7 @@ function makeRoadmapTextures(scene) {
   makeMozzTextures(scene);
   makeFondueTextures(scene);
   if (typeof makeEnemyAnimArt === 'function') makeEnemyAnimArt(scene);
-  if (typeof makeIceArt === 'function') makeIceArt(scene);              // (v3.226) the Frozen Feta Fjords (ice.js)   // (v3.223) the stiff enemies' frame sets (enemyanim.js)
+  if (typeof makeIceArt === 'function') makeIceArt(scene);              // the Frozen Feta Fjords (ice.js)   // the stiff enemies' frame sets (enemyanim.js)
   makeToonTextures(scene);                                      // the redrawn cartoon enemies (toons.js) - after everything they replace                                    // L5.5: the Fondue Fountain, its rats and Le Grand Fromage (fondue.js)                                      // L4: the Magma-Golem, boulders, anchovies, the volcano (mozz.js)                                  // L3: the Phantom Milkmaid, her parts and her ghost cows (milkmaid.js)
   pixSprite(scene, 'wheel', 96, 96, p => {                      // L6: the gargantuan Spicy Pepper Jack
     p.ell(48, 48, 46, 46, [0xf0d890, 0xd8b050, 0x9a7020]);
@@ -2396,7 +2396,7 @@ function makeOvenTextures(scene) {
     for (const [x, y, r] of [[18, 10, 3], [28, 6, 4], [40, 8, 3.5], [48, 14, 2.5], [33, 2, 2]]) p.ell(x, y, r, r, MOZ);  // bubbling top
   });
   golem('mgolem', true); golem('mgolem_hot', false);
-  pixSprite(scene, 'lavarock', 30, 28, p => {                      // (v2.51) a volcano boulder: charred crust round a white-hot mozzarella heart
+  pixSprite(scene, 'lavarock', 30, 28, p => {                      // a volcano boulder: charred crust round a white-hot mozzarella heart
     p.poly([[4, 10], [11, 3], [21, 2], [28, 9], [27, 20], [20, 26], [8, 25], [2, 18]], CHAR);
     for (const [x, y, w, h] of [[8, 6, 6, 4], [17, 5, 6, 4], [5, 15, 5, 4], [20, 15, 5, 5], [12, 20, 6, 3]]) p.poly([[x, y + 1], [x + 2, y], [x + w, y + 1], [x + w - 1, y + h], [x + 1, y + h]], [0x8a4a22, 0x5a2a12, 0x2a1408]);
     p.line([[9, 11], [14, 14], [12, 19]], 0xffa030, 2); p.line([[14, 14], [21, 12], [24, 9]], 0xffa030, 2); p.line([[14, 14], [18, 21]], 0xff6a1a, 1);
@@ -2437,7 +2437,7 @@ function makeOvenTextures(scene) {
     const r = rng(700 + i * 31), n1 = vnoise(r, 5), n2 = vnoise(r, 11);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const u = x / w - 0.5, v = y / h - 0.5, d = Math.hypot(u * 1.1, v * 1.8);
-      const ex = Math.min(1, Math.min(x, w - 1 - x) / (w * 0.14)), ey = Math.min(1, Math.min(y, h - 1 - y) / (h * 0.18));   // (v3.89) thins out to nothing at its edges (it was cut off square)
+      const ex = Math.min(1, Math.min(x, w - 1 - x) / (w * 0.14)), ey = Math.min(1, Math.min(y, h - 1 - y) / (h * 0.18));   // thins out to nothing at its edges (it was cut off square)
       const den = n1(x / w, y / h) * 0.8 + n2(x / w, y / h) * 0.4 - d * 1.7 + 0.25 - (1 - ex) * 0.7 - (1 - ey) * 0.7, t = bay(x, y);
       if (den < 0.1 + t * 0.15) continue;
       put(x, y, den > 0.45 ? 0x2a1008 : (den > 0.3 ? 0x3e1a0c : 0x5a2a18), 255);   // (v3.89: dark ember-brown, not black)
@@ -2551,7 +2551,7 @@ function makeCosmicTextures(scene) {
 // soft additive light halo (smooth-filtered, so it stays OFF the pixel atlas)
 function makeHalo(scene) {
   if (madeTex(scene, 'halo')) return;
-  // (v3.77) soft light, SLIGHTLY stepped: the same soft fall-off as before (bright core, long gentle tail) but in eight
+  // soft light, SLIGHTLY stepped: the same soft fall-off as before (bright core, long gentle tail) but in eight
   // even bands instead of a smooth gradient, so the big light pools stay soft and modern while still reading as pixel art
   const t = scene.textures.createCanvas('halo', 128, 128), c = t.getContext(), img = c.createImageData(128, 128), D = img.data;
   for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
@@ -2654,7 +2654,7 @@ class WeaponScene extends Phaser.Scene {
     this.cameras.main.flash(150, 255, 230, 160);
     this.cameras.main.fadeOut(250, 0, 0, 0);
     const next = { level: this.levelId, direct: true }, train = this.levelId === 1 && !(typeof Run !== 'undefined' && Run.on) && !(() => { try { return localStorage.getItem('lc_trained'); } catch (e) { return '1'; } })();
-    this.time.delayedCall(280, () => this.scene.start('level1', train ? { training: { from: 'campaign', next } } : next));   // (v3.16) first time: the training ground first (skippable)
+    this.time.delayedCall(280, () => this.scene.start('level1', train ? { training: { from: 'campaign', next } } : next));   // first time: the training ground first (skippable)
   }
 
   back() { if (!this.going) { this.going = true; this.scene.start(typeof Run !== 'undefined' && Run.on ? 'runpick' : 'select', { phase: 'route' }); } }

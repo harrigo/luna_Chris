@@ -1,4 +1,4 @@
-// ===== L8: THE LACTOSE LABYRINTH (v2.71) =====
+// ===== L8: THE LACTOSE LABYRINTH =====
 // The surface is dead quiet: tumbleweeds, a warning sign, and a boulder plugging a hole that WOBBLES now and then (and
 // something under it moos). Shoot it apart and drop in. Underneath, a maze of rotten-Swiss tunnels in rings, one inside the
 // next: rock walls split each ring into chambers, and holes in the floor drop you into the ring below. Only one hole in each
@@ -6,7 +6,7 @@
 // hole you fell from. It is DARK: you see by Chris's lamp, the glow of cheese veins, and the eyes of what's waiting.
 // Bessie's feed pipes run along the ceilings of the chambers on the true route, and the cheese in them pulses TOWARDS the
 // way on - follow the flow. New vermin: rind-ticks on the ceiling (they drop on you), wall-gnawers clinging to the rock
-// walls (they leap), mould-grubs under the floor (they burst out). (v2.86) A fourth ring, then a hatch in the antechamber
+// walls (they leap), mould-grubs under the floor (they burst out). A fourth ring, then a hatch in the antechamber
 // floor drops you into THE CORE: the Milkmaster's churn, a boss fight in zero-g (core.js, run in the centrifuge scene).
 
 function makeLabTextures(scene) {
@@ -75,7 +75,7 @@ function makeLabTextures(scene) {
     a.ell(17, 9, 2, 2, INK); a.px(26, 15, INK); a.rect(22, 16, 23, 19, BONE[0]);
     a.px(19, 4, 0x5a5a5a);                                                                                // the nail
   });
-  // ---- (v2.72) surface junk instead of the old cheese-wedge piles: a rusty feed pipe jutting out of the ground (a hint of
+  // ---- surface junk instead of the old cheese-wedge piles: a rusty feed pipe jutting out of the ground (a hint of
   // what's below), a half-buried rib cage, a tipped-over mine cart
   pixSprite(scene, 'labpipe', 46, 56, a => {
     const RU = [0xb8784a, 0x7a4a2a, 0x3e2414];
@@ -155,7 +155,7 @@ const LabMixin = {
     if (C.won) C.vent += dt * 25;
     const f = Math.max(0, Math.min(1, (C.t - C.vent) / CV.fillT)) ** 1.6;
     C.fill = f; C.cheeseH = f * (core.ceil - 55);
-    // (v2.72) one continuous fall/climb through the shaft: we swap rings halfway down it, and nothing jumps
+    // one continuous fall/climb through the shaft: we swap rings halfway down it, and nothing jumps
     if (ring < CV.rings.length - 1 && P.h < -this.labGap(ring) * 0.5 && P.vh <= 0) { this.caveMove(ring + 1); return; }
     if (ring > 0 && P.h > RG.ceil + this.labGap(ring - 1) * 0.5 && P.vh > 0 && this.caveHoleAt(ring - 1, P.theta)) { this.caveMove(ring - 1); return; }
     // rock walls: nothing gets through them
@@ -192,7 +192,7 @@ const LabMixin = {
     const vb = (C.seen[ring] = C.seen[ring] || {}); vb[Math.floor(((this.labRel(P.theta) % TAU) + TAU) % TAU / TAU * 48)] = 1;
     if (RG.core) {
       if (P.h < C.cheeseH) { P.vx *= Math.max(0, 1 - dt * 6); if (P.vh < 0) P.vh *= 0.92; if (C.cheeseH - P.h > 14) this.hurt(); }
-      // (v2.86) the hatch down into the core: stand on it and it gives way - into the Milkmaster's churn (core.js)
+      // the hatch down into the core: stand on it and it gives way - into the Milkmaster's churn (core.js)
       if (!C.won && !C.inCore && P.h < 30 && Math.abs(angDiff(P.theta, this.caveAbs(RG.bessie))) * R < 34) this.labEnterCore();
     }
     if (!C.won && f >= 1 && !C.flooded) {
@@ -253,7 +253,7 @@ const LabMixin = {
     for (const e of this.enemies) if (e.type !== 'boss') { e.quietKill = true; e.hp = 0; }
     for (const q of this.pickups) if (q.spr) q.spr.destroy(); this.pickups.length = 0;
     C.ring = to; R = Rt;
-    P.h = P.h + Rf - Rt;                                                     // (v2.72) the same spot in space, measured from the new ring
+    P.h = P.h + Rf - Rt;                                                     // the same spot in space, measured from the new ring
     this.camSlide = (to > from ? 1 : -1) * Math.abs(Rf - Rt) * this.zoom + (this.camSlide || 0);
     this.clearEBullets(); C.next = null;
     const under = to > 0;
@@ -367,7 +367,7 @@ const LabMixin = {
     }
     return false;
   },
-  // (v2.89) the compass points at the hatch to the core - not at the way out of this chamber (that would solve the maze for you)
+  // the compass points at the hatch to the core - not at the way out of this chamber (that would solve the maze for you)
   caveTarget() { const CV = this.def.cave, core = CV.rings[CV.rings.length - 1]; return { theta: this.caveAbs(core.bessie), dir: 1 }; },
 
   // ================= drawing =================
@@ -418,7 +418,7 @@ const LabMixin = {
       band(RG.R, top, A0, A1, ri === ring ? 0x1e1209 : 0x0e0704);
       band(RG.R - 8, RG.R, A0, A1, ri === ring ? 0x6a4a1a : 0x3a2810);         // the floor crust
       band(top, top + 7, A0, A1, ri === ring ? 0x4a3010 : 0x2a1a08);           // the roof crust
-      if (ri === ring && RG.rooms) this.labRoomsDraw(g, pol, inView, vt, vh);  // (v2.97) every chamber is a room
+      if (ri === ring && RG.rooms) this.labRoomsDraw(g, pol, inView, vt, vh);  // every chamber is a room
       if (RG.core && C.cheeseH > 0.5) { band(RG.R, RG.R + C.cheeseH, A0, A1, 0xffb52a); band(RG.R + C.cheeseH - 2, RG.R + C.cheeseH, A0, A1, 0xfff0a0); }
       if (ri !== ring) return;
       // stalactites like rotten teeth, dripping whey; lumps, bones and the odd skull on the floor
@@ -495,7 +495,7 @@ const LabMixin = {
       fg.lineStyle(2 * z, 0xffffff, 0.9).lineBetween(p.x - 6 * z, p.y, p.x + 6 * z, p.y).lineBetween(p.x, p.y - 6 * z, p.x, p.y + 6 * z);
       this.labLights.push([p.x, p.y, 40 * z, 0.5]);
     }
-    // ---- (v2.86) the hatch down to the core: a riveted steel lid in the floor, milk-white light leaking round it, the
+    // ---- the hatch down to the core: a riveted steel lid in the floor, milk-white light leaking round it, the
     // milk pipes from the rings above plunging into it, a sign; it shudders, and something below MOOS
     if (this.caveBessie) this.caveBessie.setVisible(false);
     const core = CV.rings[CV.rings.length - 1], bth = this.caveAbs(core.bessie);
@@ -515,7 +515,7 @@ const LabMixin = {
     }
   },
 
-  // ---- (v2.86) down the hatch, into the core: the churn runs in the centrifuge scene (core.js); this scene sleeps
+  // ---- down the hatch, into the core: the churn runs in the centrifuge scene (core.js); this scene sleeps
   labEnterCore() {
     const C = this.cave, P = this.pl; C.inCore = true;
     Sound.sfx('clunk'); Sound.sfx('crash'); Sound.jet(false); this.cameras.main.shake(300, 0.015);
@@ -545,7 +545,7 @@ const LabMixin = {
     const C = this.cave; if (!C || !this.def.cave) return;
     const W = this.W, H = this.H, z = this.zoom, t = this.t;
     if (!this.labRT || !this.labRT.scene) { this.labRT = this.add.renderTexture(0, 0, W + 64, H + 64).setOrigin(0).setPosition(-32, -32).setDepth(14).setScrollFactor(0); this.labStamp = this.make.image({ key: 'lamp', add: false }); this.labEyes = this.add.graphics().setDepth(14.2); }
-    // (v3.88) the same size as the light map (W+64 x H+64, 32px over each edge): two render textures of different sizes
+    // the same size as the light map (W+64 x H+64, 32px over each edge): two render textures of different sizes
     // made the GPU rebuild its drawing target twice a frame; and every lamp is rubbed out in ONE pass (batchDraw)
     if (this.labRT.width !== W + 64 || this.labRT.height !== H + 64) this.labRT.setSize(W + 64, H + 64);
     const RT = this.labRT, S = this.labStamp, eg = this.labEyes; eg.clear();
@@ -573,7 +573,7 @@ const LabMixin = {
   drawCaveHud() {
     const C = this.cave; if (!C || !this.caveG) return;
     this.labDark();
-    if (C.ring > 0 && this.def.cavern) this.caveTxt.setVisible(true).setText('GOLDEN CRUMBS FOUND: ' + (this.cvCrumbs || 0)).setPosition(this.W / 2, 84);   // (v3.41) the cavern: no flood, just your haul
+    if (C.ring > 0 && this.def.cavern) this.caveTxt.setVisible(true).setText('GOLDEN CRUMBS FOUND: ' + (this.cvCrumbs || 0)).setPosition(this.W / 2, 84);   // the cavern: no flood, just your haul
     else if (C.ring > 0) {
       const bw = 170, bx = this.W / 2 - bw / 2, by = 42, hg = this.hudG, t = this.t;
       hg.fillStyle(0x1a1020, 1).fillRect(bx - 2, by - 2, bw + 4, 12); hg.fillStyle(0xc9cde0, 1).fillRect(bx - 1, by - 1, bw + 2, 10); hg.fillStyle(0x0c0a24, 1).fillRect(bx, by, bw, 8);

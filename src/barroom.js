@@ -1,4 +1,4 @@
-// ================================================================= THE MOON BAR, INSIDE (v3.113)
+// ================================================================= THE MOON BAR, INSIDE
 // Walk in through the big bar at camp and you're in a proper wicked little space-bar: neon, a disco ball, a dance floor
 // that lights up, Clank-the-shopbot polishing glasses behind the counter, a jukebox, RIDIC LOUISE (the fruit machine)
 // and a row of arcade cabinets - one for every BONUS LEVEL in the game. For now they're all in; later they'll turn up
@@ -14,7 +14,7 @@ const BAR_GAMES = [   // the arcade cabinets: [id, art x, name, two-line marquee
   { id: 'centrifuge', x: 628, name: 'CENTRIFUGE', mq: 'SPIN DRUM', col: [0x0e3a1a, 0x7dff8a, 0xc8ff6a] }
 ];
 const BarRoom = { back: false };
-const BAR_BEER = 15;   // (v3.121) a pint of moon ale, in golden crumbs   // set while a bonus level was started from the bar: its exit comes back here
+const BAR_BEER = 15;   // a pint of moon ale, in golden crumbs   // set while a bonus level was started from the bar: its exit comes back here
 
 function makeBarRoomArt(scene) {
   if (scene.textures.exists('br_bg')) return;
@@ -117,7 +117,7 @@ class BarRoomScene extends Phaser.Scene {
     this.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0.1, power: 0, duck: false, facing: 1 };
     this.spots = [{ id: 'door', x: 23, name: 'THE DOOR', verb: 'BACK TO CAMP' }, { id: 'bot', x: 130, name: 'CLANK THE BARMAN', verb: 'BUY A BEER (' + BAR_BEER + ' CRUMBS)' },
       { id: 'slot', x: 290, name: 'RIDIC LOUISE', verb: 'PLAY' }]
-      .concat(BAR_GAMES.map(g => ({ id: g.id, x: g.x, name: g.name, verb: 'PLAY', game: g })), (typeof Story === 'undefined' || Story.built('juke') ? [{ id: 'juke', x: 716, name: 'THE JUKEBOX', verb: 'CHANGE THE TUNE' }] : []));   // (v3.132) DJ Camembeat brings it
+      .concat(BAR_GAMES.map(g => ({ id: g.id, x: g.x, name: g.name, verb: 'PLAY', game: g })), (typeof Story === 'undefined' || Story.built('juke') ? [{ id: 'juke', x: 716, name: 'THE JUKEBOX', verb: 'CHANGE THE TUNE' }] : []));   // DJ Camembeat brings it
     this.build();
     this.scale.on('resize', this.build, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.build, this));
@@ -204,14 +204,14 @@ class BarRoomScene extends Phaser.Scene {
     if (s.game) { if (typeof Run !== 'undefined' && Run.on) return; BarRoom.back = true; const id = s.id;
       go(() => { if (id === 'centrifuge') this.scene.start('centrifuge'); else if (id === 'freefall') this.scene.start('freefall'); else this.scene.start('zerog', { room: id }); }); }
   }
-  // (v3.121) a pint from Clank: costs crumbs, Chris glugs it, and he's tipsy for 30 seconds (src/tipsy.js)
+  // a pint from Clank: costs crumbs, Chris glugs it, and he's tipsy for 30 seconds (src/tipsy.js)
   buyBeer() {
     if (this.drinkT > 0) return;
     if (Meta.crumbs() < BAR_BEER) { Sound.sfx('clunk'); this.botT = 0.6; this.say(['CLANK: NO CRUMBS, NO BEER, CHEF.', 'CLANK: YOUR CRUMB TAB IS... EMPTY.', 'CLANK: COME BACK WITH ' + BAR_BEER + ' GOLDEN CRUMBS.'][Math.floor(Math.random() * 3)]); return; }
     if (Tipsy.pints() >= Tipsy.MAX) { Sound.sfx('clunk'); this.say('CLANK: I THINK YOU\'VE HAD ENOUGH, CHEF.'); return; }
     Meta.addCrumbs(-BAR_BEER); Sound.sfx('pickup'); this.botT = 1.2;
     this.say(['CLANK: ONE PINT OF MOON ALE. -' + BAR_BEER + ' CRUMBS', 'CLANK: FRESH FROM THE CRATER. -' + BAR_BEER + ' CRUMBS', 'CLANK: MIND THE HEAD ON THAT. -' + BAR_BEER + ' CRUMBS'][Math.floor(Math.random() * 3)]);
-    // (v3.126) the pint slides down the bar; Chris takes it (the rig does the drinking: reach, raise, head back, five
+    // the pint slides down the bar; Chris takes it (the rig does the drinking: reach, raise, head back, five
     // glugs as the glass empties, down with a grin, a wipe of the moustache), then tosses the empty over his shoulder
     const z = this.z, pint = this.add.image(134 * z, 124 * z, 'br_pint0').setOrigin(0.5, 1).setScale(z * 0.75).setDepth(1.65);
     this.goal = null; this.useOnArrive = null; this.drinkT = 3.5; this.drinkU = 0; this.slidePint = pint; this.gulps = 0; this.P.facing = this.cx < 130 ? 1 : this.P.facing;

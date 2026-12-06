@@ -9,7 +9,7 @@ const Settings = (() => {
     rumble: load('rumble', true),
     diff: load('diff', 'normal'),                    // easy | normal | hard
     padUpJump: load('padUpJump', false),
-    moody: load('moody', true),                      // (v3.83) moody light map (pixellook.js; every level from v3.84)
+    moody: load('moody', true),                      // moody light map (pixellook.js; every level from v3.84)
     cam: load('cam', load('camSwing', true) ? 'swing' : 'locked'),   // camera: locked on Chris | swing (lags a little behind) | full (up stays up: run right round, upside down at the bottom)             // controller: push the left stick up to jump (hold = jetpack), like touch
     cycleDiff(dir) { const o = ['easy', 'normal', 'hard'], i = o.indexOf(this.diff); this.set('diff', dir ? o[Math.max(0, Math.min(2, i + dir))] : o[(i + 1) % 3]); },
     get dk() { return { easy: { hp: 0.85, shot: 0.85, spd: 0.95, more: 0 }, normal: { hp: 1.2, shot: 1.1, spd: 1.1, more: 0.25 }, hard: { hp: 1.5, shot: 1.25, spd: 1.2, more: 0.4 } }[this.diff] || { hp: 1.2, shot: 1.1, spd: 1.1, more: 0.25 }; },   // (v3.33: everything up a notch - Chris got a lot more moves)
@@ -161,22 +161,22 @@ function makeMenu(scene, opt) {
 class MenuScene extends Phaser.Scene {
   constructor() { super('menu'); }
   create() {
-    if (typeof Run !== 'undefined' && Run.on) Run.restore(this.registry);   // (v3.05) never leave a run's state lying about
+    if (typeof Run !== 'undefined' && Run.on) Run.restore(this.registry);   // never leave a run's state lying about
     makeTextures(this); makeLevelTextures(this);
     this.cameras.main.setBackgroundColor('#0b1020').fadeIn(250, 0, 0, 0);
-    if (typeof Ach !== 'undefined' && Ach.reconcile) this.time.delayedCall(1200, () => Ach.reconcile());   // (v3.135) hand over trophies the save already shows were earnt
+    if (typeof Ach !== 'undefined' && Ach.reconcile) this.time.delayedCall(1200, () => Ach.reconcile());   // hand over trophies the save already shows were earnt
     Sound.init(); Sound.music('title');
-    this.bg = null; this.backdrop = new TitleBackdrop(this, 0.09, 0); this.backdrop.noChris = true;   // (v3.99f) just the moon and the sky behind the menu: Chris was in the way of the cards   // (v2.54: the pixel title scene, not the painted cover art)
+    this.bg = null; this.backdrop = new TitleBackdrop(this, 0.09, 0); this.backdrop.noChris = true;   // just the moon and the sky behind the menu: Chris was in the way of the cards   // (v2.54: the pixel title scene, not the painted cover art)
     this.events.on('update', () => { if (this.backdrop) this.backdrop.update(); });
     this.logo = this.add.text(0, 0, 'LUNA CHRIS', { fontFamily: PIXEL, fontSize: '40px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 8 }).setOrigin(0.5).setDepth(6);   // (v3.99e: depth 6, it had slipped behind the painted backdrop)
     this.sub = this.add.text(0, 0, 'RETIRED CHEF, EX-ASTRONAUT, HERO', { fontFamily: PIXEL, fontSize: '10px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(6);
     this.fit();
     this.logo.setShadow(4, 5, '#000000', 0, true, true);
-    this.tweens.add({ targets: this.logo, angle: { from: -2, to: 2 }, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });   // (v3.37) a happy wobble
+    this.tweens.add({ targets: this.logo, angle: { from: -2, to: 2 }, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });   // a happy wobble
     this.scale.on('resize', this.fit, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.fit, this));
     this.going = false;
-    // (v3.37) the main menu is three big cards - CAMPAIGN, RUN MODE, TRAINING - and a little row underneath for the rest.
+    // the main menu is three big cards - CAMPAIGN, RUN MODE, TRAINING - and a little row underneath for the rest.
     // The text menus are kept for the sub-screens (options, controls, the new-game check).
     const hasSave = () => { try { return Object.keys(localStorage).some(k => /^lc_(best|cbeat|found|sbeat_|gun_|rank_|wheels_|spins)/.test(k) && localStorage.getItem(k) && localStorage.getItem(k) !== '0'); } catch (e) { return false; } };
     const sub = (items, title) => { this.tilesShow(false); this.logo.setVisible(false);   /* (v3.123) the logo sat over the longer lists */ this.sub.setVisible(false); if (this.menu) this.menu.destroy();
@@ -202,7 +202,7 @@ class MenuScene extends Phaser.Scene {
       { label: 'RUN MODE', sub: crumbs ? crumbs + ' CRUMBS' : 'ONE LIFE. GO!', head: 'ROGUELITE', icon: 'cr_rocket', col: 0xd8402a, act: () => this.startRun() },
       { label: 'TRAINING', sub: 'LEARN THE MOVES', head: 'PRACTICE', icon: 'cr_dummy', col: 0x2a9a4a, act: () => { if (this.going) return; this.going = true; this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('level1', { training: { from: 'menu' } })); } }
     ];
-    // (v3.50) NEW GAME asks which to start again: the campaign, or Run Mode (they're kept separately)
+    // NEW GAME asks which to start again: the campaign, or Run Mode (they're kept separately)
     const confirmRun = () => [
       { info: true, text: 'THIS WIPES RUN MODE:', color: '#ff7a5a' },
       { info: true, text: 'GOLDEN CRUMBS, LARDER, STRENGTHS,', color: '#ffffff' },
@@ -214,7 +214,7 @@ class MenuScene extends Phaser.Scene {
       { label: () => 'RESET RUN MODE', act: () => sub(confirmRun(), 'RESET RUN MODE?') },
       { label: () => 'BACK', act: toMain }];
     this.pillDefs = [{ label: 'NEW GAME', act: () => sub(which(), 'START AGAIN') }].concat([
-      { label: 'TROPHIES', act: () => { if (this.going) return; this.going = true; this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('trophies')); } },   // (v3.92) achievements (achieve.js)
+      { label: 'TROPHIES', act: () => { if (this.going) return; this.going = true; this.cameras.main.fadeOut(180, 0, 0, 0); this.time.delayedCall(200, () => this.scene.start('trophies')); } },   // achievements (achieve.js)
       { label: 'CONTROLS', act: () => sub(controls(), 'CONTROLS') },
       { label: 'OPTIONS', act: () => sub(opts(), 'OPTIONS') }
     ]).concat(Progress.best >= CFG.finalLevel ? [{ label: 'THE END', act: () => { if (!this.going) { this.going = true; this.cameras.main.fadeOut(300, 0, 0, 0); this.time.delayedCall(330, () => this.scene.start('ending')); } } }] : []);
@@ -251,7 +251,7 @@ class MenuScene extends Phaser.Scene {
   tilesBuild() {
     if (this.tileC) this.tileC.destroy();
     const W = this.scale.width, H = this.scale.height, n = this.tileDefs.length, gap = Math.max(10, W * 0.02);
-    const lane = 16, avail = W - 32;                                  // (v3.99f) centred again (Chris is gone from behind the menu)
+    const lane = 16, avail = W - 32;                                  // centred again (Chris is gone from behind the menu)
     const tw = Math.min(180, (avail - gap * (n - 1)) / n), th = Math.min(160, H * 0.4, tw * 1.05), y0 = Math.round(H * 0.32), x0 = lane + (avail - (n * tw + (n - 1) * gap)) / 2;
     const c = this.tileC = this.add.container(0, 0).setDepth(5).setVisible(this.tilesOn !== false);
     const f = (sz, col) => ({ fontFamily: PIXEL, fontSize: sz + 'px', color: col, stroke: '#1a1020', strokeThickness: 4 });
@@ -319,20 +319,20 @@ class MenuScene extends Phaser.Scene {
     this.registry.set('lives', CFG.startLives); this.registry.set('gunLv', {}); if (typeof Shop !== 'undefined') Shop.reset(this.registry);
     Sound.sfx('power'); this.go();
   }
-  // (v3.50) wipe Run Mode only: crumbs, larder, kits, strengths, stats and bests, camp unlocks, the cavern, the Boss Rush, who's said what
+  // wipe Run Mode only: crumbs, larder, kits, strengths, stats and bests, camp unlocks, the cavern, the Boss Rush, who's said what
   resetRuns() {
     if (this.going) return;
     try { for (const k of Object.keys(localStorage)) if (/^lc_(crumbs|larder|kit|run_|rush_|camp_seen|cave_|toys|talk|story|shop_)/.test(k)) localStorage.removeItem(k); } catch (e) { /* ignore */ }
-    if (typeof Story !== 'undefined') Story.reset();   // (v3.132) camp starts empty again: find everyone on the runs
+    if (typeof Story !== 'undefined') Story.reset();   // camp starts empty again: find everyone on the runs
     if (typeof Run !== 'undefined') Run.on = false;
     Sound.sfx('power'); this.cameras.main.flash(200, 255, 220, 160);
     this.scene.restart();
   }
-  startRun() {                                      // (v3.05) a roguelite run (run.js): the campaign is put aside until it ends
+  startRun() {                                      // a roguelite run (run.js): the campaign is put aside until it ends
     if (this.going) return; this.going = true;
     Sound.sfx('power');
     this.cameras.main.fadeOut(200, 0, 0, 0);
-    this.time.delayedCall(230, () => this.scene.start('level1', { camp: true }));     // (v3.07) to the MOON CAMP (a real little planet)
+    this.time.delayedCall(230, () => this.scene.start('level1', { camp: true }));     // to the MOON CAMP (a real little planet)
   }
   go() {
     if (this.going) return; this.going = true;

@@ -110,7 +110,7 @@ const Sound = (() => {
 
   // oscillator with vibrato + low-pass, for the moo and the tractor beam
   function wobble(o) {
-    const t = o.t != null ? o.t : ctx.currentTime;   // (v3.174) can start later, like tone()
+    const t = o.t != null ? o.t : ctx.currentTime;   // can start later, like tone()
     const osc = ctx.createOscillator();
     osc.type = o.type;
     osc.frequency.setValueAtTime(o.f, t);
@@ -165,7 +165,7 @@ const Sound = (() => {
     woohoo:[['w', 0.07, 1], ['u', 0.12, 1.25], ['h', 0.04], ['u', 0.06, 1.5], ['o', 0.28, 1.75]],
     yum:   [['i', 0.04, 1.1, 0.8], ['u', 0.11, 1.2], ['m', 0.16, 1.0]],
     hup:   [['h', 0.03], ['u', 0.08, 1.3]],
-    heehee: [['h', 0.03], ['i', 0.09, 1.9], ['h', 0.04], ['i', 0.2, 2.15, 0.9]]   // (v3.93) the moonwalk's "HEE-HEE!"
+    heehee: [['h', 0.03], ['i', 0.09, 1.9], ['h', 0.04], ['i', 0.2, 2.15, 0.9]]   // the moonwalk's "HEE-HEE!"
   };
   function say(k, o) { if (!ctx || muted || ctx.state !== 'running' || !PHRASES[k]) return; const now = ctx.currentTime; if (last.__voice && now - last.__voice < 0.35 && !(o && o.force)) return; last.__voice = now; voice(PHRASES[k], o); }
 
@@ -232,10 +232,10 @@ const Sound = (() => {
     },
     // cutscene
     flap:    () => tone({ type: 'triangle', f: 300, f2: 480, dur: 0.06, vol: 0.07 }),
-    splash:  () => { noise({ ft: 'bandpass', f1: 2400, f2: 700, dur: 0.45, vol: 0.32, q: 0.8 }); noise({ ft: 'lowpass', f1: 500, f2: 120, dur: 0.3, vol: 0.3 }); },   // (v3.198) a proper plunge
-    rumble:  () => { noise({ ft: 'lowpass', f1: 220, f2: 60, dur: 2.4, vol: 0.3, q: 0.6 }); noise({ ft: 'lowpass', f1: 140, f2: 50, dur: 1.6, vol: 0.2, t: ctx.currentTime + 0.35 }); },   // (v3.195) far-off thunder
+    splash:  () => { noise({ ft: 'bandpass', f1: 2400, f2: 700, dur: 0.45, vol: 0.32, q: 0.8 }); noise({ ft: 'lowpass', f1: 500, f2: 120, dur: 0.3, vol: 0.3 }); },   // a proper plunge
+    rumble:  () => { noise({ ft: 'lowpass', f1: 220, f2: 60, dur: 2.4, vol: 0.3, q: 0.6 }); noise({ ft: 'lowpass', f1: 140, f2: 50, dur: 1.6, vol: 0.2, t: ctx.currentTime + 0.35 }); },   // far-off thunder
     swish:   () => noise({ ft: 'highpass', f1: 1800, f2: 5200, dur: 0.12, vol: 0.18, q: 0.7 }),
-    // (v3.92) MULTI-KILLS: a fanfare that climbs with the count (_ch: 2 double, 3 triple, 4 quad, 5 mega, 6+ cheesepocalypse)
+    // MULTI-KILLS: a fanfare that climbs with the count (_ch: 2 double, 3 triple, 4 quad, 5 mega, 6+ cheesepocalypse)
     multi: () => {
       const n = Math.max(2, Math.min(6, SFX._ch || 2)), t = ctx.currentTime, base = 523.25 * Math.pow(2, (n - 2) * 2 / 12);
       const steps = [0, 4, 7, 12, 16, 19].slice(0, n);
@@ -245,14 +245,14 @@ const Sound = (() => {
       if (n >= 4) noise({ ft: 'highpass', f1: 5000, dur: 0.5, vol: 0.12, t: end });                  // a cymbal on the big ones
       if (n >= 5) tone({ type: 'square', f: 110, f2: 55, dur: 0.35, vol: 0.2, t: end });
     },
-    // (v3.92) BOWLING: every rat a smashed rat bowls into rings out a step higher (a run up the scale), and what it's made of
+    // BOWLING: every rat a smashed rat bowls into rings out a step higher (a run up the scale), and what it's made of
     bowlPin: () => { const n = Math.max(0, (SFX._ch || 1) - 1), sc = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], f = 392 * Math.pow(2, sc[Math.min(9, n)] / 12); tone({ type: 'triangle', f, dur: 0.16, vol: 0.2 }); tone({ type: 'pulse', duty: 0.125, f: f * 2, dur: 0.09, vol: 0.07 }); },
     bowlMetal: () => { const t = ctx.currentTime; for (const [f, v] of [[1180, 0.09], [1730, 0.06], [2460, 0.05], [3410, 0.03]]) tone({ type: 'sine', f, dur: 0.45, vol: v, t }); noise({ ft: 'bandpass', f1: 3000, dur: 0.05, vol: 0.12, q: 3 }); },   // CLANG
     bowlSqueak: () => { tone({ type: 'sine', f: 1300, f2: 2400, dur: 0.07, vol: 0.12 }); tone({ type: 'sine', f: 2400, f2: 1700, dur: 0.06, vol: 0.08, t: ctx.currentTime + 0.07 }); },   // EEP!
     bowlBoing: () => wobble({ type: 'triangle', f: 220, f2: 520, dur: 0.28, vol: 0.18, rate: 18, depth: 60, lp: 4000 }),   // BOING
     bowlGhost: () => wobble({ type: 'sine', f: 700, f2: 300, dur: 0.4, vol: 0.12, rate: 7, depth: 40, lp: 3000 }),        // wooo...
-    // (v3.92) an achievement: a bright little fanfare
-    // (v3.100) the trophy jingle plays IN the music: it waits for the next eighth note, takes its key from the bass note
+    // an achievement: a bright little fanfare
+    // the trophy jingle plays IN the music: it waits for the next eighth note, takes its key from the bass note
     // playing now (root, fifth, octave, octave+fifth: fits a major or a minor tune), and its notes are the tune's own 16ths
     achieve: () => {
       const c = cur && cur.rootF && ctx.state === 'running' ? cur : null, now = ctx.currentTime;
@@ -265,14 +265,14 @@ const Sound = (() => {
       tone({ type: 'pulse', duty: 0.125, f: r * 4, dur: d * 6, vol: vol * 0.55, t: t0 + 4 * d, sustain: true });
       tone({ type: 'triangle', f: r / 2, dur: d * 6, vol: 0.14, t: t0 + 4 * d });
     },
-    sweet:   () => { tone({ type: 'square', f: 1400, f2: 300, dur: 0.06, vol: 0.3 }); tone({ type: 'square', f: 300, f2: 55, dur: 0.22, vol: 0.4 }); noise({ f1: 5000, f2: 300, dur: 0.18, vol: 0.55 }); setTimeout(() => tone({ type: 'triangle', f: 1760, f2: 1760, dur: 0.12, vol: 0.12 }), 40); },   // (v3.100) the sweet spot: a sharp CRACK with a ring
-    sour:    () => { tone({ type: 'sine', f: 180, f2: 120, dur: 0.07, vol: 0.18 }); noise({ f1: 600, f2: 200, dur: 0.05, vol: 0.15 }); },   // (v3.100) a weak tap
+    sweet:   () => { tone({ type: 'square', f: 1400, f2: 300, dur: 0.06, vol: 0.3 }); tone({ type: 'square', f: 300, f2: 55, dur: 0.22, vol: 0.4 }); noise({ f1: 5000, f2: 300, dur: 0.18, vol: 0.55 }); setTimeout(() => tone({ type: 'triangle', f: 1760, f2: 1760, dur: 0.12, vol: 0.12 }), 40); },   // the sweet spot: a sharp CRACK with a ring
+    sour:    () => { tone({ type: 'sine', f: 180, f2: 120, dur: 0.07, vol: 0.18 }); noise({ f1: 600, f2: 200, dur: 0.05, vol: 0.15 }); },   // a weak tap
     bonk:    () => { tone({ type: 'square', f: 240, f2: 70, dur: 0.14, vol: 0.32 }); noise({ f1: 900, f2: 120, dur: 0.12, vol: 0.4 }); },
     charge:  () => tone({ type: 'pulse', duty: 0.25, f: 300 + (SFX._ch || 0) * 700, f2: 340 + (SFX._ch || 0) * 760, dur: 0.07, vol: 0.07 }),   // pitch rises with the charge
     charged: () => arp([880, 1320, 1760], 0.04, { type: 'pulse', duty: 0.125, vol: 0.09 }),
     squelch: () => { wobble({ type: 'square', f: 110, f2: 60, dur: 0.25, vol: 0.16, rate: 30, depth: 25, lp: 700 }); noise({ ft: 'lowpass', f1: 500, f2: 120, dur: 0.2, vol: 0.2 }); },
     psy:     () => wobble({ type: 'sine', f: 600, f2: 1400, dur: 0.45, vol: 0.12, rate: 18, depth: 120 }),
-    // (v3.170) the slot's scatter chase: a BOING for each Louise that lands (sfx('boing', n): higher, longer and louder each time),
+    // the slot's scatter chase: a BOING for each Louise that lands (sfx('boing', n): higher, longer and louder each time),
     // and a slow-motion tension bed - a rising drone, a quickening heartbeat and a hiss - while the last reels crawl round
     boing:   () => { const n = Math.max(1, Math.min(5, SFX._ch || 1)), v = Math.min(0.55, 0.12 + n * 0.11), t = ctx.currentTime;
       wobble({ type: 'sine', f: 170 + n * 70, f2: 380 + n * 150, dur: 0.3 + n * 0.07, vol: v, rate: 13 + n * 2, depth: 50 + n * 25 });
@@ -281,7 +281,7 @@ const Sound = (() => {
       wobble({ type: 'sawtooth', f: 70, f2: 260, dur: D, vol: 0.2, rate: 7, depth: 14, lp: 900 }); wobble({ type: 'sine', f: 300, f2: 1400, dur: D, vol: 0.09, rate: 22, depth: 60 });
       noise({ ft: 'bandpass', f1: 300, f2: 3600, dur: D, vol: 0.1, q: 1.2 });
       let d = 0, gap = 0.6; for (let i = 0; i < 20 && d < D - 0.1; i++) { tone({ type: 'sine', f: 78, f2: 40, dur: 0.11, vol: 0.3 + i * 0.012, t: t + d }); tone({ type: 'sine', f: 64, f2: 36, dur: 0.1, vol: 0.22, t: t + d + 0.13 }); d += gap; gap = Math.max(0.17, gap * 0.88); } },
-    // (v3.174) the payoffs: YES = a bright rising fanfare with a sparkle on top; AWW = a sad trombone, wah-wah-wahhh
+    // the payoffs: YES = a bright rising fanfare with a sparkle on top; AWW = a sad trombone, wah-wah-wahhh
     slotyes: () => { const t = ctx.currentTime;
       [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone({ type: 'pulse', duty: 0.25, f, dur: 0.16, vol: 0.13, t: t + i * 0.07 }); tone({ type: 'triangle', f: f / 2, dur: 0.18, vol: 0.12, t: t + i * 0.07 }); });
       [1047, 1319, 1568].forEach(f => tone({ type: 'square', f, dur: 0.9, vol: 0.05, t: t + 0.45 }));
@@ -303,7 +303,7 @@ const Sound = (() => {
     ufoFly:  () => tone({ type: 'sawtooth', f: 1100, f2: 180, dur: 0.85, vol: 0.1 }),
     crash:   () => { noise({ f1: 3200, f2: 90, dur: 0.9, vol: 0.6 }); tone({ type: 'sawtooth', f: 95, f2: 32, dur: 0.7, vol: 0.5 }); },
     squeak:  () => arp([1500, 2200], 0.05, { type: 'square', vol: 0.1 }),
-    bubble:  () => { const t0 = ctx.currentTime; for (let i = 0; i < 3; i++) { const f = 260 + Math.random() * 380; tone({ type: 'sine', f, f2: f * 2.6, dur: 0.07, vol: 0.09, t: t0 + i * 0.045 + Math.random() * 0.02 }); } },   // (v2.64) swimming: little rising sine blips
+    bubble:  () => { const t0 = ctx.currentTime; for (let i = 0; i < 3; i++) { const f = 260 + Math.random() * 380; tone({ type: 'sine', f, f2: f * 2.6, dur: 0.07, vol: 0.09, t: t0 + i * 0.045 + Math.random() * 0.02 }); } },   // swimming: little rising sine blips
     fishpop: () => { const t0 = ctx.currentTime; tone({ type: 'sine', f: 520, f2: 1400, dur: 0.08, vol: 0.16, t: t0 }); tone({ type: 'square', f: 1300, f2: 2100, dur: 0.05, vol: 0.06, t: t0 + 0.05 }); noise({ ft: 'highpass', f1: 3000, dur: 0.04, vol: 0.08 }); },   // a juicy pop
     beam:    () => wobble({ type: 'sine', f: 330, f2: 520, dur: 1.3, vol: 0.16, rate: 9, depth: 70 }),
     moo:     () => wobble({ type: 'sawtooth', f: 150, f2: 98, dur: 1.0, vol: 0.22, rate: 6, depth: 7, lp: 900 }),
@@ -319,7 +319,7 @@ const Sound = (() => {
       noise({ f1: 1100, f2: 180, dur: 0.26, vol: 0.4, q: 2.5, t: t + at }); tone({ type: 'sine', f: 260, f2: 70, dur: 0.22, vol: 0.3, t: t + at });
       tone({ type: 'triangle', f: 90, f2: 40, dur: 0.3, vol: 0.5, t: t + at + 0.16 });
       noise({ ft: 'highpass', f1: 2200, f2: 5200, dur: 0.9, vol: 0.2, q: 0.4, t: t + at + 0.24 }); },
-    // (v3.145) the slot machine's party noises
+    // the slot machine's party noises
     coin:    () => { const t = ctx.currentTime; tone({ type: 'square', f: 1976, dur: 0.04, vol: 0.06, t }); tone({ type: 'square', f: 2637, dur: 0.08, vol: 0.06, t: t + 0.04 }); },
     ding:    () => { arp([1047, 1568], 0.06, { type: 'triangle', vol: 0.16 }); },
     bells:   () => { const t = ctx.currentTime; [1047, 1319, 1568, 2093, 1568, 2093, 2637].forEach((f, i) => tone({ type: 'triangle', f, dur: 0.22, vol: 0.13, t: t + i * 0.06 })); noise({ ft: 'highpass', f1: 6000, dur: 0.6, vol: 0.05, t: t + 0.1 }); },
@@ -364,7 +364,7 @@ const Sound = (() => {
     }
   }
 
-  // (v3.92) a DISTORTED GUITAR for the metal tracks: detuned saws (a power chord: root, fifth, octave) through a drive
+  // a DISTORTED GUITAR for the metal tracks: detuned saws (a power chord: root, fifth, octave) through a drive
   // and a tanh clipper, then a cab-ish low-pass. Short notes are palm-muted (darker and choked).
   let distCurve = null;
   function guitar(o) {
@@ -414,12 +414,12 @@ const Sound = (() => {
       const by = {};
       p.events.forEach(e => { (by[e.step] = by[e.step] || []).push(e); });
       let byAlt = null;
-      if (c.alt) { byAlt = {}; parseNotes(c.alt).events.forEach(e => { (byAlt[e.step] = byAlt[e.step] || []).push(e); }); }   // (v3.96) an alternate take on the melody
+      if (c.alt) { byAlt = {}; parseNotes(c.alt).events.forEach(e => { (byAlt[e.step] = byAlt[e.step] || []).push(e); }); }   // an alternate take on the melody
       return Object.assign({}, c, { steps: p.steps, by, byAlt });
     });
     return { bpm: def.bpm, loop: def.loop !== false, hook: !!def.hook, chans, total: Math.max(...chans.map(c => c.steps)) };
   }
-  // (v3.96) a SONG: named sections played in an order ('ABACB'), each one a little track of its own
+  // a SONG: named sections played in an order ('ABACB'), each one a little track of its own
   function song(def) {
     const secs = {};
     for (const k of new Set(def.order.split(''))) secs[k] = build(Object.assign({ bpm: def.bpm }, def[k]));
@@ -501,7 +501,7 @@ const Sound = (() => {
       { drums: true, p: 'k.h.s.h.k.h.s.hh', vol: 1 }
     ] }),
 
-    // (v3.92) The Great Grater, METAL: E-minor palm-muted chugs and power chords on a distorted rhythm guitar, a wailing
+    // The Great Grater, METAL: E-minor palm-muted chugs and power chords on a distorted rhythm guitar, a wailing
     // lead, double-kick drums. Layers like the other level tracks (the tremolo picking comes in on wave 2).
     levelmetal: song({ bpm: 172, order: 'AABACB',
       A: { ch: [                                                          // the riff
@@ -663,7 +663,7 @@ const Sound = (() => {
       { drums: true, p: 'kkhskkhskkhskshs', vol: 1 }
     ] }),
 
-    // (v3.113) the Moon Bar: a disco strut in A minor (Am7 Dm7 Fmaj7 E7), four on the floor, octave bass, a sly lead
+    // the Moon Bar: a disco strut in A minor (Am7 Dm7 Fmaj7 E7), four on the floor, octave bass, a sly lead
     bar: build({ bpm: 118, ch: [
       { p: J('A5:2 -:1 C6:1 E6:2 D6:2 C6:2 A5:2 -:4', 'D6:2 -:1 F6:1 A6:2 G6:2 F6:2 D6:2 -:4', 'C6:2 -:1 E6:1 G6:2 F6:2 E6:2 C6:2 A5:4', 'G#5:2 B5:2 D6:2 E6:2 -:4 E6:1 F6:1 G#6:2',
              'A5:2 -:1 C6:1 E6:2 G6:2 E6:2 C6:2 -:4', 'F6:2 -:1 E6:1 D6:2 C6:2 A5:2 F5:2 -:4', 'E6:4 C6:2 A5:2 F6:4 E6:2 C6:2', 'B5:2 G#5:2 E5:2 G#5:2 B5:2 D6:2 E6:4'),
@@ -673,7 +673,7 @@ const Sound = (() => {
       { drums: true, p: 'k.h.s.h.k.h.s.hh', vol: 0.9 }
     ] }),
 
-    // (v3.145) RIDIC LOUISE's own tune: a bouncy, cheesy casino earworm in C (C Am F G), four on the floor, then a
+    // RIDIC LOUISE's own tune: a bouncy, cheesy casino earworm in C (C Am F G), four on the floor, then a
     // verse that steps up (F G Em Am F G C) and a big run back into the hook. AABA, about 40 seconds round.
     slots: song({ bpm: 150, order: 'AABA',
       A: { hook: true, ch: [
@@ -694,7 +694,7 @@ const Sound = (() => {
         { p: J(bassBar(41), bassBar(43), bassBar(40), bassBar(33), bassBar(41), bassBar(43), bassBar(36), '36:2 38:2 40:2 41:2 43:2 45:2 47:2 48:2'), w: 'triangle', vol: 0.33, gate: 0.6 },
         { drums: true, p: 'k.h.skh.k.h.skhs', vol: 0.95 }
       ] } }),
-    // (v3.145) the BIG WIN fanfare: up the arpeggio, a held top C, a twiddle, then home to the tune
+    // the BIG WIN fanfare: up the arpeggio, a held top C, a twiddle, then home to the tune
     slotbig: build({ bpm: 150, loop: false, ch: [
       { p: 'G5:2 C6:2 E6:2 G6:4 E6:2 G6:2 C7:8 -:2 A6:1 B6:1 C7:2 D7:2 E7:10', w: 'pulse', duty: 0.25, vol: 0.18, gate: 0.92 },
       { p: 'E5:2 G5:2 C6:2 E6:4 C6:2 E6:2 G6:8 -:2 F6:1 G6:1 A6:2 B6:2 C7:10', w: 'pulse', duty: 0.5, vol: 0.1, gate: 0.92 },
@@ -702,7 +702,7 @@ const Sound = (() => {
       { drums: true, p: 'k.s.k.s.kkskkss.k...s...k.k.s.s.ssss', vol: 1 }
     ] }),
 
-    // (v3.103) the tent: a slow, soft lullaby on the little radio (no drums, just a music box over a hum)
+    // the tent: a slow, soft lullaby on the little radio (no drums, just a music box over a hum)
     tent: build({ bpm: 64, ch: [
       { p: J('E5:4 G5:4 C6:6 B5:2', 'A5:8 G5:8', 'F5:4 A5:4 G5:6 E5:2', 'D5:12 -:4', 'E5:4 G5:4 C6:6 D6:2', 'E6:8 D6:4 C6:4', 'A5:4 G5:4 E5:4 D5:4', 'C5:12 -:4'), w: 'triangle', vol: 0.11, gate: 0.95 },
       { p: J(arpBar([60, 64, 67]), arpBar([57, 60, 64]), arpBar([53, 57, 60]), arpBar([55, 59, 62]), arpBar([60, 64, 67]), arpBar([52, 55, 59]), arpBar([53, 57, 60]), arpBar([60, 64, 67])), w: 'pulse', duty: 0.125, vol: 0.035, pluck: true, gate: 1 },
@@ -745,7 +745,7 @@ const Sound = (() => {
     return FILL_BAR[at % 16] === '.' ? null : FILL_BAR[at % 16];
   }
 
-  // ---- (v3.96) THE MUSIC LISTENS, AND DOESN'T REPEAT ITSELF
+  // ---- THE MUSIC LISTENS, AND DOESN'T REPEAT ITSELF
   // ENERGY (0..3) = the wave's tier (0, 0.6, 1.2) + HEAT, which the game sends every frame from how you're playing (your
   // style rank and combo). It's read at each bar line, so the band follows you within a bar or two:
   //   under 1   lead, bass, kick and snare
@@ -815,8 +815,8 @@ const Sound = (() => {
       if (ch === c.lead && c.noLead) continue;                            // the lead sits this section out
       for (const e of evs) {
         const f = 440 * Math.pow(2, (e.note - 69) / 12) * tp, dur = Math.max(0.05, e.len * c.dur * (ch.gate || 0.9));
-        if (ch.w === 'dist') { guitar({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.5 : 1), t, bus: c.bus, chord: ch.chord, pm: ch.pm && e.len <= 1, drive: ch.drive }); continue; }   // (v3.92)
-        if (ch.w === 'triangle') c.rootF = f;                             // (v3.100) the bass note now: jingles take their key from it
+        if (ch.w === 'dist') { guitar({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.5 : 1), t, bus: c.bus, chord: ch.chord, pm: ch.pm && e.len <= 1, drive: ch.drive }); continue; }
+        if (ch.w === 'triangle') c.rootF = f;                             // the bass note now: jingles take their key from it
         tone({ type: ch.w, duty: ch.duty, f, dur, vol: ch.vol, t, bus: c.bus, sustain: !ch.pluck });
         if (!c.level) continue;
         if (ch.pluck) { if (top) tone({ type: 'pulse', duty: 0.25, f: f * 2, dur: Math.min(dur, c.dur), vol: ch.vol * 0.55, t, bus: c.bus }); continue; }   // the arpeggio, doubled up top
@@ -852,7 +852,7 @@ const Sound = (() => {
     cur.geared = true; cur.dur /= 1.1; cur.gearTp = 2; cur.crash = true;
   }
 
-  // (v3.100) the music is written ahead of the clock. 0.45 s normally; ahead(sec) writes further, just before something
+  // the music is written ahead of the clock. 0.45 s normally; ahead(sec) writes further, just before something
   // that will hold up the page (a level being built), so the tune carries on through the hold-up instead of cutting out.
   let aheadTo = 0;
   function ahead(sec) { if (!ctx || !cur || ctx.state !== 'running') return; aheadTo = ctx.currentTime + (sec || 1.5); tick(); }
@@ -914,7 +914,7 @@ const Sound = (() => {
     if (level) intensity = 0;
     cur = { name, tr, song: sng, secI: 0, secN: 0, pass: 0, bars: 0, E: 0, boost: 0, bus, filt, then, step: 0, next: ctx.currentTime + 0.08, dur: 60 / T.bpm / 4, level };
     rollSection(cur); applyDanger(cur, true);
-    aheadTo = ctx.currentTime + 1.2; tick();                              // (v3.100) a head start, in case the page is busy right now
+    aheadTo = ctx.currentTime + 1.2; tick();                              // a head start, in case the page is busy right now
   }
 
   // ------------------------------------------------------------ browser plumbing
@@ -929,7 +929,7 @@ const Sound = (() => {
     btn.addEventListener('click', e => { e.stopPropagation(); init(); setMuted(!muted); });
   }
 
-  // (v3.92) duck the music for a moment (under an announcement)
+  // duck the music for a moment (under an announcement)
   function duck(sec) {
     if (!ctx || !musicBus || muted) return;
     const t = ctx.currentTime, full = (paused ? 0.12 : 0.5) * vol.music;
@@ -937,7 +937,7 @@ const Sound = (() => {
     musicBus.gain.linearRampToValueAtTime(full * 0.3, t + 0.03); musicBus.gain.setValueAtTime(full * 0.3, t + (sec || 0.5)); musicBus.gain.linearRampToValueAtTime(full, t + (sec || 0.5) + 0.25);
   }
 
-  // (v3.195) RAIN: one looping hiss (soft, filtered noise) whose level follows how much rain is on screen (0..1)
+  // RAIN: one looping hiss (soft, filtered noise) whose level follows how much rain is on screen (0..1)
   let rainG = null;
   function rain(level) {
     if (!ctx || !noiseBuf) return;

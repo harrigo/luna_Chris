@@ -16,7 +16,7 @@ function makeParmFolk2(scene) {
   const BLUE = [0x7a9af0, 0x3a52c0, 0x1c2870], BLACK = [0x5a5868, 0x34323e, 0x18161e], STEEL = [0xeaf2ff, 0x9aa8c0, 0x4a5670];
   const DENIM = [0x8ab4dc, 0x4e78a8, 0x2a4468], KHAKI = [0xe8d498, 0xb49a58, 0x6e5a2a], RUST = [0xe08a4a, 0xa8521e, 0x5e2a0c];
   const WOOD = [0xc89058, 0x8a5a2a, 0x4e3014], PARM = [0xfff4c0, 0xf2d27a, 0xb8903a], SACK = [0xe0c890, 0xb09458, 0x6a5428];
-  const CRUST = [0x7a5a4c, 0x4a322a, 0x241614], LAVA = [0xfff6a0, 0xffb030, 0xe0501a], CRY = [0xffffff, 0xa8ecff, 0x3aa0d0], CRYB = [0xe0f8ff, 0x6ac0e8, 0x2a6a9c];   // (v3.200) the core's crystals are COLD now (they were warm yellow, in what's become a blue cave)
+  const CRUST = [0x7a5a4c, 0x4a322a, 0x241614], LAVA = [0xfff6a0, 0xffb030, 0xe0501a], CRY = [0xffffff, 0xa8ecff, 0x3aa0d0], CRYB = [0xe0f8ff, 0x6ac0e8, 0x2a6a9c];   // the core's crystals are COLD now (they were warm yellow, in what's become a blue cave)
   const ROCK = [0x7a8aa0, 0x465468, 0x222a3a], GLOWC = [0xffffff, 0x9af0ff, 0x3ac8f0];
   const DROOL = 0x9fe8ff;
 
@@ -70,7 +70,7 @@ function makeParmFolk2(scene) {
   };
   const W4 = (key, w, h, fn, extra) => { for (let f = 0; f < 4; f++) pixSprite(scene, key + (f ? '_w' + f : ''), w, h, a => fn(a, f)); if (extra) for (const [suf, fn2] of extra) pixSprite(scene, key + suf, w, h, fn2); };
 
-  // (v2.95) a fountain that plays, sat flat on the street: a stepped marble basin, a little rat cherub on a pedestal
+  // a fountain that plays, sat flat on the street: a stepped marble basin, a little rat cherub on a pedestal
   // spitting an arc of molten cheese, ripples, the cracked rim dribbling over
   const MARBF = [0xf6f1e8, 0xc6beb2, 0x8a8278];
   for (let f = 0; f < 4; f++) pixSprite(scene, 'ppfountain' + (f ? '_' + f : ''), 78, 60, a => {
@@ -198,7 +198,7 @@ function makeParmFolk2(scene) {
     for (const [x, L, r] of [[50, 13, 4.6], [57, 9, 3.2]]) { const wob = (f % 2 ? 1 : -1) * (x === 50 ? 1 : -1); a.line([[x, by - 12], [x + wob, by - 12 - L]], LAVA[2], 2); eye(a, x + wob, by - 13 - L, r, 0.6, 0.5, { va: f }); }
     a.px(30, by - 6, 0xffffff); a.px(18 + st, by - 5, 0xffffff); a.px(44, by - 5, LAVA[0]);
   });
-  // (v3.200) CRYSTAL GOLEM, redrawn (it was a stack of flat yellow boxes): a hunched hulk of dark blue rock, a fan of
+  // CRYSTAL GOLEM, redrawn (it was a stack of flat yellow boxes): a hunched hulk of dark blue rock, a fan of
   // great ice-blue crystals bursting out of its shoulders and back, a white-hot core glowing through cracks in its chest,
   // a crystal head sunk between the shoulders (sunken mismatched eyes, a maw of crystal fangs), and fists that are
   // clusters of crystal. _b: fists up.

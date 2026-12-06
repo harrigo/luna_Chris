@@ -1,4 +1,4 @@
-// ================================================================= MOON CAMP (v3.07): run mode's home, Hades-style
+// ================================================================= MOON CAMP : run mode's home, Hades-style
 // A real little planet: Chris runs, jumps, jets and shoots round it exactly as in the levels (it IS the level scene, in
 // 'camp' mode: no waves, no HUD, no harm). Round the moon, from his tent and the fondue campfire:
 //   right: PICNIC TABLE (the lunchbox: a starter perk)  ->  CHEESE ROCKET on its gantry (launch a run)
@@ -6,7 +6,7 @@
 //   round the back: Bessie's empty pen and the SIGNPOST home (main menu)
 // Stand at a station and press DOWN (or tap its sign) to use it. Every run ends back here: Chris drops out of the sky
 // by the fire and the run's summary card pops up.
-const CAMP_ST = [            // (v3.31) spread right round the moon - every station gets room to breathe
+const CAMP_ST = [            // spread right round the moon - every station gets room to breathe
   { id: 'fire',   theta: 0.0,   tex: 'cr_fire0',  sc: 1.6, name: 'CAMPFIRE',      verb: 'SIT' },
   { id: 'lunch',  theta: 0.72,  tex: 'cr_picnic', sc: 1.7, name: 'LUNCHBOX',      verb: 'PACK A LUNCH' },
   { id: 'rack',   theta: 1.3,   tex: 'cr_rack',   sc: 1.7, name: 'GUN RACK',      verb: 'PICK A GUN' },
@@ -14,17 +14,17 @@ const CAMP_ST = [            // (v3.31) spread right round the moon - every stat
   { id: 'board',  theta: -0.85, tex: 'cr_board',  sc: 1.7, name: 'NOTICEBOARD',   verb: 'READ' },
   { id: 'larder', theta: -1.6,  tex: 'cr_stall',  sc: 1.7, name: 'THE LARDER',    verb: 'TRADE CRUMBS' },
   { id: 'train',  theta: -2.35, tex: 'cr_dummy',  sc: 1.7, name: 'TRAINING DUMMY', verb: 'TRAIN' },
-  { id: 'clay',   theta: -2.55, tex: 'ty_trap',   sc: 1.5, name: 'CLAY CHEESE',   verb: 'PULL!' },        // (v3.42) camptoys.js
-  { id: 'cave',   theta: 1.65,  tex: 'cv_hole',   sc: 1.6, name: 'SECRET CAVERN', verb: 'DROP IN' },     // (v3.41) cavern.js - hidden until you break the boulder
-  { id: 'rush',   theta: -2.95, tex: 'cr_gate',   sc: 1.7, name: 'BOSS GATE',     verb: 'BOSS RUSH' },     // (v3.36) bossrush.js
-  { id: 'tent',   theta: -0.42, tex: 'cr_tent',   sc: 2.1, h: -3, name: 'THE TENT',      verb: 'CRAWL IN' },          // (v3.103) tent.js: safe and snug
-  { id: 'bar',    theta: 2.62,  tex: 'cr_bar',    sc: 3.57,   name: 'MOON BAR',      verb: 'GO IN' },   // (v3.102) fruity.js: mega spins for golden crumbs
+  { id: 'clay',   theta: -2.55, tex: 'ty_trap',   sc: 1.5, name: 'CLAY CHEESE',   verb: 'PULL!' },        // camptoys.js
+  { id: 'cave',   theta: 1.65,  tex: 'cv_hole',   sc: 1.6, name: 'SECRET CAVERN', verb: 'DROP IN' },     // cavern.js - hidden until you break the boulder
+  { id: 'rush',   theta: -2.95, tex: 'cr_gate',   sc: 1.7, name: 'BOSS GATE',     verb: 'BOSS RUSH' },     // bossrush.js
+  { id: 'tent',   theta: -0.42, tex: 'cr_tent',   sc: 2.1, h: -3, name: 'THE TENT',      verb: 'CRAWL IN' },          // tent.js: safe and snug
+  { id: 'bar',    theta: 2.62,  tex: 'cr_bar',    sc: 3.57,   name: 'MOON BAR',      verb: 'GO IN' },   // fruity.js: mega spins for golden crumbs
   { id: 'sign',   theta: Math.PI, tex: 'cr_sign', sc: 1.7, name: 'MAIN MENU',     verb: 'LEAVE CAMP' }
 ];
 const CAMP_DECOR = [   // [tex, theta, scale, h, depth]
 ['cr_gantry', 2.13, 2.2, 0, 2.2], ['cr_pad', 2.05, 2.2, -2, 2.45], ['shopship', -1.85, 1.15, 14, 2.2],
   ['cr_barrel', -1.15, 1.6, 0, 2.6],
-  ['cr_games', 2.84, 2.2, 0, 2.45],                // (v3.119) the Moon Bar's GAMES A-board
+  ['cr_games', 2.84, 2.2, 0, 2.45],                // the Moon Bar's GAMES A-board
   ['cr_lamp', -1.22, 1.7, 0, 2.25], ['cr_lamp', -0.55, 1.7, 0, 2.25], ['cr_lamp', 0.4, 1.7, 0, 2.25], ['cr_lamp', 1.02, 1.7, 0, 2.25],
   ['cr_pen', -2.12, 1.8, 0, 2.3], ['cr_dish', -2.8, 1.7, 0, 2.3], ['cr_flag', -0.22, 1.7, 0, 2.2], 
 ];
@@ -33,10 +33,10 @@ const CAMP_LIGHTS = [[-1.22, -0.55], [-0.55, 0.4], [0.4, 1.02]];        // strin
 function campDef() {
   return Object.assign({}, LEVELS[1], {
     name: 'Moon Camp', short: 'MOON CAMP', camp: true, geysers: null, lava: 0, warp: null, waves: [], tip: '', music: 'title',
-    jetCeil: 820,   // (v3.124) the sky's open at camp: there's a secret up there
+    jetCeil: 820,   // the sky's open at camp: there's a secret up there
     ledges: (typeof Story === 'undefined' || Story.built('sky') ? [{ theta: 2.99, half: 0.085, h: 185 }, { theta: 2.78, half: 0.075, h: 430 }, { theta: 2.97, half: 0.13, h: 640 }] : []).concat([{ theta: -1.2, half: 0.1, h: 120 }, { theta: -2.95, half: 0.1, h: 150 }]),
     props: [{ tex: 'p_tuft1', n: 10, sc: [0.8, 1.3], fg: true, tint: 0x9ab87a }],
-    // (v3.142) COSY DUSK: its own place, not level 1 with furniture. A teal-to-amber sundown sky with a big low sun behind
+    // COSY DUSK: its own place, not level 1 with furniture. A teal-to-amber sundown sky with a big low sun behind
     // the hills, a mossy blue-grey rock instead of cheese, pine silhouettes catching the last light, fireflies, warm haze.
     sky: [0x0e1a30, 0xf0a050], skyCols: [0x16284a, 0x2a4266, 0x5a5a80, 0xa86a78, 0xe08a62, 0xf6b468], bg: '#0e1830', skyClean: true,
     starTint: 0xffe6c8, dustAlpha: 0.55, bgDecor: 'dusk', dust: [0xff9a5a, 0xffc070, 0xd8708a, 0x7ab0b0],
@@ -310,12 +310,12 @@ function makeShelf(scene, opts) {
 
 // ---------------------------------------------------------------- the camp, as a mode of the level scene (mixed into Level1)
 const CampMixin = {
-  // ---- (v3.143) DAY AND NIGHT: a four-minute loop on the real clock (so it carries on between visits).
+  // ---- DAY AND NIGHT: a four-minute loop on the real clock (so it carries on between visits).
   // DAY -> DUSK -> NIGHT -> DAWN, each held ~40s then blended over ~20s. The sky crossfades between four dithered skies,
   // the sun (and at night a moon) arcs over, a multiply wash tints the whole world, stars and fireflies come out at night,
   // and the campfire, tent and bar throw warm light that shows most in the dark.
   dnSkies(sw, sh, arc) {
-    const C = this.def.dn, K = C ? ['day', 'dusk', 'night', 'dawn'].map(k => [k, C.skies[k] || this.def.skyCols]) :   // (v3.177) a level brings its own four skies
+    const C = this.def.dn, K = C ? ['day', 'dusk', 'night', 'dawn'].map(k => [k, C.skies[k] || this.def.skyCols]) :   // a level brings its own four skies
       [['day', [0x3a7ad0, 0x4a90dc, 0x62a6e2, 0x84bce6, 0xa8d2ea, 0xd2e8ea]], ['dusk', this.def.skyCols],
       ['night', [0x101a3c, 0x18264e, 0x223462, 0x2c4276, 0x3a528a, 0x4a64a0]], ['dawn', [0x1c2a52, 0x3a4a7a, 0x7a6a9a, 0xd08a9a, 0xf2ae94, 0xfcd8a8]]];
     for (const [k, cols] of K) { if (this.textures.exists('dnsky_' + k)) this.textures.remove('dnsky_' + k); makeSkyDither(this, 'dnsky_' + k, sw, sh, cols, true, arc); }
@@ -325,12 +325,12 @@ const CampMixin = {
   },
   dayNight(dt) {
     if (!this.skyImg || !this.skyB || !this.duskSun) return;
-    const C = this.def.dn || {};   // (v3.177) a level's own day and night (levels.js: dn); the camp uses the defaults
+    const C = this.def.dn || {};   // a level's own day and night (levels.js: dn); the camp uses the defaults
     const W = this.scale.width, H = this.scale.height, gy = this.groundY, KEYS = ['day', 'dusk', 'night', 'dawn'];
-    // (v3.175) THE PLANET HAS A DAY SIDE AND A NIGHT SIDE. The sun stays put while the little planet turns (a full turn
+    // THE PLANET HAS A DAY SIDE AND A NIGHT SIDE. The sun stays put while the little planet turns (a full turn
     // every CYCLE seconds), so the time of day depends on WHERE you are on it: run with the sun (to the right) and you
     // chase the daylight, run left and you walk into the night - a full lap is a full day. PK = phases per radian.
-    // (v3.187) LATITUDE: each level can set how its day works - cycle (seconds a full turn takes: little moons spin
+    // LATITUDE: each level can set how its day works - cycle (seconds a full turn takes: little moons spin
     // fast, huge ones slowly), tw (how long sunrise and sunset last: short at the equator, long and lingering near a
     // pole), spread (how sharply day meets night across the screen), and floor / ceil (how dark the brightest day and
     // the darkest night get: a gloomy pole never gets properly light)
@@ -350,29 +350,29 @@ const CampMixin = {
     if (!this.dnWash) this.dnWash = this.add.graphics().setDepth(9.5).setScrollFactor(0).setBlendMode(Phaser.BlendModes.MULTIPLY);
     const lerp = (a, c, t) => Math.round(a + (c - a) * t);
     const mix = (c1, c2, t) => (lerp(c1 >> 16, c2 >> 16, t) << 16) | (lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t) << 8) | lerp(c1 & 255, c2 & 255, t);
-    // (v3.175) the wash is a GRADIENT across the screen now: each strip of ground is lit for its own place on the planet,
+    // the wash is a GRADIENT across the screen now: each strip of ground is lit for its own place on the planet,
     // so the dark creeps in from one side and the daylight hangs on at the other (the spread is stretched x3 so the
     // terminator reads on a small screen)
-    const washAt = ph => { const L = lightAt(ph); return mix(mix(C.day || 0xffffff, C.gold || 0xffd2b4, L.gold), C.dark || 0x6a7ab4, L.dark); };   // (v3.144) a touch lighter: the moon and stars sit under it now
+    const washAt = ph => { const L = lightAt(ph); return mix(mix(C.day || 0xffffff, C.gold || 0xffd2b4, L.gold), C.dark || 0x6a7ab4, L.dark); };   // a touch lighter: the moon and stars sit under it now
     const SPREAD = C.spread || 3, half = Math.min(0.9, (W / 2) / Math.max(1, R * (this.zoom || 1)) * PK * SPREAD), SEG = 8;
-    this.dnSpan = half; this.dnLightAt = th => lightAt(pAt(th));   // (v3.187) how dark it is anywhere on the planet (for the mechanics)
+    this.dnSpan = half; this.dnLightAt = th => lightAt(pAt(th));   // how dark it is anywhere on the planet (for the mechanics)
     this.dnWash.clear();
-    // (v3.177) on a level with the moody light map on, the day and night IS the light map's ambient (pixellook.js paints
+    // on a level with the moody light map on, the day and night IS the light map's ambient (pixellook.js paints
     // this gradient into it) - one multiply, and Chris's lamp, shots and lava still punch through it
-    // (v3.196) a level with a storm (armada.js stormK): the light goes grey and dim under it, strip by strip
+    // a level with a storm (armada.js stormK): the light goes grey and dim under it, strip by strip
     const washS = this.stormK && C.rain && C.rain.zone ? u => { const th = vT + (u * 2 - 1) * half / (PK * SPREAD); return mix(washAt(p - (u * 2 - 1) * half), 0x5a6478, 0.45 * this.stormK(th)); } : u => washAt(p - (u * 2 - 1) * half);
-    // (v3.199) a level can say "there's no sky here" (dn.washFn: Parmesan Prime underground) and light the place itself
+    // a level can say "there's no sky here" (dn.washFn: Parmesan Prime underground) and light the place itself
     const ov = C.washFn && this[C.washFn] ? this[C.washFn]() : null;
     if (ov !== null && ov !== undefined) { if (this.px && this.px.on) this.px.ambGrad = Array(SEG + 1).fill(ov); else { this.dnWash.fillStyle(ov, 1); this.dnWash.fillRect(0, 0, W, H); } }
     else if (this.px && this.px.on) { const g = []; for (let k = 0; k <= SEG; k++) g.push(washS(k / SEG)); this.px.ambGrad = g; }
     else for (let k = 0; k < SEG; k++) { const u0 = k / SEG, u1 = (k + 1) / SEG, c0 = washS(u0), c1 = washS(u1);
       const x0 = Math.round(u0 * W), x1 = k === SEG - 1 ? W : Math.round(u1 * W);   // strips butt up exactly: an overlap would multiply twice and show as a seam
       this.dnWash.fillGradientStyle(c0, c1, c0, c1, 1); this.dnWash.fillRect(x0, 0, x1 - x0, H); }
-    // (v3.176) THE SUN AND MOON RISE AND SET PROPERLY: each rides an arc AROUND THE PLANET (an angle either side of
+    // THE SUN AND MOON RISE AND SET PROPERLY: each rides an arc AROUND THE PLANET (an angle either side of
     // straight up, a height above the ground that swells to the top of the arc and goes NEGATIVE at each end), so it
     // climbs out from behind the hills, sails over, and sinks back behind them - no popping in or out. u: 0 = on the
     // horizon rising, 0.5 = overhead, 1 = on the horizon setting; it carries on to -0.3 / 1.3, well below.
-    // (v3.208) while Parmesan Prime's city is falling away, the sun and moon keep the OLD planet's arc (the new one's far below), drifting up only a touch
+    // while Parmesan Prime's city is falling away, the sun and moon keep the OLD planet's arc (the new one's far below), drifting up only a touch
     const PF = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;
     const Rz = PF ? PF.Rz0 : R * (this.zoom || 1), pcx = PF ? PF.cx0 : this.cx, pcy = PF ? PF.cy0 - PF.pan * 0.12 : this.cy, wrapU = (ph0, len) => { let d = (((P4 - ph0) % 4) + 4) % 4; if (d > len + (4 - len) / 2) d -= 4; return d / len; };
     const orb = (u, A, top, rad) => { const a = (2 * u - 1) * A, h = top * Math.sin(Math.PI * u) - (u < 0 || u > 1 ? rad * 0.4 * Math.min(1, Math.abs(u < 0 ? u : u - 1) / 0.1) : 0), d = Rz + h;
@@ -381,7 +381,7 @@ const CampMixin = {
     {
       const SS = C.sunScale || 2.4, su = wrapU(3.35, 2.5), SR = 36 * SS, o = orb(su, A, Math.max(120, gy * 0.6), SR), low = Math.max(0, Math.min(1, 1 - o.h / 130)), under = Math.max(0, Math.min(1, -o.h / (SR * 1.5)));
       const on = su > -0.3 && su < 1.3;
-      if (C.moons2) {   // (v3.197) a world with NO SUN: a second, bigger moon rides the sun's path (the Great Grater's copper moon)
+      if (C.moons2) {   // a world with NO SUN: a second, bigger moon rides the sun's path (the Great Grater's copper moon)
         this.duskSun.setVisible(false); this.dnDaySun.setVisible(false);
         if (on) { this.dnMoon2.setVisible(true).setPosition(o.x, o.y).setRotation(o.a * 0.4).setAlpha(Math.max(0.3, Math.min(1, 0.3 + o.h / 70)));
           this.duskHalo.setVisible(true).setPosition(o.x, o.y).setScale(9 * SS / 2.4).setTint(C.moons2.glow || 0xd87a40).setAlpha(0.16 * Math.max(0, Math.min(1, 0.2 + o.h / 90))); }
@@ -428,12 +428,12 @@ const CampMixin = {
     if (this.dnGlows) { const t = this.time.now / 1000; for (const g of this.dnGlows) { const gd = lightAt(p - Math.max(-1, Math.min(1, angDiff(g.theta, vT) / Math.max(0.01, (W / 2) / Math.max(1, R * (this.zoom || 1))))) * half).dark;   // each light by ITS OWN bit of sky
       g.spr.setAlpha(g.base * (0.15 + 0.85 * gd) * (g.base > 0.9 ? 0.9 + 0.1 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) : 1)); } }
   },
-  // (v3.142) the sundown sky: a big low sun sinking behind the hills, long lit clouds drifting, fireflies, few stars yet
-  // (v3.188) DAY AND NIGHT IN PLAY: how much the night pays where you are (x1 by day, up to x1.5 in the dark; a level
+  // the sundown sky: a big low sun sinking behind the hills, long lit clouds drifting, fireflies, few stars yet
+  // DAY AND NIGHT IN PLAY: how much the night pays where you are (x1 by day, up to x1.5 in the dark; a level
   // that's gloomy all the time pays a little extra all the time), a HUD tag that says so, and GOLDEN HOUR: while the
   // sun's going down (or coming up) where you're fighting, golden cheddar keeps spilling along the sunset line - and
   // the line moves as the planet turns, so you have to run with the sunset to keep collecting.
-  // (v3.190) EACH LEVEL HAS A GOOD SIDE (levels.js dn.fav: 'day' or 'night'). On the good side kills pay up to x1.2; on
+  // EACH LEVEL HAS A GOOD SIDE (levels.js dn.fav: 'day' or 'night'). On the good side kills pay up to x1.2; on
   // the other side the rats spawn up to 20% tougher. g = how far onto the good side you are (0..1), allowing for a
   // level that's gloomy all the time.
   dnGood(theta) { if (!this.dnLightAt || this.camp || !this.def.dn) return 0.5; const k = this.dnMoonK(theta); return this.def.dn.fav === 'night' ? k : 1 - k; },
@@ -443,7 +443,7 @@ const CampMixin = {
   dnMech(dt) {
     if (this.camp || !this.dnLightAt || this.state !== 'play') { if (this.dnTag) this.dnTag.setVisible(false); return; }
     const P = this.pl, L = this.dnLightAt(P.theta), g = this.dnGood(P.theta), fav = this.def.dn.fav === 'night', golden = L.gold > 0.55 && L.dark < 0.75;
-    // (v3.191) no HUD tag: the light, the green popups and the tougher rats say it
+    // no HUD tag: the light, the green popups and the tougher rats say it
     // golden hour: a spill of golden cheddar on the sunset (or sunrise) line, every couple of seconds, if it's on screen
     if (golden && !this.enemies.some(q => q.type === 'boss')) {
       this.dnGoldT = (this.dnGoldT || 0) - dt;
@@ -455,7 +455,7 @@ const CampMixin = {
       }
     }
   },
-  // (v3.195) WEATHER (levels.js dn.rain): rain that falls only on the NIGHT side of the planet. Each drop lives in the
+  // WEATHER (levels.js dn.rain): rain that falls only on the NIGHT side of the planet. Each drop lives in the
   // planet's own coordinates (an angle and a height), so it falls TOWARDS the planet, drifts with the wind, and slides
   // past as Chris runs; it fades in across the dusk line, splashes on the ground, and stops dead where it's day.
   // One Graphics, a fixed pool of drops (fewer if the phone has had to drop quality), a soft hiss that follows how
@@ -476,12 +476,12 @@ const CampMixin = {
     // where it rains: on the night side (once it's properly dark), or (v3.196, dn.rain.zone) wherever the level's storm is
     // (v3.199: or dn.rain.fn, the name of the level's own how-much-here method)
     const wet = Wc.fn && this[Wc.fn] ? th => this[Wc.fn](th) : Wc.zone && this.stormK ? th => this.stormK(th) : th => { const k = this.dnMoonK(th); return k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.4); };
-    // what a drop lands on: the sea's surface on the ocean world (v3.196); anywhere else (v3.197) the ground, or the top
+    // what a drop lands on: the sea's surface on the ocean world ; anywhere else the ground, or the top
     // of a ledge it falls onto (weatherFloor lives on every level - it's a mixin - so it's only the ocean that uses it)
     const floorAt = this.def.ocean && this.weatherFloor ? th => this.weatherFloor(th) : (th, h) => Math.max(0, this.floorAt(th, h === undefined ? 0 : h) || 0);
     const gust = 0.75 + 0.25 * Math.sin(t / 19) * Math.sin(t / 7.3), wind = (Wc.wind || 0.06) * (0.7 + 0.3 * Math.sin(t / 11));
     const spawn = d => { d.th = wrap(vT + (Math.random() * 2 - 1) * span); d.h = top * (0.3 + 0.7 * Math.random()); d.v = 520 + Math.random() * 260; d.len = (10 + Math.random() * 12) * (Wc.len || 1); d.a = 0.4 + Math.random() * 0.4;
-      if (Wc.flakes) { d.v = 40 + Math.random() * 70; d.len = (1.5 + Math.random() * 2.5) * (Wc.len || 1); d.a = 0.75 + Math.random() * 0.25; d.s = Math.random() * 6.283; d.h = top * Math.random(); } };   // (v3.199) FLAKES: slow, curled, swaying (grated Parmesan coming down like snow)
+      if (Wc.flakes) { d.v = 40 + Math.random() * 70; d.len = (1.5 + Math.random() * 2.5) * (Wc.len || 1); d.a = 0.75 + Math.random() * 0.25; d.s = Math.random() * 6.283; d.h = top * Math.random(); } };   // FLAKES: slow, curled, swaying (grated Parmesan coming down like snow)
     while (this.dnDrops.length < N) { const d = {}; spawn(d); this.dnDrops.push(d); }
     if (this.dnDrops.length > N) this.dnDrops.length = N;
     const G = this.dnRainG; G.clear();
@@ -514,7 +514,7 @@ const CampMixin = {
     const level = Math.min(1, onScreen / (N * 0.45));
     this.dnRainLv = level;
     if (typeof Sound !== 'undefined' && Sound.rain && !Wc.flakes) Sound.rain(this.paused ? level * 0.3 : level);
-    // (v3.196) LIGHTNING (dn.rain.bolts): in a storm, every several seconds a jagged bolt cracks down from the clouds
+    // LIGHTNING (dn.rain.bolts): in a storm, every several seconds a jagged bolt cracks down from the clouds
     // into the sea somewhere on screen inside the storm, a bright flash, and the thunder right behind it
     if (Wc.bolts) {
       this.dnStrikeT = (this.dnStrikeT === undefined ? 3 : this.dnStrikeT) - dt;
@@ -540,7 +540,7 @@ const CampMixin = {
           const sp = q => { const off = angDiff(q.th, vT), r = (R + q.h) * z; return [this.cx + r * Math.sin(off), this.cy - r * Math.cos(off)]; }, al = Math.min(1, B.t / 0.12), wz = Math.max(1.5, z);
           const line = (ps, w, c, a) => { BG.lineStyle(w * wz / z, c, a); for (let k = 1; k < ps.length; k++) { const p0 = sp(ps[k - 1]), p1 = sp(ps[k]); BG.lineBetween(p0[0], p0[1], p1[0], p1[1]); } };
           const fork = B.pts.slice(B.fork.k, B.fork.k + 3).map((q, i) => ({ th: q.th + B.fork.dth * i * 0.6, h: q.h - i * 12 }));
-          if (this.def.ocean) {   // (v3.197) the strike lights the sea under it: a pale glow spreading down into the water
+          if (this.def.ocean) {   // the strike lights the sea under it: a pale glow spreading down into the water
             const e = B.pts[B.pts.length - 1], w = 26 / R, a0 = sp({ th: e.th - w * 0.4, h: e.h }), b0 = sp({ th: e.th + w * 0.4, h: e.h }), a1 = sp({ th: e.th - w, h: e.h - 170 }), b1 = sp({ th: e.th + w, h: e.h - 170 });
             BG.fillGradientStyle(0xd8ecff, 0xd8ecff, 0x8ab8ff, 0x8ab8ff, 0.45 * al, 0.45 * al, 0, 0);
             BG.fillTriangle(a0[0], a0[1], b0[0], b0[1], b1[0], b1[1]); BG.fillTriangle(a0[0], a0[1], b1[0], b1[1], a1[0], a1[1]);
@@ -561,7 +561,7 @@ const CampMixin = {
     }
     this.dnFlashA = Math.max(0, this.dnFlashA - dt * 0.9); this.dnFlash.setAlpha(this.dnFlashA);
   },
-  // (v3.177) the sun, its glow and the moon for a LEVEL's day and night (the camp's duskDecor makes its own with clouds and fireflies)
+  // the sun, its glow and the moon for a LEVEL's day and night (the camp's duskDecor makes its own with clouds and fireflies)
   dnSetup() {
     const T = this.textures, SS = (this.def.dn && this.def.dn.sunScale) || 2.4;
     this.dnWash = this.dnGlows = null; this.dnLast = -1; this.dnTag = null; this.dnHintT = 0; this.dnGoldT = 0;   // (fresh each level: the old ones went with the last scene)
@@ -571,7 +571,7 @@ const CampMixin = {
     this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(SS).setVisible(false);
     this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(SS * 0.8).setVisible(false);
     this.dnMoon2 = null;
-    if (this.def.dn && this.def.dn.moons2) {   // (v3.197) the second moon: big, copper, its craters punched in rows like a grater's holes
+    if (this.def.dn && this.def.dn.moons2) {   // the second moon: big, copper, its craters punched in rows like a grater's holes
       if (!T.exists('dn_moon2')) pixTex(this, 'dn_moon2', 48, 48, put => {
         for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
           const d = Math.hypot(x - 23.5, y - 23.5); if (d > 22) continue;
@@ -612,7 +612,7 @@ const CampMixin = {
   },
   duskDecor() {
     const T = this.textures;
-    this.dnWash = this.dnGlows = null;   // (v3.144) a restart (back out of the tent) must not keep the last visit's dead wash and glows
+    this.dnWash = this.dnGlows = null;   // a restart (back out of the tent) must not keep the last visit's dead wash and glows
     if (!T.exists('px_star')) makePixStar(this);
     if (!T.exists('dusk_sun')) {
       pixTex(this, 'dusk_sun', 72, 72, put => {
@@ -631,7 +631,7 @@ const CampMixin = {
           const edge = Math.min(x, W - 1 - x); let top = 14 - Math.min(5, edge / 4);
           for (const [bx, bh, bw] of bumps) top = Math.min(top, 14 - bh * Math.max(0, 1 - Math.abs(x - bx) / bw));
           if (y < top || y > 16 - (edge < 6 ? (6 - edge) / 2 : 0)) continue;
-          put(x, y, y > 14 ? 0xfff4e0 : y > 12 ? 0xe4e0ec : y < top + 1.2 ? 0xd0cce0 : 0xb0aec8);   // (v3.143) neutral: the time of day tints them
+          put(x, y, y > 14 ? 0xfff4e0 : y > 12 ? 0xe4e0ec : y < top + 1.2 ? 0xd0cce0 : 0xb0aec8);   // neutral: the time of day tints them
         }
       });
     }
@@ -650,7 +650,7 @@ const CampMixin = {
       });
     }
     this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(2.4).setVisible(false);
-    // (v3.144) behind everything: hills, planet, the camp
+    // behind everything: hills, planet, the camp
     this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(3).setVisible(false);
     const rnd = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < 7; i++) {
@@ -674,8 +674,8 @@ const CampMixin = {
     this.hideOverlay(); this.state = 'play'; Sound.init(); Sound.music('title');
     this.sky = null; this.camLiftPx = 0; this.barMask = this.barMaskG = null;
     this.campPanel = null; this.campCool = 0.4; this.campDownHeld = true; this.campGo = false; this.campFx = []; this.campSparkT = 0; this.campCard = null;
-    // (v3.131) Fridge-o-tron and THE LARDER only move into camp once you've met him at a run's shop stop
-    // (v3.132) ...and everything else the story's folk bring home (story.js): built, a CONSTRUCTION SITE, or not there yet
+    // Fridge-o-tron and THE LARDER only move into camp once you've met him at a run's shop stop
+    // ...and everything else the story's folk bring home (story.js): built, a CONSTRUCTION SITE, or not there yet
     makeStoryTextures(this);
     this.shopMet = Story.home('fridge');
     const feat = { larder: 'larder', train: 'train', lunch: 'lunch', board: 'board', cave: 'cave', bar: 'bar', clay: 'clay', rush: 'rush' };
@@ -683,11 +683,11 @@ const CampMixin = {
     if (Story.building('juke') && !Story.building('bar') && Story.built('bar')) { /* the jukebox goes up inside the bar */ }
     this.campSt = stDefs.map(d => { const spr = this.add.image(0, 0, d.tex).setOrigin(0.5, 1).setDepth(d.id === 'rocket' ? 2.35 : 2.4); spr.bsx = spr.bsy = d.sc; spr.pixSnap = true;
       const a = { spr, theta: d.theta, h: (d.h || 0) - (d.id === 'bar' || d.id === 'tent' ? this.campSink(spr, d.sc) / 0.9 : this.campSink(spr, d.sc)), rot: 0 }; this.actors.push(a);
-      // (v3.118) the bar stands BEHIND the planet: sunk well into it and masked by the planet's disc (everything inside
+      // the bar stands BEHIND the planet: sunk well into it and masked by the planet's disc (everything inside
       // the circle is cut away), so the ground's curve hides its base wherever you look at it from
-      // (v3.144) and the tent too: it sits behind the planet's curve, so Chris walks in front of it, not over its base
+      // and the tent too: it sits behind the planet's curve, so Chris walks in front of it, not over its base
       if (d.id === 'bar' || d.id === 'tent') { if (!this.barMask) { this.barMaskG = this.make.graphics({ add: false }); this.barMask = this.barMaskG.createGeometryMask(); this.barMask.setInvertAlpha(true); } spr.setMask(this.barMask); }
-      // (v3.119) through the open door: a slice of the real Moon Bar inside (the bar-room art), sliding as you walk past
+      // through the open door: a slice of the real Moon Bar inside (the bar-room art), sliding as you walk past
       if (d.id === 'bar' && typeof makeBarRoomArt === 'function') { makeBarRoomArt(this);
         const ins = this.add.image(0, 0, 'br_bg').setOrigin(0.5, 1).setDepth(2.39); ins.bsx = ins.bsy = 0.9; ins.pixSnap = false;
         this.barIn = { spr: ins, theta: d.theta, h: a.h, rot: 0, sc: d.sc, w: spr.width }; this.actors.push(this.barIn); }
@@ -695,9 +695,9 @@ const CampMixin = {
     for (const [tex, theta, sc, h, dep] of CAMP_DECOR) { if (!this.textures.exists(tex) || (tex === 'cr_games' && !Story.built('bar'))) continue; const spr = this.add.image(0, 0, tex).setOrigin(0.5, 1).setDepth(dep); spr.bsx = spr.bsy = sc; spr.pixSnap = true; this.actors.push({ spr, theta, h: h - (h > 0 ? 0 : this.campSink(spr, sc)), rot: 0 }); }
     this.campBot = { spr: this.add.image(0, 0, 'shopbot').setOrigin(0.5, 1).setDepth(2.45), theta: -1.36, h: 0, rot: 0 }; this.campBot.spr.bsx = this.campBot.spr.bsy = 1.3; if (this.shopMet) this.actors.push(this.campBot); else this.campBot.spr.setVisible(false);
     this.campFolkInit();
-    // (v3.124) THE SECRET OF THE SKIES: three ledges climb up beside the bar, the top two out of sight above the screen.
+    // THE SECRET OF THE SKIES: three ledges climb up beside the bar, the top two out of sight above the screen.
     // On the top one, on a little cloud: the GOLDEN BESSIE shrine. The camera rises with you when you climb up there.
-    if (Story.built('sky')) {   // (v3.132) Madame Feta's secret
+    if (Story.built('sky')) {   // Madame Feta's secret
     if (!this.textures.exists('cr_sky_ped')) pixTex(this, 'cr_sky_ped', 40, 24, put => {
       for (let y = 10; y < 24; y++) for (let x = 0; x < 40; x++) { let d = 9; for (const [cx, cy, r] of [[9, 17, 7], [19, 14, 9], [30, 17, 7], [20, 19, 8]]) d = Math.min(d, Math.hypot(x - cx, y - cy) - r); if (d > 0) continue; put(x, y, d > -1 ? 0x8a8ac8 : y < 14 ? 0xffffff : y < 19 ? 0xe4e4ff : 0xc0c0f0); }
       for (let y = 2; y < 12; y++) for (let x = 12; x < 28; x++) put(x, y, x === 12 || x === 27 || y === 2 || y === 11 ? 0x5a3a0a : y === 3 ? 0xfff0a0 : x < 16 ? 0xffe070 : 0xc8902a);
@@ -711,8 +711,8 @@ const CampMixin = {
       this.actors.push(this.sky.aura, this.sky.ped, this.sky.st); } }
     this.ball = null; this.ballInit();
     this.campCaveInit();
-    this.toysInit();                                                       // (v3.42) the camp toys (camptoys.js)
-    this.campGrowInit();                                                   // (v3.36) the camp grows (campgrow.js)                                     // (v3.32) the beach ball
+    this.toysInit();                                                       // the camp toys (camptoys.js)
+    this.campGrowInit();                                                   // the camp grows (campgrow.js)                                     // the beach ball
     this.campGlow = this.add.image(0, 0, 'pxglow').setDepth(2.2).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff8a2a);
     this.campLightG = this.add.graphics().setDepth(2.5);
     const f = RUN_UI.f;
@@ -723,13 +723,13 @@ const CampMixin = {
     this.campHud = this.add.container(0, 0).setDepth(21);
     this.campHudBuild();
     this.campLine = this.campPickLine();
-    { const fr = Story.fresh().filter(f => f !== 'larder');                                     // (v3.132) Clank finished something while you were away
+    { const fr = Story.fresh().filter(f => f !== 'larder');                                     // Clank finished something while you were away
       if (fr.length && Story.home('bot')) { Story.markSeen(fr); this.time.delayedCall(this.campSum ? 3800 : 1200, () => { if (this.campChat || this.campPanel) return; this.campChat = true;
         chatBar(this, [['bot', 'CONSTRUCTION COMPLETE: ' + fr.map(f => STORY_FEATURE[f]).join(', ') + '.'], ['bot', 'YOU ARE WELCOME. I ACCEPT PAYMENT IN OIL.']], { header: 'WHILE YOU WERE AWAY', onClose: () => { this.campChat = false; } }); }); }
       else if (Story.fresh().includes('larder')) Story.markSeen(['larder']); }
     if (this.shopMet && !Meta._j('lc_shop_home', 0)) { Meta._s('lc_shop_home', 1); this.campLine = 'FRIDGE-O-TRON: I FOLLOWED YOU HOME, CHEF. THE LARDER IS OPEN - TRADE YOUR GOLDEN CRUMBS HERE!'; }
     const P = this.pl; P.theta = this.campSum ? 0.42 : this.campAt !== undefined ? this.campAt - 0.05 : -0.14;
-    if (this.campSum && this.campSum.cavern) { P.theta = 1.65; P.h = 0; P.vh = 560; Sound.sfx('jump'); this.time.delayedCall(900, () => this.campShowCard()); }   // (v3.41) popping back out of the cavern hole
+    if (this.campSum && this.campSum.cavern) { P.theta = 1.65; P.h = 0; P.vh = 560; Sound.sfx('jump'); this.time.delayedCall(900, () => this.campShowCard()); }   // popping back out of the cavern hole
     else if (this.campSum) { P.h = 640; P.vh = -120; this.time.delayedCall(1500, () => this.campShowCard()); }
     else this.time.delayedCall(900, () => this.campSay(this.campLine, 4.5));
   },
@@ -739,18 +739,18 @@ const CampMixin = {
   campTarget() {
     if (this.campPanel || this.campGo || this.campCard || this.campChat) return null;
     const s = this.campNear(), fN = this.campFolk && this.campFolkNear();
-    // (v3.32) the stations come first; folk only win if they're closer, and Biscuit only when there's nothing else to use
+    // the stations come first; folk only win if they're closer, and Biscuit only when there's nothing else to use
     if (fN && (!s || (fN.F.id !== 'dog' && fN.d < Math.abs(angDiff(this.pl.theta, s.theta)) * R))) return fN.F;
     return s;
   },
   campHudBuild() {
     const f = RUN_UI.f, W = this.scale.width; this.campHud.removeAll(true);
     const g = this.add.graphics(); this.campHud.add(g);
-    if (typeof hudBox === 'function') hudBox(g, 10, 10, 124, 26, 0x2a1f5a); else g.fillStyle(0x1a1020, 0.8).fillRect(8, 8, 128, 30);   // (v3.84) the shared HUD panel
+    if (typeof hudBox === 'function') hudBox(g, 10, 10, 124, 26, 0x2a1f5a); else g.fillStyle(0x1a1020, 0.8).fillRect(8, 8, 128, 30);   // the shared HUD panel
     this.campHud.add(this.add.image(24, 23, 'cr_crumb').setScale(2));
     this.campCrumbT = this.add.text(40, 16, String(Meta.crumbs()), f(10, '#ffd23f')); this.campHud.add(this.campCrumbT);
     this.campHud.add(this.add.text(40, 29, 'GOLDEN CRUMBS', f(5, '#c9cde0', { strokeThickness: 2 })));
-    { // (v3.151) TESTING: always on for now - crumbs and unlock-everything right on the camp screen
+    { // TESTING: always on for now - crumbs and unlock-everything right on the camp screen
       const tb = this.add.text(10, 42, '+500 CRUMBS', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#ffd23f', padding: { x: 5, y: 4 } })).setInteractive({ useHandCursor: true });
       tb.on('pointerup', () => { Meta.addCrumbs(500); Sound.sfx('power'); this.campHudBuild(); }); this.campHud.add(tb);
       const ub = this.add.text(10, 42 + tb.height + 4, 'UNLOCK ALL', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#7dff8a', padding: { x: 5, y: 4 } })).setInteractive({ useHandCursor: true });
@@ -777,7 +777,7 @@ const CampMixin = {
   },
   campUpdate(dt, inp) {
     this.dayNight(dt);
-    if (this.sky) {                                     // (v3.124) the camera climbs with Chris; the shrine shines; touch it
+    if (this.sky) {                                     // the camera climbs with Chris; the shrine shines; touch it
       const K = this.sky, P = this.pl, want = Math.max(0, P.h - 200) * 1.2;   // no climb until he's above the first ledge, then catch up
       K.lift += (want - K.lift) * Math.min(1, dt * 4);
       this.camLiftPx = K.lift * this.zoom; this.cy = this.groundY + R * this.zoom + this.camLiftPx;
@@ -820,7 +820,7 @@ const CampMixin = {
   },
   campDraw() {
     if (this.barMaskG) this.barMaskG.clear().fillStyle(0xffffff, 1).fillCircle(this.cx, this.cy, R * this.zoom + 2);
-    if (this.barIn) {                                  // (v3.119) the view through the bar's open door: a window onto the bar-room art, sliding with the view
+    if (this.barIn) {                                  // the view through the bar's open door: a window onto the bar-room art, sliding with the view
       const B = this.barIn, D = BAR_DOOR, k = B.sc, bs = 0.9, cw = Math.round((D.x1 - D.x0 + 1) * k / bs), ch = Math.round((D.y1 - D.y0 + 1) * k / bs);
       if (B.dx === undefined) { B.dx = ((D.x0 + D.x1 + 1) / 2 - B.w / 2) * k; B.theta = wrap(B.theta + B.dx / (R + B.h)); B.h += (84 - D.y1 - 1) * k; }
       const par = angDiff(this.viewT(), B.theta), cx0 = Math.max(44, Math.min(220 - cw, Math.round(110 + par * 11 + Math.sin(this.time.now / 9000) * 3))), cy0 = 44;   // the back bar's shelves of glowing bottles
@@ -856,7 +856,7 @@ const CampMixin = {
     } else { this.campPrompt.setVisible(false); this.campName.setVisible(false); }
     if (this.campChat || this.campPanel) this.campBubble.setVisible(false);
     if (this.campBubble.visible) { const b = this.campBot.spr.getBounds(); this.campBubble.setPosition(Math.max(100, Math.min(this.W - 100, b.centerX)), this.campPrompt.visible ? Math.min(b.y - 4, this.campName.y - this.campName.height - 6) : b.y - 4).setAlpha(this.campBot.spr.visible ? 1 : 0); }
-    if (this.campGo && this.campGo.drop) { this.campGo.t += this.lastDt || 0.016; const k = Math.min(1, this.campGo.t / 0.5); this.rig.root.y += k * k * 34 * this.zoom; this.rig.root.setScale(this.rig.root.scaleX * (1 - 0.35 * k), this.rig.root.scaleY * (1 - 0.35 * k)).setAlpha(1 - k * k); }   // (v3.151) sinking into the cavern
+    if (this.campGo && this.campGo.drop) { this.campGo.t += this.lastDt || 0.016; const k = Math.min(1, this.campGo.t / 0.5); this.rig.root.y += k * k * 34 * this.zoom; this.rig.root.setScale(this.rig.root.scaleX * (1 - 0.35 * k), this.rig.root.scaleY * (1 - 0.35 * k)).setAlpha(1 - k * k); }   // sinking into the cavern
     else if (this.campGo && this.campGo.t > 0.15) this.rig.root.setAlpha(0);
   },
   // ---- the stations
@@ -945,7 +945,7 @@ const CampMixin = {
   },
   campLaunch() {
     if (this.campGo) return;
-    if (typeof Tipsy !== 'undefined') Tipsy.hold();   // (v3.122) blasting off tipsy: it lasts the whole level
+    if (typeof Tipsy !== 'undefined') Tipsy.hold();   // blasting off tipsy: it lasts the whole level
     const R0 = this.campSt.find(s => s.id === 'rocket');
     this.campGo = { t: 0, r: R0 }; this.state = 'campmenu'; Sound.sfx('wave');
   },
@@ -965,7 +965,7 @@ const CampMixin = {
   campShowCard() {
     const S = this.campSum; if (!S || this.campCard) return;
     if (S.rush) { this.rushCard(S); return; }
-    if (S.cavern) { this.cavernCard(S); this.campSum = null; return; }                              // (v3.36) back from the Boss Rush
+    if (S.cavern) { this.cavernCard(S); this.campSum = null; return; }                              // back from the Boss Rush
     this.state = 'campmenu';
     const W = this.scale.width, H = this.scale.height, f = RUN_UI.f, c = this.add.container(0, 0).setDepth(60);
     const small = H < 430, w = Math.min(W - 30, 470), x = (W - w) / 2, y = small ? 14 : 40;
@@ -1009,7 +1009,7 @@ const CampMixin = {
     const close = () => { if (!this.campCard || this.time.now - opened < 900) return; this.campCard = null; window.removeEventListener('keydown', close); padOff(); this.input.off('pointerup', close);
       this.state = 'play'; this.campCool = 0.4; this.campDownHeld = true; this.tweens.add({ targets: c, alpha: 0, duration: 200, onComplete: () => c.destroy() });
       this.time.delayedCall(500, () => this.campSay(this.campLine, 4));
-      const rs = S && S.rescuer && typeof STORY_RESCUE !== 'undefined' && STORY_RESCUE[S.rescuer];         // (v3.134) whoever came to get you
+      const rs = S && S.rescuer && typeof STORY_RESCUE !== 'undefined' && STORY_RESCUE[S.rescuer];         // whoever came to get you
       if (rs) this.time.delayedCall(700, () => { if (this.campChat) return; this.campChat = true; chatBar(this, rs[1], { header: 'RESCUED', onClose: () => { this.campChat = false; } }); }); };
     const opened = this.time.now, padOff = Pad.on(b => { if (b === 'a' || b === 'b' || b === 'start') close(); });
     window.addEventListener('keydown', close); this.input.on('pointerup', close);

@@ -1,4 +1,4 @@
-// ===== L7 THE ASTRO-RAT ARMADA: the deep-sea art (v2.83) =====
+// ===== L7 THE ASTRO-RAT ARMADA: the deep-sea art =====
 // Sculpted (ppSculpt, parmart.js) in a sea palette: coral, sea fans, brain coral, anemones, kelp, a giant clam with a
 // glowing pearl, and a sunken rat ironclad overgrown with coral - plus the ocean-world icon for the map and the radar.
 

@@ -1,4 +1,4 @@
-// ================================================================= CAPE UP! (v3.64)
+// ================================================================= CAPE UP!
 // The start of every level: the camera's in tight on Chris, still in his cook's apron. He sets his face, RIPS the apron
 // off and swirls it round himself - you see the cloth itself whirl (white at first, turning cape-red as it goes, with a
 // trail behind it) - and it lands on his back as his cape with a pop and a billow. He grins, the camera pulls back and

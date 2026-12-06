@@ -1,5 +1,5 @@
 // =====================================================================================================================
-//  ice.js - BONUS: THE FROZEN FETA FJORDS (v3.226)
+//  ice.js - BONUS: THE FROZEN FETA FJORDS
 //  ------------------------------------------------------------------------------------------------------------------
 //  A short bonus stage on a little moon of frozen feta: a slidey, low-friction run (snow drifts give you your grip
 //  back), icicles that drop off the ledges when you pass under, thin ice that cracks and dumps you in freezing water,

@@ -1,4 +1,4 @@
-// ===== L9 boss: THE PARMESAN COLOSSUS, redrawn (v2.94) =====
+// ===== L9 boss: THE PARMESAN COLOSSUS, redrawn =====
 // The King's own statue, come to life - the same fat, imperious marble Rat King as the statues all over the city
 // (parmart.js ppKingStatue), but ALIVE and grotesque, in the house pixel style: one enormous bloodshot eyeball rolling
 // in its marble socket, the other a blank cracked stone eye; a heavy stone scowl; a long warty snout; a gaping maw of
@@ -59,7 +59,7 @@ function makeColossus3(scene) {
   };
 
   const statue = (a, o) => {
-    // (v3.221) posable, so he can be ANIMATED properly (the walk was four frames with the feet shifting a few pixels):
+    // posable, so he can be ANIMATED properly (the walk was four frames with the feet shifting a few pixels):
     // o.bob (body up/down), o.nL / o.fL [dx, lift] (near and far foot), o.cape / o.tail (sway), o.sw / o.scL (the arm
     // swinging the sceptre, and its foot off the ground), o.breath (the belly), o.hd (head), o.look, o.open (jaw 0-2)
     const f = o.f || 0, by = 176, dmg = o.dmg, stomp = o.pose === 's', bob = o.bob !== undefined ? o.bob : stomp ? -2 : [0, -1, 0, -1][f], y = by + bob;
@@ -113,7 +113,7 @@ function makeColossus3(scene) {
     for (let f = 0; f < 4; f++) pixSprite(scene, base + (f ? '_w' + f : ''), 132, 180, a => statue(a, { f, dmg }));
     pixSprite(scene, base + '_s', 132, 180, a => statue(a, { pose: 's', dmg }));
     pixSprite(scene, base + '_l', 132, 180, a => statue(a, { pose: 'l', dmg }));
-    // (v3.221) THE NEW FRAMES
+    // THE NEW FRAMES
     //  _k0.._k7  an eight-frame lumbering WALK: each foot hauled up and swung forward in turn (a long stride, so they
     //            don't slide), the body rising over the planted leg and dropping onto the next, the cape and tail
     //            swinging behind, the sceptre arm pumping and planting, the head nodding, the jaw working
@@ -128,7 +128,7 @@ function makeColossus3(scene) {
     pixSprite(scene, base + '_l2', 132, 180, a => statue(a, { pose: 'l', dmg, f: 2, bob: -1, nL: [0, 0], fL: [0, 0], cape: 3, tail: 2, sw: -2, hd: -1, hx: 1, breath: 1 }));
     pixSprite(scene, base + '_m', 132, 180, a => statue(a, { dmg, f: 3, bob: 5, nL: [3, 0], fL: [-2, 0], cape: -5, tail: -2, sw: 5, hd: 2, hx: 2, breath: 2, open: 2, look: [0.6, 0.8] }));
   }
-  // (v2.96) the same statue as a MONUMENT, eyes still stone, on a great plinth: ppstatue_big (looming behind the
+  // the same statue as a MONUMENT, eyes still stone, on a great plinth: ppstatue_big (looming behind the
   // horizon) and ppb_statue (in the city, scaffolded for the miners)
   const shift = (a, dx, dy) => ({ ell: (x, y, rx, ry, t) => a.ell(x + dx, y + dy, rx, ry, t), rect: (x0, y0, x1, y1, c) => a.rect(x0 + dx, y0 + dy, x1 + dx, y1 + dy, c), poly: (pts, t) => a.poly(pts.map(([x, y]) => [x + dx, y + dy]), t),
     line: (pts, c, th) => a.line(pts.map(([x, y]) => [x + dx, y + dy]), c, th), px: (x, y, c) => a.px(x + dx, y + dy, c) });
@@ -155,7 +155,7 @@ function makeColossus3(scene) {
     crystals(a, 30, 72, 2, 1.8); crystals(a, 46, 72, 2, 1.3);
     head(a, 38, 70, { open: op ? 2 : 0, blaze: !!op, dmg: true, look: op ? [0.6, 0.7] : [0.7, 0.3] });
   });
-  pixSprite(scene, 'colhead_c', 96, 84, a => {                                       // (v3.221) jaw half open: he gnashes his teeth on the ground
+  pixSprite(scene, 'colhead_c', 96, 84, a => {                                       // jaw half open: he gnashes his teeth on the ground
     a.poly([[18, 62], [58, 62], [52, 74], [44, 70], [38, 78], [30, 70], [22, 76]], MARBD); crystals(a, 30, 72, 2, 1.8); crystals(a, 46, 72, 2, 1.3);
     head(a, 38, 70, { open: 1, dmg: true, f: 2, look: [0.9, 0] }); });
   // what's left of the rest: a heap of marble, the cape, a leg sticking up, the sceptre, crystals

@@ -1,14 +1,14 @@
-// (v3.81) THE PIXEL LOOK (trial, level 1): one pixel grid for the whole world, light and dark, single-pixel particles.
+// THE PIXEL LOOK (trial, level 1): one pixel grid for the whole world, light and dark, single-pixel particles.
 //  1. The world camera is snapped to a coarse grid (PX_BLOCK screen px = one art pixel) by a post pass, so the planet,
 //     sprites, scenery and effects all share ONE pixel size. The HUD lives on its own camera on top and stays crisp.
 //  2. A light map: the world is multiplied by a dim ambient, and light sources (Chris, the gun, shots, lava, glows,
 //     pickups) punch stepped pools of light back into it.
 //  3. Sparks, crumbs and splats become single grid pixels with gravity instead of little sprites.
-// (v3.83) the GRID and the pixel particles are dropped for now (still there with ?pixlook to compare). The LIGHT MAP stays,
+// the GRID and the pixel particles are dropped for now (still there with ?pixlook to compare). The LIGHT MAP stays,
 // softer, as "moody light" on level 1: menu LIGHTING: MOODY / CLASSIC, or ?classic in the URL.
 const PX_BLOCK = (() => { const m = /[?&]pixlook=(\d)/.exec(location.search); return m ? Math.max(2, Math.min(4, +m[1])) : 2; })();
-// (v3.84) MOODY LIGHT on every level, each with its own ambient (what the world is multiplied by) and Chris's light colour.
-// (v3.89) A third number lifts the dimming off the sky at the top of the screen (0-1), for levels whose sky is already dark.
+// MOODY LIGHT on every level, each with its own ambient (what the world is multiplied by) and Chris's light colour.
+// A third number lifts the dimming off the sky at the top of the screen (0-1), for levels whose sky is already dark.
 const MOOD = {
   1: [0x9894b8, 0xfff0d0],      // Gruyère Globe: purple night
   2: [0xa8c2b4, 0xf0ffd8, 0.3], // Gorgonzola Gulch: swamp green gloom (v3.136: lifted, it was a bit too dark)
@@ -50,7 +50,7 @@ function pxPipeClass() {
 function makePxTextures(scene) {
   const T = scene.textures;
   if (!T.exists('pxdot')) { const t = T.createCanvas('pxdot', 1, 1); const c = t.getContext(); c.fillStyle = '#fff'; c.fillRect(0, 0, 1, 1); t.refresh(); }
-  if (!T.exists('pxsky')) {                                                   // (v3.89) white at the top, fading out by 60% of the way down
+  if (!T.exists('pxsky')) {                                                   // white at the top, fading out by 60% of the way down
     const t = T.createCanvas('pxsky', 4, 64), c = t.getContext();
     for (let y = 0; y < 64; y++) { const a = Math.pow(Math.max(0, 1 - (y / 63) / 0.6), 1.2); c.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')'; c.fillRect(0, y, 4, 1); }
     t.refresh(); t.setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -108,7 +108,7 @@ const PixelLookMixin = {
       if (grid && !there) main.setPostPipeline('LCPix');
       if (!grid && there) main.removePostPipeline('LCPix');
     } catch (e) { /* no post pipelines: the light map and particles still work */ }
-    try {                                                 // (v3.82) no bloom under the pixel look: the light map is the only light
+    try {                                                 // no bloom under the pixel look: the light map is the only light
       const bp = main.getPostPipeline('LCBloom'), b = Array.isArray(bp) ? bp[0] : bp;
       if (b) { if (b.lcStrClassic === undefined) b.lcStrClassic = b.lcStr; b.lcStr = grid ? 0 : b.lcStrClassic; }
     } catch (e) { /* ignore */ }
@@ -161,21 +161,21 @@ const PixelLookMixin = {
     for (const lv of (this.lavas || [])) add(lv.theta, lv.h + 6, 110, 0xff7a1a, 0.7);
     for (const G of (this.geysers || [])) if (G.st !== 'idle') add(G.theta, G.st === 'erupt' ? 60 : 10, G.st === 'erupt' ? 190 : 90, 0xff9a2a, G.st === 'erupt' ? 1 : 0.5);
     for (const e of this.enemies) if (e.type === 'boss' && e.hp > 0) add(e.theta, e.h + (e.ch || 30), 150, 0xc8b0ff, 0.35);
-    if (this.campSt) for (const s of this.campSt) if (s.id === 'bar') add(s.theta, 70, 190, 0xff6ad0, 0.75 + 0.1 * Math.sin((this.t || 0) * 6));   // (v3.112) the Moon Bar's neon glow
+    if (this.campSt) for (const s of this.campSt) if (s.id === 'bar') add(s.theta, 70, 190, 0xff6ad0, 0.75 + 0.1 * Math.sin((this.t || 0) * 6));   // the Moon Bar's neon glow
     const A = this.abduct; if (A && A.theta !== undefined && A.a > 0.05) add(A.theta, A.h - 70, 160, 0xffd23f, 0.8 * A.a);
     const ox = cam.scrollX - 32, oy = cam.scrollY - 32;          // the map sits 32px outside the screen on each side
     if (!X.stamp) X.stamp = this.make.image({ key: 'pxlight', add: false }).setOrigin(0.5).setBlendMode(Phaser.BlendModes.SCREEN);   // (v3.89: SCREEN, not ADD - ADD's dest-alpha factor dimmed a square round each light)
     const st = X.stamp;
-    // (v3.88) all the lights in ONE pass over the map: draw() on its own switches the GPU to the map and back for every
+    // all the lights in ONE pass over the map: draw() on its own switches the GPU to the map and back for every
     // light (40+ switches a frame on Mount Mozzarella, which is what was slowing phones down); batchDraw inside one
     // begin/end does them all in a single switch
-    // (v3.101) the ambient fill is drawn INSIDE the one pass (stretched over the whole map at full alpha): fill() on its
+    // the ambient fill is drawn INSIDE the one pass (stretched over the whole map at full alpha): fill() on its
     // own switched the GPU to the map and back
     // (a tint is ignored when drawing into the map, so the colour lives in a tiny texture, repainted only when it changes)
     const ac = typeof Tweak !== 'undefined' ? Tweak.amb(X.amb) : X.amb;
     if (!this.textures.exists('pxamb')) this.textures.createCanvas('pxamb', 4, 4);
     if (X.ambC !== ac) { const T = this.textures.get('pxamb'), cx2 = T.getContext(); cx2.fillStyle = '#' + ac.toString(16).padStart(6, '0'); cx2.fillRect(0, 0, 4, 4); T.refresh(); X.ambC = ac; }
-    // (v3.177) DAY AND NIGHT: a level's dayNight() hands over a row of ambient colours (left to right across the screen);
+    // DAY AND NIGHT: a level's dayNight() hands over a row of ambient colours (left to right across the screen);
     // they're painted into a little strip as one smooth gradient and that strip is the ambient fill
     let ambKey = 'pxamb';
     if (X.ambGrad && !X.grid) {
@@ -192,12 +192,12 @@ const PixelLookMixin = {
     rt.beginDraw();
     rt.batchDraw(X.base);
     const lift = !X.grid && MOOD[this.levelId] && MOOD[this.levelId][2];
-    if (lift) {                                                                  // (v3.89) keep the sky's own colour
+    if (lift) {                                                                  // keep the sky's own colour
       if (!X.sky) X.sky = this.make.image({ key: 'pxsky', add: false }).setOrigin(0, 0);
       X.sky.setPosition(0, 0).setDisplaySize(rt.width, rt.height).setAlpha(lift);
       rt.batchDraw(X.sky);
     }
-    const tw = typeof Tweak !== 'undefined' ? Tweak.v : null, tl = tw ? tw.light / 100 : 1, tg = tw ? tw.glow / 100 : 1;   // (v3.99) the tweak sliders
+    const tw = typeof Tweak !== 'undefined' ? Tweak.v : null, tl = tw ? tw.light / 100 : 1, tg = tw ? tw.glow / 100 : 1;   // the tweak sliders
     for (const l of L) {
       const sp = this.screenPos(l[0], l[1]); if (!sp.vis) continue;
       st.setPosition(sp.x - ox, sp.y - oy).setScale((l[2] * tl * 2 * z) / 256).setTint(l[3]).setAlpha(Math.min(1, l[4] * tg));

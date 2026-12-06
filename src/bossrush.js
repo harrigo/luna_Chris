@@ -1,4 +1,4 @@
-// ================================================================= BOSS RUSH (v3.36)
+// ================================================================= BOSS RUSH
 // Every boss, back to back, against the clock. One life; hearts refill between bosses; a fixed kit so it's a fair race.
 // Opens once you've won a run (the BOSS GATE at Moon Camp, round past the training dummy). Your best time and the
 // furthest you've got are kept, and each boss down is worth golden crumbs.

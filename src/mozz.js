@@ -1,7 +1,7 @@
 // LEVEL 4: MOUNT MOZZARELLA - "the Pizza Inferno". A charred pizza-crust planet with white-hot mozzarella pools,
 // marinara geysers and a volcano on the horizon that keeps erupting.
 //
-//  VOLCANO       (v3.62) every 10-14 s in the waves the volcano behind the horizon erupts, and after a moment's warning
+//  VOLCANO       every 10-14 s in the waves the volcano behind the horizon erupts, and after a moment's warning
 //                EITHER one pepperoni-crust BOULDER comes bouncing in (an arrow at the edge of the screen shows which
 //                side: jump it, or shoot it to bits) OR two LAVA BOMBS drop where the target rings are. The boss sets
 //                off MAD ERUPTIONS: a whole carpet of rings sweeping across, shown two seconds ahead, with a gap in it.
@@ -129,7 +129,7 @@ function makeMozzTextures(scene) {
     else p.line([[25, 6], [29, 6]], ST[1], 1);
   });
   fish('anchovy0', true); fish('anchovy1', false);
-  // (v2.57) the TOASTY OVEN DRONE, redrawn bigger and grubbier: a brick dome blackened with soot, a sooty steel chimney,
+  // the TOASTY OVEN DRONE, redrawn bigger and grubbier: a brick dome blackened with soot, a sooty steel chimney,
   // riveted iron band, a roaring mouth with a pizza in it, glaring furnace eyes, little thrusters underneath
   pixSprite(scene, 'ovendrone', 110, 88, p => {
     const BR = [0xd8805a, 0xa04a2a, 0x5a2414], SOOT = [0x4a3a36, 0x2a201e, 0x141010], IRON = [0x9aa0aa, 0x5a606a, 0x2a2e36];
@@ -154,7 +154,7 @@ function makeMozzTextures(scene) {
     for (const x of [24, 55, 86]) { p.rrect(x - 6, 79, x + 6, 84, 2, IRON); p.poly([[x - 4, 84], [x + 4, 84], [x, 88]], [0xfff6c0, 0xffb52a, 0xff6a1a]); }   // thrusters
     p.px(12, 50, 0xffd0a0); p.px(98, 50, 0xffd0a0);
   });
-  pixSprite(scene, 'pizza', 22, 22, p => {                                     // (v2.57) a hot pizza, flung like a frisbee
+  pixSprite(scene, 'pizza', 22, 22, p => {                                     // a hot pizza, flung like a frisbee
     p.ell(11, 11, 10, 10, [0xf0b060, 0xc07a30, 0x7a4418]); p.ell(11, 11, 8, 8, [0xfff0b0, 0xf8d860, 0xd8a030]);
     for (const [x, y] of [[8, 7], [14, 8], [7, 13], [13, 14], [11, 11]]) p.ell(x, y, 2, 2, [0xff7a6a, 0xd0301a, 0x8a1a10]);
     p.px(16, 12, 0x3a8a2a); p.px(6, 10, 0x3a8a2a); p.line([[11, 3], [11, 19]], 0xd8a030); p.line([[3, 11], [19, 11]], 0xd8a030);
@@ -164,7 +164,7 @@ function makeMozzTextures(scene) {
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; p.line([[9 + Math.cos(a) * 4, 9 + Math.sin(a) * 4], [9 + Math.cos(a) * 7, 9 + Math.sin(a) * 7]], 0x6a7488); }
   });
   // the volcano on the horizon (drawn at 2x so it holds up big)
-  // (v3.89) the background volcano, redrawn with soft rounded shading: lit from the left, glowing from the crater and its
+  // the background volcano, redrawn with soft rounded shading: lit from the left, glowing from the crater and its
   // lava rivers, fading into the haze at its foot. (It used to be three flat bands split by hard straight lines.)
   pixTex(scene, 'volcano', 260, 180, (put, w, h) => {
     const SIL = [[0, 180], [20, 150], [70, 34], [92, 22], [128, 22], [150, 34], [210, 150], [250, 180]];
@@ -177,7 +177,7 @@ function makeMozzTextures(scene) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (!inside(x + 0.5, y + 0.5)) continue;
       const cx = 110 + (y - 22) * 0.12, half = 20 + (y - 22) * 0.62, u = (x - cx) / Math.max(1, half);   // -1 left edge .. 1 right edge
-      // (v3.101b) the shadow side no longer bottoms out at near-black (under the moody light it read as a hole, as if the
+      // the shadow side no longer bottoms out at near-black (under the moody light it read as a hole, as if the
       // volcano hadn't drawn): it holds a deep warm brown, with a thin rim of lava light on the right-hand edge
       let lum = 0.66 - 0.3 * u - 0.18 * u * u;                        // a rounded cone, lit from the left
       if (u > 0.82) lum += (u - 0.82) * 1.6;                          // the rim
@@ -223,7 +223,7 @@ const MozzMixin = {
     z.t += dt;
     // the volcano
     if (!this.enemies.some(q => q.type === 'boss')) z.boulderCd -= dt;                    // (in the boss fight only HE sets it off)
-    if (z.boulderCd <= 0 && !this.bossDown) { z.boulderCd = rnd(10, 14) * (1 - 0.35 * (this.dnLightAt ? this.dnLightAt(P.theta).dark : 0)); this.mozzErupt(); }   // (v3.189) the volcano's angrier at night
+    if (z.boulderCd <= 0 && !this.bossDown) { z.boulderCd = rnd(10, 14) * (1 - 0.35 * (this.dnLightAt ? this.dnLightAt(P.theta).dark : 0)); this.mozzErupt(); }   // the volcano's angrier at night
     if (z.erupt) {
       z.erupt.t += dt;
       if (z.erupt.t > 1.3 && !z.erupt.sent) {
@@ -321,7 +321,7 @@ const MozzMixin = {
     const P = this.pl, b = this.addEBullet('boulder', wrap(P.theta + side * (this.visHalf + 0.12)), 300, -side * rnd(170, 210), -60, 15, 9);
     b.boulder = true; b.grav = 650; b.shootable = true; b.hp = 3; b.spr.bsx = b.spr.bsy = 1.3;
   },
-  // (v3.189) NIGHT ON THE INFERNO: out on the night side a burning puddle cools and CRUSTS OVER in under a second -
+  // NIGHT ON THE INFERNO: out on the night side a burning puddle cools and CRUSTS OVER in under a second -
   // dark rock with glowing cracks, safe to stand on. By day it stays molten, and lasts half as long again.
   mozzCrust(D) { if (!this.dnLightAt) return 0; const dk = this.dnLightAt(D.theta).dark; return Math.max(0, Math.min(1, (dk - 0.55) / 0.3)) * Math.min(1, (D.max - D.life) / 0.8); },
   mozzPuddle(theta, life) {
@@ -436,7 +436,7 @@ const MozzMixin = {
       e.theta = wrap(e.theta + Math.sign(d) * Math.min(Math.abs(d), 120 / R * dt));
       e.h += (200 + Math.sin(e.t * 1.6) * 18 - e.h) * Math.min(1, dt * 2);
       e.cutCd -= dt; e.cd -= dt;
-      // (v2.57) soot: a column of greasy smoke from the chimney, embers from the mouth
+      // soot: a column of greasy smoke from the chimney, embers from the mouth
       if (Math.random() < dt * 9) { const im = this.add.image(0, 0, 'puff').setDepth(5.8).setTint(Math.random() < 0.5 ? 0x5a4a44 : 0x7a6a62).setAlpha(0.32); im.bsx = im.bsy = rnd(0.18, 0.3); this.parts.push({ theta: wrap(e.theta + (e.spr.flipX ? -1 : 1) * 27 / R), h: e.h + 56, vt: rnd(-15, 15), vh: rnd(40, 70), life: rnd(1, 1.6), noGrav: true, grow: 1.6, spr: im }); }
       if (Math.random() < dt * 4) this.burst(e.theta, e.h - 14, 'spark', 1, 0.5);
       if (e.cutCd <= 0 && (e.shots = (e.shots || 0) + 1) % 2 === 0) {           // every other throw: a hot PIZZA, lobbed in an arc (shoot it down, or dodge where it lands)
@@ -467,7 +467,7 @@ const MozzMixin = {
   }
 };
 
-// (v3.223) the oven drone's animation frames: its fire roaring and flickering, the pizza bobbing, thrusters pulsing, its
+// the oven drone's animation frames: its fire roaring and flickering, the pizza bobbing, thrusters pulsing, its
 // eyes flaring - and white-hot on the tell (enemyanim.js picks them)
 function makeOvenDroneFrames(scene) {
   if (scene.textures.exists('ovendrone_k0')) return;

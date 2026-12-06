@@ -1,4 +1,4 @@
-// ================================================================= BOSS ART (v3.91)
+// ================================================================= BOSS ART
 // A small painter for big hand-drawn-looking sprites, and the bosses redrawn with it.
 //
 // BA.paint(scene, key, w, h, shapes, opts): shapes are drawn in order (later = in front). Each one is shaded as a round

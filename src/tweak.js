@@ -1,4 +1,4 @@
-// (v3.99) GRAPHICS TWEAKS: a slider panel for tuning the whole picture by eye, live, while the game runs.
+// GRAPHICS TWEAKS: a slider panel for tuning the whole picture by eye, live, while the game runs.
 //   - brightness / contrast / saturation / hue: a CSS filter on the game canvas (the phone's compositor does it, so it's free)
 //   - warmth, vignette, scanlines: see-through layers over the canvas
 //   - mood darkness, light size, light strength: fed into the moody light map (pixellook.js)

@@ -1,4 +1,4 @@
-// ================================================================= THE MASTER PALETTE (v3.74)
+// ================================================================= THE MASTER PALETTE
 // The 16-bit way: every sprite in the game is drawn from ONE set of colour ramps, so it all looks like one artist did
 // it. A ramp is a hue in six shades, dark to light, and the shades shift hue as they go (shadows cooler and more
 // purple, highlights warmer), the way SNES-era artists shaded. A sprite's colours are each snapped to the nearest
@@ -80,7 +80,7 @@ const Pal = (() => {
     for (let i = 0; i < D.length; i += 4) if (D[i + 3] > 0) { const c = out.get(D[i] << 16 | D[i + 1] << 8 | D[i + 2]); D[i] = c >> 16 & 255; D[i + 1] = c >> 8 & 255; D[i + 2] = c & 255; }
     return { from: count.size, to: new Set(out.values()).size };
   }
-  // (v3.74) TEXTURE for the plain ones: a sprite that's mostly big flat areas of one colour (it looks basic) gets
+  // TEXTURE for the plain ones: a sprite that's mostly big flat areas of one colour (it looks basic) gets
   // hand-shading the 16-bit way, all from its own ramps: a lit rim along the top-left edge of each flat area, a shadow
   // along the bottom-right, and a scatter of small flecks (mostly a shade darker, a few a shade lighter) inside.
   const shadeOf = new Map(); for (const sh of shades) shadeOf.set(sh.c, sh);

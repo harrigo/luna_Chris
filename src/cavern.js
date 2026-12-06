@@ -1,4 +1,4 @@
-// ================================================================= THE SECRET CAVERN (v3.41)
+// ================================================================= THE SECRET CAVERN
 // Under Moon Camp, behind a cracked boulder you have to shoot or bash open (it wobbles now and then - something glints
 // inside). Drop down the hole into a cavern that's dug fresh every visit: three rings of dark tunnel split into chambers
 // by rock walls, holes in the floors dropping to the ring below, gold crumb piles in the corners, a few cave vermin, and
@@ -26,7 +26,7 @@ function makeCavernDef(seed) {
     } else RG.bessie = +between(0, TWO).toFixed(3);                       // the bottom: one big vault, the chest somewhere in it
     // gold crumb piles and the odd cheese wedge, then the vermin
     for (let k = 0; k < 3 + Math.floor(rnd() * 3); k++) RG.loot.push(rnd() < 0.8 ? ['gold', +between(0, TWO).toFixed(3), 9 + Math.floor(rnd() * 18)] : ['heal', +between(0, TWO).toFixed(3)]);
-    // (v3.43) treasure chests on every level: small ones up top, the big one (and a spare) in the vault
+    // treasure chests on every level: small ones up top, the big one (and a spare) in the vault
     const nc = last ? 1 : i === 0 ? 1 : 1 + Math.floor(rnd() * 2);
     for (let k = 0; k < nc; k++) RG.loot.push(['chest', +between(0.3, TWO - 0.3).toFixed(3), 8 + Math.floor(rnd() * 8) + i * 4, false]);
     if (last) RG.loot.push(['chest', RG.bessie, 30 + Math.floor(rnd() * 31), true]);
@@ -84,10 +84,10 @@ const CavernMixin = {
       if (!L.spr) { L.spr = this.add.image(0, 0, 'cv_gold').setOrigin(0.5, 1).setDepth(5.6); L.spr.bsx = L.spr.bsy = 1.4; }
       const show = !L.taken && L.ring === C.ring; L.spr.setVisible(show); if (show) this.place(L.spr, L.theta, 0, 0);
     }
-    // (v3.43) the treasure chests: one or two on every level, the BIG one in the vault. None of them ends the visit.
+    // the treasure chests: one or two on every level, the BIG one in the vault. None of them ends the visit.
     if (C.ring > 0) this.cvEntered = true;
     if (this.cvEntered && C.ring === 0 && !this.cvLeaving) { this.banner('BACK UP TOP!'); this.cavernLeave(false); return; }   // jetted out of the hole: home
-    // (v3.152) or just JUMP out of the hole you came in by: under it on the top level, going up, and you're home
+    // or just JUMP out of the hole you came in by: under it on the top level, going up, and you're home
     { const P = this.pl;
       if (C.ring === 1 && !this.cvLeaving && this.caveHoleAt(0, P.theta)) {
         if (!this.cvHint) { this.cvHint = true; this.popup(P.theta, 90, 'JUMP UP THE HOLE TO GO HOME', '#ffd23f', true); }
@@ -134,7 +134,7 @@ const CavernMixin = {
     this.time.delayedCall(530, () => { Sound.music(null); this.scene.start('level1', { camp: true, sum: { cavern: true, died, crumbs: this.cvCrumbs, chest: !!(this.cvChest && this.cvChest.taken) } }); });
   },
   // ---- at camp: the boulder, the hole, and the result card
-  // (v3.43) the boulder rolls back over the hole every time the rats restock the cavern: shoot or bash it open, then just
+  // the boulder rolls back over the hole every time the rats restock the cavern: shoot or bash it open, then just
   // walk over the hole and you drop in. Picked clean: the hole's there, boarded over, until the next run's done.
   campCaveInit() {
     makeCavernTextures(this);
@@ -144,12 +144,12 @@ const CavernMixin = {
     const open = !this.toyOpen || this.toyOpen('cave');
     this.campCave = { st, hp: 6, wob: 0, next: 2, rock: null, open: false, on: open };
     this.cvStation = open && !ready;                                         // (only to say it's picked clean)
-    st.a.spr.hidden = !(open && !ready);                                   // (v3.151) hidden properly: place() used to show it again behind the boulder
+    st.a.spr.hidden = !(open && !ready);                                   // hidden properly: place() used to show it again behind the boulder
     if (open && ready && this.textures.exists('labboulder')) { const r = this.add.image(0, 0, 'labboulder').setOrigin(0.5, 0.92).setDepth(2.5); r.bsx = r.bsy = 1.1; this.campCave.rock = { spr: r, theta: st.theta, h: 0, rot: 0 }; this.actors.push(this.campCave.rock); }
   },
   campCaveTick(dt) {
     const K = this.campCave; if (!K || !K.on) return;
-    if (K.open) {                                                            // (v3.151) the hole's open: it glows and steams gold, and you choose
+    if (K.open) {                                                            // the hole's open: it glows and steams gold, and you choose
       // to DROP IN (DOWN / tap) like any other station - no more falling in by accident, and you can walk or jump over it
       if (!K.glow) { const g = this.add.image(0, 0, 'blob').setDepth(2.45).setTint(0xffc040).setBlendMode(Phaser.BlendModes.ADD); g.bsx = 2.2; g.bsy = 1.1; K.glow = { spr: g, theta: K.st.theta, h: 4, rot: 0 }; this.actors.push(K.glow); }
       K.glow.spr.setAlpha(0.45 + 0.2 * Math.sin(this.t * 4));
@@ -183,7 +183,7 @@ const CavernMixin = {
   },
   campCaveGo() {
     if (!this.cvReady) { this.campSay('IT\'S BEEN PICKED CLEAN. THE RATS RESTOCK IT AFTER EVERY RUN.', 4); Sound.sfx('clunk'); return; }
-    // (v3.151) a proper drop: Chris steps onto the hole and sinks into it as the camera dives in after him
+    // a proper drop: Chris steps onto the hole and sinks into it as the camera dives in after him
     if (this.campGo) return; const P = this.pl, sp = this.campCave.st.a.spr; P.theta = this.campCave.st.theta; P.vh = 0; P.vt = 0;
     this.campGo = { leave: true, drop: true, t: 0 }; Sound.sfx('whoosh'); this.campSay('DOWN THE HOLE!', 2);
     this.burst(P.theta, 4, 'crumb', 10, 0.9); this.burst(P.theta, 10, 'spark', 8, 0.8);

@@ -1,4 +1,4 @@
-// ================================================================= MOON CAMP GROWS (v3.36)
+// ================================================================= MOON CAMP GROWS
 // The camp fills up as you get further: each milestone adds something new round the moon, and the first time you
 // land back at camp after earning one, Fridge-o-tron points it out (with a sparkle on the new thing).
 const CAMP_GROW = [
@@ -91,6 +91,4 @@ const CampGrowMixin = {
       });
     }
   },
-  // the bits still to come, for the noticeboard
-  campGrowNext() { return CAMP_GROW.filter(G => !G.need()).map(G => G.how + ': ' + G.say.replace(/!$/, '').toLowerCase()); }
 };

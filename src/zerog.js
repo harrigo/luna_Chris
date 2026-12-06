@@ -20,7 +20,7 @@ function makeMiniWheel(scene) {
     a.px(6, 6, 0xffffff); a.px(7, 5, 0xffffff); a.px(14, 9, 0xc9901a); a.px(8, 8, 0xc9901a);
   }, true);
 }
-// ---- the MAC-GRINDER in the bonus rooms (v2.48): the same gun as on the planets - its level from the shop / wheel,
+// ---- the MAC-GRINDER in the bonus rooms : the same gun as on the planets - its level from the shop / wheel,
 // the tumbling cheesy elbows, the glowing sauce ribbon - in flat x/y space. bonusMacLv(scene) = its level (1-4);
 // bonusMacVolley(...) the shots for one pull of the trigger; bonusMacStep / bonusMacDraw move and draw them.
 function bonusMacLv(scene) {
@@ -169,7 +169,7 @@ class ZeroGScene extends Phaser.Scene {
 
     // the prize: a crate in the middle of the room, chained shut until the last cheese wheel is in
     this.prize = this.pickPrize();
-    Bonus.begin(this, this.room);                                   // (v2.77) 3 tries at the prize
+    Bonus.begin(this, this.room);                                   // 3 tries at the prize
     this.crate = this.add.container(RW / 2, RH / 2).setDepth(2);
     const box = this.add.graphics();
     box.fillStyle(0x1a1020, 1).fillRect(-30, -24, 60, 48); box.fillStyle(0x6a4a2a, 1).fillRect(-27, -21, 54, 42);

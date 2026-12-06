@@ -1,4 +1,4 @@
-// ================================================================= CHEESE TIME (v3.24): Viewtiful-Joe-style slow-mo, from SLOW-MO CHEESE
+// ================================================================= CHEESE TIME : Viewtiful-Joe-style slow-mo, from SLOW-MO CHEESE
 // SLOW-MO CHEESE is a collectible you keep in your pocket (up to 3): press C / pad RB / the touch SLOW button to eat one,
 // and for 6 seconds everything but Chris crawls - enemies, their shots, the hazards - while he moves at full speed. His
 // hits land 50% harder and the parry window nearly doubles. The colours drain and a violet haze closes in.

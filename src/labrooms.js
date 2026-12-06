@@ -1,4 +1,4 @@
-// ===== L8 THE LACTOSE LABYRINTH: the rooms (v2.97) =====
+// ===== L8 THE LACTOSE LABYRINTH: the rooms =====
 // The rat warren under the moon isn't just tunnels: every chamber of the maze is a room with its own identity - its own
 // walls, furniture and light - so you can tell where you are and where you've been:
 //   STOREROOM / BASEMENT  planks, stacked crates, sacks and barrels, cobwebs

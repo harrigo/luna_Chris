@@ -393,13 +393,13 @@ class IntroScene extends Phaser.Scene {
 
   preload() {
     if (window.LCBoot) { LCBoot.set(0.62, 'FINDING BESSIE'); this.load.on('progress', f => LCBoot.set(0.62 + 0.2 * f)); }
-    // (v3.172) what's still downloading, for the loading screen's watchdog (index.html) to show if it stalls
+    // what's still downloading, for the loading screen's watchdog (index.html) to show if it stalls
     window.LCPending = {};
     window.LCStage = 'ASSETS';
     this.load.on('addfile', (key, type, ld, file) => { window.LCPending[key] = file || 1; });
     this.load.on('filecomplete', key => { delete window.LCPending[key]; });
     this.load.on('loaderror', file => { delete window.LCPending[file.key]; });
-    // (v3.172) A STALLED DOWNLOAD NEVER HANGS THE GAME: Phaser's loader has no working timeout, so every 10s anything
+    // A STALLED DOWNLOAD NEVER HANGS THE GAME: Phaser's loader has no working timeout, so every 10s anything
     // still in flight is aborted and asked for again with a fresh URL (once); if it stalls again it's dropped and the
     // game carries on (the sprites it would have brought are drawn in code instead)
     const L = this.load, tries = {};
@@ -572,7 +572,7 @@ class IntroScene extends Phaser.Scene {
 
     this.fitArt();
     const tfs = Math.max(24, Math.min(50, W / 17));
-    if (this.backdrop) {                              // (v2.55) the pixel title: words up in the sky to the right, Chris on the moon to the left
+    if (this.backdrop) {                              // the pixel title: words up in the sky to the right, Chris on the moon to the left
       const tx = W * 0.5;
       this.gateTitle.setFontSize(tfs).setPosition(tx, H * 0.25);
       this.gateSub.setFontSize(Math.max(8, Math.min(13, W / 75))).setPosition(tx, H * 0.25 + tfs * 0.8);
@@ -1215,7 +1215,7 @@ class IntroScene extends Phaser.Scene {
 }
 
 
-// ---------------------------------------------------------------- TITLE BACKDROP (v2.54)
+// ---------------------------------------------------------------- TITLE BACKDROP
 // In the game's own pixel style instead of the painted cover art: a dithered night sky, twinkling stars, a ringed planet,
 // shooting stars, and the curve of the Gruyere Globe across the bottom (craters turning slowly), with Chris standing
 // on it, cape flapping, the odd blast of the Mac-Grinder into the sky. depth: where it sits; cx: Chris's x (0..1 of the width).
@@ -1231,7 +1231,7 @@ class TitleBackdrop {
     try { if (typeof makeFolkTextures === 'function') makeFolkTextures(scene); if (typeof makeBallTexture === 'function') makeBallTexture(scene); } catch (e) { /* not ready */ }
     this.gagT = 3; this.gag = null; this.gagN = 0; this.gagG = scene.add.graphics().setDepth((depth || 0) + 0.06); this.gagSpr = [];
   }
-  // (v3.37) LITTLE SCENES on the moon, so the title isn't just a picture: a rat scurries in and Chris blasts it into
+  // LITTLE SCENES on the moon, so the title isn't just a picture: a rat scurries in and Chris blasts it into
   // orbit (a twinkle and a K.O.), or Biscuit gallops past chasing a beach ball. x/y are on the moon's curved top.
   gagUpdate(dt, t, W, H, mx, my, R, top, cx, cy, z) {
     const sc = this.s, gy = x => top + (R - Math.sqrt(Math.max(0, R * R - (x - mx) * (x - mx))));
@@ -1240,7 +1240,7 @@ class TitleBackdrop {
     if (!this.gag) {
       this.gagT -= dt; if (this.gagT > 0) return;
       this.gagN++;
-      if (this.gagN % 3 && !this.noChris) {                                  // (v3.110) a little wave of rats comes at him, from either side...
+      if (this.gagN % 3 && !this.noChris) {                                  // a little wave of rats comes at him, from either side...
         const kinds = [['mouse', 'mouse_b'], ['chiprat', 'chiprat_b'], ['forkrat0', 'forkrat0b']].filter(f => sc.textures.exists(f[0]));
         if (!kinds.length) { this.gagT = 3; return; }
         const side = Math.random() < 0.7 ? 1 : -1, n = 1 + Math.floor(Math.random() * 3), foes = [];
@@ -1317,7 +1317,7 @@ class TitleBackdrop {
     this.s.tweens.add({ targets: star, scale: star.scale * 1.8, alpha: 0, angle: 90, duration: pow > 1 ? 320 : 200, onComplete: () => star.destroy() });
     if (pow > 1) this.s.cameras.main.shake(90, 0.006);
   }
-  // (v3.99) the whole backdrop painted once, pixel by pixel, at the same pixel size as Chris (so nothing is crisper than
+  // the whole backdrop painted once, pixel by pixel, at the same pixel size as Chris (so nothing is crisper than
   // anything else): a dithered night sky with a soft nebula and stars, a ringed planet, and the Gruyere Globe as proper
   // pixel art (shaded on the cheese ramp, a bright rim, speckles, and holes with a shadowed lip).
   paint(w, h, z) {
@@ -1366,7 +1366,7 @@ class TitleBackdrop {
       else put(x, y, k < 0.5 ? c : [0x6a7088, 0x7c48c0, 0x3e78e0][i % 3]);
     }
     { const PR = [0x1e1438, 0x34205e, 0x542e8e, 0x7c48c0, 0xa878e4, 0xd4b4ff], px = Math.round(w * 0.9), py = Math.round(h * 0.5), pr = Math.max(8, Math.round(h * 0.07));   // a far-off planet like the level planets: ink outline, lit top left, a few craters
-      // (v3.99c) and a ring, flat and level: its far half passes behind the planet, its near half in front
+      // and a ring, flat and level: its far half passes behind the planet, its near half in front
       const RX = pr * 1.95, RY = pr * 0.42, RC = [0x542e8e, 0x7c48c0, 0xa878e4, 0xd4b4ff];
       const ringAt = (x, y) => { const q = Math.hypot((x - px) / RX, (y - py) / RY); if (q < 0.66 || q > 1.08) return -1; if (q < 0.72 || q > 1.0) return 0x0c0810; return pick(RC, 1.2 + (q - 0.72) * 4 - (x - px) / RX * 1.2, x, y); };
       const ring = front => { for (let y = Math.floor(py - RY - 2); y <= py + RY + 2; y++) for (let x = Math.floor(px - RX - 2); x <= px + RX + 2; x++) { if ((y >= py) !== front) continue; const c = ringAt(x, y); if (c >= 0) put(x, y, c); } };
@@ -1400,7 +1400,7 @@ class TitleBackdrop {
     if (this.shootT <= 0) { this.shootT = 2.5 + Math.random() * 4; this.shoot = { x: Math.random() * W * 0.8 + W * 0.2, y: Math.random() * H * 0.3, l: 0.6 }; }
     if (this.shoot) { const q = this.shoot; q.l -= dt; q.x -= 520 * dt; q.y += 200 * dt; if (q.l <= 0) this.shoot = null; else for (let i = 0; i < 7; i++) { const sx = Math.round((q.x + i * 6 * z) / z) * z, sy = Math.round((q.y - i * 2.3 * z) / z) * z; g.fillStyle(i ? 0xb4d8ff : 0xffffff, (q.l / 0.6) * (1 - i / 8)).fillRect(sx, sy, i < 2 ? 2 * z : z, z); } }
     // Chris on top, cape in the wind; now and then a blast of the gun into the sky
-    // (v3.110) Chris on top, cape in the wind. He only fires at something now: no more blasting the empty sky
+    // Chris on top, cape in the wind. He only fires at something now: no more blasting the empty sky
     const P = this.P;
     this.burst = Math.max(0, (this.burst || 0) - dt); P.firing = this.burst > 0 ? 0.12 : 0;
     const tg = this.target && this.target.st === 'run' ? this.target : null;
@@ -1411,8 +1411,8 @@ class TitleBackdrop {
     { const k = this.bashT > 0 ? 1 - this.bashT / 0.34 : 1, SW = -2.1, pose = e => { P.bashSpin = SW * e; P.bashX = 10 * e; P.bashY = 2 * e; P.bashA = 0.1 * e; P.bashLean = 0.16 * e; };
       if (k < 0.36) pose(1 - Math.pow(1 - k / 0.36, 3)); else if (k < 0.48) pose(1.03); else if (k < 0.82) { const q = (k - 0.48) / 0.34; pose(1.03 * (1 - q * q * (3 - 2 * q))); } else pose(0); }
     const x = Math.round(W * this.cx / z) * z, y = Math.round((top + z + (R - Math.sqrt(Math.max(0, R * R - (x - mx) * (x - mx))))) / z) * z;
-    if (this.noChris) { this.rig.root.setVisible(false); this.burst = 0; }   // (v3.99f) the menu: no Chris, no shooting
-    const cz = z * (this.chrisK || 1);                                  // (v3.99e) the menu shows him a bit smaller, to leave room for the cards
+    if (this.noChris) { this.rig.root.setVisible(false); this.burst = 0; }   // the menu: no Chris, no shooting
+    const cz = z * (this.chrisK || 1);                                  // the menu shows him a bit smaller, to leave room for the cards
     this.rig.update(P, dt, x, y, cz, 1, Math.floor(t * 10) % 4);
     if (this.fun !== false) this.gagUpdate(dt, t, W, H, mx, my, R, top, x, y, cz);
     // the shots: the game's own macaroni, at the game's own size, flying straight out of the barrel
@@ -1421,7 +1421,7 @@ class TitleBackdrop {
       this.shotT = 0.12;
       const ga = this.rig.gunArm, root = this.rig.root, r = ga.rotation, cs = Math.cos(r), sn = Math.sin(r), lx = 58;
       const sx = root.x + (ga.x + lx * ga.scaleX * cs) * root.scaleX, sy = root.y + (ga.y + lx * ga.scaleX * sn) * root.scaleY, dir = Math.sign(ga.scaleX * root.scaleX) || 1;
-      // (v3.99g) at the game's own size (one art pixel = one screen pixel, as in a level on a phone), not doubled, and
+      // at the game's own size (one art pixel = one screen pixel, as in a level on a phone), not doubled, and
       // tumbling by the game's three frames rather than spun as a whole (doubled and spun they looked massive and broken)
       const ms = Math.max(1, Math.floor(cz * 0.6)), im = sc.add.image(sx, sy, 'mac0').setDepth(this.g.depth + 0.08).setScale(ms).setRotation(r);
       let vx = cs * dir * 420, vy = sn * 420;

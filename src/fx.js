@@ -29,7 +29,7 @@ function makeFxTextures(scene) {
   }
 }
 
-// THE GRADE (v3.65): one pass over the finished frame that makes the whole game look like one hand drew it.
+// THE GRADE : one pass over the finished frame that makes the whole game look like one hand drew it.
 //   1. bloom   (graphics HIGH) only the BRIGHT, colourful pixels bleed, sampled on little rings and added back on top
 //   2. contrast  an S-curve (darks down, lights up) and a touch more colour, so characters stand off the scenery
 //   3. palette pull  every pixel is nudged 30% of the way towards the nearest of the game's 48 MASTER COLOURS, so the
@@ -52,7 +52,7 @@ void main() {
   vec3 c = base.rgb;
   if (uStr > 0.001) {
     vec3 g = vec3(0.0);
-    // (v3.101) 16 taps, not 24: two rings (the outermost, faint ring is folded into the middle one)
+    // 16 taps, not 24: two rings (the outermost, faint ring is folded into the middle one)
     for (int i = 0; i < 8; i++) {
       float a = float(i) * 0.7853982;
       vec2 d = vec2(cos(a), sin(a)) * uTexel;
@@ -64,7 +64,7 @@ void main() {
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.32);                                   // contrast
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = clamp(mix(vec3(l), c, 1.1), 0.0, 1.0);                                   // a touch more colour
-  // (v3.101) the 30% pull towards the 48 master colours is gone: it was a 48-step search for every pixel on the screen,
+  // the 30% pull towards the 48 master colours is gone: it was a 48-step search for every pixel on the screen,
   // every frame, the most expensive thing the GPU did, for a change you could barely see (the art is in the palette already)
   gl_FragColor = vec4(c, base.a);
 }`;

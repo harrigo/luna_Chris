@@ -1,4 +1,4 @@
-// ================================================================= THE STORY OF MOON CAMP (v3.132)
+// ================================================================= THE STORY OF MOON CAMP
 // Camp starts almost empty: the tent, the fire, the rocket, the way out, and Biscuit. Everything else is BROUGHT HOME
 // by someone you find out on the runs:
 //   - FRIDGE-O-TRON is met at the run's SHOP stop (on the road after planet 2 or 3). He brings THE LARDER.
@@ -43,7 +43,6 @@ const Story = {
   home(id) { return id === 'dog' || this.st().home[id] !== undefined; },
   built(f) { return typeof Progress !== 'undefined' && Progress.testMode ? true : !!this.st().built[f]; },
   building(f) { return this.st().building.some(b => b.f === f); },
-  owner(f) { return STORY_CAST.find(c => c.brings.includes(f)); },
   // a character comes home: their things go up as construction sites (the Larder is a stall: he sets it up himself)
   bring(id) {
     const S = this.st(), c = STORY_CAST.find(q => q.id === id); if (!c || this.home(id)) return false;
@@ -52,7 +51,7 @@ const Story = {
     if (typeof Run !== 'undefined') Run.arrived = id;
     this.save(); return true;
   },
-  // (v3.141) TEST: everyone home, everything built and already announced (plus the bonus guns, so the gun rack shows)
+  // TEST: everyone home, everything built and already announced (plus the bonus guns, so the gun rack shows)
   unlockAll() {
     const S = this.st();
     for (const c of STORY_CAST) { if (S.home[c.id] === undefined) S.home[c.id] = S.runN; for (const f of c.brings) { S.built[f] = true; S.seen = S.seen || {}; S.seen[f] = 1; } }
@@ -132,14 +131,14 @@ Object.assign(FOLK, {
       [['feta', 'I see... a long journey. A cow. Many, many rats.'], ['chris', 'That\'s every day.'], ['feta', 'Then I am very accurate.']],
       [['feta', 'Your hen and I have an understanding. She sees the conspiracy. I see the future. Together we see far too much.']]] }
 });
-// (v3.132) how the original ranch folk are FOUND out on the runs (their camp 'first' lines are for meeting at camp)
+// how the original ranch folk are FOUND out on the runs (their camp 'first' lines are for meeting at camp)
 Object.assign(FOLK.bot, { found: [['bot', 'CHRIS. THE RATS TOOK ME WITH THE COW. I HAVE BEEN STACKING THEIR CHEESE FOR SIX WEEKS.'], ['chris', 'Clank! Are you alright?'],
   ['bot', 'I HAVE STACKED 41,006 WHEELS. I REGRET NOTHING. EXCEPT ALL OF THEM.'], ['bot', 'YOU HAVE A CAMP? IT WILL REQUIRE BUILDING. I AM VERY GOOD AT BUILDING.']] });
 Object.assign(FOLK.kid, { found: [['kid', 'MISTER CHRIS! SURPRISE! I hid in a cheese crate! I\'m a STOWAWAY!'], ['chris', 'Zib?! Does your mum know where you are?!'],
   ['kid', 'She thinks I\'m at a sleepover. ...On the moon. Kind of true!'], ['kid', 'Can I come to the camp? I brought my toys! And a lunchbox! It\'s got a sandwich in it. Mostly.']] });
 Object.assign(FOLK.hen, { found: [['hen', 'BAWK! Keep your voice down, Chris. I\'m UNDERCOVER.'], ['chris', 'Henrietta, you\'re covered in blue mould.'], ['hen', 'It\'s a DISGUISE. I\'ve been tailing the rats for weeks.'],
   ['hen', 'I\'ve got evidence. Photos. String. I need a BOARD, Chris. And a telescope. They\'re WATCHING us.']] });
-// (v3.134) THE RESCUE: die on a run and someone from camp comes for you in the cheese rocket. Who: anyone who's home
+// THE RESCUE: die on a run and someone from camp comes for you in the cheese rocket. Who: anyone who's home
 // (Biscuit's always there, so it's him at first). [shout as they land, what they say back at camp]
 const STORY_RESCUE = {
   dog: ['AROOOOO!', [['dog', '(Biscuit flew the rocket. With his PAWS. He dragged you in by the collar and looks extremely proud of himself.)'], ['chris', '...Good boy.']]],

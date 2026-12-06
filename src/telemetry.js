@@ -1,9 +1,9 @@
-// (v2.69) PLAYTEST RECORDER. Quietly logs every level attempt, wave by wave, on this device, so the game can be
+// PLAYTEST RECORDER. Quietly logs every level attempt, wave by wave, on this device, so the game can be
 // balanced from real play instead of feel. Turn the on-screen panel on with ?tel in the URL (it stays on; ?tel=0 hides it).
 // Each attempt: the level, Chris's kit on arrival (gun levels, chips, hearts, armour, boots, tank...), and for each wave
 // and the boss: time taken, hearts and armour plates lost, kills, cheddar picked up, how many enemies and enemy shots
 // were on screen on average and at worst, gun level before and after. EXPORT copies/downloads it all as JSON.
-// (v3.193) ...and every attempt is also posted to onlimey.com when it ends (or the page is left), from everyone who
+// ...and every attempt is also posted to onlimey.com when it ends (or the page is left), from everyone who
 // plays, so the levels can be balanced from real play: see /api/scores/telemetry/summary. A random id per device
 // (no names), plus whether cheat mode or Run Mode was on.
 const Tel = {
@@ -132,5 +132,5 @@ const Tel = {
 // cheddar picked up: counted where it lands in the shop's purse
 if (typeof Shop !== 'undefined') { const earn0 = Shop.earn; Shop.earn = function (reg, n) { Tel.coins(n); return earn0.call(this, reg, n); }; }
 
-// (v3.193) leaving mid-attempt (closing the tab, switching away for good): post what there is so far, marked 'left'
+// leaving mid-attempt (closing the tab, switching away for good): post what there is so far, marked 'left'
 if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { const r = Tel.run; if (r && !r.result && r.t > 5) { r.result = 'left'; Tel.push(); Tel.send(r, true); r.result = null; r.sent = null; } });

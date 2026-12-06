@@ -1,4 +1,4 @@
-// ================================================================= THE MOZZARELLA MAGMA-GOLEM (v3.62)
+// ================================================================= THE MOZZARELLA MAGMA-GOLEM
 // The boss of Mount Mozzarella, rebuilt as a WALKING VOLCANO: a mound of molten cheese with a smoking crater for a
 // crown, lava running down him, and a rig of separate parts so he moves properly:
 //   legs    two fat bendy legs (ropes, like Chris's limbs) on great slab feet that are PLANTED on the crust. He walks by
@@ -8,7 +8,7 @@
 //   drips   cheese forever gathering under his fists and the hem of the mound, stretching, and falling off.
 //   crater  smokes all the time, and spits fire when he's about to do something.
 //
-// His moves (v3.62): the stream of little globs is gone.
+// His moves : the stream of little globs is gone.
 //   LOB     hurls two (three when boiling over) big lava bombs; a ring marks where each will land.
 //   POUND   fists up... SLAM: a shockwave along the crust each way, and it sets off a MAD ERUPTION (see mozz.js):
 //           the whole carpet of landing rings is shown a good two seconds ahead, with a gap in it to stand in.

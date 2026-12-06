@@ -397,7 +397,7 @@ const ToonMixin = {
       if (ground && T.h > 6 && e.h <= 1 && vh < -60) T.land = 1;                        // touched down: SQUASH
       T.hp = e.hp; T.th = e.theta; T.h = e.h;
       T.land = Math.max(0, T.land - dt * 4.2); T.boing = Math.max(0, T.boing - dt * 3); T.pop = Math.max(0, T.pop - dt * 3.2);
-      if (EN_ANIM[e.type] && this.enAnim) this.enAnim(e, dt, T, sp);                   // (v3.223) the stiff ones' own frame sets (enemyanim.js)
+      if (EN_ANIM[e.type] && this.enAnim) this.enAnim(e, dt, T, sp);                   // the stiff ones' own frame sets (enemyanim.js)
       if (TOON_SKIP[e.type]) { s.tqx = s.tqy = 1; s.trot = 0; continue; }           // (still gets the eye pop)
       let qx = 1, qy = 1, rot = 0;
       if (ground) {

@@ -1,4 +1,4 @@
-// ================================================================= MOON CAMP FOLK (v3.08): the ranch has moved in
+// ================================================================= MOON CAMP FOLK : the ranch has moved in
 // The ranch folk from the intro have followed Chris to the moon. Walk up to one and press DOWN (or tap) to TALK:
 //   BISCUIT     the space dog - follows Chris about, jumps, buries things
 //   CLANK       the ranch robot - trundles about stacking crates, counts everything, deadpan
@@ -172,7 +172,7 @@ function chatBar(scene, lines, opts) {
 Object.assign(CampMixin, {
   campFolkInit() {
     makeFolkTextures(this); if (typeof makeStoryTextures === 'function') makeStoryTextures(this);
-    this.campFolk = Object.keys(FOLK).filter(id => FOLK[id].camp !== false && (typeof Story === 'undefined' || Story.home(id))).map(id => {   // (v3.132) only the folk who've come home
+    this.campFolk = Object.keys(FOLK).filter(id => FOLK[id].camp !== false && (typeof Story === 'undefined' || Story.home(id))).map(id => {   // only the folk who've come home
       const d = FOLK[id], spr = this.add.image(0, 0, d.tex + '0').setOrigin(0.5, 1).setDepth(2.55); spr.bsx = spr.bsy = d.sc;
       const a = { spr, theta: d.theta + (d.sit ? 0 : rnd(-0.05, 0.05)), h: 0, rot: 0 }; this.actors.push(a);
       const bub = this.add.text(0, 0, '', RUN_UI.f(7, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: '#ffffff', padding: { x: 4, y: 3 } })).setOrigin(0.5, 1).setDepth(18).setVisible(false);
@@ -192,7 +192,7 @@ Object.assign(CampMixin, {
       const d = F.d, A = F.a;
       if (talking && talking.F === F) { F.dir = Math.sign(angDiff(A.theta, P.theta)) || F.dir; }
       else if (d.speed > 0) {
-        // (v3.32) Biscuit no longer glues himself to Chris (he got underfoot, and flicked about when you stood on him):
+        // Biscuit no longer glues himself to Chris (he got underfoot, and flicked about when you stood on him):
         // he roams round the fire, and when the beach ball's near he chases it and noses it about
         // ...and now and then, when you come up to him, he tags along at your heels for 5-10 seconds, then wanders off
         let bt = F.id === 'dog' && !this.campGo && this.ballDogTarget ? this.ballDogTarget(F) : null;
@@ -244,7 +244,7 @@ Object.assign(CampMixin, {
     const news = storyNext(F.id);
     if (!me.met) lines = d.first;
     else if (S && !this.campTalked[F.id]) lines = d[S.how] || d.chat[0];
-    else if (news) { lines = STORY[news][F.id]; me.story = (me.story || []).concat([news]); }     // (v3.13) something new to say about a planet
+    else if (news) { lines = STORY[news][F.id]; me.story = (me.story || []).concat([news]); }     // something new to say about a planet
     else { lines = d.chat[me.i % d.chat.length]; me.i++; }
     me.met = true; seen[F.id] = me; Meta._s('lc_talk', seen); this.campTalked[F.id] = true;
     if (typeof lines === 'function') lines = lines(c);
@@ -267,7 +267,7 @@ Object.assign(CampMixin, {
   }
 });
 
-// ---------------------------------------------------------------- the story, as camp talk (v3.13)
+// ---------------------------------------------------------------- the story, as camp talk
 // Every planet Chris clears - in the campaign or on a run - gives each of the folk something new to say about it, and
 // the whole camp slowly works out what the rats want with Bessie: from "why a COW?", through ghost cows, planets filled
 // from the inside and grated for snacks, to the Labyrinth (a moon-sized tank of Bessie's milk curdling into new cheese)

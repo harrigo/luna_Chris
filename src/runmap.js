@@ -1,4 +1,4 @@
-// ================================================================= THE RUN MAP (v3.41)
+// ================================================================= THE RUN MAP
 // The route screen is a little star map, like the campaign's but smaller and different every run: Moon Camp on the
 // left, then one column per stage - a planet, or two at a fork - joined by dotted gold paths that wander up and down.
 // The bonus stop hangs off the path as a gold star. Planets you've beaten light up, roads not taken go grey, the stops
@@ -15,7 +15,7 @@ function runMapLayout() {
     if (opts.length === 1) cols.push([{ id: opts[0], x, y }]);
     else { const s = 0.17 + rnd() * 0.06; cols.push(opts.map((id, k) => ({ id, x: x + (rnd() - 0.5) * 0.02, y: Math.max(0.14, Math.min(0.86, y + (k ? s : -s))) }))); }
   }
-  // (v3.131) the STOPS sit ON the line, half way between the stage before and their own stage: the bonus (a star) and
+  // the STOPS sit ON the line, half way between the stage before and their own stage: the bonus (a star) and
   // the shop (Fridge-o-tron's stall). Everyone passes through them.
   const camp0 = { x: 0.5 / (n + 1), y: 0.5 }, mid = c => c.reduce((a, q) => a + q.y, 0) / c.length;
   const stopPos = i => { const a = i ? cols[i - 1] : [camp0], b = cols[i]; return { x: (a[0].x + b[0].x) / 2, y: (mid(a) + mid(b)) / 2 }; };
@@ -74,7 +74,7 @@ Object.assign(RunScene.prototype, {
       g.fillStyle(done ? 0x7dff8a : 0xffd23f, bonusLive || done ? 1 : 0.45).fillPoints(pts, true);
       this.ui.add(this.add.text(x, y + r + 4, done ? 'BONUS DONE' : 'BONUS', f(6, done ? '#7dff8a' : '#ffd23f', { strokeThickness: 3 })).setOrigin(0.5, 0));
       if (bonusLive) opts.push({ bonus: stopNow, x, y, r }); }
-    // (v3.131) the SHOP stop: Fridge-o-tron's stall, on the line
+    // the SHOP stop: Fridge-o-tron's stall, on the line
     if (M.shop) { const x = X(M.shop), y = Y(M.shop), done = Run.shopDone || Run.idx > Run.shopAt, r = shopLive ? rBig * 0.85 : rSmall * 0.8;
       g.fillStyle(0x7dff8a, shopLive ? 0.25 : 0.1).fillCircle(x, y, r + 8); g.fillStyle(0x1a1020, 1).fillCircle(x + 2, y + 2, r); g.fillStyle(done ? 0x2a6a3a : 0x2a8a5a, shopLive || done ? 1 : 0.5).fillCircle(x, y, r);
       if (this.textures.exists('cr_stall')) { const im = RUN_UI.fit(this.add.image(x, y + 2, 'cr_stall'), r * 1.5); if (!shopLive && !done) im.setAlpha(0.55); this.ui.add(im); }

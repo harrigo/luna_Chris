@@ -1,4 +1,4 @@
-// ===== L8 part 2 (v2.86): THE CORE - THE MILKMASTER'S CHURN =====
+// ===== L8 part 2 : THE CORE - THE MILKMASTER'S CHURN =====
 // Down through the hatch at the bottom of the Lactose Labyrinth: the core of the moon is a vast spinning steel churn. The
 // spin (centrifuge.js, run with data.core) pins Chris to the wall; there's NO gravity at all in here, so when it winds
 // down to a dead stop a jump sails dead straight across the middle. Bessie hangs at the hub, strapped into a milking
@@ -100,7 +100,7 @@ const CoreMixin = {
   coreCreate() {
     makeCoreTextures(this);
     const RD = this.RD;
-    // (v2.88) Chris's own hearts come down with him from the labyrinth (and go back up)
+    // Chris's own hearts come down with him from the labyrinth (and go back up)
     const lvl = this.scene.get('level1'); this.hpMax = (lvl && lvl.maxHp) || 3; this.hp = lvl && lvl.pl ? Math.max(0.5, lvl.pl.hp) : this.hpMax;
     this.heartIcons = Array.from({ length: Math.ceil(Math.max(this.hpMax, this.hp)) }, (_, i) => this.add.image(26 + i * 32, 24, 'hud_cheese').setDepth(20).setScale(1.7));
     this.exitBtn.setVisible(false);
@@ -128,7 +128,7 @@ const CoreMixin = {
     Sound.sfx('moo');
   },
 
-  // ---- (v2.87) THE CORE OF THE MOON. The churn is a ring of rind crust and rock hung in the molten heart of the moon:
+  // ---- THE CORE OF THE MOON. The churn is a ring of rind crust and rock hung in the molten heart of the moon:
   // round it, glowing strata of rock and cheese, rivers of molten cheese running inwards, crystals, floating boulders,
   // embers rising through the heat. (The centrifuge's cogs and motor are hidden.)
   coreBuildDrum() {

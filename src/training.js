@@ -1,4 +1,4 @@
-// ================================================================= THE TRAINING GROUND (v3.16)
+// ================================================================= THE TRAINING GROUND
 // Clank's obstacle course on a quiet little cheese moon: eleven short lessons, one move at a time, on target rats that
 // don't fight back and a pea cannon that can't hurt you. RUN + JUMP, JETPACK, DODGE, SHOOT, BASH, BOWLING, JUGGLE, UPPERCUT, SPIKE, PARRY,
 // then STYLE (mix it all up to rank B). A coach box at the top says what to do and ticks each one off.

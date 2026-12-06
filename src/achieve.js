@@ -1,4 +1,4 @@
-// ================================================================= ACHIEVEMENTS (v3.92)
+// ================================================================= ACHIEVEMENTS
 // Trophies for things worth showing off. They're kept for good (a new game doesn't wipe them), in localStorage 'lc_ach':
 //   { got: { id: time }, n: { stat: count }, best: { stat: best } }
 // The game reports what happens (Ach.stat('kills'), Ach.best('multi', 3), Ach.unlock('flawless')); anything that crosses a
@@ -63,7 +63,7 @@ const Ach = (() => {
   const save = () => { dirty = true; if (saveT) return; saveT = setTimeout(() => { saveT = null; if (!dirty) return; dirty = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }, 400); };
   const queue = [];
   let showing = false;
-  // (v3.135) only CHEAT mode holds trophies back now. Test mode used to as well, which left counters sitting at 10/10
+  // only CHEAT mode holds trophies back now. Test mode used to as well, which left counters sitting at 10/10
   // with the cup still grey and no toast - it looked broken. Anything already earned on the counters is handed over
   // the next time the game starts (reconcile), with its toast.
   const testing = () => typeof Cheat !== 'undefined' && Cheat.on;
@@ -106,7 +106,7 @@ const Ach = (() => {
     if (showing || !queue.length || typeof game === 'undefined' || !game.scene) return;
     const scenes = game.scene.getScenes(true); const sc = scenes[scenes.length - 1];
     if (!sc || !sc.add) { setTimeout(pump, 500); return; }
-    // (v3.136) never mid-fight: in a level they wait for the clear screen (or a death, or the camp) to say so
+    // never mid-fight: in a level they wait for the clear screen (or a death, or the camp) to say so
     if (sc.scene && sc.scene.key === 'level1' && !sc.camp && (sc.state === 'play' || sc.state === 'rescue' || sc.state === 'intro')) { setTimeout(pump, 700); return; }
     showing = true;
     const [a, n] = queue.shift();
@@ -114,7 +114,7 @@ const Ach = (() => {
     const W = sc.scale.width, w = Math.min(W - 24, 320), h = 54, x = Math.round(W / 2 - w / 2);
     const c = sc.add.container(x, -h - 10).setDepth(5000).setScrollFactor(0);
     const g = sc.add.graphics();
-    g.fillStyle(0xffd23f, 1).fillRect(0, 0, w, h); g.fillStyle(0x1a1020, 1).fillRect(2, 2, w - 4, h - 4);   // (v3.135) gold: it's a trophy
+    g.fillStyle(0xffd23f, 1).fillRect(0, 0, w, h); g.fillStyle(0x1a1020, 1).fillRect(2, 2, w - 4, h - 4);   // gold: it's a trophy
     g.fillStyle(0x5a3e12, 1).fillRect(4, 4, w - 8, h - 8); g.fillStyle(0x7a5618, 1).fillRect(4, 4, w - 8, 3);
     g.fillStyle(0xffd23f, 0.25).fillCircle(26, h / 2, 18);
     const f = (sz, col) => ({ fontFamily: PIXEL, fontSize: sz + 'px', color: col, stroke: '#1a1020', strokeThickness: 3 });
@@ -136,7 +136,7 @@ const Ach = (() => {
   }
 
   const has = id => !!S.got[id];
-  setTimeout(() => { try { reconcile(); } catch (e) { /* ignore */ } }, 3500);   // (v3.135) once the game is up, whatever screen it starts on
+  setTimeout(() => { try { reconcile(); } catch (e) { /* ignore */ } }, 3500);   // once the game is up, whatever screen it starts on
   return { list: ACH_LIST, unlock, stat, best, bossBeaten, progress, reconcile, has, when: id => S.got[id] || 0, held: testing, count: () => ACH_LIST.filter(a => has(a.id)).length, _S: () => S };
 })();
 

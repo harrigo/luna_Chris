@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- THE SPACE SHOP (v2.23)
+// ---------------------------------------------------------------- THE SPACE SHOP
 // Enemies pay out CHEDDAR. Between stages (a button on the route map) it buys things that last until GAME OVER:
 //   * BLACK RIND armour (Mk I-IV): its own gauge, soaks hits before the cheese hearts do, turns Chris's suit gunmetal.
 //     It does not mend itself: patch it up here. If the gauge empties it SHATTERS and has to be re-forged.
@@ -12,11 +12,11 @@ const SHOP = {
   bootCost: [0, 150, 280, 430, 600, 800],   // (v3.26: 5 levels - the old Jet Tank folded in)
   bootMax: 5,
   chipCost: [0, 445, 775, 1215],           // chip 1 = that gun restarts at level 2, ... chip 3 = level 4  (v2.55: +50%; v3.47: +50% again)
-  sellK: 0.5,                              // (v3.31) SELLING: anything bought goes back for half what that level cost
+  sellK: 0.5,                              // SELLING: anything bought goes back for half what that level cost
   magnetCost: 485, setBonus: 75, lifeCost: 600, patchCost: 25, heartCost: [0, 380, 650]   // (v2.24: everything roughly 2.5x dearer; v2.70: 10% off; v3.02: 20% dearer)
 };
 // THE LUCKY WHEEL: each golden cheese wheel found is ONE spin, ever (spins used are remembered on the device). [label, weight, colour]
-// (v3.48) THE MEGA WHEEL: every GOLDEN SET (all 3 golden wheels on a level) is one MEGA SPIN. Gold paint, no rat, bigger
+// THE MEGA WHEEL: every GOLDEN SET (all 3 golden wheels on a level) is one MEGA SPIN. Gold paint, no rat, bigger
 // cheddar, and prizes you can't get anywhere else: a power-up to start your next level with, double cheddar for a level,
 // a full armour repair, a pocketful of Slow-Mo, two lives.
 const SPIN_MEGA = [['120', 20, 0xc89a2a], ['PLATE+', 12, 0x6a7488], ['250', 14, 0xb8702a], ['POWER', 16, 0xa02a5a], ['120', 20, 0xc89a2a], ['SLOW x3', 12, 0x5a3aa0], ['2X', 12, 0x2a8a5a], ['1000', 5, 0xd8b030], ['LIFE x2', 7, 0x4a8a36]];
@@ -24,7 +24,7 @@ let SPIN = [['30', 22, 0xb8862a], ['PLATE', 14, 0x4e5664], ['60', 16, 0xa4532a],
 const SPIN_NORMAL = SPIN;   // (v2.53: weathered paint, not sweet-shop colours)
 const Shop = {
   get(reg) { const s = reg.get('shop');
-    if (s && s.tank > 0) { s.boots = Math.min(SHOP.bootMax, (s.boots || 0) + s.tank); s.tank = 0; }   // (v3.26) old Jet Tank levels become Moon Boots levels
+    if (s && s.tank > 0) { s.boots = Math.min(SHOP.bootMax, (s.boots || 0) + s.tank); s.tank = 0; }   // old Jet Tank levels become Moon Boots levels
     return s || { coins: SHOP.setBonus * this.goldenSets(),      // (a GOLDEN SET: every game starts with cheddar in hand)
       armMk: 0, armHp: 0, boots: 0, tank: 0, hearts: 0, spins: 0, chips: {} }; },
   set(reg, s) { reg.set('shop', Object.assign({}, s)); },
@@ -70,7 +70,7 @@ function makeArmourTextures(scene, mk) {
     for (const [x, y] of [[13, 2], [15, 6], [15, 11], [11, 15]]) { a.line([[6, 8], [x, y]], PL[1], 3); a.ell(x, y, 1.6, 1.6, PL); a.px(x, y, TR[0]); }
     a.line([[5, 7], [3, 2]], PL[1], 3); a.ell(3, 2, 1.6, 1.6, PL); a.ell(6, 8.5, 4.6, 4.6, PL); a.ell(3, 9, 2, 3.6, PL); a.px(6, 8, EM[1]);
   });
-  // (v3.60) the bendy limbs, plated: the same shapes as the suit's (chris.js), in lacquered black with the mark's trim
+  // the bendy limbs, plated: the same shapes as the suit's (chris.js), in lacquered black with the mark's trim
   const armC = far => ({ lite: far ? 0x22283c : PL[1], dark: far ? 0x0e1018 : PL[2], fold: far ? 0x48527a : HI, cuff: TR, skin: [0x1e2230, 0x12141e], badge: far ? null : TR, badgeIn: EM[1] });
   pixSprite(scene, K('c_armN'), LIMB.armW, LIMB.armH, a => { chrisArmPaint(a, armC(false)); a.line([[11, 4], [19, 5]], HI); a.line([[24, 5], [28, 4]], HI); a.px(8, 8, EM[0]); });
   pixSprite(scene, K('c_armF'), LIMB.armW, LIMB.armH, a => chrisArmPaint(a, armC(true)));
@@ -155,7 +155,7 @@ ChrisRig.prototype.setArmour = function (on, mk) {
 };
 
 function makeShopTextures(scene) {
-  if (scene.textures.exists('shopship')) return;   // (v3.99) not 'shopbot': that one is a PNG now, so it always exists and this whole painter was being skipped (green boxes in the shop)
+  if (scene.textures.exists('shopship')) return;   // not 'shopbot': that one is a PNG now, so it always exists and this whole painter was being skipped (green boxes in the shop)
   // FRIDGE-O-TRON, the shopkeeper: a battered vending fridge with a face, a bow tie and a till drawer
   pixSprite(scene, 'shopbot', 56, 76, a => {
     const ST = [0xdfe6f0, 0x9aa4b4, 0x5a6272], DK = [0x4a5262, 0x30364a, 0x1c2030];
@@ -212,7 +212,7 @@ function makeShopTextures(scene) {
       a.ell(8, 9, 6, 6, [0xffffff, 0xdfe6f0, 0xaab4c8]); a.ell(14, 6, 7, 6, [0xffffff, 0xdfe6f0, 0xaab4c8]); a.ell(20, 9, 6, 6, [0xffffff, 0xdfe6f0, 0xaab4c8]);   // chef's hat
       a.rect(7, 10, 21, 19, 0xffffff); a.rect(7, 19, 21, 23, 0xdfe6f0); a.rect(7, 22, 21, 23, 0xaab4c8); a.line([[11, 12], [11, 18]], 0xdfe6f0, 1); a.line([[17, 12], [17, 18]], 0xdfe6f0, 1);
     }, true); }
-  // (v2.53) Chris's faces at the wheel: on the edge of his seat, over the moon, gutted
+  // Chris's faces at the wheel: on the edge of his seat, over the moon, gutted
   { const SKIN = [0xffd9c4, 0xf2b593, 0xc9805e], HAIR = 0x5a3216, INK = 0x1a1020;
     const base = (a, mouth) => {
       a.ell(15, 15, 14, 14, [0xe8f8ff, 0xb8e0ff, 0x7ab0e0]); a.ell(15, 16, 11, 11.5, SKIN);
@@ -238,7 +238,7 @@ function makeShopTextures(scene) {
       a.rect(23, 15, 23, 17, 0x7ad0ff); a.px(23, 18, 0xc8f0ff);
       tache(a, 2); a.line([[11, 27], [15, 25.5], [19, 27]], INK, 1);
     })); }
-  // (v2.53) shelf icons
+  // shelf icons
   pixSprite(scene, 'si_armour', 30, 30, a => {                           // BLACK RIND: a riveted gunmetal breastplate
     const GM = [0x6a7a98, 0x3a4256, 0x1c2030];
     a.poly([[4, 6], [11, 3], [15, 6], [19, 3], [26, 6], [27, 18], [21, 27], [15, 29], [9, 27], [3, 18]], GM);
@@ -260,7 +260,7 @@ function makeShopTextures(scene) {
       for (let k = 0; k < 3; k++) a.line([[4 + ox, 21 + k * 2], [15 + ox, 21 + k * 2]], SP);
     }
   }, true);
-  pixSprite(scene, 'si_tank', 26, 30, a => {                            // (v2.55) a jetpack tank: two steel cylinders, a gauge, flames
+  pixSprite(scene, 'si_tank', 26, 30, a => {                            // a jetpack tank: two steel cylinders, a gauge, flames
     const ST = [0xdfe6f0, 0x9aa4b4, 0x5a6272];
     a.rrect(3, 3, 11, 23, 4, ST); a.rrect(14, 3, 22, 23, 4, ST); a.rect(3, 10, 22, 13, 0x2a7a72); a.rect(11, 6, 14, 20, 0x5a6272);
     a.ell(12.5, 11.5, 3, 3, [0xffffff, 0xdfe6f0, 0x9aa4b4]); a.line([[12.5, 11.5], [14, 10]], 0xd0302a);
@@ -274,7 +274,7 @@ function makeShopTextures(scene) {
   pixSprite(scene, 'cheddar', 12, 12, a => { a.ell(6, 6, 5, 5, [0xffe27a, 0xffb52a, 0xb86a08]); a.rect(5, 3, 6, 8, 0xfff6c0); a.px(8, 4, 0xfff6c0); }, true);
 }
 
-// (v3.46) the CHEDDAR badge for the shop and the maps: top-left, well in from the edge (phones with curved screens were
+// the CHEDDAR badge for the shop and the maps: top-left, well in from the edge (phones with curved screens were
 // eating the old corner counters), big enough to read at a glance
 const SAFE_X = 34;
 function cheddarBadge(scene, add, x, y, coins) {
@@ -345,15 +345,15 @@ class ShopScene extends Phaser.Scene {
     } else L.push({ name: 'BLACK RIND Mk IV', label: 'BLACK RIND', icon: 'si_armour', pips: [4, 4], desc: 'The best there is.', cost: 0, max: true });
     const miss = s.armMk > 0 && s.armHp > 0 ? SHOP.armHp[s.armMk] - s.armHp : 0;
     L.push({ name: 'PATCH UP ARMOUR', label: 'PATCH UP', icon: 'si_patch', desc: miss > 0 ? 'Weld on the ' + miss + ' missing plate' + (miss > 1 ? 's' : '') + '.' : (s.armHp > 0 ? 'Not a scratch on it.' : 'Nothing to patch.'), cost: miss * SHOP.patchCost, max: miss <= 0, act: q => { q.armHp = SHOP.armHp[q.armMk]; } });
-    { const k = s.boots || 0, M = SHOP.bootMax;                      // (v3.26) MOON BOOTS: legs AND jetpack in one
+    { const k = s.boots || 0, M = SHOP.bootMax;                      // MOON BOOTS: legs AND jetpack in one
       if (k < M) L.push({ name: 'MOON BOOTS LV ' + (k + 1), label: 'MOON BOOTS', icon: 'si_boots', pips: [k, M], desc: 'Faster, higher, more jetpack.', cost: SHOP.bootCost[k + 1], act: q => { q.boots = (q.boots || 0) + 1; } });
       else L.push({ name: 'MOON BOOTS LV ' + M, label: 'MOON BOOTS', icon: 'si_boots', pips: [M, M], desc: 'Fully sprung.', cost: 0, max: true }); }
-    { const k = s.slowmo || 0;                                        // (v3.24) SLOW-MO CHEESE: CHEESE TIME, one at a time
+    { const k = s.slowmo || 0;                                        // SLOW-MO CHEESE: CHEESE TIME, one at a time
       L.push({ name: 'SLOW-MO CHEESE', label: 'SLOW-MO', icon: 'pu_slowmo', pips: [k, 3], desc: k >= 3 ? 'Your pockets are full (3).' : 'Everything but you slows down. Carry 3.', cost: k >= 3 ? 0 : CT.cost, max: k >= 3, act: q => { q.slowmo = (q.slowmo || 0) + 1; } }); }
     if (!s.magnet) L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Cheddar comes to you.', cost: SHOP.magnetCost, act: q => { q.magnet = true; } });
     else L.push({ name: 'MAGNET FORK, FOR KEEPS', label: 'MAGNET FORK', icon: 'pu_magnet', desc: 'Yours.', cost: 0, max: true });
     for (const w of WEAPONS) {
-      if (!weaponUnlocked(w, Progress.best + 1)) { L.push({ name: 'LOCKED', label: 'LOCKED', icon: w.gunTex, chip: true, desc: 'Not found yet.', cost: 0, max: true, locked: true }); continue; }   // (v3.04)
+      if (!weaponUnlocked(w, Progress.best + 1)) { L.push({ name: 'LOCKED', label: 'LOCKED', icon: w.gunTex, chip: true, desc: 'Not found yet.', cost: 0, max: true, locked: true }); continue; }
       const c = Math.max((s.chips || {})[w.id] || 0, this.gunLvOf(w) - 1);   // (v2.49: a level won on the Lucky Wheel counts too, so you can't buy it again)
       if (c < 3) L.push({ name: w.short + ' START CHIP ' + (c + 1), label: w.short + ' CHIP', icon: w.gunTex, chip: true, pips: [c, 3], desc: 'Starts at LEVEL ' + (c + 2) + '.', cost: Math.round(SHOP.chipCost[c + 1] * (typeof Run !== 'undefined' && Run.on ? 1.6 : 1)), act: q => { q.chips = Object.assign({}, q.chips); q.chips[w.id] = c + 1; } });
       else L.push({ name: w.short + ' START CHIP 3', label: w.short + ' CHIP', icon: w.gunTex, chip: true, pips: [3, 3], desc: 'Always starts at LEVEL 4.', cost: 0, max: true });
@@ -364,7 +364,7 @@ class ShopScene extends Phaser.Scene {
     if (!(typeof Run !== 'undefined' && Run.on)) L.push({ name: 'EXTRA LIFE', label: 'EXTRA LIFE', icon: 'c_head', desc: 'You have ' + lives + '. (' + CFG.maxLives + ' at most.)', cost: SHOP.lifeCost, max: lives >= CFG.maxLives, act: () => { reg.set('lives', Math.min(CFG.maxLives, (reg.get('lives') || 0) + 1)); } });
     return L;
   }
-  // (v3.31) SELLING: hand an upgrade back for half what its last level cost - so you can rebuild Chris another way
+  // SELLING: hand an upgrade back for half what its last level cost - so you can rebuild Chris another way
   sellItems() {
     const s = Shop.get(this.registry), L = [], K = SHOP.sellK, mk = ['', 'Mk I', 'Mk II', 'Mk III', 'Mk IV'];
     const add = (o, have, mx, cost, act) => L.push(Object.assign(o, have > 0 ? { pips: [have, mx], cost: Math.round(cost * K), act, sell: true } : { pips: mx > 1 ? [0, mx] : undefined, desc: 'You haven\'t got one to sell.', cost: 0, max: true, sell: true }));
@@ -387,7 +387,7 @@ class ShopScene extends Phaser.Scene {
   startSpin(mega) {
     if (typeof Run !== 'undefined' && Run.on) { Sound.sfx('clunk'); this.say('NO GAMBLING ON A RUN, CHEF.'); return; }                                          // open the wheel and pull the lever straight away
     if (this.going) return;
-    if (mega && !this.spin) {                         // (v3.102) mega spins are played on the MEGA FRUITY now (fruity.js)
+    if (mega && !this.spin) {                         // mega spins are played on the MEGA FRUITY now (fruity.js)
       if (Shop.megaLeft() <= 0) { Sound.sfx('clunk'); this.say('NO MEGA SPINS. FIND ALL 3 GOLDEN WHEELS ON A LEVEL FOR ONE.'); return; }
       this.going = true; Sound.sfx('reveal'); this.cameras.main.fadeOut(220, 0, 0, 0); this.time.delayedCall(240, () => this.scene.start('fruity', { from: 'shop' })); return;
     }
@@ -477,7 +477,7 @@ class ShopScene extends Phaser.Scene {
       for (let k = 0; k < 4; k++) S.sparks.push({ x: cx, y: cy - R0 - 2, vx: (Math.random() - 0.3) * 190, vy: -Math.random() * 170 - 20, l: 0.25 + Math.random() * 0.2 }); }
     if (!S.idle && u >= 1 && !S.done) {
       S.done = true; S.doneT = 0; S.msg = this.prize(S.idx); this.say(S.msg); S.mood = this.moodOf(S.idx); S.moodT = 0;
-      S.joyKind = Math.random() < 0.5 ? 'bounce' : 'moon'; S.mwPh = -1;   // (v3.93) how he celebrates a win: the bounce, or the MOONWALK
+      S.joyKind = Math.random() < 0.5 ? 'bounce' : 'moon'; S.mwPh = -1;   // how he celebrates a win: the bounce, or the MOONWALK
       if (S.mood === 'joy') for (let k = 0; k < 60; k++) S.conf.push({ x: cx + (Math.random() - 0.5) * R0 * 0.6, y: cy - R0 * 0.3, vx: (Math.random() - 0.5) * 420, vy: -Math.random() * 380 - 80, l: 0.7 + Math.random() * 0.9 });   // a shower of welding sparks
       if (S.mood === 'sad') Sound.sfx('clunk');
     }
@@ -582,7 +582,7 @@ class ShopScene extends Phaser.Scene {
     for (const [x, y] of [[mx + 5, my - mh / 2 + 5], [mx + mw - 5, my - mh / 2 + 5], [mx + 5, my + mh / 2 - 5], [mx + mw - 5, my + mh / 2 - 5]]) { g.fillStyle(0x0a0b10, 1).fillCircle(x + 0.8, y + 0.8, 2.2); g.fillStyle(0x9aa2ae, 1).fillCircle(x, y, 1.8); }
     let hint = this.spinT[n + 1]; if (!hint) hint = this.spinT[n + 1] = this.add.text(0, 0, 'TAP TO CARRY ON', { fontFamily: PIXEL, fontSize: '7px', color: '#8a8f9e', stroke: '#0a0b10', strokeThickness: 3 }).setOrigin(1, 1).setDepth(10.2);
     hint.setVisible(false);
-    { const can = (S.done && !S.pick && S.doneT > 0.4 && !S.pull) || (S.idle && !S.pull), bw = 104, bh = 26, bx = 12, by = H - bh - 10;   // (v2.55) a proper LEAVE button
+    { const can = (S.done && !S.pick && S.doneT > 0.4 && !S.pull) || (S.idle && !S.pull), bw = 104, bh = 26, bx = 12, by = H - bh - 10;   // a proper LEAVE button
       g.fillStyle(0x0a0b10, 1).fillRect(bx - 2, by - 2, bw + 4, bh + 4); g.fillStyle(can ? 0x3a1a2a : 0x1a1418, 1).fillRect(bx, by, bw, bh); if (can) g.lineStyle(2, 0xc8902a, 1).strokeRect(bx, by, bw, bh);
       let lb = this.spinT[n + 3]; if (!lb) lb = this.spinT[n + 3] = this.add.text(0, 0, '< LEAVE', { fontFamily: PIXEL, fontSize: '9px', color: '#ffffff', stroke: '#0a0b10', strokeThickness: 3 }).setOrigin(0.5).setDepth(10.2);
       lb.setPosition(bx + bw / 2, by + bh / 2).setRotation(0).setVisible(true).setAlpha(can ? 1 : 0.35);
@@ -619,7 +619,7 @@ class ShopScene extends Phaser.Scene {
     }
     this.rig.setFace(mood === 'joy' ? 'c_head_joy' : (mood === 'sad' || mood === 'meh') ? 'c_head_sad' : 'c_head_hope');
   }
-  // (v3.93) THE MOONWALK, one of the ways Chris celebrates a win (picked at random): he glides backwards away from the
+  // THE MOONWALK, one of the ways Chris celebrates a win (picked at random): he glides backwards away from the
   // wheel, facing it, legs walking forwards; a twirl; up on his toes, gun aloft, "HEE-HEE!"; glides back the other way
   // (facing away now); another twirl; round again. Sparkles squeak off his boots as they skate.
   moonwalk(S, P, x, y, dt, t, mg) {
@@ -654,7 +654,7 @@ class ShopScene extends Phaser.Scene {
     if (ph === 2) for (let k = 0; k < 4; k++) { const a = t * 3 + k * 1.57; mg.fillStyle(0xfff0c0, 0.8).fillRect(fx + Math.cos(a) * 40 - 1, y - 120 + Math.sin(a) * 14 - 1, 2, 2); }
     this.rig.setFace(ph === 0 || ph === 3 ? (this.textures.exists('c_head_det') ? 'c_head_det' : 'c_head_joy') : 'c_head_joy');   // cool as you like while gliding
   }
-  // (v3.47) the shelves are a grid: left/right along a shelf, up/down between shelves (it used to be one long list)
+  // the shelves are a grid: left/right along a shelf, up/down between shelves (it used to be one long list)
   move(dx, dy) {
     const n = (this.rows || []).length; if (!n) return;
     const c = this.cols || n, r = Math.floor(this.sel / c), k = this.sel % c, rows = Math.ceil(n / c);
@@ -698,7 +698,7 @@ class ShopScene extends Phaser.Scene {
     g.fillStyle(0x1a1020, 1).fillRect(10, top, lw, bot - top); g.fillStyle(0x151b40, 1).fillRect(12, top + 2, lw - 4, bot - top - 4);
     g.fillStyle(0x2a2050, 1).fillRect(12, bot - 50, lw - 4, 48); g.fillStyle(0x4a3a7a, 1).fillRect(12, bot - 52, lw - 4, 3);     // the floor
     this.ui.add(g);
-    this.charSc = H < 560 ? 1 : 1.5;                                   // (v3.31) smaller on short screens, so they don't stand on the blurb
+    this.charSc = H < 560 ? 1 : 1.5;                                   // smaller on short screens, so they don't stand on the blurb
     this.stage = { x: 12 + (lw - 4) * 0.3, bx: 12 + (lw - 4) * 0.74, y: bot - 26 };
     this.msgText = this.add.text(12 + lw / 2, top + 10, this.msg, f(8, '#5cffe0', { align: 'center', wordWrap: { width: lw - 24 }, lineSpacing: 4 })).setOrigin(0.5, 0);
     this.ui.add(this.msgText);
@@ -713,7 +713,7 @@ class ShopScene extends Phaser.Scene {
       this.ui.add(this.add.text(bx + 34, by2 + 7, 'LUCKY WHEEL', f(8, left > 0 ? '#ffb04a' : '#6b7390', ink)));
       this.ui.add(this.add.text(bx + 34, by2 + 20, left > 0 ? left + ' SPIN' + (left > 1 ? 'S' : '') + ' LEFT' : 'NO SPINS LEFT', f(7, left > 0 ? '#ffffff' : '#4a5070')));
       this.spinBox = { x: bx, y: by2, w: bw2, h: bh2 };
-      // (v3.48) the MEGA WHEEL button, once you've ever completed a golden set
+      // the MEGA WHEEL button, once you've ever completed a golden set
       if (Shop.goldenSets() > 0) {
         const ml = Shop.megaLeft(), my = by2 + bh2 + 8, mg = this.add.graphics();
         mg.fillStyle(0x0a0b10, 1).fillRect(bx - 2, my - 2, bw2 + 4, bh2 + 4); mg.fillStyle(ml > 0 ? 0x4a3a10 : 0x14141c, 1).fillRect(bx, my, bw2, bh2);
@@ -725,7 +725,7 @@ class ShopScene extends Phaser.Scene {
         this.ui.add(this.add.text(bx + 34, my + 20, ml > 0 ? ml + ' MEGA SPIN' + (ml > 1 ? 'S' : '') : 'FINISH A GOLDEN SET', f(7, ml > 0 ? '#ffffff' : '#4a5070')));
         this.megaBox = { x: bx, y: my, w: bw2, h: bh2 };
       } else this.megaBox = null; }
-    // (v2.53) the shelves: a grid of tiles, each a big picture, its name, level pips and a price tag
+    // the shelves: a grid of tiles, each a big picture, its name, level pips and a price tag
     const items = this.items(), x0 = lw + 22, rw = W - x0 - 12, backH = 24, n = items.length, gap = 6;
     const cols = Math.min(n, Math.max(3, Math.floor((rw + gap) / 104))), rowsN = Math.ceil(n / cols); this.cols = cols;
     const tw = (rw - gap * (cols - 1)) / cols, th = Math.min(150, (bot - top - backH - 8 - gap * (rowsN - 1)) / rowsN);
@@ -760,7 +760,7 @@ class ShopScene extends Phaser.Scene {
     const bgx = this.add.graphics(); bgx.fillStyle(0x0a0b10, 1).fillRect(W - 12 - bw - 2, by - 2, bw + 4, backH + 4); bgx.fillStyle(0x3a1a2a, 1).fillRect(W - 12 - bw, by, bw, backH);
     this.ui.add(bgx); this.ui.add(this.add.text(W - 12 - bw / 2, by + backH / 2, 'BACK TO MAP', f(8, '#ffffff', ink)).setOrigin(0.5));
     this.backBox = { x: W - 12 - bw, y: by, w: bw, h: backH };
-    { const sw = 96, sx = W - 12 - bw - 12 - sw, sg = this.add.graphics();            // (v3.31) SELL / BUY toggle
+    { const sw = 96, sx = W - 12 - bw - 12 - sw, sg = this.add.graphics();            // SELL / BUY toggle
       sg.fillStyle(0x0a0b10, 1).fillRect(sx - 2, by - 2, sw + 4, backH + 4); sg.fillStyle(this.sellMode ? 0x1a3a22 : 0x2a2a3a, 1).fillRect(sx, by, sw, backH);
       this.ui.add(sg); this.ui.add(this.add.text(sx + sw / 2, by + backH / 2, this.sellMode ? 'BUY' : 'SELL', f(8, this.sellMode ? '#ffe27a' : '#8aff8a', ink)).setOrigin(0.5));
       this.sellBox = { x: sx, y: by, w: sw, h: backH };

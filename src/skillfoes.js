@@ -1,4 +1,4 @@
-// ================================================================= SKILL FOES (v3.35): enemies that need Chris's moves
+// ================================================================= SKILL FOES : enemies that need Chris's moves
 // Three rats that turn the skill moves from optional extras into the way you win:
 //   SHIELD RAT   a big cheese-grater shield always turned to face you. Shots and a plain bash just CLANG off it.
 //                UPPERCUT (DOWN + BASH on the ground) knocks the shield up out of its paws: it's dazed and wide open
@@ -111,7 +111,7 @@ const SkillFoeMixin = {
     this.sfTips = this.sfTips || {};
     if (this.sfTips[type] || this.training || this.camp) return;
     this.sfTips[type] = true;
-    // (v3.191) the special-move tip only ever shows once (they're the one thing you can't guess); after that just the name
+    // the special-move tip only ever shows once (they're the one thing you can't guess); after that just the name
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('lc_sftips') || '{}'); } catch (e) { /* */ }
     if (seen[type]) { this.banner(SF_TIPS[type].split('\n')[0]); return; }
     seen[type] = 1; try { localStorage.setItem('lc_sftips', JSON.stringify(seen)); } catch (e) { /* */ }

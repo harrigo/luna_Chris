@@ -1,4 +1,4 @@
-// L6: CHEDDAR GORGE (v2.61). A tiny cheddar planetoid, a canyon all the way round it, and THE GREAT PEPPER JACK rolling
+// L6: CHEDDAR GORGE . A tiny cheddar planetoid, a canyon all the way round it, and THE GREAT PEPPER JACK rolling
 // after Chris for the whole level.
 //
 //   THE WHEEL IS THE LEVEL   three laps = three layers of rind. Shoot it and it STAGGERS: enough hits and it reels back,

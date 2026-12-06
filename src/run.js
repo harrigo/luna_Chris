@@ -1,9 +1,9 @@
-// ================================================================= RUN MODE (v3.05): a roguelite run, alongside the campaign
+// ================================================================= RUN MODE : a roguelite run, alongside the campaign
 // ONE life. Five planets, with a fork at stages 2 and 4. Each planet is cut down to 3 waves (the first, one random
 // middle one, the last) + its boss. Beat a boss -> pick 1 of 3 perks, then choose the next planet (and shop if you like).
 // Cheddar, shop upgrades and perks last for this run only; the guns you've FOUND in the campaign come with you.
 // The campaign's own lives / cheddar / shop / gun levels are put aside at the start and handed back at the end.
-// (v3.133) THE ROUTE. Until you've found Madame Feta (on the Armada, the end of the short route) nobody knows where the
+// THE ROUTE. Until you've found Madame Feta (on the Armada, the end of the short route) nobody knows where the
 // rats' homeworld is: a run ends at the Astro-Rat Armada. Once she's home she shows the way, and runs go on - Armada
 // or the Lactose Labyrinth, then Parmesan Prime, then the Rat King's Royal Saucer. Beating him in a run is the
 // ENDING. Finding her takes several runs (one new face a run, and everyone on your path comes first), so there's no
@@ -26,7 +26,7 @@ const RUN_PERKS = [
   { id: 'glass',  name: 'GLASS CHEESE', sub: 'RISKY', icon: 'wedge', desc: 'Hit 50% harder... but one heart fewer.', once: true, can: (s, sc) => sc.hp > 2 },
   { id: 'vamp',   name: 'CHEESE VAMPIRE', sub: 'MUNCH', icon: 'pu_ears', desc: 'Every 10 rats you squash mends a heart.', once: true },
 ];
-// ---------------------------------------------------------------- MOON CAMP meta-progression (v3.06)
+// ---------------------------------------------------------------- MOON CAMP meta-progression
 // GOLDEN CRUMBS are earned at the end of every run (win or lose) and kept for good. Fridge-o-tron trades them at camp
 // for LARDER upgrades that every future run starts with. The LUNCHBOX packs one starter perk for the next run.
 const LARDER = [
@@ -63,7 +63,7 @@ const Meta = {
 
 const PERK_KIND = { boots: 'MOVE', mboots: 'MOVE', sauce: 'ATTACK', glass: 'ATTACK', chip: 'ATTACK', heart: 'DEFENCE', armour: 'DEFENCE', life: 'DEFENCE', vamp: 'DEFENCE', magnet: 'LOOT', wallet: 'LOOT' };
 const KIND_COL = { MOVE: 0x2a5aaa, ATTACK: 0xaa3a1a, DEFENCE: 0x2a8a5a, LOOT: 0xa8801a };
-// LEGENDARY perks (v3.11): only from winning a BONUS STOP on a run - bigger versions and combos
+// LEGENDARY perks : only from winning a BONUS STOP on a run - bigger versions and combos
 const RUN_GOLD = [
   { id: 'g_hearts', name: 'BIG BREAKFAST', sub: '+2 HEARTS', icon: 'hud_cheese', desc: 'Two more hearts.', act: s => { s.hearts = (s.hearts || 0) + 2; } },
   { id: 'g_rind', name: 'DRAGON RIND', sub: '+2 ARMOUR MARKS', icon: 'si_armour', desc: 'Black Rind up two marks, fully mended.', can: s => (s.armMk || 0) < 4, act: s => { s.armMk = Math.min(4, (s.armMk || 0) + 2); s.armHp = SHOP.armHp[s.armMk]; } },
@@ -76,7 +76,7 @@ const RUN_GOLD = [
 ];
 function runGun() { let i = 0; try { i = +(localStorage.getItem('lc_weapon') || 0); } catch (e) { /* ignore */ } return WEAPONS[i] || WEAPONS[0]; }
 
-// CHEESE STRENGTH (v3.10): Slay the Spire's Ascension / Hades' Heat, in cheese. Win a run to unlock the next strength.
+// CHEESE STRENGTH : Slay the Spire's Ascension / Hades' Heat, in cheese. Win a run to unlock the next strength.
 // Every run is already tougher than the campaign (rats x1.2, +8% more each planet you clear); each strength piles on.
 const STRENGTHS = [
   { name: 'MILD',         col: 0xd8b84a, hp: 0,   more: 0.1,  crumbs: 1,    desc: 'The standard run. Rats a fifth tougher than the campaign.' },
@@ -91,7 +91,7 @@ const Run = {
   on: false, idx: 0, done: [], perks: {}, score: 0, earned: 0, kills: 0, t0: 0, saved: null, picked: [],
   best() { try { return JSON.parse(localStorage.getItem('lc_run_best') || 'null'); } catch (e) { return null; } },
   start(reg) {
-    if (typeof Ach !== 'undefined') Ach.unlock('run');   // (v3.92) trophy
+    if (typeof Ach !== 'undefined') Ach.unlock('run');   // trophy
     const keep = {}; for (const k of Object.keys(reg.getAll())) if (k.startsWith('oneup_')) keep[k] = reg.get(k);
     this.saved = { shop: reg.get('shop'), lives: reg.get('lives'), gunLv: reg.get('gunLv'), bonusHeart: reg.get('bonusHeart'), oneups: keep };
     for (const k of Object.keys(keep)) reg.remove(k);
@@ -99,8 +99,8 @@ const Run = {
     reg.set('shop', { coins: RUN_START_CHEDDAR + 40 * (L.purse || 0), armMk: L.rind ? 1 : 0, armHp: L.rind ? SHOP.armHp[1] : 0, boots: 0, tank: 0, hearts: L.hearty || 0, spins: 0, chips: {} });
     reg.set('lives', 1); reg.set('gunLv', {}); reg.set('bonusHeart', false);
     this.routeLong = typeof Story !== 'undefined' && Story.home('feta'); this.on = true; runRouteNow();
-    const shopAt = 2 + Math.floor(Math.random() * 2), bAts = [1, 2, 3].filter(k => k !== shopAt);   // (v3.131) the SHOP stop: after planet 2 or 3; the BONUS stop somewhere else on the line
-    const barOpen = typeof Story === 'undefined' || Story.built('bar');                                     // (v3.132) ...but only once the Moon Bar's open
+    const shopAt = 2 + Math.floor(Math.random() * 2), bAts = [1, 2, 3].filter(k => k !== shopAt);   // the SHOP stop: after planet 2 or 3; the BONUS stop somewhere else on the line
+    const barOpen = typeof Story === 'undefined' || Story.built('bar');                                     // ...but only once the Moon Bar's open
     Object.assign(this, { styleS: 0, shopAt, shopDone: false, arrived: null, bonusAt: barOpen ? bAts[Math.floor(Math.random() * bAts.length)] : -1, vampN: 10, tier: this.tierSel(), bonusDone: {}, bonusOffer: {}, freePerk: false, atLv: 0, on: true, idx: 0, done: [], perks: {}, score: 0, earned: 0, kills: 0, t0: Date.now(), picked: [], toques: L.toque || 0, dice: L.dice || 0, cards: 3 + (L.menu4 ? 1 : 0) });
     const kit = Meta.kit(), kp = kit.perk && RUN_PERKS.find(q => q.id === kit.perk);   // the LUNCHBOX's starter perk
     if (kp) this.take(reg, kp);
@@ -116,7 +116,7 @@ const Run = {
     this.saved = null;
   },
   stages() { return RUN_ROUTE.length; },
-  // (v3.131) the stop on the line before stage idx that you must pass through first: 'shop', a bonus id, or null
+  // the stop on the line before stage idx that you must pass through first: 'shop', a bonus id, or null
   stopAt(idx) {
     if (idx === undefined) idx = this.idx;
     if (idx === this.shopAt && !this.shopDone) return 'shop';
@@ -125,7 +125,7 @@ const Run = {
   },
   // the run's summary, and the best run on this device ({ planets, score })
   finish(reg, how) {
-    try { localStorage.setItem('lc_cave_ready', '1'); } catch (e) { /* ignore */ }   // (v3.41) the rats restock the secret cavern after every run
+    try { localStorage.setItem('lc_cave_ready', '1'); } catch (e) { /* ignore */ }   // the rats restock the secret cavern after every run
     if (how === 'won' && typeof Ach !== 'undefined') Ach.unlock('runwin');
     const sum = { how, at: this.atLv || 0, planets: this.done.length, done: this.done.slice(), score: this.score, earned: this.earned, kills: this.kills, time: (Date.now() - this.t0) / 1000, perks: this.picked.slice() };
     const b = this.best();
@@ -139,10 +139,10 @@ const Run = {
     sum.tier = this.tier || 0;
     if (how === 'won' && (this.tier || 0) >= this.tierMax() && this.tier < STRENGTHS.length - 1) { Meta._s('lc_run_tiermax', this.tier + 1); sum.unlocked = STRENGTHS[this.tier + 1].name; }
     Meta.addCrumbs(sum.crumbs);
-    if (typeof Story !== 'undefined') Story.runEnded();                  // (v3.132) the builders work while you're away
+    if (typeof Story !== 'undefined') Story.runEnded();                  // the builders work while you're away
     const st = Meta.stats(); st.runs++; if (how === 'won') st.wins++; st.kills += sum.kills; st.planets += sum.planets; Meta._s('lc_run_stats', st);
     Meta._s('lc_run_last', { how, planets: sum.planets, at: sum.at || 0 });
-    if (how !== 'quit' || sum.planets > 0) {                 // (v3.11) every run hands you a new gun, until you have them all
+    if (how !== 'quit' || sum.planets > 0) {                 // every run hands you a new gun, until you have them all
       const g = WEAPONS.find(w => w.unlock > 1 && !Progress.hasGun(w.id));
       if (g) { Progress.giveGun(g.id); sum.newGun = g.name; }
     }
@@ -213,7 +213,7 @@ function runInstall(L) {
       Sound.say('woohoo', { force: true });
       this.state = 'won';
       Run.score += this.score; Run.done.push(this.levelId); Run.idx++;
-      { const seen = Meta._j('lc_run_seen', []); if (!seen.includes(this.levelId)) Meta._s('lc_run_seen', seen.concat([this.levelId])); }   // (v3.13) the camp talks about it
+      { const seen = Meta._j('lc_run_seen', []); if (!seen.includes(this.levelId)) Meta._s('lc_run_seen', seen.concat([this.levelId])); }   // the camp talks about it
       Sound.music('win'); this.endT = this.t;
       const last = Run.idx >= Run.stages();
       const mm = Math.floor(this.t / 60), ss = String(Math.floor(this.t % 60)).padStart(2, '0');
@@ -221,9 +221,9 @@ function runInstall(L) {
         (last ? 'Bessie is safe. One life. ' + Run.str().name + '. Legend.' : this.def.win) + '\n\nTIME ' + mm + ':' + ss + '   HITS ' + this.hurtCount + '   SCORE ' + this.score +
         '\nRUN SCORE ' + Run.score + '   CHEDDAR ' + Shop.get(this.registry).coins + '\n\n' + (last ? 'Tap for the run summary' : 'Tap to pick a perk'));
     },
-    // after LEVEL CLEAR: a run goes to its perk pick; the campaign hears from camp first (v3.14)
+    // after LEVEL CLEAR: a run goes to its perk pick; the campaign hears from camp first
     wonNext() {
-      if (Run.on) {                                     // (v3.132) someone stranded here? They come home with you
+      if (Run.on) {                                     // someone stranded here? They come home with you
         const who = typeof Story !== 'undefined' && this.storyShownAt !== this.endT ? Story.arrival(this.levelId) : null;
         if (!who) { this.scene.start('runpick', { phase: 'perk' }); return; }
         this.storyShownAt = this.endT; this.state = 'wonchat'; this.hideOverlay();
@@ -242,7 +242,7 @@ function runInstall(L) {
       seen[who] = me; Meta._s('lc_talk', seen);
       chatBar(this, st[who], { header: 'MESSAGE FROM MOON CAMP', onClose: () => this.scene.start('select') });
     },
-    // (v3.134) THE RESCUE. Down for the count on a run: he keels over (stars, out cold) and the cheese rocket comes
+    // THE RESCUE. Down for the count on a run: he keels over (stars, out cold) and the cheese rocket comes
     // screaming down out of the sky with someone from camp at the controls. They lean out and shout, a tractor beam
     // hauls him up into it, and off it blasts - home. Back at camp they've something to say about it.
     runRescue() {
@@ -349,7 +349,7 @@ const RUN_UI = {
     const ocean = LEVELS[id] && LEVELS[id].ocean && scene.textures.exists('oceanglobe');
     const L = LEVELS[id], out = [];
     const g = scene.add.graphics(); g.fillStyle(L.planet ? L.planet.glow : 0xffffff, 0.2).fillCircle(x, y, r + 7); out.push(g);
-    if (levelIcon(scene, id) === 'ratship') { out.push(fitIcon(scene.add.image(x, y, 'ratship'), r * 2.5, r * 1.8)); return out; }   // (v3.99f) the Royal Saucer, side on
+    if (levelIcon(scene, id) === 'ratship') { out.push(fitIcon(scene.add.image(x, y, 'ratship'), r * 2.5, r * 1.8)); return out; }   // the Royal Saucer, side on
     out.push(scene.add.image(x, y, ocean ? 'oceanglobe' : 'surf' + id).setDisplaySize(r * 2, r * 2));
     if (scene.textures.exists('map_shade')) out.push(scene.add.image(x, y, 'map_shade').setDisplaySize(r * 2 + 1, r * 2 + 1));
     const rim = scene.add.graphics(); rim.lineStyle(2, L.planet ? L.planet.rim : 0xffffff, 0.9).strokeCircle(x, y, r); out.push(rim);
@@ -371,7 +371,7 @@ class RunScene extends Phaser.Scene {
     if (!Run.on) { this.scene.start('menu'); return; }
     if (Run.idx >= Run.stages()) {
       const ended = Run.done.includes(10), sum = Run.finish(this.registry, 'won');
-      if (ended) { sum.ending = true; Meta._s('lc_run_ending', 1); if (typeof Ach !== 'undefined') Ach.unlock('theend'); this.scene.start('ending', { runSum: sum }); return; }   // (v3.133) the Rat King's beaten: the ENDING, then home to camp
+      if (ended) { sum.ending = true; Meta._s('lc_run_ending', 1); if (typeof Ach !== 'undefined') Ach.unlock('theend'); this.scene.start('ending', { runSum: sum }); return; }   // the Rat King's beaten: the ENDING, then home to camp
       this.scene.start('level1', { camp: true, sum }); return; }
     this.cameras.main.fadeIn(220, 0, 0, 0);
     this.going = false; this.sel = 0; this.t = 0;
@@ -402,7 +402,7 @@ class RunScene extends Phaser.Scene {
       if (i < 0) return;
       if (this.sel === i || this.phase === 'route') this.choose(i); else { this.sel = i; Sound.sfx('jump'); }
     });
-    this.input.on('pointermove', p => {                                  // (v3.41) on the map, pointing at a planet describes it
+    this.input.on('pointermove', p => {                                  // on the map, pointing at a planet describes it
       if (this.phase !== 'route' || p.wasTouch) return;
       const i = (this.hits || []).findIndex(r => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
       if (i >= 0 && i !== this.sel) { this.sel = i; if (this.mapShowInfo) this.mapShowInfo(); }
@@ -438,7 +438,7 @@ class RunScene extends Phaser.Scene {
     }
     // bottom bar: cheddar, hearts, lives, perks
     const by = H - (small ? 22 : 30);
-    cheddarBadge(this, o => this.ui.add(o), SAFE_X, 10, s.coins);      // (v3.46) up top-left, in from the curved edge
+    cheddarBadge(this, o => this.ui.add(o), SAFE_X, 10, s.coins);      // up top-left, in from the curved edge
     let px = SAFE_X;
     for (const id of Object.keys(Run.perks)) {
       const p = RUN_PERKS.concat(RUN_GOLD).find(q => q.id === id); if (!p) continue;
@@ -450,7 +450,7 @@ class RunScene extends Phaser.Scene {
     this.ui.add(this.add.text(W - 14, by, Run.str().name + '   RUN SCORE ' + Run.score, f(9, '#e8ecf8')).setOrigin(1, 0.5));
     const midT = rowY + (small ? 30 : 44), midB = by - (small ? 22 : 30);
     if (this.phase === 'perk') this.buildPerks(W, midT, midB, small);
-    else this.buildRouteMap(W, midT, midB, small);                      // (v3.41) the star map (runmap.js)
+    else this.buildRouteMap(W, midT, midB, small);                      // the star map (runmap.js)
     this.sel = Math.min(this.sel, this.hits.length - 1);
   }
   buildPerks(W, y0, y1, small) {
@@ -488,58 +488,6 @@ class RunScene extends Phaser.Scene {
     this.going = true;
     this.time.delayedCall(420, () => { this.going = false; this.phase = 'route'; this.sel = 0; this.build(); });
   }
-  buildRoute(W, y0, y1, small) {
-    if (Run.bonusOffer[Run.idx] === undefined) Run.bonusOffer[Run.idx] = Run.idx === Run.bonusAt ? RUN_BONUS[Math.floor(Math.random() * RUN_BONUS.length)] : null;   // (v3.12) one bonus stop every run
-    const bonus = !Run.bonusDone[Run.idx] && Run.bonusOffer[Run.idx];
-    const f = RUN_UI.f, opts = RUN_ROUTE[Run.idx].concat(bonus ? [bonus] : []), n = opts.length;
-    const btnH = small ? 26 : 30, area = y1 - y0 - btnH - 10;
-    const cw = Math.min(330, (W - 40 - (n - 1) * 20) / n), ch = Math.max(90, Math.min(area, 200));
-    const x0 = W / 2 - (n * cw + (n - 1) * 20) / 2;
-    this.cards = [];
-    if (Run.idx === 0) {     // the rules, once
-      this.ui.add(this.add.text(W / 2, y0 - 4, 'ONE LIFE. ' + Run.str().name + ' STRENGTH. A PERK AFTER EVERY BOSS.\nCHEDDAR AND UPGRADES ARE FOR THIS RUN ONLY.', f(7, '#c9cde0', { strokeThickness: 3, align: 'center', lineSpacing: 4 })).setOrigin(0.5, 0));
-    }
-    const rules = Run.idx === 0 ? 30 : 0, chh = Math.min(ch, area - rules), yy = y0 + rules + Math.max(0, (area - rules - chh) / 2);
-    opts.forEach((id, i) => {
-      if (typeof id === 'string') {                     // a BONUS STOP: one go, a gun (or a free perk) for winning
-        const x = x0 + i * (cw + 20), g = this.add.graphics(); this.ui.add(g);
-        RUN_UI.card(g, x, yy, cw, chh, 0xa8801a, 18);
-        this.ui.add(this.add.text(x + 7, yy + 5, 'BONUS STOP', f(7, '#ffffff', { strokeThickness: 2 })));
-        const cx = x + Math.min(chh * 0.3, cw * 0.17, 46) + 16, cy = yy + 9 + chh / 2, r = Math.min(chh * 0.26, cw * 0.15, 40);
-        const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr }); }
-        g.fillStyle(0xffd23f, 0.2).fillCircle(cx, cy, r + 8); g.fillStyle(0x1a1020, 1).fillPoints(pts.map(q => ({ x: q.x + 2, y: q.y + 2 })), true); g.fillStyle(0xffd23f, 1).fillPoints(pts, true);
-        const tx = x + Math.min(chh * 0.3, cw * 0.17, 46) * 2 + 30, tw = cw - (tx - x) - 10, next = WEAPONS.find(w => w.unlock > 1 && !Progress.hasGun(w.id));
-        this.ui.add(this.add.text(tx, yy + chh / 2 - 30, RUN_BONUS_NAME[id], f(cw < 260 ? 9 : 11, '#ffd23f', { wordWrap: { width: tw } })).setOrigin(0, 0.5));
-        this.ui.add(this.add.text(tx, yy + chh / 2 - 12, 'ONE GO. NO DANGER.', f(7, '#ff9d3a', { strokeThickness: 3 })).setOrigin(0, 0));
-        this.ui.add(this.add.text(tx, yy + chh / 2 + 10, 'Win it for a LEGENDARY perk: bigger, better, rarer.', f(7, '#c9cde0', { strokeThickness: 3, wordWrap: { width: tw }, lineSpacing: 4 })).setOrigin(0, 0));
-        this.hits.push({ x, y: yy, w: cw, h: chh, act: () => { Sound.sfx('power'); Run.bonusDone[Run.idx] = true; this.go(id, id === 'zerog' ? { room: 'zerog' } : undefined); } });
-        return;
-      }
-      const L = LEVELS[id], x = x0 + i * (cw + 20), g = this.add.graphics(); this.ui.add(g);
-      RUN_UI.card(g, x, yy, cw, chh, RUN_ROUTE[Run.idx].length > 1 ? 0x6a2a8a : 0x2a5aaa, 18);
-      this.ui.add(this.add.text(x + 7, yy + 5, RUN_ROUTE[Run.idx].length > 1 ? 'FORK: PICK ONE' : 'NEXT STOP', f(7, '#ffffff', { strokeThickness: 2 })));
-      const r = Math.min(chh * 0.3, cw * 0.17, 46);
-      const bt = L.boss && L.boss.tex;
-      if (bt && this.textures.exists(bt)) { const bi = this.add.image(x + cw - 8, yy + chh - 6, bt).setOrigin(1, 1).setTint(0x2a1a4a).setAlpha(0.85); RUN_UI.fit(bi, Math.min(chh * 0.5, 70)); this.ui.add(bi); }
-      for (const o of RUN_UI.planetImg(this, id, x + r + 16, yy + 9 + chh / 2, r)) this.ui.add(o);
-      const tx = x + r * 2 + 30, tw = cw - (r * 2 + 40);
-      this.ui.add(this.add.text(tx, yy + chh / 2 - 30, L.short || L.name, f(cw < 260 ? 9 : 11, '#ffffff', { wordWrap: { width: tw } })).setOrigin(0, 0.5));
-      this.ui.add(this.add.text(tx, yy + chh / 2 - 12, 'BOSS: ' + L.bossName, f(7, '#ff9d3a', { strokeThickness: 3, wordWrap: { width: tw }, lineSpacing: 3 })).setOrigin(0, 0));
-      this.ui.add(this.add.text(tx, yy + chh / 2 + 10, (L.blurb || '').replace(/\n/g, ' '), f(7, '#c9cde0', { strokeThickness: 3, wordWrap: { width: tw }, lineSpacing: 4 })).setOrigin(0, 0));
-      this.hits.push({ x, y: yy, w: cw, h: chh, act: () => { Sound.sfx('power'); this.go('level1', { level: id, direct: true }); } });     // (v3.10: the gun is chosen at camp)
-    });
-    if (Progress.testMode) {                                         // (v3.25) TEST MODE: run cheddar on tap
-      const tb = this.add.text(W - SAFE_X, 12, '+2000 CHEDDAR (TEST)', f(6, '#1a1020', { strokeThickness: 0, backgroundColor: '#ffd23f', padding: { x: 5, y: 4 } })).setOrigin(1, 0).setInteractive({ useHandCursor: true });
-      tb.on('pointerup', () => { const s = Shop.get(this.registry); s.coins += 2000; s.slowmo = 3; Shop.set(this.registry, s); Sound.sfx('power'); this.build(); }); this.ui.add(tb);
-    }
-    // buttons: SHOP / GIVE UP
-    const bw = small ? 120 : 140, by = y1 - btnH + 4;
-    [['SHOP', () => { Sound.sfx('wave'); this.go('shop'); }], ['GIVE UP', () => { if (this.going) return; this.going = true; const sum = Run.finish(this.registry, 'quit'); this.cameras.main.fadeOut(220, 0, 0, 0); this.time.delayedCall(250, () => this.scene.start('level1', { camp: true, sum })); }]].forEach(([lab, act], i) => {
-      const x = W / 2 + (i ? 12 : -12 - bw);
-      RUN_UI.btn(this, this.ui, x, by, bw, btnH - 6, lab, i ? 0xd86a8a : 0xffd23f, i ? '#ff9db8' : '#ffd23f');
-      this.hits.push({ x, y: by, w: bw, h: btnH - 6, act });
-    });
-  }
   update(time, dms) {
     const dt = Math.min(0.05, dms / 1000); this.t += dt;
     const W = this.scale.width, H = this.scale.height;
@@ -548,7 +496,7 @@ class RunScene extends Phaser.Scene {
     const h = this.hits && this.hits[this.sel];
     if (h) {
       const a = 0.6 + 0.4 * Math.sin(this.t * 6);
-      if (h.map) g.lineStyle(3, 0xffd23f, 0.75 + 0.25 * Math.sin(this.t * 6)).strokeCircle(h.map.x, h.map.y, h.map.r + 7 + Math.sin(this.t * 6) * 2);   // (v3.41) a ring round the planet
+      if (h.map) g.lineStyle(3, 0xffd23f, 0.75 + 0.25 * Math.sin(this.t * 6)).strokeCircle(h.map.x, h.map.y, h.map.r + 7 + Math.sin(this.t * 6) * 2);   // a ring round the planet
       else g.lineStyle(3, 0xffd23f, 0.75 + 0.25 * Math.sin(this.t * 6)).strokeRect(h.x - 5, h.y - 5, h.w + 10, h.h + 10);
     }
     if (this.mapRocket && this.mapRocket.im.active) this.mapRocket.im.y = this.mapRocket.y + Math.sin(this.t * 3) * 3;

@@ -15,11 +15,11 @@ const TENT_SAYS = {
   lantern: []
 };
 
-// ---------------------------------------------------------------- the art (v3.109)
+// ---------------------------------------------------------------- the art
 // Not pixel art: a storybook illustration drawn with curves at the screen's own resolution (ink outlines, soft
 // gradients), because a close-up in big pixels looked crude. Everything is in a 480-wide design space, scaled by k.
 const TN = { ink: '#1a1020' };
-// (v3.116) PIXELLED UP: every piece is still drawn as a smooth illustration, but small (TN_PX art pixels per design
+// PIXELLED UP: every piece is still drawn as a smooth illustration, but small (TN_PX art pixels per design
 // unit), then turned into pixel art and blown back up with square pixels:
 //   - hard edges (no half-see-through pixels)
 //   - its OWN small palette: the piece's most-used colours, kept apart from each other (so the painted colours stay,
@@ -123,7 +123,7 @@ function makeTentArt(scene, k, LH) {
   tnCanvas(scene, 'tn_chris', 410, 150, k, c => {
     tnEll(c, 210, 143, 200, 7, '#0a0810', 0.5);
     tnBlob(c, [[4, 122], [14, 92], [60, 82], [124, 88], [142, 112], [132, 138], [70, 144], [12, 140]], '#fbf7ee', q => { const g = q.createLinearGradient(0, 100, 0, 146); g.addColorStop(0, 'rgba(190,170,190,0)'); g.addColorStop(1, 'rgba(150,130,170,0.55)'); q.fillStyle = g; q.fillRect(0, 80, 150, 70); tnLine(q, [[20, 100], [40, 108], [30, 124]], 'rgba(150,130,170,0.5)', 1.5); });
-    // (v3.110) the body first, so the head and the arm have something to join: a shoulder in white pyjamas poking out of
+    // the body first, so the head and the arm have something to join: a shoulder in white pyjamas poking out of
     // the bag, a neck up to the head; the bag's opening runs diagonally below the shoulder with its collar turned back
     tnBlob(c, [[116, 130], [120, 102], [136, 82], [160, 76], [178, 88], [182, 112], [164, 130], [136, 136]], '#ffffff', q => { const g = q.createLinearGradient(0, 76, 0, 136); g.addColorStop(0.35, 'rgba(170,170,210,0)'); g.addColorStop(1, 'rgba(150,150,200,0.75)'); q.fillStyle = g; q.fillRect(110, 70, 80, 70); tnLine(q, [[130, 96], [140, 108], [134, 122]], 'rgba(130,130,180,0.55)', 1.4); }, 2.2);
     tnBlob(c, [[102, 128], [114, 108], [132, 104], [136, 120], [124, 136], [108, 140]], '#eeb08a', q => tnEll(q, 122, 132, 16, 8, '#c98a68', 0.6), 2);

@@ -5,18 +5,18 @@
 // The "camera" rotates so the player is always at the top of the screen, which is
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
-const CHEDDAR_K = 0.8;                                                   // (v3.47) every cheddar drop is scaled by this
-const BUILD = 'v3.226';
+const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
+const BUILD = 'v3.227';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
 const TAU = Math.PI * 2;
 let R = 420; // planet radius in world units (set per level from LEVELS[n].radius)
 const PIX_HD_R = 620;
-// (v3.80) PIXEL SIZE for scenery: a sprite drawn 1.3x or 1.6x has some art pixels one screen pixel wide and some two. Scenery
+// PIXEL SIZE for scenery: a sprite drawn 1.3x or 1.6x has some art pixels one screen pixel wide and some two. Scenery
 // (level props, decor, the camp's furniture and toys) is snapped to a whole number of screen pixels per art pixel, 1x or 2x
 // (or 3x for the really big ones), whichever's nearest. Sign is kept (a flipped sprite stays flipped).
-// (v3.84) THE HUD PANEL: every box in the HUD is drawn the same way - a 2px dark outline, a 1px bevelled rim (light on the
+// THE HUD PANEL: every box in the HUD is drawn the same way - a 2px dark outline, a 1px bevelled rim (light on the
 // top and left, darker on the bottom and right, the same top-left light as the sprites) and a dark fill
 function hudBox(g, x, y, w, h, fill, a) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
@@ -25,16 +25,10 @@ function hudBox(g, x, y, w, h, fill, a) {
   g.fillStyle(0xc9cde0, 1).fillRect(x - 1, y - 1, w + 1, 1).fillRect(x - 1, y - 1, 1, h + 1);   // lit side
   if (fill !== null) g.fillStyle(fill === undefined ? 0x2a1f5a : fill, 1).fillRect(x, y, w, h);
 }
-// a soft backing plate behind a group of HUD readouts, so they sit together and read on any background
-function hudPlate(g, x, y, w, h) {
-  x = Math.round(x); y = Math.round(y);
-  g.fillStyle(0x1a1020, 0.5).fillRect(x, y, w, h);
-  g.fillStyle(0x1a1020, 0.35).fillRect(x + 2, y + h, w - 2, 2).fillRect(x + w, y + 2, 2, h);   // a little drop shadow
-}
-// (v3.83) CONSISTENCY: textures redrawn with more pixels so their pixel size matches Chris's and the ground's (1 art px = 1 world
+// CONSISTENCY: textures redrawn with more pixels so their pixel size matches Chris's and the ground's (1 art px = 1 world
 // unit). The number is how many times finer than before; place() shrinks them back by it, so they're the same size on screen.
 const TEX_DENS = { admiral: 1.3, admiral_b: 1.3, anchovy0: 1.38, anchovy1: 1.38, baron: 1.35, baron_m0: 1.35, baron_m1: 1.35, baron_m2: 1.35, baron_pupil: 1.35, chiprat: 1.1, chiprat_b: 1.1, chiprat_c: 1.1, chiprat_d: 1.1, dipped: 1.1, drone: 1.22, flyer: 1.22, flyer_b: 1.22, flyer_c: 1.22, flyer_d: 1.22, forkrat0: 1.1, forkrat0b: 1.1, forkrat1: 1.1, frog: 1.22, germ: 1.22, germ_b: 1.22, ghostpirate: 1.22, ghostpirate_b: 1.22, gogglerat: 1.22, golem: 1.22, golem_b: 1.22, mgolem: 1.22, milkmaid: 1.25, minigerm: 1.22, minigerm_b: 1.22, miniwheel: 1.22, miniwheel_b: 1.22, mouse: 1.1, mouse_b: 1.1, paladin: 1.22, pepwasp: 1.22, pepwasp_b: 1.22, phantom: 1.22, phantom_b: 1.22, polterwedge: 1.22, rocketrat: 1.22, rocketrat_b: 1.22, rocketrat_c: 1.22, rocketrat_d: 1.22, skimmer: 1.15, skimmer_b: 1.15, slicer: 1.22, steward: 1.1, steward_b: 1.1, steward_c: 1.1, steward_d: 1.1, stinkfly: 1.22, stinkfly_b: 1.22, toff: 1.22, toff_b: 1.22, toff_c: 1.22, toff_d: 1.22 };
-// (v3.84) every enemy drawn bigger than 1 art px per world unit (its scale k >= 1.1, and the bosses below) is shown with a
+// every enemy drawn bigger than 1 art px per world unit (its scale k >= 1.1, and the bosses below) is shown with a
 // finer redraw of whatever frame it's on: the PNGs above were redrawn offline, anything else is redrawn once at runtime (densTex)
 // the first time place() meets it, and its '@d' copy is used. Same size on screen, hitboxes unchanged.
 const DENS_K = 1.1;
@@ -60,7 +54,7 @@ function densTex(scene, key, f) {
       const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1 || !op(i - 1) || !op(i + 1) || !op(i - w) || !op(i + w);
       if (edge && lum(i) < 90) dark.set(c, (dark.get(c) || 0) + 1);
     }
-    const pal = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 64).map(e => e[0]), near = new Map();   // (v3.88) near: nearest-colour cache
+    const pal = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 64).map(e => e[0]), near = new Map();   // near: nearest-colour cache
     let oc = -1, best = 0; for (const [c, n] of dark) if (n > best) { best = n; oc = c; }
     const outl = oc >= 0 && best > 8;
     const D = new Uint8ClampedArray(W * H * 4), A = new Float32Array(W * H), N = 4, pad = 0.35;
@@ -93,7 +87,7 @@ function densTex(scene, key, f) {
   } catch (e) { densTex.bad[key] = 1; return null; }
 }
 densTex.bad = {};
-const pixSnap = s => { const a = Math.abs(s); if (a < 0.75) return s; return Math.sign(s) * Math.max(1, Math.round(a)); };   // (v3.79) planets up to this radius are drawn at full resolution (see the level create)
+const pixSnap = s => { const a = Math.abs(s); if (a < 0.75) return s; return Math.sign(s) * Math.max(1, Math.round(a)); };   // planets up to this radius are drawn at full resolution (see the level create)
 
 const CFG = {
   finalLevel: 10,         // Bessie only stays rescued after this level; before it the rats always snatch her back
@@ -123,7 +117,7 @@ const CFG = {
   bashCd: 0.45,        // melee: time between bashes
   bashRange: 64,      // melee: reach in front of Chris
   bashDmg: 4,         // melee: one-shots small fry, two hits for the bigger ones
-  // (v3.100) SWEET SPOT (Smash's tipper): where the butt lands at the end of the swing, about 0.7 of the reach out and at
+  // SWEET SPOT (Smash's tipper): where the butt lands at the end of the swing, about 0.7 of the reach out and at
   // chest height, is a small zone that hits far harder; the edges of the swing (right up against Chris, the very tip,
   // well above or below) only clip. Ratios against a normal hit: damage, launch power, knockback, hit-stop.
   bashSweet: { at: 0.7, w: 0.1, h: 8, dmg: 1.75, fling: 1.5, kb: 1.75, stop: 0.15 },
@@ -160,7 +154,7 @@ const glowFx = (obj, col, strength, dist) => { try { if (Settings.glow && obj &&
 const FX_ANIM = {
   bspore: { anim: ['bspore', 'bspore1', 'bspore2'], animFps: 12, trailTex: 'spark', trailEvery: 0.04, scale: 1.15 },
   cheeseglobe: { anim: ['cheeseglobe', 'cheeseglobe1', 'cheeseglobe2'], animFps: 7, trailTex: 'swampbub', trailEvery: 0.05, scale: 1.4 },
-  mm_wisp: { anim: ['mm_wisp0', 'mm_wisp1', 'mm_wisp2'], animFps: 14, trailTex: 'spark', trailEvery: 0.05, scale: 1.5 }   // (v3.39) the Phantom Milkmaid's ghost-fire
+  mm_wisp: { anim: ['mm_wisp0', 'mm_wisp1', 'mm_wisp2'], animFps: 14, trailTex: 'spark', trailEvery: 0.05, scale: 1.5 }   // the Phantom Milkmaid's ghost-fire
 };
 const glowKey = (base, col, strength, d) => base + '_g' + col.toString(16) + '_' + strength + '_' + d;
 function makeGlowTexture(sc, base, col, strength, dist) {
@@ -180,7 +174,7 @@ function makeGlowTexture(sc, base, col, strength, dist) {
       }
       const r = (col >> 16) & 255, g = (col >> 8) & 255, bl = col & 255, k = 0.75 * strength;
       for (let i = 0; i < N; i++) {
-        // (v3.77) SLIGHTLY stepped: the soft glow kept, but in five even steps of strength rather than a smooth fade, so it
+        // SLIGHTLY stepped: the soft glow kept, but in five even steps of strength rather than a smooth fade, so it
         // reads as pixel-art light (no hard rings or dither patterns: those looked odd round the floating power-ups)
         const g0 = Math.min(1, A[i] * k), gq = g0 < 0.06 ? 0 : Math.ceil(g0 * 5) / 5;
         const oa = D[i * 4 + 3] / 255, ga = gq * (1 - oa);
@@ -229,20 +223,20 @@ const Progress = {           // remembered on the device: highest level beaten
   // guns won from the bonus rooms' crates (the Zero-G Recoil Room): owned for good, on every level
   hasGun(id) { try { return localStorage.getItem('lc_gun_' + id) === '1'; } catch (e) { return false; } },
   giveGun(id) { if (this.testMode) return; try { localStorage.setItem('lc_gun_' + id, '1'); } catch (e) { /* ignore */ } },
-  // (v2.77) the bonus rooms give you 3 goes at their prize: tries used, cleared, locked for good
+  // the bonus rooms give you 3 goes at their prize: tries used, cleared, locked for good
   bonusTries(id) { try { return +(localStorage.getItem('lc_btry_' + id) || 0); } catch (e) { return 0; } },
   bonusWon(id) { try { return localStorage.getItem('lc_bwon_' + id) === '1'; } catch (e) { return false; } },
   bonusLocked(id) { return !this.testMode && !this.bonusWon(id) && this.bonusTries(id) >= 3; },
   bonusStart(id) { const n = this.bonusTries(id) + 1; if (this.testMode) return Math.min(3, n); try { localStorage.setItem('lc_btry_' + id, String(n)); } catch (e) { /* ignore */ } return n; },
   bonusWin(id) { if (this.testMode) return; try { localStorage.setItem('lc_bwon_' + id, '1'); } catch (e) { /* ignore */ } }
 };
-// (v2.77) shared bonus-room rules: 3 tries at the prize. Clear it with goes to spare and each spare go is +50 cheddar.
+// shared bonus-room rules: 3 tries at the prize. Clear it with goes to spare and each spare go is +50 cheddar.
 // Use them all up and the room LOCKS: its gun is gone. A room you've cleared can be replayed as practice (no prize).
 const BONUS_TRIES = 3, BONUS_SPARE = 50;
 const Bonus = {
   begin(sc, id) {
-    if (Run.on) { sc.bonusId = id; sc.practice = false; sc.tryNo = 1; sc.runBonus = true; sc.prize = null; return; }     // (v3.11: a legendary perk, not a gun)     // (v3.10) a run's bonus stop: one go, the campaign's tries untouched
-    sc.bonusId = id; sc.practice = !Progress.testMode && (Progress.bonusWon(id) || (typeof BarRoom !== 'undefined' && BarRoom.back && Progress.bonusLocked(id)));   // (v3.113) the bar's cabinets: out of prize goes = practice
+    if (Run.on) { sc.bonusId = id; sc.practice = false; sc.tryNo = 1; sc.runBonus = true; sc.prize = null; return; }     // (v3.11: a legendary perk, not a gun)     // a run's bonus stop: one go, the campaign's tries untouched
+    sc.bonusId = id; sc.practice = !Progress.testMode && (Progress.bonusWon(id) || (typeof BarRoom !== 'undefined' && BarRoom.back && Progress.bonusLocked(id)));   // the bar's cabinets: out of prize goes = practice
     sc.tryNo = sc.practice ? 0 : Progress.bonusStart(id);
     if (sc.practice) sc.prize = null;
   },
@@ -266,7 +260,7 @@ const Bonus = {
   canAgain(sc) { if (sc.runBonus) return false; return sc.practice || Progress.testMode || sc.tryNo < BONUS_TRIES; },
 };
 const weaponUnlocked = (w, levelId) => CFG.allWeapons || Progress.testMode || w.unlock <= 1 || Progress.hasGun(w.id);     // the Spinner and the Swiss-Shot come out of the bonus rooms' crates
-// (v3.136) how many guns you can actually use: one = no SWAP label, no gun pick screen, no camp gun rack
+// how many guns you can actually use: one = no SWAP label, no gun pick screen, no camp gun rack
 const gunsOwned = () => WEAPONS.filter(w => weaponUnlocked(w, 99)).length;
 
 // phone buzz (Android Chrome; ignored elsewhere)
@@ -289,10 +283,10 @@ const dist2 = (t1, h1, t2, h2) => {
   const dy = h1 - h2;
   return dx * dx + dy * dy;
 };
-// (v3.85) HITBOXES FITTED TO THE ART. A texture's solid shape, measured once from its pixels (texture px, y down): the box
+// HITBOXES FITTED TO THE ART. A texture's solid shape, measured once from its pixels (texture px, y down): the box
 // holding the middle 90% of its solid pixels on each axis, and the radius holding 90% of them round the texture's centre.
 const TEX_SHAPE = {};
-// (v3.224) MUCH LESS TEXT. Big banners only for what you need to know or do: a wave starting, a boss arriving or
+// MUCH LESS TEXT. Big banners only for what you need to know or do: a wave starting, a boss arriving or
 // running off with Bessie, an instruction (JUMP!/DUCK!/PULL UP!), a secret opening. Rewards and pick-ups become a small
 // word over Chris. Everything else - hazard commentary, boss taunts, flavour - isn't shown (the sound and shake carry it).
 const BANNER_KEEP = /^WAVE|^LAP|^FINAL|BOSS|^JUMP!|^DUCK!|^PULL UP|^FREE FALL|HARD TO|IS COMING|COMING OUT|COMING HOME|ON FOOT|BESSIE AGAIN|GOT BESSIE|TAKING BESSIE|SAUCER|GOING DOWN|WARP|HAS OPENED|^CHECKPOINT| \(/;
@@ -325,7 +319,7 @@ class Level1 extends Phaser.Scene {
     this.autostart = !!(data && data.autostart); this.capeDone = false; this.cape = null;   // (capeintro.js: once per level start)
     this.warped = !!(data && data.warped);                       // arrived through a warp hole
     this.direct = !!(data && data.direct);
-    this.fromPrime = !!(data && data.fromPrime);                 // (v2.79) arrived hanging off the Royal Saucer's ladder from Parmesan Prime                       // arrived from the level-select screen
+    this.fromPrime = !!(data && data.fromPrime);                 // arrived hanging off the Royal Saucer's ladder from Parmesan Prime                       // arrived from the level-select screen
     this.levelId = (data && data.level) || 1;
     this.cp = (data && data.cp) || null;                         // checkpoint to resume from after dying: { wave, score }
     this.deaths = (data && data.deaths) || 0;                    // deaths this attempt (counts against the level rank)
@@ -335,12 +329,12 @@ class Level1 extends Phaser.Scene {
     this.waves = (Run.on ? Run.trimWaves(this.def.waves) : this.def.waves).concat([{ name: 'BOSS FIGHT!', spawns: [{ type: 'boss', t: 0.6 }] }]);
     this.camp = false; this.campCave = null; this.striker = null; this.toysOn = false; this.cvKO = false; this.cvLeaving = false; if (data && data.camp) this.campInit(data);
     this.training = null; if (data && data.training) this.trainInit(data);
-    if (data && data.cavern) this.cavernInit(data);                          // (v3.41) the secret cavern under camp (cavern.js)     // (v3.16) the training ground (training.js)     // (v3.07) MOON CAMP: run mode's home (runhub.js)   // the boss (and its tune) lands just after the fill's crash
+    if (data && data.cavern) this.cavernInit(data);                          // the secret cavern under camp (cavern.js)     // the training ground (training.js)     // MOON CAMP: run mode's home (runhub.js)   // the boss (and its tune) lands just after the fill's crash
   }
 
   // ------------------------------------------------------------------ setup
   create() {
-    if (typeof Sound !== 'undefined' && Sound.ahead) Sound.ahead(2);     // (v3.100) building a level holds the page up: keep the tune going through it
+    if (typeof Sound !== 'undefined' && Sound.ahead) Sound.ahead(2);     // building a level holds the page up: keep the tune going through it
     makeTextures(this);
     makeLevelTextures(this); makeShopTextures(this);
     this.cameras.main.setBackgroundColor(this.def.bg);
@@ -358,11 +352,11 @@ class Level1 extends Phaser.Scene {
     this.pickups = [];
     this.waveIdx = -1;
     this.queue = [];
-    Tel.begin(this);                // (v2.69) the playtest recorder
+    Tel.begin(this);                // the playtest recorder
     this.waveT = 0;
     this.clearT = 0;
     this.spawnSide = 1;
-    this.ball = null;               // (v3.32) the camp's beach ball
+    this.ball = null;               // the camp's beach ball
     this.actors = [];               // decorative things placed in the world: Bessie, the rat-ship, falling debris
     this.rescue = null;
     this.nap = null;
@@ -449,10 +443,10 @@ class Level1 extends Phaser.Scene {
         ship: this.add.image(0, 0, 'ratship').setDepth(0.64).setAlpha(0),
         f: 0, ft: 0, a: 0
       };
-      // (v3.101) no live glow shader on the beam (it cost two extra full GPU passes a frame): the beam is bright enough
+      // no live glow shader on the beam (it cost two extra full GPU passes a frame): the beam is bright enough
     }
-    if (this.def.bgDecor === 'dusk') this.duskDecor();   // (v3.142) the Moon Camp at sundown (runhub.js)
-    else if (this.def.dn && this.dnSetup) this.dnSetup();   // (v3.177) a level with its own day and night
+    if (this.def.bgDecor === 'dusk') this.duskDecor();   // the Moon Camp at sundown (runhub.js)
+    else if (this.def.dn && this.dnSetup) this.dnSetup();   // a level with its own day and night
     if (this.def.nebula) {                              // big swirling pixel nebulae + four-point sparkle stars (level 2: turquoise)
       const NB = this.def.nebula;
       for (let i = 0; i < NB.n; i++) {
@@ -520,14 +514,14 @@ class Level1 extends Phaser.Scene {
     this.decor = [];
     this.planetImg = null;
     if (this.def.surface) {                              // pixel-art planet surface (rotates with the world) + fixed shading
-      // (v3.79) PIXEL SIZE: the planet used to be drawn at half resolution (each of its pixels twice the size of a sprite's);
+      // PIXEL SIZE: the planet used to be drawn at half resolution (each of its pixels twice the size of a sprite's);
       // planets up to 620 across now get a full-resolution copy for play, so the ground's pixels match everyone's on it.
       // (The half-size one is still made at boot for the maps.) The special planets draw their own way and keep theirs.
       const sf = this.def.surface, hd = R <= PIX_HD_R && !sf.grater && !sf.fountain && !sf.parm;
       this.pixRes = hd ? 2 : 1;
       // (the full-resolution layers are big: only keep the current planet's)
       for (const k of Object.keys(this.textures.list)) { const m = /^(?:surfhd|shadehd)([\d.]+)$/.exec(k) || /^d(?:shade|rim|ridge|crack|orn|fg)([\d.]+)hd/.exec(k); if (m && m[1] !== String(this.camp ? 77 : this.levelId)) this.textures.remove(k); }
-      const lid = this.camp ? 77 : this.levelId;   // (v3.142) the camp has its own look: its own textures (77)
+      const lid = this.camp ? 77 : this.levelId;   // the camp has its own look: its own textures (77)
       const key = (hd ? 'surfhd' : 'surf') + lid;
       makePlanetTexture(this, key, R * this.pixRes, sf.pal, sf.seed, Object.assign({}, sf, { res: this.pixRes }));
       makePlanetShade(this, (hd ? 'shadehd' : 'shade') + lid, R * this.pixRes, sf.rimLight, sf.dark);
@@ -621,7 +615,7 @@ class Level1 extends Phaser.Scene {
       this.ledgeSprs.push(q);
     });
     if (this.def.fondue) this.fdInit();                   // L5.5: resets the soggy croutons too (fondue.js)
-    this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // (v3.226) the Frozen Feta Fjords (ice.js)
+    this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
       for (let i = 0; i < (pr.at ? pr.at.length : pr.n); i++) {
@@ -687,12 +681,12 @@ class Level1 extends Phaser.Scene {
     // particle emitters (screen space; positions come from screenPos())
     this.fxJet = this.add.particles(0, 0, 'flame', { lifespan: { min: 160, max: 340 }, speedY: { min: 140, max: 280 }, speedX: { min: -45, max: 45 }, scale: { start: 1.4, end: 0 }, alpha: { start: 0.95, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(6);
     this.fxBang = this.add.particles(0, 0, 'spark', { lifespan: { min: 300, max: 750 }, speed: { min: 60, max: 300 }, angle: { min: 0, max: 360 }, scale: { start: 1.5, end: 0 }, alpha: { start: 1, end: 0 }, gravityY: 260, color: [0xfff3a0, 0xff9a2a, 0x8a2a10], colorEase: 'quad.out', blendMode: 'ADD', emitting: false }).setDepth(9);
-    { // (v3.88) redraw this level's enemies' frames finer now, a couple a frame (drawFrame), not the moment each one first appears
+    { // redraw this level's enemies' frames finer now, a couple a frame (drawFrame), not the moment each one first appears
       const Q = this.densQ = [], seen = new Set(), add = (k, f) => { if (k && !seen.has(k) && !TEX_DENS[k]) { seen.add(k); Q.push([k, f]); } };
       for (const w of (this.def.waves || [])) for (const sp of (w.spawns || [])) { const st = ENEMY[sp.type], k = st && (st.k || 1.22); if (st && k >= DENS_K) { add(st.tex, k); for (const fr of (st.frames || [])) add(fr, k); for (const fr of (st.allFrames || [])) add(fr, k); } }
       const bd = this.def.boss && BOSS_DENS[this.def.boss.tex]; if (bd) add(this.def.boss.tex, bd); }
-    this.pxInit();                                        // (v3.81) the pixel look trial (pixellook.js): after fxBang, which it restyles
-    // (v3.115) heat haze: little stepped pixel glows that dim in three hard steps (was a soft blob fading out)
+    this.pxInit();                                        // the pixel look trial (pixellook.js): after fxBang, which it restyles
+    // heat haze: little stepped pixel glows that dim in three hard steps (was a soft blob fading out)
     this.fxHaze = this.add.particles(0, 0, 'pxglow', { lifespan: { min: 1100, max: 1700 }, speedY: { min: -40, max: -18 }, speedX: { min: -10, max: 10 }, scale: { start: 0.14, end: 0.36 }, alpha: { onEmit: () => 0.34, onUpdate: (p, k, t) => t < 0.4 ? 0.34 : t < 0.7 ? 0.22 : t < 0.9 ? 0.12 : 0 }, tint: [0xff9a2a, 0xffc04a], blendMode: 'ADD', emitting: false }).setDepth(2.9);
     this.fxNoodle = this.add.particles(0, 0, 'spark', { lifespan: { min: 300, max: 650 }, speedX: { min: -30, max: 30 }, speedY: { min: 10, max: 60 }, gravityY: 500, scale: { start: 1.3, end: 0.4 }, tint: [0xffd23f, 0xffb52a, 0xffe27a], emitting: false }).setDepth(8);
     this.fxRatJet = this.add.particles(0, 0, 'flame', { lifespan: { min: 220, max: 420 }, speedY: { min: 30, max: 80 }, speedX: { min: -14, max: 14 }, scale: { start: 0.8, end: 0 }, alpha: { start: 0.8, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(4.8);
@@ -732,7 +726,7 @@ class Level1 extends Phaser.Scene {
       if (b === 'back') { this.leaveTo('select'); return; }
       if (b === 'start' && (this.state === 'play' || this.state === 'rescue' || this.paused)) { this.togglePause(); return; }
       if (this.paused) return;                          // the pause menu handles its own buttons
-      if (b === 'rb' && this.state === 'play') { this.ctReq = true; return; }   // (v3.28) CHEESE TIME on RB (X fires)
+      if (b === 'rb' && this.state === 'play') { this.ctReq = true; return; }   // CHEESE TIME on RB (X fires)
       if (b === 'y' && (this.state === 'play' || this.state === 'rescue')) { this.switchWeapon(1); return; }
       if (b !== 'a' && b !== 'start') return;
       if (this.state === 'capeup') { if (this.cape && this.cape.t > 0.25) this.cape.skip = true; }
@@ -789,8 +783,8 @@ class Level1 extends Phaser.Scene {
 
     this.layout();
     this.updateHearts();
-    this.styleInit();                          // (v3.16) the style meter (style.js)
-    this.ctInit();                             // (v3.24) CHEESE TIME slow-mo from SLOW-MO CHEESE (cheesetime.js)
+    this.styleInit();                          // the style meter (style.js)
+    this.ctInit();                             // CHEESE TIME slow-mo from SLOW-MO CHEESE (cheesetime.js)
     if (this.autostart || this.direct) {
       this.startGame();                       // retry after dying / picked from the level select: straight in
     } else {
@@ -826,7 +820,7 @@ class Level1 extends Phaser.Scene {
       if (this.skyImg) this.skyImg.destroy();
       makeSkyDither(this, 'skyd' + (this.camp ? 77 : this.levelId), sw, sh, this.def.skyCols, this.def.skyClean, { cx: this.cx / 3, cy: (this.groundY + Rz) / 3, R: Rz / 3, g: this.groundY / 3 });
       this.skyImg = this.add.image(0, 0, 'skyd' + (this.camp ? 77 : this.levelId)).setOrigin(0).setScale(3).setDepth(-1);
-      if ((this.camp || this.def.dn) && this.dnSkies) this.dnSkies(sw, sh, { cx: this.cx / 3, cy: (this.groundY + Rz) / 3, R: Rz / 3, g: this.groundY / 3 });   // (v3.143) day and night
+      if ((this.camp || this.def.dn) && this.dnSkies) this.dnSkies(sw, sh, { cx: this.cx / 3, cy: (this.groundY + Rz) / 3, R: Rz / 3, g: this.groundY / 3 });   // day and night
       this.skyG.clear();
     } else this.skyG.clear().fillGradientStyle(this.def.sky[0], this.def.sky[0], this.def.sky[1], this.def.sky[1], 1).fillRect(0, 0, W, H);
 
@@ -836,7 +830,7 @@ class Level1 extends Phaser.Scene {
       aim:  { x: W - 170, y: H - 86, r: 52 },
       bash: { x: W - 48, y: Math.max(H * 0.36, H - 215), r: 32 }      // up the right edge, clear of where the thumb lands to aim
     };
-    if (!this.camp && !this.training) this.btn.slow = { x: W - 48, y: Math.min(H - 70, this.btn.bash.y + 72), r: 24 };   // (v3.23) CHEESE TIME (only live while you've a Slow-Mo cheese)
+    if (!this.camp && !this.training) this.btn.slow = { x: W - 48, y: Math.min(H - 70, this.btn.bash.y + 72), r: 24 };   // CHEESE TIME (only live while you've a Slow-Mo cheese)
     this.btnLabels.move.setPosition(this.btn.move.x, this.btn.move.y + 64);
     this.btnLabels.aim.setPosition(this.btn.aim.x, this.btn.aim.y + 64);
     this.btnLabels.bash.setPosition(this.btn.bash.x, this.btn.bash.y);
@@ -892,12 +886,12 @@ class Level1 extends Phaser.Scene {
     this.livesText = this.add.text(0, 0, '', f(10, '#ffffff', { stroke: '#1a1020', strokeThickness: 4 })).setOrigin(1, 1).setDepth(20.7);
     this.cowIcon = this.add.image(0, 0, 'bessie').setScale(0.36).setDepth(20.5);
     this.chrisMark = this.textures.exists('portrait') ? this.add.image(0, 0, 'portrait').setScale(0.5).setDepth(20.6) : null;
-    this.menuText = this.add.text(0, 0, 'MENU', f(8, '#ffffff')).setOrigin(0.5, 0.5).setDepth(20);       // (v3.84) small buttons now (hudBox)
+    this.menuText = this.add.text(0, 0, 'MENU', f(8, '#ffffff')).setOrigin(0.5, 0.5).setDepth(20);       // small buttons now (hudBox)
     this.pauseBtnText = this.add.text(0, 0, 'PAUSE', f(8, '#ffffff')).setOrigin(0.5, 0.5).setDepth(20);
     this.zoneText = this.add.text(0, 0, '', f(9, '#9bff6a', { stroke: '#1a1020', strokeThickness: 3 })).setOrigin(0.5, 0).setDepth(20);
     this.bannerText = this.add.text(0, 0, '', f(17, '#ffd23f', { align: 'center', stroke: '#1a1020', strokeThickness: 4, lineSpacing: 8 })).setOrigin(0.5).setDepth(20).setAlpha(0);
     this.hudG = this.add.graphics().setDepth(20);
-    this.hudBackG = this.add.graphics().setDepth(19.8);   // (v3.84) plates and buttons behind the HUD text
+    this.hudBackG = this.add.graphics().setDepth(19.8);   // plates and buttons behind the HUD text
   }
 
   buildControls() {
@@ -930,7 +924,7 @@ class Level1 extends Phaser.Scene {
   hideOverlay() { this.ovBg.setVisible(false); this.ovTitle.setVisible(false); this.ovBody.setVisible(false); }
 
   banner(text) {
-    // (v3.95) LESS TEXT: status chatter (power-up worn off, gun back to level 1, squashed, stunned...) isn't shown at all,
+    // LESS TEXT: status chatter (power-up worn off, gun back to level 1, squashed, stunned...) isn't shown at all,
     // and a message is its headline only - the explanation lines under it are gone. One main message on screen at once:
     // a new one replaces the last, and clears a multi-kill callout.
     text = String(text);
@@ -959,11 +953,6 @@ class Level1 extends Phaser.Scene {
   gunLvBase(id) { const g = this.registry.get('gunLv'); return Math.max((g && g[id]) || 1, 1 + Shop.chip(this.registry, id)); }
   gunLv(id) { return Math.min(4, this.gunLvBase(id) + (this.pl && this.pl.power > 0 ? 1 : 0)); }
   get lv() { return this.weapon ? this.gunLv(this.weapon.id) : 1; }
-  gunLvUp() {
-    const g = Object.assign({}, this.registry.get('gunLv') || {}), id = this.weapon.id, was = this.gunLv(id);
-    if (was >= 4) return false;
-    g[id] = was + 1; this.registry.set('gunLv', g); return true;
-  }
   gainLife() {
     this.registry.set('lives', Math.min(CFG.maxLives, this.lives + 1));
     Sound.sfx('power'); buzz([20, 30, 20, 30, 60]); this.banner('1UP!');
@@ -1005,12 +994,12 @@ class Level1 extends Phaser.Scene {
   startGame() {
     if (this.camp) { this.campStart(); return; }
     if (this.training) { this.trainStart(); return; }
-    if (this.capeIntroOK()) { this.capeIntro(); return; }       // (v3.63) CAPE UP: the apron spins into the cape, then we're off (capeintro.js)
+    if (this.capeIntroOK()) { this.capeIntro(); return; }       // CAPE UP: the apron spins into the cape, then we're off (capeintro.js)
     this.hideOverlay();
     try { Board.startRun(this.levelId, !this.cp); } catch (e) { /* offline: no board */ }
     this.placeWheels(); this.placeOneUp(); this.ctPlace();
     this.state = 'play';
-    // (v3.48) MEGA WHEEL prizes that carry into the next level: a power-up to start with, and double cheddar
+    // MEGA WHEEL prizes that carry into the next level: a power-up to start with, and double cheddar
     this.cheddarX2 = !!this.registry.get('cheddarX2') && !this.def.cavern; if (this.cheddarX2) { this.registry.set('cheddarX2', false); this.time.delayedCall(1800, () => this.banner('DOUBLE CHEDDAR\nALL LEVEL!')); }
     { const sb = this.registry.get('startBuff'); if (sb && BUFFS[sb] && !this.def.cavern) { this.registry.set('startBuff', null); this.time.delayedCall(3200, () => { if (this.state === 'play') this.startBuff(sb); }); } }
     Sound.init();
@@ -1117,7 +1106,7 @@ class Level1 extends Phaser.Scene {
         this.addScore(1000);
         buzz([25, 40, 25, 40, 90]);
         this.bang(P.theta, P.h + 30, 40);
-        const q = Shop.get(this.registry); q.burgerLv = Object.assign({}, q.burgerLv);    // (v2.49) a heart for keeps (till game over): one per level per game
+        const q = Shop.get(this.registry); q.burgerLv = Object.assign({}, q.burgerLv);    // a heart for keeps (till game over): one per level per game
         const fresh = !q.burgerLv[this.levelId] && this.maxHp < CFG.heartCap;
         if (fresh) { q.burgerLv[this.levelId] = true; q.burgers = (q.burgers || 0) + 1; Shop.set(this.registry, q); }
         P.hp = this.maxHp;                                 // ...and it fills you right up
@@ -1273,7 +1262,7 @@ class Level1 extends Phaser.Scene {
     this.banner('WARP ZONE!');
     this.cameras.main.shake(1400, 0.006);
     this.time.delayedCall(1300, () => this.cameras.main.fadeOut(450, 255, 255, 255));
-    const viaDrum = W.def.to === 5.5 && !Progress.centBeat && !Progress.bonusLocked('centrifuge');   // (locked after 3 failed goes: the warp goes straight on)          // (v2.40) the warp drops you in the CENTRIFUGE first; beat it and it carries on to the Fondue Fountain
+    const viaDrum = W.def.to === 5.5 && !Progress.centBeat && !Progress.bonusLocked('centrifuge');   // (locked after 3 failed goes: the warp goes straight on)          // the warp drops you in the CENTRIFUGE first; beat it and it carries on to the Fondue Fountain
     this.time.delayedCall(1800, () => viaDrum ? this.scene.start('centrifuge', { warp: true }) : this.scene.restart({ level: W.def.to, warped: true, autostart: true }));
   }
 
@@ -1283,7 +1272,7 @@ class Level1 extends Phaser.Scene {
     if (this.waveIdx >= this.waves.length) { this.win(); return; }
     const w = this.waves[this.waveIdx];
     this.queue = Run.moreSpawns(w.spawns.map(s => Object.assign({}, s)).sort((a, b) => a.t - b.t));
-    { const k = Settings.dk.more || 0, add = [];                          // (v3.34) DIFFICULTY: each rat may bring a mate (25% normal, 40% hard)
+    { const k = Settings.dk.more || 0, add = [];                          // DIFFICULTY: each rat may bring a mate (25% normal, 40% hard)
       if (k > 0 && !this.training) for (const s of this.queue) if (s.type !== 'boss' && Math.random() < k) add.push(Object.assign({}, s, { t: s.t + 0.5 + Math.random() * 1.4 }));
       if (add.length) this.queue = this.queue.concat(add).sort((a, b) => a.t - b.t); }
     this.waveTotal = Math.max(1, this.queue.length);
@@ -1359,10 +1348,10 @@ class Level1 extends Phaser.Scene {
   }
 
   finishWin() {
-    if (typeof Tipsy !== 'undefined' && Tipsy.held()) { Ach.unlock('legless'); Tipsy.release(); }   // (v3.122) cleared a level legless
-    if (Run.on) { this.runWin(); return; }             // (v3.05) a run: no ranks, unlocks or boards
+    if (typeof Tipsy !== 'undefined' && Tipsy.held()) { Ach.unlock('legless'); Tipsy.release(); }   // cleared a level legless
+    if (Run.on) { this.runWin(); return; }             // a run: no ranks, unlocks or boards
     Progress.beat(this.levelId); Sound.say('woohoo', { force: true });
-    if (this.hurtCount === 0) Ach.unlock('flawless'); if (this.levelId === CFG.finalLevel) Ach.unlock('theend');   // (v3.92) trophies
+    if (this.hurtCount === 0) Ach.unlock('flawless'); if (this.levelId === CFG.finalLevel) Ach.unlock('theend');   // trophies
     this.state = 'won';
     const RK = this.levelRank(), prev = Progress.rank(this.levelId);
     Progress.setRank(this.levelId, RK.r); if (RK.r === 'S') Ach.unlock('ranks');
@@ -1389,7 +1378,7 @@ class Level1 extends Phaser.Scene {
 
   die() {
     if (this.bossDown && this.state === 'play') { this.pl.hp = Math.max(1, this.pl.hp); this.updateHearts(); return; }   // (squashed, pits... nothing kills him after the boss)
-    if (this.runToque && this.runToque()) return;           // (v3.06) the camp's SPARE TOQUE
+    if (this.runToque && this.runToque()) return;           // the camp's SPARE TOQUE
     buzz([120, 60, 250]); Sound.sfx('ouchBig');
     this.state = 'dead';
     Sound.jet(false); Sound.music('lose');
@@ -1448,7 +1437,7 @@ class Level1 extends Phaser.Scene {
   }
 
   gameOverSeq() {
-    if (Run.on && typeof this.runRescue === 'function') { this.runRescue(); return; }   // (v3.134) a run: someone comes to get you
+    if (Run.on && typeof this.runRescue === 'function') { this.runRescue(); return; }   // a run: someone comes to get you
     const P = this.pl, rig = this.rig, dirn = P.facing || 1, cam = this.cameras.main;
     const at = (ms, fn) => this.time.delayedCall(ms, () => { if (this.state === 'gameover') fn(); });
     const fx = P.spr.x, fy = P.spr.y - 34 * this.zoom;                         // centre of Chris on screen
@@ -1550,8 +1539,8 @@ class Level1 extends Phaser.Scene {
     const P = this.pl;
     if (P.invuln > 0 || this.state !== 'play') return;
     if (this.bossDown) return;                                // the boss is beaten: nothing can hurt Chris on the way to the rescue
-    if (P.dash) { this.closeCall(); return; }                 // (v3.20) mid-dodge: nothing touches him
-    if (this.training) return;                                // (v3.16) the training ground can't hurt you
+    if (P.dash) { this.closeCall(); return; }                 // mid-dodge: nothing touches him
+    if (this.training) return;                                // the training ground can't hurt you
     this.styleHit();
     if (this.buffOn('giant')) return;                        // too big to hurt
     if (this.buffOn('shield') && P.buff.charges > 0) {       // the Fondue Shield soaks it
@@ -1561,7 +1550,7 @@ class Level1 extends Phaser.Scene {
       if (P.buff.charges <= 0) this.endBuff();
       return;
     }
-    this.rig.ouch(heavy);                                    // (v2.59) eyes pop, stars, a squashed impact frame
+    this.rig.ouch(heavy);                                    // eyes pop, stars, a squashed impact frame
     { const ar = Shop.hit(this.registry);                    // BLACK RIND armour: its plates go before the cheese does
       if (ar !== 'none') {
         P.invuln = CFG.invuln; Sound.sfx('clang'); buzz(40); this.cameras.main.shake(120, 0.006);
@@ -1585,7 +1574,7 @@ class Level1 extends Phaser.Scene {
     P.hp = Math.max(0, P.hp - (heavy ? 1 : 0.5)); this.hurtCount++;
     if (heavy) { this.popup(P.theta, P.h + 70, 'CRUNCH!', '#ff5a3a', true); this.hitStop = Math.max(this.hitStop || 0, 0.06); }
     P.invuln = CFG.invuln;
-    // (v3.40) a small flinch, not a launch - and no stomping on the way down: getting hit shouldn't kill what hit you
+    // a small flinch, not a launch - and no stomping on the way down: getting hit shouldn't kill what hit you
     P.vh = Math.max(P.vh, 150); P.hurtHop = true;
     this.updateHearts();
     Sound.sfx('hurt');
@@ -1645,7 +1634,7 @@ class Level1 extends Phaser.Scene {
 
   // ----------------------------------------------------------------- update
   update(time, delta) {
-    // (v3.151) a NaN or negative frame time (Android hands one over when the app comes back from the background) used to
+    // a NaN or negative frame time (Android hands one over when the app comes back from the background) used to
     // turn Chris's position into NaN for good - he vanished. Any bad delta is just one ordinary frame.
     const rawDt = delta > 0 && delta < 1e7 ? Math.min(delta / 1000, 0.05) : 0.016;
     const inp = this.readInput();
@@ -1664,7 +1653,7 @@ class Level1 extends Phaser.Scene {
 
     if (this.state === 'play') {
       const ek = (this.buffOn('slowmo') ? 0.4 : 1) * this.ctK();          // Slow-Mo Brie / CHEESE TIME: everything but Chris crawls
-      const pk = this.ctT > 0 ? CT.chris : 1;                              // (v3.27) ...and Chris slows a little too
+      const pk = this.ctT > 0 ? CT.chris : 1;                              // ...and Chris slows a little too
       this.updateBuff(dt);
       this.updateHazards(dt * ek);
       this.updateWorld(dt);
@@ -1672,7 +1661,7 @@ class Level1 extends Phaser.Scene {
       if (this.pl.pit) this.pitUpdate(dt * pk);
       if (this.pl.ob) this.saucerOB(dt * pk);
       this.styleUpdate(dt); if (this.camp) this.campUpdate(dt, inp); else if (this.training) this.trainingUpdate(dt, inp); else if (this.def.cave) { this.updateCave(dt); if (this.def.cavern) this.cavernUpdate(dt); } else this.updateWaves(dt);
-      this.updateEnemies(dt * ek * (Settings.dk.spd || 1));                  // (v3.33) the difficulty sets how lively the rats are too
+      this.updateEnemies(dt * ek * (Settings.dk.spd || 1));                  // the difficulty sets how lively the rats are too
       this.toonUpdate(dt * ek);                                                       // cartoon squash-and-stretch, walk cycles (toons.js)
       this.updatePlayerBullets(dt * pk);
       this.updateEnemyBullets(dt * ek);
@@ -1685,14 +1674,14 @@ class Level1 extends Phaser.Scene {
       if (this.def.gorge) this.gorgeUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L6 (gorge.js)
       if (this.def.mozz) this.mozzUpdate(dt);                                         // L4: volcano, boulders, golem puddles (mozz.js)
       if (this.def.parm) this.parmUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L9 (parmesan.js)
-      if (this.ic) this.iceUpdate(dt);                                                      // (v3.226) ice.js
+      if (this.ic) this.iceUpdate(dt);                                                      // ice.js
       if (this.def.fondue) this.fondueUpdate(dt, inp);                                     // L5.5: cheese curtains, soggy croutons, waves (fondue.js)
     }
     else if (this.state === 'campmenu') this.campUpdate(dt, {});
     else if (this.state === 'rescue') {
       this.updatePlayer(dt, inp); if (this.pl.pit) this.pitUpdate(dt); if (this.pl.ob) this.saucerOB(dt);
       if (this.pBullets.length) this.updatePlayerBullets(dt);     // (shots still fly: the Milkmaid's churn can be smashed)
-      if (this.pickups.length) this.updatePickups(dt);            // (v3.04) any coins still about keep coming - nothing freezes mid-air
+      if (this.pickups.length) this.updatePickups(dt);            // any coins still about keep coming - nothing freezes mid-air
       if (this.ppEsc) this.parmEscapeUpdate(dt); else this.updateRescue(dt);
     }
     if (this.nap) this.updateNap(dt);
@@ -1714,7 +1703,7 @@ class Level1 extends Phaser.Scene {
     }
     if (this.comboText) this.comboText.setPosition(this.W / 2, 40);
     const low = this.state === 'play' && this.pl.hp <= 1 && !this.bonusHeart;
-    // (v3.96) THE MUSIC FOLLOWS THE PLAY: heat from your style rank and combo (audio.js adds the wave's tier), a muffled
+    // THE MUSIC FOLLOWS THE PLAY: heat from your style rank and combo (audio.js adds the wave's tier), a muffled
     // heartbeat version on the last heart, and up a gear when the boss is down to half
     if (this.state === 'play' && !this.camp && !this.training) {
       const c = this.combo || 0;
@@ -1773,7 +1762,7 @@ class Level1 extends Phaser.Scene {
     if (this.paused) {
       this.pauseMenu = makeMenu(this, { title: 'PAUSED', depth: 40, items: [
         { label: () => 'RESUME', act: d => { if (!d) this.togglePause(); } },
-        // (v3.141) run-mode test buttons, at the camp only
+        // run-mode test buttons, at the camp only
         ...(this.camp ? [
           { label: () => 'TEST: UNLOCK ALL CAMP', act: d => { if (d) return; Story.unlockAll(); Sound.sfx('power'); this.togglePause(); this.scene.restart({ camp: true }); } },
           { label: () => 'TEST: +500 CRUMBS', act: d => { if (d) return; Meta.addCrumbs(500); Sound.sfx('pickup'); this.togglePause(); this.scene.restart({ camp: true }); } }
@@ -1841,7 +1830,7 @@ class Level1 extends Phaser.Scene {
     if (this.mouseAim && this.pl && this.pl.spr) {                       // mouse aim: point from Chris's gun to the cursor
       const m = this.input.manager.mousePointer, gx = this.pl.spr.x, gy = this.pl.spr.y - 40 * this.zoom;
       const ax = m.x - gx, ay = m.y - gy, len = Math.hypot(ax, ay);
-      if (len > 18) d.mouseV = { x: ax / len, y: ay / len };          // (v3.28) only used while firing - otherwise he faces where he walks
+      if (len > 18) d.mouseV = { x: ax / len, y: ay / len };          // only used while firing - otherwise he faces where he walks
       if (m.leftButtonDown()) { d.fire = true; d.fireP = 1; }
       if (m.rightButtonDown()) d.melee = true;
     }
@@ -1856,7 +1845,7 @@ class Level1 extends Phaser.Scene {
       if (k.shift.isDown) { d.jump = true; d.jetNow = true; }          // SHIFT: straight onto the jetpack (like LT on a pad)
     }
     const g = Pad.state;
-    if (g.connected && g.busy) this.mouseAim = false;               // (v3.28) picked up the pad: stop aiming at a mouse that was nudged once
+    if (g.connected && g.busy) this.mouseAim = false;               // picked up the pad: stop aiming at a mouse that was nudged once
     if (g.connected) {
       if (!moveTouched && !g.dpad && Math.abs(g.lx || 0) > 0.05) { d.mvx = g.lx; d.mvy = g.ly || 0; d.mvxHi = 0.85; }   // the raw stick, for a strict double-flick dodge
       if (g.left) d.left = true;
@@ -1879,7 +1868,7 @@ class Level1 extends Phaser.Scene {
     return d;
   }
 
-  // ---- (v3.01) DOWN A PIT, AND OUT AGAIN - one smooth move instead of a sink-and-teleport:
+  // ---- DOWN A PIT, AND OUT AGAIN - one smooth move instead of a sink-and-teleport:
   //  fall    he slides to the middle of the hole and drops in, arms up, accelerating, gone below the lip
   //  bottom  a muffled THUD down there, a puff of dust out of the hole (a heart lighter)
   //  pop     his rocket boots light up red-hot and he BLASTS out in one smooth arc - a somersault - and lands on the far side
@@ -1922,7 +1911,7 @@ class Level1 extends Phaser.Scene {
 
   updatePlayer(dt, inp) {
     const P = this.pl;
-    this.lastInp = inp; P.vhPre = P.vh;                  // (v3.19) momentum before this frame's dive/jump changes it
+    this.lastInp = inp; P.vhPre = P.vh;                  // momentum before this frame's dive/jump changes it
     if (this.fullCam) {                                         // FULL camera: on a SIDE of the planet, holding DOWN walks him down it (like RIGHT),
       const side = Math.abs(Math.cos(this.camLag || 0)) < 0.5;  // and keeps doing so while held, on round underneath
       if (inp.down && !inp.left && !inp.right && (this.downWalk || (side && P.h <= (P.floor || 0) + 1))) {
@@ -1945,7 +1934,7 @@ class Level1 extends Phaser.Scene {
     P.duck = !!inp.down && !inp.jump;                        // on the ground: crouch; in the air: tuck and drop   // crouch: stop, shoot low, smaller target
     const onGround = P.h <= (P.floor || 0) + 0.5 && P.vh <= 0;
     let ax = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);      // crouched: a slow waddle (and steering while dropping)
-    if ((this.camp || (typeof Tipsy !== 'undefined' && Tipsy.held())) && typeof Tipsy !== 'undefined' && Tipsy.level() > 0 && !inp.down) ax = Tipsy.steer(ax, this.time.now);   // (v3.121) a pint or two: he staggers (v3.122: all level long, if you blasted off tipsy)
+    if ((this.camp || (typeof Tipsy !== 'undefined' && Tipsy.held())) && typeof Tipsy !== 'undefined' && Tipsy.level() > 0 && !inp.down) ax = Tipsy.steer(ax, this.time.now);   // a pint or two: he staggers (v3.122: all level long, if you blasted off tipsy)
     if (this.fullCam) {                                       // FULL camera: left/right follow the SCREEN. The way round is decided when you
       if (ax && !this.axHeld) {                               // press, and kept while
         const lag = this.camLag || 0, c = Math.cos(lag);
@@ -1960,14 +1949,14 @@ class Level1 extends Phaser.Scene {
     const squishy = this.def.squish && P.h <= (P.floor || 0) + 0.5 && !(P.floor > 0);         // the brie rind: soft, slidey, sluggish (jet boots don't care)
     if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * ((this.ic && this.iceGrip(P, ax)) || (P.h > 0 ? 6 : (squishy ? 2.4 : 12))));
     if (P.tripT > 0) { P.tripT -= dt; P.vx = Math.max(-110, Math.min(110, P.vx)); }   // (stumbling)
-    if (!(this.def.ocean && P.swim)) this.dashUpdate(dt, inp);   // (v3.20) double-tap a direction: DODGE (style.js); (v3.196) not under water
+    if (!(this.def.ocean && P.swim)) this.dashUpdate(dt, inp);   // double-tap a direction: DODGE (style.js); not under water
     P.theta = wrap(P.theta + (P.vx / R) * dt);
     if (this.chips && this.chips.length) {               // tortilla chips are solid: you can't run (or be pushed) through them
       this.pinT = Math.max(0, this.pinT - dt);
       for (const C of this.chips) {
         if (!C.alive || P.h >= 52) continue;
         const rel = angDiff(P.theta, C.theta) * R;
-        if (Math.abs(rel) < 15 && this.def.gorge) {      // (v2.61) L6: clip a chip and it shatters - Chris TRIPS (a beat of lost speed, no damage). The jalapeno ploughs straight through.
+        if (Math.abs(rel) < 15 && this.def.gorge) {      // L6: clip a chip and it shatters - Chris TRIPS (a beat of lost speed, no damage). The jalapeno ploughs straight through.
           C.alive = false; C.spr.setVisible(false); this.burst(C.theta, 20, 'crumb', 14, 1.1); this.bang(C.theta, 20, 16); Sound.sfx('clunk');
           if (!this.buffOn('jalapeno')) { P.vx *= 0.15; P.tripT = 0.5; if (P.h <= 0) P.vh = 170; this.rig.ouch(false); this.popup(P.theta, P.h + 80, 'OOF!', '#ffd23f'); this.camKick((P.facing || 1) * 6, 3); buzz(25); }
           continue;
@@ -1979,7 +1968,7 @@ class Level1 extends Phaser.Scene {
       const onGround = P.h <= 0.5 && !(P.floor > 0);
       const cr = this.craters.find(c => Math.abs(angDiff(P.theta, c.theta)) < c.half * (c.kind === 'pit' ? 0.8 : 1));
       P.bump = !!(cr && cr.kind === 'bump' && onGround);
-      if (cr && cr.kind === 'pit' && onGround && !P.pitFall && !P.pit && P.invuln <= 0) { P.pit = { st: 'fall', t: 0, cr, x0: P.theta }; Sound.sfx('whoosh'); buzz(40); }   // (v3.01) see pitUpdate
+      if (cr && cr.kind === 'pit' && onGround && !P.pitFall && !P.pit && P.invuln <= 0) { P.pit = { st: 'fall', t: 0, cr, x0: P.theta }; Sound.sfx('whoosh'); buzz(40); }   // see pitUpdate
     }
     if (P.pitFall > 0) {                                 // down the bottomless pit... then hauled out further along, a heart lighter
       P.pitFall -= dt; P.vx = 0; P.sink = (P.sink || 0) + dt * 160;
@@ -2121,14 +2110,14 @@ class Level1 extends Phaser.Scene {
     // (no auto-bash: it only ever happens when you press BASH)
     if (inp.melee && P.bashCd <= 0 && P.bashT <= 0 && this.state === 'play') this.startBash();
     if (P.bashT > 0) {
-      this.parryCheck();                                                     // (v3.16) the opening of the swing parries shots
+      this.parryCheck();                                                     // the opening of the swing parries shots
       P.bashT = Math.max(0, P.bashT - dt);
       const k = 1 - P.bashT / CFG.bashTime;                                  // 0 -> 1 through the swing
       // 1) SWING: the gun whips ~120 degrees anticlockwise round the grip - barrel up and back, butt swinging
       //    forward into whatever's in front - with a lunge and a lean (the hit lands at the end of the swing)
       // 2) a split-second hold at the hit, 3) SNAP back to normal
       const SW = -2.1;                                                     // about 120 degrees
-      if (P.upperAnim) {                                                   // (v3.22) the UPPERCUT: cock the gun down and back, then whip it UP past his face, arm high, leaning back
+      if (P.upperAnim) {                                                   // the UPPERCUT: cock the gun down and back, then whip it UP past his face, arm high, leaning back
         const pose = (a, y, x, l, s) => { P.bashA = a; P.bashY = y; P.bashX = x; P.bashLean = l; P.bashSpin = s; };
         const W0 = [0.75, 7, -7, 0.22, 0.55], W1 = [-1.65, -15, 5, -0.24, -1.95], mix = (A, B, e) => pose(...A.map((v, i) => v + (B[i] - v) * e));
         if (k < 0.18) mix([0, 0, 0, 0, 0], W0, 1 - Math.pow(1 - k / 0.18, 2));
@@ -2207,7 +2196,7 @@ class Level1 extends Phaser.Scene {
   }
 
   // comic impact on a bash: a spinning pixel star flash and a "BONK!" that pops up and drifts off
-  // tier (v3.100): 2 = sweet spot (a big gold CRACK! and a double star), 0 = sour (a small grey tap), else the normal BONK
+  // tier : 2 = sweet spot (a big gold CRACK! and a double star), 0 = sour (a small grey tap), else the normal BONK
   bashPop(theta, h, tier) {
     const s = this.screenPos(theta, h), z = this.zoom, sw = tier === 2, so = tier === 0;
     const star = this.add.image(s.x, s.y, 'px_star').setDepth(9.5).setScale(0.5 * z).setTint(sw ? 0xfff0a0 : 0xffffff).setBlendMode(Phaser.BlendModes.ADD).setAlpha(so ? 0.5 : 1);
@@ -2227,7 +2216,7 @@ class Level1 extends Phaser.Scene {
   startBuff(k) {
     const P = this.pl, B = BUFFS[k];
     if (P.buff) this.endBuff(true);
-    Sound.sfx('power'); Sound.boost(); buzz([20, 30, 20, 30, 60]); this.bang(P.theta, P.h + 24, 26);   // (v3.96) the band kicks up for four bars
+    Sound.sfx('power'); Sound.boost(); buzz([20, 30, 20, 30, 60]); this.bang(P.theta, P.h + 24, 26);   // the band kicks up for four bars
     this.banner(B.name + (B.t ? '\n' + B.t + ' SECONDS!' : '')); this.addScore(300);
     this.addLight(P.theta, P.h + 30, 140, B.col, 1, 0.5);
     if (k === 'moo') { this.mooBomb(); return; }
@@ -2392,7 +2381,7 @@ class Level1 extends Phaser.Scene {
   startBash() {
     const P = this.pl;
     P.bashT = CFG.bashTime; P.bashCd = CFG.bashCd; P.bashHit = false; P.charging = false; P.charge = 0; P.parried = false; P.upper = false; P.upperAnim = false;
-    // (v3.19) DOWN + BASH follows your momentum: on the way DOWN it's a SPIKE; standing still or on the way UP it's an UPPERCUT
+    // DOWN + BASH follows your momentum: on the way DOWN it's a SPIKE; standing still or on the way UP it's an UPPERCUT
     P.spikeArm = !!(this.lastInp && this.lastInp.down && P.h > (P.floor || 0) + 8 && (P.vhPre !== undefined ? P.vhPre : P.vh) < -40 && !(P.vhPre > 0 && P.vh === -220));
     if (this.lastInp && this.lastInp.down && !P.spikeArm && this.uppercutStart) this.uppercutStart();
     Sound.sfx('swish');
@@ -3317,7 +3306,7 @@ class Level1 extends Phaser.Scene {
     }
   }
 
-  // (v3.01) a pit: a ragged crumbling lip with chunks breaking off, layered strata walls going down into the dark, crumbs
+  // a pit: a ragged crumbling lip with chunks breaking off, layered strata walls going down into the dark, crumbs
   // trickling in; the parmesan chasms glow molten at the bottom
   drawPit(g, C) {
     if (C.ice) return this.iceDrawPit(g, C);
@@ -3357,7 +3346,7 @@ class Level1 extends Phaser.Scene {
         g.fillStyle(0xc87a1a, 1).fillPoints(top.concat(bot), true);
         g.fillStyle(0xe89a3a, 1).fillPoints(top.concat(bot.slice(0, Math.ceil(bot.length / 2))), true);
       }
-      if (pit && this.def.gorge) {                         // (v2.61) L6: the pits are full of SALSA: a red pool part-way down, a hot skin on it, bubbles
+      if (pit && this.def.gorge) {                         // L6: the pits are full of SALSA: a red pool part-way down, a hot skin on it, bubbles
         const lvl = [], n2 = 12;
         for (let k = 0; k <= n2; k++) { const u = k / n2; lvl.push(this.screenPos(wrap(C.theta + (u * 2 - 1) * C.half * 0.86), -16 - 3 * Math.sin(u * Math.PI) + Math.sin(this.t * 3 + k * 0.9) * 1.2)); }
         const bowl = []; for (let k = n2; k >= 0; k--) { const u = k / n2, s = Math.sin(u * Math.PI); bowl.push(this.screenPos(wrap(C.theta + (u * 2 - 1) * C.half * 0.74), -16 - 40 * Math.pow(s, 0.6))); }
@@ -3490,18 +3479,18 @@ class Level1 extends Phaser.Scene {
 
   // little floating score numbers (pooled text objects)
   popup(theta, h, str, col, big) {
-    // (v3.95) LESS TEXT: no cheddar tallies and no plain little score/damage numbers (big ones - the boss, a combo - stay);
+    // LESS TEXT: no cheddar tallies and no plain little score/damage numbers (big ones - the boss, a combo - stay);
     // and only one word callout (SMASH!, PARRY!...) at a time: a new one replaces the one before
     str = String(str);
     if (/CHEDDAR/.test(str)) return;
     if (!big && /^[+-]\d+$/.test(str)) return;
-    if (/[A-Z]/.test(str) && !big) { if (this.t - (this.popWordT || -9) < 0.7) return; this.popWordT = this.t; }   // (v3.224) word callouts rationed
+    if (/[A-Z]/.test(str) && !big) { if (this.t - (this.popWordT || -9) < 0.7) return; this.popWordT = this.t; }   // word callouts rationed
     if (/[A-Z]/.test(str)) for (let i = this.popups.length - 1; i >= 0; i--) { const q = this.popups[i]; if (/[A-Z]/.test(q.t.text)) { q.t.setVisible(false); this.popPool.push(q.t); this.popups.splice(i, 1); } }
     let t = this.popPool.pop();
     if (!t) t = this.add.text(0, 0, '', { fontFamily: PIXEL, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(19);
     t.setText(str).setColor(col || '#ffffff').setVisible(true).setAlpha(1);
     t.bsx = t.bsy = big ? 1.5 : 1;
-    this.popups.push({ theta, h, vh: 70, life: big ? 1.2 : 0.8, t });
+    const pp = { theta, h, vh: 70, life: big ? 1.2 : 0.8, t }; this.popups.push(pp); return pp;
   }
 
   updatePopups(dt) {
@@ -3530,20 +3519,8 @@ class Level1 extends Phaser.Scene {
   }
   comboMult() { return this.combo >= 15 ? 4 : this.combo >= 10 ? 3 : this.combo >= 5 ? 2 : 1; }
 
-  // is there anything in front of Chris that a bash would connect with?
-  bashTargetNear() {
-    const P = this.pl, dir = P.facing || 1, cy = P.h + (P.duck ? 28 : 34), reachT = CFG.bashRange / R;
-    for (const e of this.enemies) {
-      if (e.hp <= 0) continue;
-      const a = angDiff(e.theta, P.theta) * dir;
-      if (a < -14 / R || a > reachT + e.r / R + 10 / R) continue;
-      if (Math.abs(e.h + e.ch - cy) > e.r + 34) continue;
-      return true;
-    }
-    return !!(this.relics && this.relics.some(r => Math.abs(angDiff(r.theta, P.theta)) * R < CFG.bashRange + 10 && Math.abs(r.h - cy) < 50));
-  }
 
-  // (v3.100) how cleanly a bash lands on e: 2 = SWEET SPOT, 1 = normal, 0 = SOUR (clipped with the edge of the swing).
+  // how cleanly a bash lands on e: 2 = SWEET SPOT, 1 = normal, 0 = SOUR (clipped with the edge of the swing).
   // a: how far in front (radians), cy: the swing's height. The sweet zone is an ellipse round the butt's end point, sized a
   // little by the target (a big one has more to hit); sour is the inside of the swing and its outer and upper/lower rims.
   bashZone(e, a, cy) {
@@ -3558,8 +3535,8 @@ class Level1 extends Phaser.Scene {
     const P = this.pl, dir = P.facing || 1, cy = P.h + (P.duck ? 28 : 34);
     if (this.ball) this.ballBash(dir, cy);
     if (this.campCave && this.camp) this.campCaveBash(dir, cy);
-    if (this.camp && this.toysOn) this.toyBash(dir, cy);                                  // (v3.32) the camp's beach ball (beachball.js)
-    if (P.upper) { P.upper = false; this.uppercutHit(); this.reapEnemies(); return; }   // (v3.17) UPPERCUT: down + bash on the ground (style.js)
+    if (this.camp && this.toysOn) this.toyBash(dir, cy);                                  // the camp's beach ball (beachball.js)
+    if (P.upper) { P.upper = false; this.uppercutHit(); this.reapEnemies(); return; }   // UPPERCUT: down + bash on the ground (style.js)
     if (P.spikeArm) { P.spikeArm = false; if (this.spikeHit()) { this.reapEnemies(); return; } }   // ...and a SPIKE in the air
     const reachT = CFG.bashRange / R;
     let hit = 0, best = -1, worst = 3, sweetAt = null;
@@ -3568,17 +3545,17 @@ class Level1 extends Phaser.Scene {
       const a = angDiff(e.theta, P.theta) * dir;                           // how far in front (radians)
       if (a < -14 / R || a > reachT + e.r / R) continue;
       if (Math.abs(e.h + e.ch - cy) > e.r + 34) continue;
-      if (this.sfIs(e) && this.sfBashBlock(e, dir)) { hit++; continue; }   // (v3.35) a shield / wax rind just clangs
-      const zn = this.bashZone(e, a, cy), K = zn === 2 ? CFG.bashSweet : zn === 0 ? CFG.bashSour : null;   // (v3.100) sweet spot / sour edge
+      if (this.sfIs(e) && this.sfBashBlock(e, dir)) { hit++; continue; }   // a shield / wax rind just clangs
+      const zn = this.bashZone(e, a, cy), K = zn === 2 ? CFG.bashSweet : zn === 0 ? CFG.bashSour : null;   // sweet spot / sour edge
       best = Math.max(best, zn); worst = Math.min(worst, zn);
       e.hp -= (e.type === 'boss' ? 4 : CFG.bashDmg) * (K ? K.dmg : 1); hit++;
-      if (e.type === 'boss') this.bossRecoil(e, dir, 'bash', zn === 2 ? 7 : zn === 0 ? 2 : 4);       // (v3.52) bosses REEL from a bash
+      if (e.type === 'boss') this.bossRecoil(e, dir, 'bash', zn === 2 ? 7 : zn === 0 ? 2 : 4);       // bosses REEL from a bash
       if (e.hp <= 0 && e.type !== 'boss' && ((ENEMY[e.type] && ENEMY[e.type].hp) || 0) >= 3 && !this.wheels.some(w => w.i === 2)) {   // bash-finish a tough one: wheel #3
         this.addWheel(2, e.theta, e.h + e.ch + 10); const w = this.wheels.find(w => w.i === 2); if (w) { w.vh = 300; w.rest = 24; }
       }
       e.flash = 0.08; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1;
       if (e.kind === 'frog' && e.hp > 0) this.frogStun(e, 1.1);        // bash cracks the slime: stunned and open
-      if (e.type !== 'boss' && this.canLaunch(e)) { this.launchEnemy(e, dir, K ? K.fling : 1, e.hp <= 0); this.smashChain = 0; if (zn === 2) e.launch.sweet = true; }   // (v3.15) small fry go FLYING (smash.js)
+      if (e.type !== 'boss' && this.canLaunch(e)) { this.launchEnemy(e, dir, K ? K.fling : 1, e.hp <= 0); this.smashChain = 0; if (zn === 2) e.launch.sweet = true; }   // small fry go FLYING (smash.js)
       else if (e.type !== 'boss') { e.theta = wrap(e.theta + dir * (K ? K.kb : 1) * 12 / R); this.knock(e, P.theta, 300 * (K ? K.kb : 1)); if (e.h > 0 || e.baseH) e.h += 18 * (K ? K.kb : 1); }   // knocked back
       this.burst(e.theta, e.h + e.ch, 'spark', zn === 2 ? 18 : zn === 0 ? 3 : 8, zn === 2 ? 1.4 : 0.9);
       this.bang(e.theta, e.h + e.ch, zn === 2 ? 30 : zn === 0 ? 8 : 16);
@@ -3587,7 +3564,7 @@ class Level1 extends Phaser.Scene {
     if (this.relics && this.relics.length) hit += this.relicHit(wrap(P.theta + dir * reachT * 0.6), cy, CFG.bashRange * 0.5, CFG.bashDmg) ? 1 : 0;
     if (this.lumps && this.lumps.length) hit += this.lumpHit(wrap(P.theta + dir * reachT * 0.6), cy, CFG.bashRange * 0.5, CFG.bashDmg) ? 1 : 0;
     if (hit) {
-      const sweet = best === 2, sour = best === 0;                           // (v3.100) the cleanest contact sets the feel
+      const sweet = best === 2, sour = best === 0;                           // the cleanest contact sets the feel
       if (sweet) {
         this.styleAdd('sweet', 45); if (typeof Ach !== 'undefined') Ach.stat('sweets');
         const st = sweetAt ? sweetAt.theta : wrap(P.theta + dir * reachT * CFG.bashSweet.at), sh = sweetAt ? sweetAt.h + sweetAt.ch : cy;
@@ -3633,7 +3610,7 @@ class Level1 extends Phaser.Scene {
     o = o || {};
     if ((this.shotN = (this.shotN || 0) + 1) % W.sfxEvery === 0) Sound.sfx(W.sfx);
     let dx = P.facing * Math.cos(P.aimA || 0), dy = Math.sin(P.aimA || 0);    // aimed up/down with the right stick
-    if (P.tipsy > 0) { const w = (Math.sin(this.time.now / 1000 * 1.9) * 0.065 + Math.sin(this.time.now / 1000 * 3.1 + 1) * 0.03) * Math.min(1, P.tipsy * 1.6) * 1.3, c = Math.cos(w), sn = Math.sin(w) * P.facing; const nx = dx * c - dy * sn, ny = dx * sn + dy * c; dx = nx; dy = ny; }   // (v3.126) tipsy: the gun sways about 5 degrees, and the shots go where it points
+    if (P.tipsy > 0) { const w = (Math.sin(this.time.now / 1000 * 1.9) * 0.065 + Math.sin(this.time.now / 1000 * 3.1 + 1) * 0.03) * Math.min(1, P.tipsy * 1.6) * 1.3, c = Math.cos(w), sn = Math.sin(w) * P.facing; const nx = dx * c - dy * sn, ny = dx * sn + dy * c; dx = nx; dy = ny; }   // tipsy: the gun sways about 5 degrees, and the shots go where it points
     const M = this.muzzle;
     const gh = M ? M.h : P.h + (P.duck ? 29 : 40);   // shots leave the real muzzle (falls back to chest / crouch height)
     if (tgt) {
@@ -3771,7 +3748,7 @@ class Level1 extends Phaser.Scene {
   }
   // soft additive light halos (the "next-gen" layer over the pixel art): brightens whatever is near a light source
   drawLights() {
-    if (!Settings.lights || this.perfNoHalo || (this.px && this.px.on)) { for (const im of this.lightPool) im.setVisible(false); return; }   // (v3.82) the pixel look's light map replaces the soft halos
+    if (!Settings.lights || this.perfNoHalo || (this.px && this.px.on)) { for (const im of this.lightPool) im.setVisible(false); return; }   // the pixel look's light map replaces the soft halos
     makeHalo(this);
     const P = this.pl, L = [];
     for (const l of this.lights) L.push([l.theta, l.h, l.r, l.col, l.a * (l.life / l.max)]);
@@ -3931,7 +3908,7 @@ class Level1 extends Phaser.Scene {
     this.reapEnemies();
   }
   drawBeam() {
-    if (!this.beamG) this.beamG = this.add.graphics().setDepth(8);   // (v3.101) no glow shader: a soft wide strand under the pasta does it, drawn below
+    if (!this.beamG) this.beamG = this.add.graphics().setDepth(8);   // no glow shader: a soft wide strand under the pasta does it, drawn below
     const g = this.beamG;
     g.clear();
     const P = this.pl;
@@ -3986,7 +3963,7 @@ class Level1 extends Phaser.Scene {
         const more = this.waveIdx >= 0 && this.waveIdx + 1 < this.waves.length;   // not before the first wave: the level starts snappily
         if (!more || !Sound.fill(() => { this.fillDone = true; }, this.musicTier(this.waveIdx + 1), this.waveIdx + 1 === this.waves.length - 1)) this.fillDone = 'none';   // the last fill leads into the boss
       }
-      // (v3.04) after the boss: his cheddar flies to Chris (bossDown, updatePickups) - wait for it all to land in your pocket (up to 5 s) before the rescue
+      // after the boss: his cheddar flies to Chris (bossDown, updatePickups) - wait for it all to land in your pocket (up to 5 s) before the rescue
       const loot = this.bossDown && this.waveIdx + 1 >= this.waves.length && this.pickups.some(p => p.kind === 'cheddar') && this.clearT < 5;
       if (!loot && (this.fillDone === true || (this.fillDone === 'none' && this.clearT > 1.4) || this.clearT > 6)) { if (!(this.def.parm && this.parmGate())) this.nextWave(); }   // (v2.90: L9's crust may give way first)
     } else {
@@ -4005,11 +3982,11 @@ class Level1 extends Phaser.Scene {
       theta = wrap(P.theta + side * (this.visHalf + 0.1 + rnd(0, 0.15)));
     }
     const e = this.makeEnemy(type, theta, side);
-    if (type !== 'boss' && this.dnTough && e.hp > 0) { const tf = this.dnTough(theta); if (tf > 1.05) { e.hp = Math.ceil(e.hp * tf); if (e.hpMax) e.hpMax = Math.ceil(e.hpMax * tf); } }   // (v3.190) spawns on the level's bad side are up to 20% tougher
+    if (type !== 'boss' && this.dnTough && e.hp > 0) { const tf = this.dnTough(theta); if (tf > 1.05) { e.hp = Math.ceil(e.hp * tf); if (e.hpMax) e.hpMax = Math.ceil(e.hpMax * tf); } }   // spawns on the level's bad side are up to 20% tougher
     this.enemies.push(e);
     if (type === 'anchovy') this.anchovySwarm(e);      // they come in shoals of five
     if (type === 'boss') { Sound.sfx('bossIn'); Sound.music(this.def.bossMusic || 'boss'); buzz(150); this.showBossCard();
-      if (this.levelId === 1 && !this.rushOn && !this.pl.buff) this.time.delayedCall(1800, () => {   // (v3.70) level 1: a power-up falls in for the boss fight
+      if (this.levelId === 1 && !this.rushOn && !this.pl.buff) this.time.delayedCall(1800, () => {   // level 1: a power-up falls in for the boss fight
         if (this.state !== 'play' || this.pl.buff || this.pickups.some(p => p.kind === 'buff')) return;
         const pool = Object.keys(BUFFS).filter(k => BUFFS[k].from <= 1 && !BUFFS[k].off), bk = pool[Math.floor(Math.random() * pool.length)], B = BUFFS[bk];
         this.pickups.push({ kind: 'buff', bk, theta: wrap(this.pl.theta + (this.pl.facing || 1) * 60 / R), h: 260, vh: 0, life: 16, spr: (() => { const im = this.add.image(0, 0, B.tex).setDepth(6); bakedGlow(im, B.col, 3, 8); return im; })() });
@@ -4037,7 +4014,7 @@ class Level1 extends Phaser.Scene {
   }
 
   // Build an enemy object. Sprites are drawn a bit bigger than their art; hitboxes grow less so it stays fair.
-  // (v2.70) later worlds' enemies are tougher (def.hpMul): one-hit fodder stays one-hit, ships and turrets keep their own scaling
+  // later worlds' enemies are tougher (def.hpMul): one-hit fodder stays one-hit, ships and turrets keep their own scaling
   hpMul(type, st) { const m = this.def.hpMul || 1; return type === 'boss' || m === 1 || st.hp < 2 || type === 'ironclad' || type === 'lturret' ? 1 : Math.round(st.hp * m) / st.hp; }
   makeEnemy(type, theta, side) {
     let st, tex, oy, k;
@@ -4054,7 +4031,7 @@ class Level1 extends Phaser.Scene {
       t: 0, seed: rnd(0, 6), flash: 0, vx: 0, dh: 0, dir: -(side || 1)
     };
     e.spr.bsx = e.spr.bsy = k;
-    { const df = type === 'boss' ? BOSS_DENS[tex] : (k >= DENS_K ? k : 0); if (df) e.spr.densF = df; }   // (v3.84) shown with finer redraws of its frames
+    { const df = type === 'boss' ? BOSS_DENS[tex] : (k >= DENS_K ? k : 0); if (df) e.spr.densF = df; }   // shown with finer redraws of its frames
     e.kind = type === 'boss' ? 'boss' : ((ENEMY[type] && ENEMY[type].ai) || type);   // which behaviour it uses (new enemies reuse old ones)
     const kind = e.kind;
     if (type === 'boss') {
@@ -4078,7 +4055,7 @@ class Level1 extends Phaser.Scene {
     if (type === 'boss' && this.def.boss.ai === 'saucerking') this.kingSetup(e);
     if (type === 'boss' && this.def.boss.ai === 'colossus') this.colossusSetup(e);
     if (type === 'boss' && this.def.boss.ai === 'yeti') this.yetiSetup(e);
-    if (type === 'boss' && this.def.boss.ai === 'paladin') { this.gpSetup(e); (this.gpList || (this.gpList = [])).push(e); }   // (v3.91) the Grand Paladin's rig (bossart.js)
+    if (type === 'boss' && this.def.boss.ai === 'paladin') { this.gpSetup(e); (this.gpList || (this.gpList = [])).push(e); }   // the Grand Paladin's rig (bossart.js)
     if (type === 'lturret') this.turretSetup(e);
     return e;
   }
@@ -4089,17 +4066,17 @@ class Level1 extends Phaser.Scene {
     for (const e of this.enemies) {
       const pt = e.theta, ph = e.h;
       e.t += dt;
-      if (e.launch) { this.launchUpdate(e, dt); continue; }   // (v3.15) bashed into orbit: smash.js
-      if (e.dummy) { if (e.h > 0) e.h = Math.max(0, e.h - 300 * dt); continue; }   // (v3.16) a training-ground target rat just stands there
+      if (e.launch) { this.launchUpdate(e, dt); continue; }   // bashed into orbit: smash.js
+      if (e.dummy) { if (e.h > 0) e.h = Math.max(0, e.h - 300 * dt); continue; }   // a training-ground target rat just stands there
       if (e.kb) {                                        // knockback from hits: a shove that dies away quickly
         e.theta = wrap(e.theta + e.kb / R * dt); e.kb *= Math.exp(-11 * dt);
         if (Math.abs(e.kb) < 3) e.kb = 0;
       }
-      const pt0 = e.theta;                               // (v2.98) where it stood before its own move this frame
+      const pt0 = e.theta;                               // where it stood before its own move this frame
       const toP = angDiff(P.theta, e.theta);
       const fooled = e.type !== 'boss' && this.buffOn('disguise');
       const distP = fooled ? 9999 : Math.abs(toP) * R;
-      // (v2.98) each enemy homes on its OWN spot near Chris (up to ~55px either side, drifting), so a crowd doesn't
+      // each enemy homes on its OWN spot near Chris (up to ~55px either side, drifting), so a crowd doesn't
       // collapse into one stompable heap on top of him
       if (e.aimA === undefined) { e.aimA = e.type === 'boss' ? 0 : rnd(25, 65); e.aimF = rnd(0.25, 0.7); }
       const toA = toP + (fooled ? 0 : e.aimA * Math.sin(e.t * e.aimF + e.seed * 5)) / R;
@@ -4140,14 +4117,14 @@ class Level1 extends Phaser.Scene {
           } else if (e.type === 'rocketrat') {                  // a sizzling pepperoni bomb: blinks as it falls, bursts into greasy shrapnel on the crust
             const bb = this.addEBullet('pepbomb', e.theta, e.h - 10, (P.vx || 0) * 0.25, -40, 9, 4); bb.grav = 420; bb.bomb = true; bb.spinV = 6;
             e.bombCd = rnd(1.8, 2.6); Sound.sfx('cube');
-          } else if (e.type === 'toff') {                // (v2.62) a champagne cork, popped at him
+          } else if (e.type === 'toff') {                // a champagne cork, popped at him
             const bb = this.addEBullet('cork', e.theta, e.h - 6, Math.sign(angDiff(P.theta, e.theta)) * 70, 150, 7, 3); bb.grav = 520; bb.spinV = 9; bb.shootable = true;
             e.bombCd = rnd(1.8, 2.6); Sound.sfx('cube');
-          } else if (e.type === 'pepwasp') {             // (v2.61) a drip of hot sauce, straight down
+          } else if (e.type === 'pepwasp') {             // a drip of hot sauce, straight down
             const bb = this.addEBullet('chili', e.theta, e.h - 10, (P.vx || 0) * 0.2, -30, 7, 3); bb.grav = 380;
             e.bombCd = rnd(1.6, 2.4); Sound.sfx('cube');
           } else if (e.type === 'stinkfly') {            // spore bomb: a lob that leads Chris, and a stink puff either side
-            // (v3.45) aimed at Chris (leading him a little), not just dropped
+            // aimed at Chris (leading him a little), not just dropped
             const lead = (P.vx || 0) * 0.45, ex = angDiff(P.theta, e.theta) * R + lead, ey = P.h + 26 - e.h, len = Math.hypot(ex, ey) || 1;
             const sb = this.addEBullet('spore', e.theta, e.h, ex / len * 170, ey / len * 170, 11, 3.2); sb.grav = 40;
             e.bombCd = rnd(2.0, 3.0);
@@ -4164,7 +4141,7 @@ class Level1 extends Phaser.Scene {
         e.theta = wrap(e.theta + (mv * 42 / R) * dt);
         e.dir = dirP;
         e.shootCd -= dt;
-        // (v3.44) a volley comes out DOM... DOM... DOM over about a second, each at a slightly random height, not all at once
+        // a volley comes out DOM... DOM... DOM over about a second, each at a slightly random height, not all at once
         if (e.shootCd <= 0 && distP < 460 && !(e.burstQ > 0)) {
           e.burstN = (e.volley++ % 3 === 2) ? 5 : 3; e.burstQ = e.burstN; e.burstT = 0;
           e.shootCd = rnd(1.8, 2.4) + e.burstN * 0.46;
@@ -4210,7 +4187,7 @@ class Level1 extends Phaser.Scene {
       } else if (ai === 'polter') {
         // poltergeist wedge: drifts, see-through and UNTOUCHABLE (shots pass through) ... flickers (the tell) ... turns SOLID
         // and swoops at you for a moment - that's when you can hit it (and when it can hit you)
-        // (v3.189) MOONLIGHT makes them solid: out under the moon they spend longer solid and less time see-through
+        // MOONLIGHT makes them solid: out under the moon they spend longer solid and less time see-through
         // (mk 0..1: how deep into the night it is where it is) - so the hunting's best in the dark
         const mk = this.dnMoonK ? this.dnMoonK(e.theta) : 0.5;
         e.phT = (e.phT === undefined ? rnd(0.5, 1.6) : e.phT) - dt;
@@ -4228,11 +4205,11 @@ class Level1 extends Phaser.Scene {
         if (e.phase === 'solid' && mk > 0.5) e.spr.setTint(0xe0e8ff); else e.spr.clearTint();   // silvered by the moon
         e.roll = Math.sin(e.t * 3) * 0.25;
 
-      } else if (ai === 'icepeng' || ai === 'icesnow' || ai === 'iceblock') {   // (v3.226) the Frozen Feta Fjords (ice.js)
+      } else if (ai === 'icepeng' || ai === 'icesnow' || ai === 'iceblock') {   // the Frozen Feta Fjords (ice.js)
         this.iceAI(e, dt, P, dirP, distP);
-      } else if (ai === 'ppblimp') {                                        // (v3.221) the Imperial bombers over Parmesan Prime (blimp.js)
+      } else if (ai === 'ppblimp') {                                        // the Imperial bombers over Parmesan Prime (blimp.js)
         this.blimpAI(e, dt, P);
-      } else if (ai === 'dangler') {                                        // (v3.204) the things on the cave roof (crawler.js)
+      } else if (ai === 'dangler') {                                        // the things on the cave roof (crawler.js)
         this.crawlerAI(e, dt, P);
       } else if (ai === 'ppguard' || ai === 'ppgren' || ai === 'pptax' || ai === 'ppcav' || ai === 'ppminer' || ai === 'ppdyna' || ai === 'ppcart' || ai === 'ppmite' || ai === 'ppslug' || ai === 'ppgolem') {   // L9 (parmesan.js): the Rat Empire's finest
         this.parmAI(e, dt, P, dirP);
@@ -4254,7 +4231,7 @@ class Level1 extends Phaser.Scene {
         this.kamikazeAI(e, dt, P);
       } else if (ai === 'skimmer') {                    // L5.5: Skimmer flies
         this.skimmerAI(e, dt, P);
-      } else if (ai === 'shieldrat' || ai === 'shellbug' || ai === 'sniper') {   // (v3.35) the skill foes (skillfoes.js)
+      } else if (ai === 'shieldrat' || ai === 'shellbug' || ai === 'sniper') {   // the skill foes (skillfoes.js)
         this.sfAI(e, dt, toP, distP, dirP, fooled);
       } else if (ai === 'welder') {
         this.welderAI(e, dt, toP, distP, fooled);
@@ -4331,7 +4308,7 @@ class Level1 extends Phaser.Scene {
         if (e.ai === 'dreadnought') this.armadaAI(e, dt, P);   // L7's boss steers itself (armada.js)
         else if (e.ai === 'saucerking') this.kingAI(e, dt, P);  // L10: the Rat King on the deck (saucer.js)
         else if (e.ai === 'colossus') this.colossusAI(e, dt, P);
-        else if (e.ai === 'yeti') this.yetiAI(e, dt, P);          // (v3.226) the Halloumi Yeti (ice.js)  // L9: the Parmesan Colossus (parmesan.js)
+        else if (e.ai === 'yeti') this.yetiAI(e, dt, P);          // the Halloumi Yeti (ice.js)  // L9: the Parmesan Colossus (parmesan.js)
         else if (e.ai !== 'wheel' && !e.mmLock && !((e.ai === 'croque' || e.ai === 'baron') && e.stage >= 2)) {
           const baron = e.ai === 'baron';
           const target = P.theta + (baron ? Math.sin(e.t * 0.9) * 75 / R : Math.sin(e.t * 0.5) * 0.3);      // the Baron hunts you down, weaving over your head
@@ -4511,7 +4488,7 @@ class Level1 extends Phaser.Scene {
           }
           if (e.sumCd <= 0 && this.enemies.length < 4) { e.sumCd = phase2 ? 6 : 9; this.spawnEnemy('drone'); }
         } else if (e.ai === 'paladin') {                 // L8: sword waves at different heights, shield-first charges
-          if (e.rainCd < 0.45 && !e.rainWarn) { e.rainWarn = true; this.bossWarn(e, Math.max(0.2, e.rainCd)); }   // (v3.86) the tells
+          if (e.rainCd < 0.45 && !e.rainWarn) { e.rainWarn = true; this.bossWarn(e, Math.max(0.2, e.rainCd)); }   // the tells
           if (e.fanCd < 0.6 && !e.fanWarn && !(e.charge > 0)) { e.fanWarn = true; this.bossWarn(e, Math.max(0.25, e.fanCd)); e.spr.setTint(0xffb0a0); }
           if (e.rainCd <= 0) {
             e.rainWarn = false;
@@ -4549,7 +4526,7 @@ class Level1 extends Phaser.Scene {
         e.flipP += dt * TAU / 0.6;
         if (e.flipP >= TAU) { e.flipP = undefined; e.spr.sqx = 1; } else e.spr.sqx = Math.cos(e.flipP);
       }
-      // (v2.98) PERSONALITY: every enemy walks at its own pace (0.7-1.25x), which drifts up and down on its own rhythm,
+      // PERSONALITY: every enemy walks at its own pace (0.7-1.25x), which drifts up and down on its own rhythm,
       // and now and then it dawdles for a moment - so a crowd strings out instead of arriving in one stompable heap
       if (e.type !== 'boss' && !e.noPace) {
         if (e.pace === undefined) { e.pace = rnd(0.68, 1.3); e.paceF = rnd(0.35, 1.1); e.lull = 0; e.lullT = rnd(0.5, 4); }
@@ -4564,12 +4541,12 @@ class Level1 extends Phaser.Scene {
 
       // touching Chris
       // stomp: little enemies get squashed and Chris ploughs on down through them; big ones bounce him back off and take two
-      if (P.hurtHop && ((P.h <= (P.floor || 0) + 1 && P.vh <= 0 && P.invuln < CFG.invuln - 0.15) || P.invuln < CFG.invuln - 0.4)) P.hurtHop = false;   // (v3.40) back on his feet: stomps count again (v3.86: or 0.4 s after the hit, even in the air - you can stomp while you're still flashing)
+      if (P.hurtHop && ((P.h <= (P.floor || 0) + 1 && P.vh <= 0 && P.invuln < CFG.invuln - 0.15) || P.invuln < CFG.invuln - 0.4)) P.hurtHop = false;   // back on his feet: stomps count again (v3.86: or 0.4 s after the hit, even in the air - you can stomp while you're still flashing)
       if (P.vh < -40 && e.hp > 0 && this.state === 'play' && !e.noStomp && !P.hurtHop) {
         const top = e.h + e.ch + e.r * 0.6;
         if (Math.abs(angDiff(P.theta, e.theta)) * (R + e.h) < e.r + 8 && P.h >= top - 18 && P.h <= top + 20) {
           const pound = P.diving && P.vh < -380;
-          if (this.sfIs(e) && this.sfStomp(e, top)) continue;             // (v3.35) a Rind Beetle's wax: you bounce off
+          if (this.sfIs(e) && this.sfStomp(e, top)) continue;             // a Rind Beetle's wax: you bounce off
           if (e.kind === 'slicer') {                                      // a spinning saw-blade: you do NOT land on that
             P.vh = 420; P.h = top + 1; P.jetArmed = false; this.hurt(); P.vx = -(Math.sign(angDiff(e.theta, P.theta)) || 1) * 200;
             this.burst(P.theta, top, 'spark', 14, 1.2); Sound.sfx('zing'); this.banner('OUCH! NOT THE SAW!');
@@ -4598,7 +4575,7 @@ class Level1 extends Phaser.Scene {
             if (!this.potTip) { this.potTip = true; this.banner('THAT POT\'S BOILING!'); }
             continue;
           }
-          if (e.ai === 'magmagolem') { this.mgGrab(e); continue; }       // (v3.03) jump on the Magma Golem's head and he grabs you and throws you
+          if (e.ai === 'magmagolem') { this.mgGrab(e); continue; }       // jump on the Magma Golem's head and he grabs you and throws you
           if (e.type === 'boss' && this.def.boss.armouredTop) {           // armour plating: Chris just bounces off
             P.vh = 380; P.h = top + 1; P.jetArmed = false; P.invuln = Math.max(P.invuln, 0.2);
             this.burst(P.theta, top, 'spark', 12, 1.1); this.cameras.main.shake(80, 0.005);
@@ -4635,18 +4612,18 @@ class Level1 extends Phaser.Scene {
           continue;
         }
       }
-      if (e.kbT > 0) { e.kbT -= dt; e.theta = wrap(e.theta + e.kbV * dt / (R + e.h)); e.kbV *= Math.max(0, 1 - dt * 7); }   // (v3.52) a boss reeling from a hit
+      if (e.kbT > 0) { e.kbT -= dt; e.theta = wrap(e.theta + e.kbV * dt / (R + e.h)); e.kbV *= Math.max(0, 1 - dt * 7); }   // a boss reeling from a hit
       if (e.kbLift > 0.5) { const back = e.kbLift * Math.min(1, dt * 3); e.h = Math.max(0, e.h - back); e.kbLift -= back; } else e.kbLift = 0;
       if (e.graceT > 0) e.graceT -= dt;
       if (!(e.graceT > 0) && !fooled && !e.phased && !e.noTouch && !(e.mmS && e.mmS.st === 'teleport') && !(e.kind === 'frog' && e.state === 'stun') && P.invuln <= 0 && dist2(e.theta, e.h + e.ch, P.theta, P.h + (P.duck ? 10 : 22)) < (e.r + (P.duck ? 9 : 12)) * (e.r + (P.duck ? 9 : 12))) {
         this.hurt(e.type === 'boss');                       // a boss landing on him or ramming him is a HEAVY hit
-        if (e.type !== 'boss' && this.knock) this.knock(e, P.theta, 180);   // (v3.40) small fry bump off and come again - they no longer blow themselves up on him
+        if (e.type !== 'boss' && this.knock) this.knock(e, P.theta, 180);   // small fry bump off and come again - they no longer blow themselves up on him
       }
     }
     this.reapEnemies();
   }
 
-  // (v3.52) BASHING A BOSS: it REELS - shoved away from you (an uppercut lifts it, a spike drives it down and away),
+  // BASHING A BOSS: it REELS - shoved away from you (an uppercut lifts it, a spike drives it down and away),
   // flashes, shows the damage - and you bounce back off it, with a moment where touching it doesn't hurt, so you can get
   // clear. The huge ones (the dreadnought, the saucer king, the colossus) don't budge, but you still get the bounce.
   bossRecoil(e, dir, kind, dmg) {
@@ -4673,11 +4650,11 @@ class Level1 extends Phaser.Scene {
         e.spr.destroy(); this.enemies.splice(i, 1); continue;
       }
       if (e.type === 'dipped') this.fdPuddle(e.theta);   // bursts into a sticky puddle
-      if (e.type === 'ppmite' && this.ppMiteBurst) this.ppMiteBurst(e);   // (v2.91) bursts into crystal shards
-      if (e.type !== 'boss') { this.comboKill(); this.multiKill(); if (!this.training) Ach.stat('kills'); }   // (v3.92) multi-kills and the trophies
+      if (e.type === 'ppmite' && this.ppMiteBurst) this.ppMiteBurst(e);   // bursts into crystal shards
+      if (e.type !== 'boss') { this.comboKill(); this.multiKill(); if (!this.training) Ach.stat('kills'); }   // multi-kills and the trophies
       else if (!this.training) Ach.bossBeaten(this.levelId);
       Tel.kill(e); if (Run.on) this.runKill(e); this.styleAdd('kill', 8); if (this.trainEvent) this.trainEvent('kill', e);
-      this.rig.grin();                                   // (v2.59) a smug grin
+      this.rig.grin();                                   // a smug grin
       let pts = ({ ppguard: 400, ppgren: 300, pptax: 500, ppcav: 450, ppminer: 350, ppdyna: 350, ppcart: 400, ppmite: 150, ppslug: 300, ppgolem: 700, rindtick: 250, gnawer: 300, grub: 250, mouse: 100, flyer: 150, golem: 400, germ: 150, minigerm: 50, frog: 200, drone: 250, slicer: 200, stinkfly: 150, gogglerat: 200, mgolem: 600, anchovy: 60, ovendrone: 500, forkrat: 200, dipped: 300, kamikaze: 150, skimmer: 150, rocketrat: 200, lturret: 300, ironclad: 600, torprat: 120, nibbler: 50, sharkrat: 350, steward: 150, admiral: 400, toff: 200, chiprat: 150, pepwasp: 150, ghostpirate: 200, polterwedge: 250, boss: 5000 }[e.type] || 100) * (e.type === 'boss' ? 1 : this.comboMult());
       // (v3.188/v3.190) THE GOOD-SIDE BONUS: a kill on the level's good side (day or night) scores and spills up to x1.2
       const nb = this.dnNight ? this.dnNight(e.theta) : 1; if (nb > 1.05) pts = Math.round(pts * nb);
@@ -4708,7 +4685,7 @@ class Level1 extends Phaser.Scene {
       const midSize = e.type !== 'boss' && ((ENEMY[e.type] && ENEMY[e.type].hp) || 0) >= 3;   // medium and big enemies can drop a timed power-up
       const pool = Object.keys(BUFFS).filter(k => BUFFS[k].from <= Math.floor(this.levelId) && !BUFFS[k].off);   // (v3.50: 'off' = retired)
       const fresh = pool.filter(k => !(this.buffsSeen || []).includes(k));
-      const firstOfWave = midSize && this.waveBuff !== this.waveIdx; if (firstOfWave) { this.waveBuff = this.waveIdx; this.waveBuffRoll = this.levelId === 1 || Math.random() < 0.7; }   // (v3.02) the wave's power-up: only half the time (v3.69: 7 times in 10)
+      const firstOfWave = midSize && this.waveBuff !== this.waveIdx; if (firstOfWave) { this.waveBuff = this.waveIdx; this.waveBuffRoll = this.levelId === 1 || Math.random() < 0.7; }   // the wave's power-up: only half the time (v3.69: 7 times in 10)
       if (e.big && !this.gotPower) {                     // the first big enemy always drops the Parmesan Power-Up
         this.gotPower = true;
         this.pickups.push({ kind: 'power', theta: e.theta, h: e.h + e.ch, vh: 220, life: 14, spr: (() => { const im = this.add.image(0, 0, 'power').setDepth(6); bakedGlow(im, 0xfff3a0, 3, 8); return im; })() });
@@ -4720,10 +4697,10 @@ class Level1 extends Phaser.Scene {
       } else if (e.big && Math.random() < 0.05) {        // later big ones: now and then another Parmesan (v2.45: 1 in 8, was 3 in 10; v3.02: 1 in 20)
         this.gotPower = true;
         this.pickups.push({ kind: 'power', theta: e.theta, h: e.h + e.ch, vh: 220, life: 14, spr: (() => { const im = this.add.image(0, 0, 'power').setDepth(6); bakedGlow(im, 0xfff3a0, 3, 8); return im; })() });
-      } else if (Math.random() < (e.drop || 0) * (Run.on ? 0.35 : 1)) {   // (v3.136) runs: about a third as many wedges
+      } else if (Math.random() < (e.drop || 0) * (Run.on ? 0.35 : 1)) {   // runs: about a third as many wedges
         this.pickups.push({ kind: 'heal', theta: e.theta, h: e.h + e.ch, vh: 150, life: 12, spr: this.add.image(0, 0, 'wedge').setDepth(6) });
       }
-      if (e.kind === 'ppblimp' && this.blimpDown) this.blimpDown(e);   // (v3.221) goes down burning
+      if (e.kind === 'ppblimp' && this.blimpDown) this.blimpDown(e);   // goes down burning
       e.spr.destroy();
       if (e.jet) e.jet.destroy();
       if (e.ov) for (const o of Object.values(e.ov)) o.destroy();
@@ -4732,7 +4709,7 @@ class Level1 extends Phaser.Scene {
     }
   }
 
-  // (v3.85) does player shot b hit enemy e? The old circle round its centre, OR an ellipse fitted to its sprite's solid
+  // does player shot b hit enemy e? The old circle round its centre, OR an ellipse fitted to its sprite's solid
   // pixels, so a shot that visibly hits the art always counts (never harder to hit than before, only fairer)
   shotHits(e, b, pad) {
     if (dist2(b.theta, b.h, e.theta, e.h + e.ch) < (e.r + pad) * (e.r + pad)) return true;
@@ -4745,7 +4722,7 @@ class Level1 extends Phaser.Scene {
     const px = pad * 0.6, dx = angDiff(b.theta, e.theta) * (R + b.h) - (e.spr.flipX ? -Q.cx : Q.cx), dy = b.h - (e.h + (e.lift || 0) + Q.cy);
     return (dx * dx) / ((Q.rx + px) * (Q.rx + px)) + (dy * dy) / ((Q.ry + px) * (Q.ry + px)) < 1;
   }
-  // (v3.92) MULTI-KILLS: kills that come within 0.6 s of each other add up; from the second one on, the count is called
+  // MULTI-KILLS: kills that come within 0.6 s of each other add up; from the second one on, the count is called
   // out big in the middle of the screen with a fanfare that climbs (the music ducks under it), and it earns trophies
   multiKill() {
     const now = this.t, M = this.mk || (this.mk = { n: 0, t: -9, shown: 0 });
@@ -4753,20 +4730,20 @@ class Level1 extends Phaser.Scene {
     if (M.n < 2) { M.shown = 0; return; }
     if (!this.training) Ach.best('multi', M.n);
     if (M.n === M.shown) return; M.shown = M.n;
-    if (M.n < 3) { Sound.sfx('multi', 2); this.addScore(200); this.styleAdd('multi', 30); return; }   // (v3.224) a double: just the sound
+    if (M.n < 3) { Sound.sfx('multi', 2); this.addScore(200); this.styleAdd('multi', 30); return; }   // a double: just the sound
     const words = ['', '', 'DOUBLE KILL!', 'TRIPLE KILL!', 'QUAD KILL!', 'MEGA KILL!', 'CHEESEPOCALYPSE!'], cols = ['', '', '#7dc8ff', '#7dff8a', '#ffd23f', '#ff9d3a', '#ff5a8a'];
     const k = Math.min(6, M.n);
     Sound.sfx('multi', k); Sound.duck(0.45 + k * 0.08);
     this.addScore(100 * (M.n - 1) * M.n); this.styleAdd('multi', 15 * M.n);
     if (this.mkText) this.mkText.destroy();
-    if (this.bannerAt !== undefined && this.t - this.bannerAt < 1.2 && this.bannerText.alpha > 0.2) return;   // (v3.95) a main message is up: just the fanfare
+    if (this.bannerAt !== undefined && this.t - this.bannerAt < 1.2 && this.bannerText.alpha > 0.2) return;   // a main message is up: just the fanfare
     const W = this.scale.width, H = this.scale.height;
     const t = this.mkText = this.add.text(W / 2, Math.max(74, H * 0.22), words[k], { fontFamily: PIXEL, fontSize: (12 + k * 2) + 'px', color: cols[k], stroke: '#1a1020', strokeThickness: 7 }).setOrigin(0.5).setScrollFactor(0).setDepth(32).setScale(2.2).setAngle(-6);
     this.tweens.add({ targets: t, scale: 1, angle: 0, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, y: Math.max(74, H * 0.22) - 20, delay: 700, duration: 380, onComplete: () => { t.destroy(); if (this.mkText === t) this.mkText = null; } });
     if (k >= 4) { this.cameras.main.flash(90, 255, 230, 160); this.camPunch(0.03); }
   }
-  // (v3.88) AUTO QUALITY: if the game is really running slowly (under ~45 fps over 3 seconds of play), step the costliest
+  // AUTO QUALITY: if the game is really running slowly (under ~45 fps over 3 seconds of play), step the costliest
   // effects down for the rest of this level, one at a time: the moody light map, then the bloom, then the light halos
   perfTick() {
     const now = performance.now(), F = this.perf || (this.perf = { last: now, acc: 0, n: 0, step: 0 });
@@ -4782,7 +4759,7 @@ class Level1 extends Phaser.Scene {
     else { this.perfNoHalo = true; for (const im of this.lightPool) im.setVisible(false); }
     if (typeof Tel !== 'undefined' && Tel.note) Tel.note('autoQuality ' + F.step + ' at ' + fps.toFixed(0) + 'fps');
   }
-  // (v3.86) BOSS TELLS: a big blinking "!" over the boss for the length of a wind-up, so every big attack is readable
+  // BOSS TELLS: a big blinking "!" over the boss for the length of a wind-up, so every big attack is readable
   bossWarn(e, dur) {
     if (!e || !(dur > 0)) return;
     const tx = this.add.text(0, 0, '!', { fontFamily: PIXEL, fontSize: '22px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 6 }).setOrigin(0.5, 1).setDepth(9.8);
@@ -4815,13 +4792,13 @@ class Level1 extends Phaser.Scene {
     }
     for (const b of this.eBullets) ell(b.theta, b.h, this.eShotR(b), this.eShotR(b), 0xff9a2a);
     if (P) ell(P.theta, P.h + (P.duck ? 10 : 22), P.duck ? 8 : 12, P.duck ? 8 : 12, 0x6aff6a);
-    if (P) {                                                     // (v3.100) the bash: its reach (white) and the sweet spot (gold)
+    if (P) {                                                     // the bash: its reach (white) and the sweet spot (gold)
       const dir = P.facing || 1, cy = P.h + (P.duck ? 28 : 34), S = CFG.bashSweet, rg = CFG.bashRange;
       ell(wrap(P.theta + dir * rg * 0.5 / R), cy, rg * 0.55, 34, 0xffffff);
       ell(wrap(P.theta + dir * rg * S.at / R), cy, rg * S.w + 4, S.h + 4, 0xffd23f);
     }
   }
-  // (v3.85) an enemy shot's hit radius against Chris: never bigger than what you can see of it
+  // an enemy shot's hit radius against Chris: never bigger than what you can see of it
   eShotR(b) {
     if (b.hr === undefined) { const S = texShape(this, b.kind); b.hr = S ? Math.min(b.r, Math.max(3, S.r90 * (b.spr.bsx || 1))) : b.r; }
     return b.hr;
@@ -4834,11 +4811,11 @@ class Level1 extends Phaser.Scene {
       spr: (() => { const im = this.add.image(0, 0, kind).setDepth(8); if (!FX_ANIM[kind]) bakedGlow(im, glow, 2, 6); return im; })()
     };
     if (FX_ANIM[kind]) { Object.assign(b, FX_ANIM[kind], { animPh: Math.floor(Math.random() * 3) }); if (b.scale) b.spr.bsx = b.spr.bsy = b.scale; }   // (animated: no baked glow, the bloom does that)
-    b.gcol = glow; b.trail = [];                                               // (v3.38) for the glow + trail (bulletFx)
+    b.gcol = glow; b.trail = [];                                               // for the glow + trail (bulletFx)
     this.eBullets.push(b);
     return b;
   }
-  // (v3.38) ENEMY SHOTS GLOW: a soft halo that breathes, a fading comet-trail behind them, and the biggest ones light
+  // ENEMY SHOTS GLOW: a soft halo that breathes, a fading comet-trail behind them, and the biggest ones light
   // up the ground as they pass. One additive graphics layer for the lot, so it's cheap.
   bulletFx() {
     if (!this.bfxG) this.bfxG = this.add.graphics().setDepth(7.95).setBlendMode(Phaser.BlendModes.ADD);
@@ -4848,7 +4825,7 @@ class Level1 extends Phaser.Scene {
       const p = this.screenPos(b.theta, b.h); if (!p.vis) { b.trail.length = 0; continue; }
       const col = b.reflected ? 0xff8ad8 : (b.gcol || 0xffc040), r = Math.max(3, b.r || 6) * z;
       b.age = (b.age || 0) + (this.lastDt || 0.016);
-      const K = 0.8 * Math.min(1, b.life > 0 ? b.life / 0.35 : 0);              // (v3.44) 20% dimmer than before, and it fades out with the shot
+      const K = 0.8 * Math.min(1, b.life > 0 ? b.life / 0.35 : 0);              // 20% dimmer than before, and it fades out with the shot
       if (b.age < 0.12 && !b.reflected) { const f = 1 - b.age / 0.12; g.fillStyle(0xffffff, 0.55 * f).fillCircle(p.x, p.y, r * (1.6 + 1.6 * (1 - f))); g.fillStyle(col, 0.45 * f).fillCircle(p.x, p.y, r * (3 + 3 * (1 - f))); }   // the muzzle flash
       b.trail.unshift({ x: p.x, y: p.y }); if (b.trail.length > 12) b.trail.length = 12;
       for (let i = b.trail.length - 1; i >= 1; i--) {                           // the comet tail
@@ -4869,7 +4846,7 @@ class Level1 extends Phaser.Scene {
     for (const b of this.eBullets) this.ebFade(b);
     this.eBullets = [];
   }
-  // (v3.44) a shot that's being cleared away: a quick swell and fade with a wisp of smoke, not a blink
+  // a shot that's being cleared away: a quick swell and fade with a wisp of smoke, not a blink
   ebFade(b) {
     const s = b.spr; if (!s || !s.active) return;
     try { if (this.sys && this.sys.isActive() && this.tweens) { this.burst(b.theta, b.h, 'spark', 2, 0.4); this.tweens.add({ targets: s, alpha: 0, scaleX: s.scaleX * 1.6, scaleY: s.scaleY * 1.6, duration: 220, onComplete: () => s.destroy() }); return; } } catch (e) { /* the scene's going */ }
@@ -4926,7 +4903,7 @@ class Level1 extends Phaser.Scene {
       if (!dead && this.chaser) {                         // shooting the rolling Pepper Jack slows it a touch
         const C = this.chaser;
         if (dist2(b.theta, b.h, C.theta, C.r) < (C.r + 6) * (C.r + 6)) { dead = true; C.v *= 0.92; this.burst(b.theta, b.h, 'crumb', 3, 0.6); C.hurtT = 0.12;
-          if (!(C.stun > 0) && !(C.stagCd > 0)) { C.stag = (C.stag || 0) + (b.dmg || 1); if (C.stag >= 12) { C.stag = 0; C.stagCd = 3.2; this.stunChaser(1.7); if (this.gz) this.gorgeFling(C, 2); } }   // (v2.61) enough hits: it reels back, and rind flies
+          if (!(C.stun > 0) && !(C.stagCd > 0)) { C.stag = (C.stag || 0) + (b.dmg || 1); if (C.stag >= 12) { C.stag = 0; C.stagCd = 3.2; this.stunChaser(1.7); if (this.gz) this.gorgeFling(C, 2); } }   // enough hits: it reels back, and rind flies
         }
       }
       if (!dead && this.ball && this.ballShot(b)) dead = true;
@@ -4964,7 +4941,7 @@ class Level1 extends Phaser.Scene {
             if (e.ai === 'milkmaid') this.mmOnHit(e, b.theta, b.h);
             if (e.ai === 'magmagolem') this.mgOnHit(e, b.theta, b.h);
             e.hp -= (b.dmg || 1) * hk; if (this.buffOn('sauce')) e.burn = 2;
-            if (e.launch) this.juggleHit(e);                      // (v3.16) a flying rat stays up
+            if (e.launch) this.juggleHit(e);                      // a flying rat stays up
             this.knock(e, b.theta, 70 * Math.sqrt(b.dmg || 1));
             this.hitSfx(e);
             if (!(e.flashCd > 0)) { e.flash = 0.05; e.flashCd = 0.15; e.spr.setTintFill(0xffffff); e.spr.hsq = 1; }      // limited blink rate, not constant flicker
@@ -5035,19 +5012,19 @@ class Level1 extends Phaser.Scene {
       }
       if (b.caveWave && this.cave && this.caveWallHit(b.theta)) { this.burst(b.theta, b.h, 'spark', 3, 0.5); b.life = 0; }   // cheese waves splat on the rock walls
       if (b.acid && b.h <= 6) { this.acidSplat(b.theta); b.life = 0; }            // the Baron's cheese globe splats into a pool of acid
-      if (b.pizza) {                                     // (v2.57) the oven drone's flying pizza: trails smoke, splats on the crust
+      if (b.pizza) {                                     // the oven drone's flying pizza: trails smoke, splats on the crust
         if (Math.random() < dt * 14) { const im = this.add.image(0, 0, 'puff').setDepth(7.8).setTint(0x3a2a24).setAlpha(0.5); im.bsx = im.bsy = rnd(0.2, 0.35); this.parts.push({ theta: b.theta, h: b.h, vt: rnd(-10, 10), vh: rnd(10, 30), life: rnd(0.5, 0.8), noGrav: true, grow: 1.2, spr: im }); }
         if (b.h <= 6) { this.burst(b.theta, 6, 'flame', 5, 0.7); this.burst(b.theta, 6, 'crumb', 8, 0.9); this.bang(b.theta, 6, 22); Sound.sfx('splat'); this.cameras.main.shake(60, 0.003); b.life = 0; }
       }
       if (b.shadow && b.h <= 4) { this.burst(b.theta, 4, 'crumb', 5, 0.6); Sound.sfx('clunk'); b.life = 0; }   // a falling bone lands
-      if (b.life < 0.35 && b.life > 0) b.spr.setAlpha(Math.max(0, b.life / 0.35));   // (v3.44) shots fade out at the end of their life, not blink out
+      if (b.life < 0.35 && b.life > 0) b.spr.setAlpha(Math.max(0, b.life / 0.35));   // shots fade out at the end of their life, not blink out
       let dead = b.life <= 0 || b.h < -2;
-      if (b.reflected && b.from && b.from.hp > 0 && this.enemies.includes(b.from)) {   // (v3.35) a parried sniper bolt homes in on its sniper
+      if (b.reflected && b.from && b.from.hp > 0 && this.enemies.includes(b.from)) {   // a parried sniper bolt homes in on its sniper
         const T = b.from, dx = angDiff(T.theta, b.theta) * R, dy = T.h + T.ch - b.h, L = Math.hypot(dx, dy) || 1, sp = Math.max(420, Math.hypot(b.vt, b.vh));
         b.vt += (dx / L * sp - b.vt) * Math.min(1, dt * 8); b.vh += (dy / L * sp - b.vh) * Math.min(1, dt * 8);
       }
-      if (b.reflected) { if (!dead && this.reflectHit(b)) dead = true; if (dead) { b.spr.destroy(); this.eBullets.splice(i, 1); } continue; }   // (v3.16) parried back
-      if (!dead && P.dash) { const rr = b.r + 22; if (dist2(b.theta, b.h, P.theta, P.h + 22) < rr * rr) this.closeCall(); }   // (v3.20) dodged right through it
+      if (b.reflected) { if (!dead && this.reflectHit(b)) dead = true; if (dead) { b.spr.destroy(); this.eBullets.splice(i, 1); } continue; }   // parried back
+      if (!dead && P.dash) { const rr = b.r + 22; if (dist2(b.theta, b.h, P.theta, P.h + 22) < rr * rr) this.closeCall(); }   // dodged right through it
       if (!dead && P.invuln <= 0 && !P.dash) {
         const rr = this.eShotR(b) + (P.duck ? 8 : 12);
         if (dist2(b.theta, b.h, P.theta, P.h + (P.duck ? 10 : 22)) < rr * rr) { this.hurt(); dead = true; }
@@ -5058,7 +5035,7 @@ class Level1 extends Phaser.Scene {
 
   // an enemy's cheddar bursts out of it as coins: grab them within 10 seconds or they're gone (they blink for the last 3)
   spillCheddar(theta, h, total) {
-    total = Math.max(1, Math.round(total * CHEDDAR_K * (this.cheddarX2 ? 2 : 1)));   // (v3.48: a MEGA WHEEL '2X' doubles it for a level)                    // (v3.47) 20% less cheddar everywhere: levelling up was too quick
+    total = Math.max(1, Math.round(total * CHEDDAR_K * (this.cheddarX2 ? 2 : 1)));   // (v3.48: a MEGA WHEEL '2X' doubles it for a level)                    // 20% less cheddar everywhere: levelling up was too quick
     const n = Math.min(total, total >= 40 ? 10 : 5);
     for (let k = 0; k < n; k++) {
       const val = Math.floor(total / n) + (k < total % n ? 1 : 0), im = this.add.image(0, 0, 'cheddar').setDepth(6.1);
@@ -5073,7 +5050,7 @@ class Level1 extends Phaser.Scene {
       const p = this.pickups[i];
       const magB = this.buffOn('magnet');               // Magnet Fork (the power-up, or the shop's permanent one with a shorter reach): everything comes to Chris
       p.pull = (magB || this.magOwned) && Math.abs(angDiff(p.theta, P.theta)) * R < (magB ? 420 : 250) && this.state === 'play';
-      if (p.kind === 'cheddar' && this.bossDown && !p.suck && (p.h <= 2 || p.life < 28.3)) p.suck = true;   // (v3.04) the boss is down: once his coins land they all come flying to Chris
+      if (p.kind === 'cheddar' && this.bossDown && !p.suck && (p.h <= 2 || p.life < 28.3)) p.suck = true;   // the boss is down: once his coins land they all come flying to Chris
       if (p.kind === 'cheddar' && (this.state === 'play' || this.state === 'rescue')) {   // CHEDDAR sucks in by itself once you're close: within ~140px, or anywhere in a column above / below you
         const cx = angDiff(p.theta, P.theta) * R, cy = p.h - (P.h + 24), cd = Math.hypot(cx, cy), big = this.magOwned || magB;
         const near = big ? (cd < 140 || (Math.abs(cx) < 80 && Math.abs(cy) < 300)) : (cd < 70 || (Math.abs(cx) < 75 && p.h < 50 && P.h < 60));   // (v3.86: a wider tug without the magnet)   // (no magnet: just a little tug along the ground)
@@ -5106,7 +5083,7 @@ class Level1 extends Phaser.Scene {
         else if (p.kind === 'buff') this.startBuff(p.bk);
         else if (p.kind === 'cheddar') { Shop.earn(this.registry, p.val); Ach.stat('cheddar', p.val); Sound.sfx('pickup'); P.coinPop = 0.25; this.coinAcc = (this.coinAcc || 0) + p.val; this.coinAccT = 0.22; }
         else if (p.kind === 'power') {
-          // PARMESAN POWER (v2.46): +1 gun level for 15 seconds, not for good (the shop's START CHIPS are the lasting kind)
+          // PARMESAN POWER : +1 gun level for 15 seconds, not for good (the shop's START CHIPS are the lasting kind)
           const up = this.gunLvBase(this.weapon.id) < 4; P.power = up ? CFG.powerT : 0; P.overheat = false; P.ammo = 1; this.addScore(up ? 500 : 1500); P.lvFlash = 1.2;
           this.addLight(P.theta, P.h + 30, 150, 0xfff3a0, 1, 0.5);
           Sound.sfx('power');
@@ -5261,7 +5238,7 @@ class Level1 extends Phaser.Scene {
       if (p.flashT > 0) { p.flashT -= dt; if (p.flashT <= 0) p.spr.setTint(0xff9d9d); }
       if (p.stay && p.h < 0) { p.h = 0; p.vh = Math.abs(p.vh) > 120 ? -p.vh * 0.35 : 0; p.vt *= 0.5; p.rv *= 0.5; if (!p.vh) { p.vt = 0; p.rv = 0; } if (Math.abs(p.vh) > 0) Sound.sfx('clang'); }
       if (p.corpse && p.h < 0 && p.vh < 0) { this.burst(p.theta, 4, 'spark', 3, 0.4); p.h = 0; p.life = 0; }    // a little poof as it lands
-      if (p.puff === undefined) p.puff = p.spr.texture && p.spr.texture.key === 'puff' ? p.life : 0;   // (v3.76) smoke breaks up through a pixel pattern as it goes
+      if (p.puff === undefined) p.puff = p.spr.texture && p.spr.texture.key === 'puff' ? p.life : 0;   // smoke breaks up through a pixel pattern as it goes
       if (p.puff > 0) { const f = p.life / p.puff, k = f > 0.6 ? 'puff' : f > 0.4 ? 'puff_1' : f > 0.2 ? 'puff_2' : 'puff_3'; if (p.spr.texture.key !== k) p.spr.setTexture(k); }
       if (p.life <= 0 || p.h < 0) { p.spr.destroy(); this.parts.splice(i, 1); }
     }
@@ -5351,7 +5328,7 @@ class Level1 extends Phaser.Scene {
   }
 
   place(o, theta, h, extraRot) {
-    if (o.hidden) { o.setVisible(false); return; }   // (v3.151) an actor that's been put away stays put away
+    if (o.hidden) { o.setVisible(false); return; }   // an actor that's been put away stays put away
     const d = angDiff(theta, this.viewT());
     if (Math.abs(this.fullCam ? angDiff(theta, this.pl.theta) : d) > 1.45) { o.setVisible(false); return; }   // far side of the planet (from Chris)
     const z = this.zoom, r = (R + h) * z;
@@ -5361,9 +5338,9 @@ class Level1 extends Phaser.Scene {
     const hq = o.hsq || 0;                                   // hit squash (impact) on top of any other squash
     let bx = (o.bsx || 1) * z, by = (o.bsy || 1) * z;
     { let tk = o.texture && o.texture.key;
-      if (o.densF && tk && !TEX_DENS[tk]) { const nk = densTex(this, tk, o.densF); if (nk) { o.setTexture(nk); tk = nk; } }   // (v3.84) an enemy frame: its finer copy
-      const dn = TEX_DENS[tk]; if (dn) { bx /= dn; by /= dn; } }   // (v3.83) art redrawn at a finer density: same size on screen   // (v3.83) art redrawn at a finer density: same size on screen
-    if (o.pixSnap) { bx = pixSnap(bx); by = pixSnap(by); }   // (v3.80) scenery: whole screen pixels per art pixel, so they're all one size
+      if (o.densF && tk && !TEX_DENS[tk]) { const nk = densTex(this, tk, o.densF); if (nk) { o.setTexture(nk); tk = nk; } }   // an enemy frame: its finer copy
+      const dn = TEX_DENS[tk]; if (dn) { bx /= dn; by /= dn; } }   // art redrawn at a finer density: same size on screen   // art redrawn at a finer density: same size on screen
+    if (o.pixSnap) { bx = pixSnap(bx); by = pixSnap(by); }   // scenery: whole screen pixels per art pixel, so they're all one size
     o.setScale(bx * (o.sqx || 1) * (o.tqx || 1) * (1 + 0.28 * hq), by * (o.sqy || 1) * (o.tqy || 1) * (1 - 0.22 * hq));
   }
 
@@ -5480,7 +5457,7 @@ class Level1 extends Phaser.Scene {
     }
   }
 
-  // ---- L4 (v2.51): VOLCANO TANTRUMS. A rumble, then a shower of molten boulders round Chris (a red shadow marks each one).
+  // ---- L4 : VOLCANO TANTRUMS. A rumble, then a shower of molten boulders round Chris (a red shadow marks each one).
   // Some land and sit there cooling, glowing: crack them (3 hits) for cheddar - but they crumble away once they've cooled.
   updateEruption(dt, bossUp, hit) {
     const d = this.def.eruption, P = this.pl;
@@ -5686,7 +5663,7 @@ class Level1 extends Phaser.Scene {
       if (b.big === undefined) b.big = !b.s.texture || b.s.texture.key !== 'bgstar';
       const a = b.a - (unwV + this.t * 0.03) * b.k, rr = r0 + b.r * span;     // drifts slowly even when standing still
       const sx = cx + rr * Math.sin(a), sy = cy - rr * Math.cos(a);
-      if (!b.big && (sx < X0 || sy < Y0 || sx > X1 || sy > Y1)) { if (b.s.visible) { b.s.setVisible(false); b.off = true; } continue; }   // (v3.101) off screen: not drawn at all
+      if (!b.big && (sx < X0 || sy < Y0 || sx > X1 || sy > Y1)) { if (b.s.visible) { b.s.setVisible(false); b.off = true; } continue; }   // off screen: not drawn at all
       if (b.off) { b.s.setVisible(true); b.off = false; }
       b.s.setPosition(sx, sy);
       if (b.tw !== undefined) b.s.setAlpha((b.ta || 1) * (0.55 + 0.45 * Math.sin(this.t * 3 + b.tw)));     // near stars twinkle
@@ -5855,11 +5832,11 @@ class Level1 extends Phaser.Scene {
     P.firing = Math.max(0, (P.firing || 0) - (this.lastDt || 0.016));
     this.augerPhase += (this.lastDt || 0.016) * (P.firing > 0 ? 40 : 5);
     this.giantK += ((this.buffOn('giant') ? 1.9 : 1) - this.giantK) * Math.min(1, (this.lastDt || 0.016) * 6);
-    P.tipsy = typeof Tipsy !== 'undefined' && (this.camp || Tipsy.held()) ? Tipsy.level() : 0;   // (v3.126) the rig does the drunk: legs, sway, hiccups
+    P.tipsy = typeof Tipsy !== 'undefined' && (this.camp || Tipsy.held()) ? Tipsy.level() : 0;   // the rig does the drunk: legs, sway, hiccups
     this.rig.update(P, this.lastDt || 0.016, P.spr.x, P.spr.y + (P.sink || 0) * this.zoom, this.zoom * this.warpK * this.giantK, P.spr.alpha, Math.floor(this.augerPhase) % 4);
-    if (this.koLie && this.state === 'gameover') this.rig.root.setRotation(this.rig.root.rotation - this.koLie * 1.45 * (this.pl.facing || 1));   // (v3.134) knocked flat, waiting for the rescue
+    if (this.koLie && this.state === 'gameover') this.rig.root.setRotation(this.rig.root.rotation - this.koLie * 1.45 * (this.pl.facing || 1));   // knocked flat, waiting for the rescue
     if (this.rig.hicFlag) { this.rig.hicFlag = false; Sound.sfx('squeak'); const sp = this.screenPos(P.theta, P.h + 62), hx = this.add.text(sp.x, sp.y, '*HIC*', { fontFamily: PIXEL, fontSize: '10px', color: '#ffd9a0', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(20); this.tweens.add({ targets: hx, y: hx.y - 18, alpha: 0, angle: (Math.random() - 0.5) * 30, duration: 1000, onComplete: () => hx.destroy() }); }
-    { // (v3.65) grounding: a puff of dust where he lands, and a skid of it when he turns on his heel at a run
+    { // grounding: a puff of dust where he lands, and a skid of it when he turns on his heel at a run
       const fl = P.floor || 0, g = P.h <= fl + 0.5 && P.vh <= 0, dir = Math.abs(P.vx || 0) > 120 ? Math.sign(P.vx) : 0;
       if (this.state === 'play' && !this.cave) {
         if (g && this._wasAir) this.dustPuff(P.theta, fl, 6, 0);
@@ -5868,9 +5845,9 @@ class Level1 extends Phaser.Scene {
       this._wasAir = !g; if (dir) this._runDir = dir; else if (!g) this._runDir = 0;
     }
     this.rig.root.setRotation(this.camLag || 0);                       // (camera swing: he stands square to the planet, wherever it's turned)
-    if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // (v3.196) under water he leans into the stroke (armada.js)
-    if (P.stunT > 0) {                                                       // (v3.211) DAZED after the fall: he rocks side to side on his heels, settling, with stars round his head
-      // (v3.216) longer and bigger: he lands with a squash, then reels side to side on his heels (slow, big swings that
+    if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // under water he leans into the stroke (armada.js)
+    if (P.stunT > 0) {                                                       // DAZED after the fall: he rocks side to side on his heels, settling, with stars round his head
+      // longer and bigger: he lands with a squash, then reels side to side on his heels (slow, big swings that
       // settle), knees buckling a touch at the bottom of each swing
       const e = 1.5 - P.stunT, k = P.stunT / 1.5, r = this.rig.root, sw = Math.sin(e * 8.5), a = sw * 0.42 * Math.pow(k, 0.7);
       const sq = e < 0.16 ? 1 - 0.22 * Math.sin(e / 0.16 * Math.PI) : 1 - 0.05 * Math.abs(sw) * k;
@@ -5878,7 +5855,7 @@ class Level1 extends Phaser.Scene {
       const st = this.stunStars || (this.stunStars = [0, 1, 2].map(() => this.add.image(0, 0, 'spark').setDepth(9.2).setTint(0xfff2a0)));
       const hp = this.screenPos(P.theta, 92); st.forEach((o, i) => { const an = this.t * 7 + i * 2.094; o.setVisible(true).setPosition(hp.x + Math.cos(an) * 20 * this.zoom, hp.y + Math.sin(an) * 6 * this.zoom).setScale(this.zoom * (0.9 + 0.3 * Math.sin(an))).setAlpha(Math.min(1, k * 2)); });
     } else { if (this.stunStars) this.stunStars.forEach(o => o.setVisible(false)); if (this._stunSq) { this._stunSq = false; this.rig.root.setScale(this.rig.root.scaleX, Math.abs(this.rig.root.scaleX)); } }
-    if (P.spinA) { const a = P.spinA, ch = 26 * this.zoom, r = this.rig.root, px = r.x, py = r.y - ch; r.setPosition(px - Math.sin(a) * ch, py + Math.cos(a) * ch).setRotation((this.camLag || 0) + a); }   // (v3.01) the somersault out of a pit, round his middle
+    if (P.spinA) { const a = P.spinA, ch = 26 * this.zoom, r = this.rig.root, px = r.x, py = r.y - ch; r.setPosition(px - Math.sin(a) * ch, py + Math.cos(a) * ch).setRotation((this.camLag || 0) + a); }   // the somersault out of a pit, round his middle
     this.netTick();
     this.drawBuff();
     if (this.ko) {                                           // game over: flat on his back (rotates about his feet), little stars circling
@@ -5957,7 +5934,7 @@ class Level1 extends Phaser.Scene {
         if (e.spr.visible && e.jetT <= 0) { e.jetT = 0.05; this.fxRatJet.emitParticleAt(jx - Math.sin(r) * 9 * sc, jy + Math.cos(r) * 9 * sc, 1); }
       }
     }
-    if (this.crawlerDraw) this.crawlerDraw();                    // (v3.204) the roof-crawlers' threads
+    if (this.crawlerDraw) this.crawlerDraw();                    // the roof-crawlers' threads
     if (this.def.ocean) this.armadaDraw();
     if (this.def.saucer) this.saucerDraw();
     if (this.def.gorge) this.gorgeDraw();
@@ -5970,8 +5947,8 @@ class Level1 extends Phaser.Scene {
     if (HITBOX_DEBUG) this.drawHitboxes();
     this.drawWarns();
     this.perfTick();
-    for (let i = 0; i < 2 && this.densQ && this.densQ.length; i++) { const [k, f] = this.densQ.shift(); if (this.textures.exists(k)) densTex(this, k, f); }   // (v3.88)
-    if (this.def.dn && !this.camp && this.dayNight) { this.dayNight(0.016); if (this.dnMech) this.dnMech(0.016); if (this.dnWeather) this.dnWeather(); }   // (v3.177) the level's day and night (it feeds the light map's ambient)
+    for (let i = 0; i < 2 && this.densQ && this.densQ.length; i++) { const [k, f] = this.densQ.shift(); if (this.textures.exists(k)) densTex(this, k, f); }
+    if (this.def.dn && !this.camp && this.dayNight) { this.dayNight(0.016); if (this.dnMech) this.dnMech(0.016); if (this.dnWeather) this.dnWeather(); }   // the level's day and night (it feeds the light map's ambient)
     this.pxLights();
     for (const b of this.eBullets) this.place(b.spr, b.theta, b.h, b.face ? Math.atan2(-b.vh, b.vt) : b.spin);
     this.bulletFx();
@@ -5991,8 +5968,8 @@ class Level1 extends Phaser.Scene {
     if (this.def.cave) this.drawCave();
     if (this.acidPools.length || this.eBullets.some(b => b.shadow) || this.acidG) this.drawAcid();
     for (const a of this.actors) this.place(a.spr, a.theta, a.h, a.rot);
-    for (const p of this.parts) { this.place(p.spr, p.theta, p.h, p.rot || 0); p.spr.setAlpha(p.puff > 0 && !p.spr.blendMode ? 1 : p.fade ? Math.max(0, Math.min(1, p.life / p.fade)) * (p.a0 || 1) : Math.min(1, p.life * 3)); }   // (v3.114) smoke never fades: it breaks up (puff_1..3)
-    for (const e of this.enemies) if (e.gp) this.gpDraw(e);                              // (v3.91) rigged bosses (bossart.js)
+    for (const p of this.parts) { this.place(p.spr, p.theta, p.h, p.rot || 0); p.spr.setAlpha(p.puff > 0 && !p.spr.blendMode ? 1 : p.fade ? Math.max(0, Math.min(1, p.life / p.fade)) * (p.a0 || 1) : Math.min(1, p.life * 3)); }   // smoke never fades: it breaks up (puff_1..3)
+    for (const e of this.enemies) if (e.gp) this.gpDraw(e);                              // rigged bosses (bossart.js)
     if (this.gpList) for (let i = this.gpList.length - 1; i >= 0; i--) if (!this.enemies.includes(this.gpList[i])) { this.gpClear(this.gpList[i]); this.gpList.splice(i, 1); }
     this.updatePopups(this.lastDt || 0.016);
 
@@ -6039,13 +6016,13 @@ class Level1 extends Phaser.Scene {
       const w = this.landscape ? Math.min(this.W * 0.5, 420) : this.W - 40;
       const x0 = (this.W - w) / 2, y0 = this.landscape ? 104 : 108;          // below the HUD plate (v3.84: was 90, over the gun's LV)
       const frac = Math.max(0, boss.hp / boss.maxHp);
-      hudBox(hg, x0, y0, w, 10, 0x0c0a24);                                     // (v3.84) the HUD panel, filled in blocks like the JET bar
+      hudBox(hg, x0, y0, w, 10, 0x0c0a24);                                     // the HUD panel, filled in blocks like the JET bar
       const nb = Math.max(8, Math.round(w / 10)), bw = w / nb, lit = Math.ceil(frac * nb - 0.001);
       for (let i = 0; i < lit; i++) { const x = Math.round(x0 + i * bw); hg.fillStyle(frac < 0.25 && Math.floor(this.t * 8) % 2 ? 0xff5a3c : 0xff8c1a, 1).fillRect(x + 1, y0 + 1, Math.round(bw) - 2, 8); hg.fillStyle(0xffd27a, 0.7).fillRect(x + 1, y0 + 1, Math.round(bw) - 2, 2); }
     }
 
     // 16-bit HUD: framed portrait, JET bar, macaroni ammo icons, distance-to-cow track, rolling score
-    const pix = (x, y, w, h, fill) => hudBox(hg, x, y, w, h, fill);   // (v3.84) the shared HUD panel
+    const pix = (x, y, w, h, fill) => hudBox(hg, x, y, w, h, fill);   // the shared HUD panel
     { const bg = this.hudBackG; bg.clear();
       {
         // (v3.89: no dark plates behind the readouts - they sit straight on the scene again)
@@ -6121,20 +6098,20 @@ Object.assign(Level1.prototype, ArmadaMixin);
 Object.assign(Level1.prototype, LabMixin);
 if (typeof LabRoomsMixin !== "undefined") Object.assign(Level1.prototype, LabRoomsMixin);
 sfInstall(Level1); runInstall(Level1); ctInstall(Level1); Object.assign(Level1.prototype, CampMixin, SmashMixin, StyleMixin, TrainingMixin, BallMixin, RushCampMixin, CampGrowMixin, CavernMixin, CampToysMixin); rushInstall(Level1); if (typeof iceInstall === 'function') iceInstall(Level1);
-{ const die = Level1.prototype.die, leaveTo = Level1.prototype.leaveTo;                           // (v3.41) the cavern: knocked out or quitting just takes you back up to camp
+{ const die = Level1.prototype.die, leaveTo = Level1.prototype.leaveTo;                           // the cavern: knocked out or quitting just takes you back up to camp
   Level1.prototype.die = function () { if (this.def && this.def.cavern) { if (this.cvLeaving || this.cvKO) return; this.cvKO = true; this.state = 'dead'; this.banner('KNOCKED OUT!'); Sound.sfx('ouchBig'); this.time.delayedCall(1600, () => this.cavernLeave(true)); return; } return die.apply(this, arguments); };
-  Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // (v3.05) RUN MODE hooks (run.js)   // (v2.97) the labyrinth's rooms
+  Level1.prototype.leaveTo = function (key) { if (this.def && this.def.cavern) { this.cavernLeave(false); return; } return leaveTo.call(this, key); }; }   // RUN MODE hooks (run.js)   // the labyrinth's rooms
 Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
-Object.assign(Level1.prototype, SaucerFlyMixin);     // (v3.225) the Royal Saucer flying (src/saucer.js)     // (v3.223) the stiff enemies animated (src/enemyanim.js)      // (v3.222) the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // (v3.221) the Imperial bombers (src/blimp.js)
-Object.assign(Level1.prototype, CrawlerMixin);       // (v3.204) roof-crawlers (src/crawler.js)
+Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
+Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)
 Object.assign(Level1.prototype, DepthMixin);
 Object.assign(Level1.prototype, ToonMixin);          // the cartoon pass: squash-and-stretch, walk cycles, eye pops (src/toons.js)
-Object.assign(Level1.prototype, GrandPaladinMixin);  // (v3.91) the Grand Paladin, redrawn and rigged (src/bossart.js)
-Object.assign(Level1.prototype, PixelLookMixin);    // (v3.81) the pixel look: one grid, light and dark, pixel particles (src/pixellook.js)
+Object.assign(Level1.prototype, GrandPaladinMixin);  // the Grand Paladin, redrawn and rigged (src/bossart.js)
+Object.assign(Level1.prototype, PixelLookMixin);    // the pixel look: one grid, light and dark, pixel particles (src/pixellook.js)
 Object.assign(Level1.prototype, FxMixin);            // neo-retro lighting: bloom, vignette, ground shadows, rim light (src/fx.js)         // planet depth effects (src/depth.js)          // L4's Pizza Inferno and the Magma-Golem (src/mozz.js)      // L3's Phantom Milkmaid (src/milkmaid.js)     // L3's Mega-Mandoline (src/mandoline.js)
 
 Level1.prototype.drawRadar = function (g) {
@@ -6166,7 +6143,7 @@ Level1.prototype.drawRadar = function (g) {
   // -- planet radar (landscape only: there's room under the cow track)
   if (!this.landscape || !this.hud) return;
   const bx = W - 58, by = 10, bw = 48, bh = 48, rx = bx + 24, ry = by + 24, rr = 11;   // mirrors Chris's portrait box on the left
-  hudBox(g, bx, by, bw, bh, 0x2a1f5a);                                // (v3.84) the shared HUD panel
+  hudBox(g, bx, by, bw, bh, 0x2a1f5a);                                // the shared HUD panel
   this.drawMiniPlanet(g, rx, ry, rr, -P.theta);
   g.lineStyle(3, 0x5ce1ff, 0.9).beginPath().arc(rx, ry, rr + 2, -Math.PI / 2 - this.visHalf, -Math.PI / 2 + this.visHalf).strokePath();   // what's on screen
   for (const e of this.enemies) {
@@ -6213,7 +6190,7 @@ Level1.prototype.drawMiniPlanet = function (g, x, y, r, rot) {
     g.fillStyle(0xd8402a, 1).fillCircle(x, y, r - 3);
     dots([[0.4, 0.5, 3], [1.8, 0.35, 2.5], [2.9, 0.62, 3], [4.6, 0.45, 3], [5.6, 0.2, 2]], 0xf6ead2);   // mozzarella
     dots([[1.1, 0.6, 2], [3.6, 0.3, 2], [5.1, 0.7, 2]], 0x7a1a14);                                  // pepperoni
-  } else if (id === 7) {                // (v2.83) The Astro-Rat Armada: an ocean world - deep blue, rolling crests, foam, a ship on top
+  } else if (id === 7) {                // The Astro-Rat Armada: an ocean world - deep blue, rolling crests, foam, a ship on top
     g.fillStyle(0x0c2840, 1).fillCircle(x, y, r); g.fillStyle(0x18507a, 1).fillCircle(x - 1, y - 1, r - 1.5); g.fillStyle(0x2a8ab8, 1).fillCircle(x - 2, y - 2, r - 4);
     g.fillStyle(0x342c40, 0.8).fillCircle(x + 1, y + 3, r * 0.42);
     for (let k = 0; k < 3; k++) { const yy = y - r * 0.45 + k * r * 0.4, hw = Math.sqrt(Math.max(0, r * r - (yy - y) * (yy - y))) - 2; for (let xx = -hw; xx < hw; xx += 4) g.fillStyle(0xc8faff, 0.7).fillRect(Math.round(x + xx + ((t * 6 + k * 2) % 4)), Math.round(yy + Math.sin(xx + t * 3) * 0.8), 2, 1); }
@@ -6231,7 +6208,7 @@ Level1.prototype.drawMiniPlanet = function (g, x, y, r, rot) {
   }
 };
 
-  // (v3.151) every scene gets a sane frame time, whatever the browser does on the way back from the background
+  // every scene gets a sane frame time, whatever the browser does on the way back from the background
   { const st = Phaser.Game.prototype.step; Phaser.Game.prototype.step = function (time, delta) { return st.call(this, time, delta > 0 && delta < 1e7 ? delta : 16.67); }; }
 const startPhaser = () => { window.game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -6242,13 +6219,13 @@ const startPhaser = () => { window.game = new Phaser.Game({
   // then scaled up, so a big PC monitor shows the same framing as a phone instead of a tiny world.
   scale: { mode: Phaser.Scale.NONE, width: fitSize().w, height: fitSize().h, zoom: fitSize().k, fullscreenTarget: document.documentElement },
   input: { activePointers: 4 },
-  loader: { timeout: 15000 },   // (v3.172) a download that stalls gives up after 15s (the game carries on with drawn-in-code sprites) instead of hanging the loading screen
+  loader: { timeout: 15000 },   // a download that stalls gives up after 15s (the game carries on with drawn-in-code sprites) instead of hanging the loading screen
   scene: [IntroScene, EndingScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
 });
   // Phones report the new size late when going fullscreen / rotating, so check a few times after each
   // event and also poll: whenever the window size and the game size disagree, refit.
   const apply = () => {
-    if (document.hidden) return;                               // (v3.151) don't refit to a backgrounded (zero-sized) window
+    if (document.hidden) return;                               // don't refit to a backgrounded (zero-sized) window
     const f = fitSize(), sc = window.game.scale; if (f.w < 100 || f.h < 100) return;
     if (Math.abs(sc.width - f.w) > 1 || Math.abs(sc.height - f.h) > 1 || Math.abs(sc.zoom - f.k) > 0.01) { sc.setZoom(f.k); sc.resize(f.w, f.h); }
   };

@@ -10,13 +10,13 @@
 // Local units: feet at (0,0), +x = the way he faces, -y = up. The whole rig is scaled by RIG_SCALE.
 
 const RIG_SCALE = 1.0;    // (v3.83: 0.95 -> 1, so one of his art pixels is one world unit, the same as the ground and the redrawn enemies)
-const HAT_K = 0.82;   // (v3.59) the tall toque, drawn a bit smaller
-// (v3.85) the stride: how far each boot swings fore and aft (world units). The steps come as fast as the ground goes by
+const HAT_K = 0.82;   // the tall toque, drawn a bit smaller
+// the stride: how far each boot swings fore and aft (world units). The steps come as fast as the ground goes by
 // (cadence = speed / STRIDE), so the planted boot keeps up with the floor instead of skating along it. It was a 7.5 swing at a
 // fixed 8 rad/s at full speed: the feet moved at about a quarter of his speed.
 const STRIDE = 10;
-// (v3.53) where the hands go on each gun's texture: g = the grip (gun hand), f = under the front (support hand; none = one-handed)
-// ================================================================= LIMBS (v3.60)
+// where the hands go on each gun's texture: g = the grip (gun hand), f = under the front (support hand; none = one-handed)
+// ================================================================= LIMBS
 // Each arm and leg is ONE long sprite laid along a curve (a Phaser Rope): shoulder -> elbow -> hand, hip -> knee -> ankle.
 // So a limb flexes like hand-drawn rubber instead of hinging like a paper doll, and it stretches when it has to reach.
 // The sprite runs left to right: for an arm, 8px of shoulder ball, then 14 of sleeve to the elbow, then 14 of forearm.
@@ -65,7 +65,7 @@ function chrisHoldPaint(a, G, dot) {                                 // the supp
 }
 const GUN_HOLD = { c_gun: { g: [13, 20], f: [19, 20] }, c_gun2: { g: [13, 20], f: [19, 20] }, c_gun3: { g: [13, 20], f: [19, 21] }, ix_spatula: { g: [7, 15], f: null } };
 
-// ================================================================= GUN FX PARTS (v3.61)
+// ================================================================= GUN FX PARTS
 // The guns have moving parts now, so their sprites are split up at run time (this works on the PNGs in assets/sprites
 // and on the drawn-in-code versions alike): '<gun>_e' is the gun with the live bit taken out, and the live bit is drawn
 // over it every frame - macaroni to the level of the tank, a crank that turns, a reel that spins and unwinds.
@@ -98,7 +98,7 @@ function chrisGunParts(scene) {
     for (let x = 5; x <= 25; x++) if (get(x, 10)) put(x, 9, INK);
     put(13, 8, 0x5a6272); put(14, 8, 0x5a6272); put(13, 7, INK); put(14, 7, INK); put(12, 8, INK); put(15, 8, INK);   // the spindle the reel turns on
   });
-  // (v3.63) DETERMINED: both eyes narrowed under a great scowl of brow, and the tip of his tongue poking out
+  // DETERMINED: both eyes narrowed under a great scowl of brow, and the tip of his tongue poking out
   derive('c_head', 'c_head_det', (get, put) => {
     const SK = 0xffd9c4, BR = 0x5a3216, on = (x, y, c) => { if (get(x, y)) put(x, y, c); };
     for (let x = 17; x <= 24; x++) { on(x, 9, SK); on(x, 10, SK); on(x, 11, INK); }        // the big eye, half shut under a heavy lid
@@ -129,7 +129,7 @@ function chrisGunParts(scene) {
 }
 
 function makeChrisTextures(scene) {
-  if (scene.textures.exists('c_boot')) return;   // (v3.99) c_head is a PNG now, so the old check never stopped this re-running: every new rig rebuilt c_boot and killed sprites still using it (the intro's armoury crash)
+  if (scene.textures.exists('c_boot')) return;   // c_head is a PNG now, so the old check never stopped this re-running: every new rig rebuilt c_boot and killed sprites still using it (the intro's armoury crash)
   const OUT = 0x1a1020;
   const mk = (key, w, h, draw) => {
     if (SPRITE_FILES.has(key)) return;
@@ -171,7 +171,7 @@ function makeChrisTextures(scene) {
     a.rect(16, 6, 19, 10, 0xc04a3a); a.rect(4, 7, 6, 10, 0xc04a3a);                     // red toe and heel
   });
   const PANTS = [0x9ab4ff, 0x5a78d8, 0x2e3e8a];                                      // blue suit trousers
-  pixSprite(scene, 'c_leg', 16, 18, a => {                                           // (v2.59) a stubby BOWED trouser leg: fat thigh, knee out, a sewn-on patch
+  pixSprite(scene, 'c_leg', 16, 18, a => {                                           // a stubby BOWED trouser leg: fat thigh, knee out, a sewn-on patch
     a.poly([[2, 0], [14, 0], [15, 7], [13, 17], [4, 17], [1, 8]], PANTS);
     a.rect(3, 9, 14, 9, 0xd62828); a.rect(3, 10, 13, 10, 0xc4d4ff);                     // red + white knee trim
     a.line([[5, 2], [4, 7]], 0xc4d4ff);                                                 // shine down the front
@@ -270,7 +270,7 @@ function makeChrisTextures(scene) {
     a.line([[48, 13], [22, 29], [14, 44]], 0xd62828, 2);                                                // red hem
     word(a, 'KISS', 22, 12, 0xd62828);                                                                  // a ghost of the lettering
   });
-  // (v2.59) THE FACE ACTS. One head, six faces (the moustache is its own part now, so it can bristle and twitch):
+  // THE FACE ACTS. One head, six faces (the moustache is its own part now, so it can bristle and twitch):
   //   c_head angry (idle) / _blink / _fire gritted, eyes bulging, a vein up / _hurt eyes out on stalks, screaming /
   //   _grin smug, a gold tooth / _puff cheeks blown out (jetpack). Stubble, a sweaty sheen, one crooked tooth, a scratched helmet.
   const INK = 0x1a1020, GLASS = [0xe8f8ff, 0xb8e0ff, 0x7ab0e0], NOSE = [0xff9a9a, 0xe03a3a, 0xa01818], BLUSH = [0xffb8a8, 0xf09480, 0xc06a58];
@@ -427,7 +427,7 @@ function makeChrisTextures(scene) {
     a.rect(20, 6, 21, 7, 0xffe8dc); a.px(22, 8, 0xffe8dc);                              // shine on the curve
     a.line([[6, 13], [12, 14], [18, 13]], 0xc9805e);                                    // the underside crease
   });
-  // gun arm (v2.59): suit sleeve, red cuff, a hairy wrist poking out, and a great four-fingered cartoon glove
+  // gun arm : suit sleeve, red cuff, a hairy wrist poking out, and a great four-fingered cartoon glove
   const GLV = [0xffffff, 0xeef2f8, 0xbcc6d6];
   pixSprite(scene, 'c_arm', 22, 13, a => {
     a.rrect(0, 3, 9, 9, 2, SUIT); a.rect(8, 3, 9, 9, 0xd62828);
@@ -446,7 +446,7 @@ function makeChrisTextures(scene) {
   pixSprite(scene, 'c_grip', 9, 12, a => {                                                // white-knuckled fingers wrapped round the gun's grip
     for (let k = 0; k < 4; k++) { a.rrect(1, k * 3, 7, k * 3 + 2, 1, GLV); a.px(6, k * 3, 0xffffff); a.px(2, k * 3 + 2, 0xbcc6d6); }
   });
-  // (v3.60) the limbs (see LIMB at the top): bendy arms and legs in two hard cel tones, the far ones a shade darker
+  // the limbs (see LIMB at the top): bendy arms and legs in two hard cel tones, the far ones a shade darker
   const GLVD = [0xe4eaf4, 0xc2ccdc, 0x8a96ae];
   pixSprite(scene, 'c_armN', LIMB.armW, LIMB.armH, a => chrisArmPaint(a, { lite: 0xffffff, dark: 0xb9c8e2, fold: 0x8696b8, cuff: [0xff7a6a, 0xd62828, 0x9a1616], skin: [SKIN[1], SKIN[2]], hair: HAIR, badge: BLUE }), 1, chrisArmInk);
   pixSprite(scene, 'c_armF', LIMB.armW, LIMB.armH, a => chrisArmPaint(a, { lite: 0xdde6f4, dark: 0x9fb0d0, fold: 0x7686a8, cuff: [0xd84a4a, 0xb01e1e, 0x7a1010], skin: [SKIN[2], SKIN[2]], hair: HAIR }), 1, chrisArmInk);
@@ -483,7 +483,7 @@ function makeChrisTextures(scene) {
   pixSprite(scene, 'c_tanks', 14, 28, a => {
     a.rrect(0, 1, 5, 20, 2, SUIT); a.rrect(7, 1, 12, 20, 2, SUIT);
     a.rect(0, 1, 5, 3, 0xd62828); a.rect(7, 1, 12, 3, 0xd62828);
-    for (const [x, y, c] of [[1, 19, 0x3a3a48], [2, 18, 0x5a5a68], [3, 19, 0x3a3a48], [2, 16, 0x7a7a88], [8, 19, 0x3a3a48], [10, 18, 0x5a5a68], [9, 17, 0x7a7a88], [11, 19, 0x3a3a48], [10, 15, 0x8a8a98]]) a.px(x, y, c);   // (v2.59) scorched round the nozzles
+    for (const [x, y, c] of [[1, 19, 0x3a3a48], [2, 18, 0x5a5a68], [3, 19, 0x3a3a48], [2, 16, 0x7a7a88], [8, 19, 0x3a3a48], [10, 18, 0x5a5a68], [9, 17, 0x7a7a88], [11, 19, 0x3a3a48], [10, 15, 0x8a8a98]]) a.px(x, y, c);   // scorched round the nozzles
     a.line([[2, 8], [4, 10]], 0x93a8cc); a.px(9, 7, 0xb86a3a); a.px(10, 8, 0xb86a3a); a.px(3, 5, 0x93a8cc); a.px(9, 11, 0x93a8cc);   // a dent, a rust spot
     a.rect(1, 21, 4, 25, 0x5a6272); a.rect(8, 21, 11, 25, 0x5a6272); a.rect(1, 21, 4, 21, 0x9aa4b4); a.rect(8, 21, 11, 21, 0x9aa4b4);
   });
@@ -499,9 +499,9 @@ class ChrisRig {
 
   constructor(scene) {
     makeChrisTextures(scene);
-    this.gaitOn = scene.sys.settings.key === 'level1';   // (v3.94) the funny walks are for the levels (not the shop's wheel dances)
+    this.gaitOn = scene.sys.settings.key === 'level1';   // the funny walks are for the levels (not the shop's wheel dances)
     const img = (key, x, y, ox, oy) => scene.add.image(x, y, key).setOrigin(ox, oy);
-    // a bendy limb (v3.60): a Rope under WebGL; on the canvas fallback, a plain image that's stretched straight between its ends
+    // a bendy limb : a Rope under WebGL; on the canvas fallback, a plain image that's stretched straight between its ends
     const webgl = scene.game.renderer.type === Phaser.WEBGL;
     const limb = (key, n) => {
       const o = webgl ? scene.add.rope(0, 0, key, null, n, true) : scene.add.image(0, 0, key).setOrigin(0, 0.5);
@@ -527,7 +527,7 @@ class ChrisRig {
     this.apronB = img('c_apronB', 5, -14, 0.5, 0);                   // ...with a skirt that flaps on a spring
     this.collar = img('c_collar', -3, -37, 0.5, 0.5);                // the cape's knot, over the neck
     this.head = img('c_head', 2, -44, 0.5, 0.5);
-    this.tache = img('c_tache', 2, -38, 0.5, 0.5);                    // (v2.59) the moustache is its own part: it twitches and bristles
+    this.tache = img('c_tache', 2, -38, 0.5, 0.5);                    // the moustache is its own part: it twitches and bristles
     this.pop = img('c_eyepop', 5, -47, 0.5, 0.5).setVisible(false);   // eyes out on stalks
     this.wear = img('c_wear', 0, 3, 0.5, 1);                          // popped stitches over the belly
     this.handB = img('c_hand_open', 0, 0, 0.3, 0.5).setVisible(false); // the free hand, splayed
@@ -544,7 +544,7 @@ class ChrisRig {
     this.gun = img('c_gun', 4 + BK - GX, 1 - GY, 0, 15 / 26).setScale(1.25);   // barrel centre lines up with the arm; a big chunky gun
     this.auger = img('auger0', 44 + BK - GX, 1 - GY, 0, 0.5).setScale(1.25);
     chrisGunParts(scene);
-    { const gi = (key, ox, oy) => img(key, 0, 0, ox, oy).setVisible(false);     // (v3.61) the guns' live parts (see updateGunFx)
+    { const gi = (key, ox, oy) => img(key, 0, 0, ox, oy).setVisible(false);     // the guns' live parts (see updateGunFx)
       this.gfx = { crank: gi('c_crank', 0.5, 0.92), fill: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => gi('c_hopfill', 0, 0)), reel: gi('c_reel0', 0.5, 0.5), strand: gi('c_strand', 0.1, 0.7),
         sock: [0, 1, 2].map(() => gi('c_socket', 0.5, 0.5)), heat: gi('c_heat', 0.5, 0.5).setBlendMode(Phaser.BlendModes.ADD),
         px: GX, py: GY, q: 0, qv: 0, sl: 0, slv: 0, lv: 1, hot: 0, spin: 0, crankA: 0, reelA: 0, steamT: 0, shot: false, puffs: [] }; }
@@ -573,12 +573,12 @@ class ChrisRig {
     this.vhPrev = 0;
     this.faceKey = null; this.ouchT = 0; this.ouchHeavy = false; this.grinT = 0; this.blinkT = 2; this.blinkOn = 0; this.twitchT = 3; this.twitch = 0; this.hatA = 0; this.hatV = 0;
   }
-  // (v2.59) acting: a hit (eyes pop, stars), a kill (smug grin), or a face forced from outside (the shop wheel, game over)
+  // acting: a hit (eyes pop, stars), a kill (smug grin), or a face forced from outside (the shop wheel, game over)
   ouch(heavy) { this.ouchT = 0.7; this.ouchHeavy = !!heavy; }
   grin() { this.grinT = 0.8; }
   setFace(key) { this.faceKey = key || null; }
 
-  // (v3.61) THE GUNS, ALIVE. Every shot squeezes the gun like a tube (long and thin, then fat, then settled); the tank
+  // THE GUNS, ALIVE. Every shot squeezes the gun like a tube (long and thin, then fat, then settled); the tank
   // shows ON the gun (macaroni sloshing in the Mac-Grinder's hopper, the Spinner's reel unwinding, the Swiss-Shot's
   // drum emptying); the working parts turn while it fires; and as the tank runs down the muzzle glows, rattles when a
   // jam is close, and steams as it cools.
@@ -662,7 +662,7 @@ class ChrisRig {
     return [A[0] + Math.cos(ang) * a, A[1] + Math.sin(ang) * a];
   }
 
-  // (v3.60) THE ARMS. Both gloves stay on the gun (a fist round the grip, the other hand cupped under the front) while
+  // THE ARMS. Both gloves stay on the gun (a fist round the grip, the other hand cupped under the front) while
   // the elbows trail behind on a spring: they swing back as he runs, drop as he lands, and kick out when he fires.
   // The far hand lets go to thump a jammed gun, flail when he's grabbed, hit or falling, and fling out behind a bash.
   updateArms(P, jB, dt, sw, run, air, sq) {
@@ -693,7 +693,7 @@ class ChrisRig {
 
     // ---- the far arm
     const open = this.handB.visible, jam = jB > 0 && this.fist && this.fist.visible;
-    // (v3.128) THE PINT is in his REAR hand. The front arm keeps the gun, lowered out of the way, so you can see the
+    // THE PINT is in his REAR hand. The front arm keeps the gun, lowered out of the way, so you can see the
     // rear arm swing the glass up. Everything is placed from the GLASS: its near lip goes to his actual mouth (head
     // position and tilt), it tips as it empties, and the hand cups the BACK of the glass (drawn behind it, so the
     // beer going down is in plain view).
@@ -715,7 +715,7 @@ class ChrisRig {
     let tF, front = true, hand = null, aF = 0;
     if (two) { tF = fromGun(H.f[0], H.f[1]); hand = this.fHand; aF = gunRot; }
     else if (jam) tF = [this.fist.x - 2, this.fist.y + 6];              // reaching up to the great fist that thumps the gun
-    else if (dW > 0) { const g0 = held && H.f ? fromGun(H.f[0], H.f[1]) : dHand; tF = [g0[0] + (dHand[0] - g0[0]) * dW, g0[1] + (dHand[1] - g0[1]) * dW]; hand = this.fFist; aF = dRot * dW + 0.4; front = false; }   // (v3.129) the arm itself stays BEHIND his chest, like it does when it swings free; only the hand and glass are in front
+    else if (dW > 0) { const g0 = held && H.f ? fromGun(H.f[0], H.f[1]) : dHand; tF = [g0[0] + (dHand[0] - g0[0]) * dW, g0[1] + (dHand[1] - g0[1]) * dW]; hand = this.fFist; aF = dRot * dW + 0.4; front = false; }   // the arm itself stays BEHIND his chest, like it does when it swings free; only the hand and glass are in front
     else {
       front = false;
       aF = free != null ? free                                          // (set from outside: the skydive)
@@ -729,7 +729,7 @@ class ChrisRig {
     }
     const kF = this.limbJoint(sF, tF, 16, 16, front ? 1 : (aF < 0 ? -1 : 1)); kF[0] += E.x * 1.3; kF[1] += E.y * 1.3;
     this.bendLimb(this.fArm, sF, kF, tF, LIMB.armI0, LIMB.armIK);
-    // (v3.152) the rear arm goes BEHIND THE TORSO, by the torso - not "below its fist": after a drink the fist had been
+    // the rear arm goes BEHIND THE TORSO, by the torso - not "below its fist": after a drink the fist had been
     // moved in front of the chest, so from the second pint on the whole rear arm came round in front (a second arm)
     if (front !== this.fArmFront) { this.fArmFront = front; if (front) this.root.moveAbove(this.fArm, this.torso); else this.root.moveBelow(this.fArm, this.torso); }
     else if (!front && this.root.getIndex(this.fArm) > this.root.getIndex(this.torso)) this.root.moveBelow(this.fArm, this.torso);
@@ -819,7 +819,7 @@ class ChrisRig {
     this.wasGround = grounded;
     this.squash += (0 - this.squash) * Math.min(1, dt * 9);
     const sq = this.squash;
-    // ---- (v3.94) GAITS: so the run isn't the same loop over and over, he walks one of several ways, picked at random
+    // ---- GAITS: so the run isn't the same loop over and over, he walks one of several ways, picked at random
     // each time he sets off and swapped every few seconds: a STRUT, a LIMP (one stiff leg dragged along, a lurch and a
     // dip each time his weight goes on it, the good leg hurrying), a SKIP (a hop on every other step) and a SWAGGER
     // (leaning back, hips rolling, boots wide). Now and then he TRIPS over nothing and catches himself.
@@ -848,7 +848,7 @@ class ChrisRig {
     this.duckA = Math.max(-0.1, Math.min(1.12, (this.duckA || 0) + this.dv * dt));
     const dk = Math.max(0, this.duckA), DROP = 13.5 * dk, wad = crawl * dk, RAISE = 6;   // (v3.60: he stands 6px taller, on legs you can see)
 
-    // ---- (v3.126) TIPSY (P.tipsy 0..1, from tipsy.js): it's in his legs and his balance, not a wobble of the whole sprite.
+    // ---- TIPSY (P.tipsy 0..1, from tipsy.js): it's in his legs and his balance, not a wobble of the whole sprite.
     // The body sways about 5 degrees over feet that keep shuffling to stay under it (and the gun sways with it); his
     // steps wander and high-step; every few seconds a knee buckles and he catches himself; he hiccups (a jolt, puffed
     // cheeks); his head lolls and his eyelids droop.
@@ -863,7 +863,7 @@ class ChrisRig {
     this.buck = Math.max(0, (this.buck || 0) - dt); this.hic = Math.max(0, (this.hic || 0) - dt);
     if (this.buck > 0) buckK = Math.sin(Math.PI * (1 - this.buck / 0.55)) * DRK;
     if (this.hic > 0) hicK = Math.sin(Math.PI * (1 - this.hic / 0.24));
-    // ---- (v3.126) DRINKING (P.drink 0..1): reach, raise, head back and glug, lower with a grin, wipe the moustache
+    // ---- DRINKING (P.drink 0..1): reach, raise, head back and glug, lower with a grin, wipe the moustache
     const dU = P.drink || 0, dSm = (a, b) => { const u = Math.max(0, Math.min(1, (dU - a) / (b - a))); return u * u * (3 - 2 * u); };
     const dTip = dU > 0 ? dSm(0.2, 0.34) * (1 - dSm(0.74, 0.84)) : 0, dGlug = dU > 0.3 && dU < 0.74 ? Math.max(0, Math.sin((dU - 0.3) / 0.44 * Math.PI * 5)) : 0;
     const dOff = dU > 0 ? dSm(0.02, 0.14) * (1 - dSm(0.93, 1)) : 0;     // his gun hand's off the gun: it sags, held by the other hand
@@ -882,7 +882,7 @@ class ChrisRig {
     this.torso.setRotation(sw * (0.1 * run + 0.11 * wad) + 0.06 * run - P.vh * 0.00022 * air + (P.bashLean || 0) + 0.13 * dk - this.recoil * 0.035
       + badW * 0.22 - 0.05 * LIMP + sw * 0.1 * SWAG - 0.14 * SWAG - hop * 0.08 + tripK * 0.42 + dsw + buckK * 0.16 * (this.buckSide || 1) - dTip * 0.13);   // lurches onto the bad leg; leans back to swagger; pitches forward on a trip  // leans in when crouched; rocks as he waddles; braces back against the gun
 
-    // ---- LEGS (v3.60): each boot has a spot to be, the knee is solved from the hip, and the leg bends through it.
+    // ---- LEGS : each boot has a spot to be, the knee is solved from the hip, and the leg bends through it.
     // Standing: planted wide and bow-legged (front knee forward, back knee out behind). Running: each foot rides a loop,
     // back along the floor then lifted and swung through, heel first. In the air: knees tucked going up, legs
     // dangling and pedalling coming down, trailing in the jetpack's wash.
@@ -898,7 +898,7 @@ class ChrisRig {
         if (fly) { ax = side * 2 - 2 + Math.sin(t * 22 + side) * 0.8; ay = 13.5; br = 0.5 + Math.sin(t * 22 + side * 2) * 0.12; }
         bx = hip[0] + ax - Math.sin(br) * AH; by = hip[1] + ay + Math.cos(br) * AH;
       }
-      if (P.swim) {                                                         // (v3.196) under water: a frog kick, the legs drawing up then thrusting back, after each pull of the arms
+      if (P.swim) {                                                         // under water: a frog kick, the legs drawing up then thrusting back, after each pull of the arms
         const tuck = 0.5 + 0.5 * Math.sin((P.swimPh || 0) + Math.PI * 0.6);
         br = -0.25 + tuck * (side > 0 ? 1.0 : 0.8);
         bx = hip[0] - 4 + side * (1 + 3.5 * tuck) + 3 * tuck - Math.sin(br) * AH; by = hip[1] + 14 - 7 * tuck + Math.cos(br) * AH;
@@ -951,7 +951,7 @@ class ChrisRig {
 
     // ---- chef-hat helmet lags behind
     const vyLag = Math.max(-7, Math.min(8, P.vh * 0.011));
-    // (v2.59) the toque flops on a spring of its own: it lags when he runs, whips forward when he stops, bobs when he lands
+    // the toque flops on a spring of its own: it lags when he runs, whips forward when he stops, bobs when he lands
     { const fc = P.facing < 0 ? -1 : 1, tgt = Math.max(-0.5, Math.min(0.5, -(P.vx || 0) * fc * 0.0016 - (P.vh || 0) * 0.0005));
       this.hatV += ((tgt - this.hatA) * 130 - this.hatV * 7) * dt; if (this.squash > 0.9) this.hatV += 5;
       this.hatA = Math.max(-0.7, Math.min(0.7, this.hatA + this.hatV * dt)); }
@@ -961,7 +961,7 @@ class ChrisRig {
     const jS = P.jamShake || 0, jB = P.jamBang || 0;            // a clogged gun: he shakes it furiously, then thumps it
     this.head.setPosition(2 + sw * 0.6 * run + Math.sin(t * 37) * 1.3 * jS, -44 + vyLag * 0.2 + (jB > 0.55 && jB < 0.8 ? 1.5 : 0)); this.crack.setPosition(this.head.x, this.head.y);
     if (jS) { this.hat.x += Math.sin(t * 37 - 0.9) * 2.2 * jS; this.hat.rotation += Math.sin(t * 37 - 0.9) * 0.1 * jS; }
-    // ---- (v2.59) the face: what's he doing?
+    // ---- the face: what's he doing?
     this.ouchT = Math.max(this.koHold ? 0.44 : 0, this.ouchT - dt); this.grinT = Math.max(0, this.grinT - dt); this.blinkOn = Math.max(0, this.blinkOn - dt); this.twitch = Math.max(0, this.twitch - dt);
     if ((this.blinkT -= dt) <= 0) { this.blinkT = 1.8 + Math.random() * 3.2; this.blinkOn = 0.12; }
     if ((this.twitchT -= dt) <= 0) { this.twitchT = 2.5 + Math.random() * 4; this.twitch = 0.22; }
@@ -1009,13 +1009,13 @@ class ChrisRig {
     this.gunArm.setPosition(this.torso.x + 4 - this.recoil * 4.5 - jk * 8 + (P.bashX || 0) + Math.sin(t * 43) * 1.6 * jS, this.torso.y - 23 + Math.cos(this.wp * 2 - 1) * 1.1 * run + Math.sin(t * 2.6 - 0.8) * 0.5 * idle + (P.bashY || 0) + Math.cos(t * 51) * 2.2 * jS + (jB > 0.6 && jB < 0.85 ? 3 : 0) + dOff * 11);
     const flail = P.grabbed ? Math.sin(this.t * 26) * 1.1 + Math.sin(this.t * 41) * 0.35 - 0.6 : 0;      // grabbed: waving the useless gun about hysterically
     this.gunArm.setRotation(-this.recoil * 0.1 + Math.sin(t * 2.6) * 0.02 * idle - Math.sin(this.wp * 2 - 1) * 0.035 * run - jk * 0.42 + Math.sin(t * 43) * 0.26 * jS + (jB > 0.6 && jB < 0.85 ? 0.3 : 0) + sw * 0.03 * run + this.torso.rotation * 0.4 + dsw * 0.6 + Math.sin(t * 3.1 + 1) * 0.03 * DRK + dOff * 0.6 - (P.aimA || 0) + (P.bashA || 0) + flail);   // + melee swing
-    this.gunArm.setScale(1 + this.recoil * 0.16, 1 - this.recoil * 0.07);                            // (v2.59) a smear: the arm stretches along the kick
+    this.gunArm.setScale(1 + this.recoil * 0.16, 1 - this.recoil * 0.07);                            // a smear: the arm stretches along the kick
     this.grip.setVisible(!(P.bashSpin || 0));
     this.gunPivot.setRotation(P.bashSpin || 0);                                                     // melee: the gun flips round, butt first   // twin-stick aim tilts the gun
     if (this.tipSpins !== false) this.auger.setTexture('auger' + augerFrame);
     this.tanks.setPosition(this.torso.x - 16, this.torso.y - 24);
     this.updateGunFx(P, dt, sq, run);
-    // (v3.196) under water the far arm lets go of the gun and does the breaststroke: reach forward, pull back on the surge
+    // under water the far arm lets go of the gun and does the breaststroke: reach forward, pull back on the surge
     if (P.swim) { this.freeRot = 0.85 - 1.05 * Math.cos(P.swimPh || 0); this.swimArm = true; } else if (this.swimArm) { this.freeRot = null; this.swimArm = false; }
     this.updateArms(P, jB, dt, sw, run, air, sq);
 

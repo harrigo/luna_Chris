@@ -1,11 +1,11 @@
-// ================================================================= SMASH (v3.15): bash small fry into orbit
+// ================================================================= SMASH : bash small fry into orbit
 // A gun-butt BASH no longer just pops a small rat: it LAUNCHES it, Smash Bros style - spinning, trailing streaks, off
 // across the planet. Anything it hits on the way takes a whack and (if it's small too) gets launched in turn, so one
 // good bash can bowl down a whole line. A launched rat that was finished off by the bash goes out on impact, or if it
 // goes high enough, flies off the top of the screen with a star-twinkle KO. Bosses can be hit with flying rats too.
 // Big ones (golems, admirals, frogs...), turrets, ships and bosses are too heavy to launch - they get the old shove.
 const SMASH_NO = ['lturret', 'ironclad', 'ovendrone', 'polter', 'sharkrat'];
-// (v3.92) what a rat you bowl into sounds like: armour and machines CLANG, flyers BOING, ghosts wooo, the rest squeak
+// what a rat you bowl into sounds like: armour and machines CLANG, flyers BOING, ghosts wooo, the rest squeak
 const SMASH_METAL = /golem|ironclad|ovendrone|turret|paladin|admiral|drone|wheel|rocket|guard|cart|toff|slicer|knight|cube|wedge/;
 const SMASH_FLY = /flyer|wasp|stinkfly|skimmer|bat|germ/;
 const SMASH_GHOST = /ghost|phantom|polter/;
@@ -42,13 +42,13 @@ const SmashMixin = {
       const dx = angDiff(o.theta, e.theta) * (R + Math.max(0, e.h)), dy = (o.h + o.ch) - (e.h + e.ch), rr = (o.r || 14) + (e.r || 14);
       if (dx * dx + dy * dy > rr * rr) continue;
       L.hit.add(o);
-      if (this.sfIs && this.sfIs(o)) { this.sfCrack(o); if (o.kind === 'shieldrat' && !(o.dazeT > 0)) this.sfDaze(o); }   // (v3.35) bowling cracks wax and knocks shields away
+      if (this.sfIs && this.sfIs(o)) { this.sfCrack(o); if (o.kind === 'shieldrat' && !(o.dazeT > 0)) this.sfDaze(o); }   // bowling cracks wax and knocks shields away
       const boss = o.type === 'boss', d = Math.sign(L.vt) || 1;
       o.hp -= boss ? 3 : 4; o.flash = 0.08; o.flashCd = 0.15; o.spr.setTintFill(0xffffff); o.spr.hsq = 1;
       this.smashChain = (this.smashChain || 0) + 1; this.smashChainT = 1.2;
       this.popup(o.theta, o.h + o.ch + 30, this.smashChain > 1 ? 'SMASH x' + this.smashChain + '!' : 'SMASH!', '#ff9d3a', true);
       this.addScore(60 * this.smashChain); this.styleAdd('smash', 30); if (this.trainEvent) this.trainEvent('smash');
-      Sound.sfx('bowlPin', this.smashChain); Sound.sfx(smashMat(o)); buzz([20, 15, 40]);   // (v3.92) a note up the scale per rat bowled, and what it's made of
+      Sound.sfx('bowlPin', this.smashChain); Sound.sfx(smashMat(o)); buzz([20, 15, 40]);   // a note up the scale per rat bowled, and what it's made of
       if (!this.training) Ach.best('strike', this.smashChain); this.hitStop = Math.max(this.hitStop || 0, 0.05); this.camKick(d * 5, 2);
       this.bang(o.theta, o.h + o.ch, 14); this.addLight(o.theta, o.h + o.ch, 60, 0xffc080, 0.8, 0.2);
       if (!boss && this.canLaunch(o)) this.launchEnemy(o, d, Math.max(0.65, L.power * 0.85), o.hp <= 0);

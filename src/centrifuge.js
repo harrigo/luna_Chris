@@ -9,7 +9,7 @@
 // axle. HATCHES in the wall open now and then onto space: the air roars out and drags you towards them (get sucked
 // out and you're thrown back in, 3 s down), and rats fly in through them on rocket packs and take pot-shots. Shoot
 // them with the Mac-Grinder, or land on them feet first (touching them any other way hurts). Gaps tear open at random places and sizes (bigger = more robots, harder pull). SURVIVE
-// 30 SECONDS (v2.40) and collect the cheese wheel in every porthole (14): then the prize gun pops out in the very middle of the drum, and you
+// 30 SECONDS and collect the cheese wheel in every porthole (14): then the prize gun pops out in the very middle of the drum, and you
 // have to jump (or jetpack) right through the middle to grab it. 6 hits of armour; cheese wheels patch you up.
 //
 // Controls are the main game's: left/right run (his own left/right, like on a planet), jump (Space/Up/W, controller A;
@@ -91,7 +91,7 @@ function cfVignette(scene) {
 
 class CentrifugeScene extends Phaser.Scene {
   constructor() { super('centrifuge'); }
-  init(data) { this.core = !!(data && data.core); }   // (v2.86) data.core: THE CORE of the Lactose Labyrinth (core.js) runs in this drum
+  init(data) { this.core = !!(data && data.core); }   // data.core: THE CORE of the Lactose Labyrinth (core.js) runs in this drum
 
   create() {
     buildAllTextures(this); makeMiniWheel(this);
@@ -160,7 +160,7 @@ class CentrifugeScene extends Phaser.Scene {
     this.glowG = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD); this.drum.add(this.glowG);
     // the prize waits at the hub
     this.prize = this.core ? null : ZeroGScene.prototype.pickPrize.call(this);
-    if (!this.core) Bonus.begin(this, 'centrifuge');                                // (v2.77) 3 tries at the prize
+    if (!this.core) Bonus.begin(this, 'centrifuge');                                // 3 tries at the prize
     // Chris
     this.rig = new ChrisRig(this); this.rig.setWeapon(WEAPONS[0]);
     this.world.add(this.rig.root);
@@ -332,7 +332,7 @@ class CentrifugeScene extends Phaser.Scene {
   }
   bonk(why, dmg) {
     if (this.penaltyT > 0 || this.done) return;
-    dmg = dmg || 1; if (this.core) dmg *= 0.5;                      // (v2.88) the core uses Chris's real hearts: a hit is half a heart, as everywhere else
+    dmg = dmg || 1; if (this.core) dmg *= 0.5;                      // the core uses Chris's real hearts: a hit is half a heart, as everywhere else
     this.penaltyT = 0.8; this.hp = Math.max(0, this.hp - dmg);
     if (this.hp <= 0) this.time.delayedCall(this.out ? 1100 : 300, () => this.finish(false));
     Sound.sfx(['ouch1', 'ouch2', 'ouch3'][Math.floor(Math.random() * 3)]); this.cameras.main.shake(140, 0.008);

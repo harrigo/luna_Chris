@@ -32,10 +32,17 @@ function pixSprite(scene, key, w, h, paint, outline, post) {   // post(grid, w, 
     poly(pts, tones) {
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = Math.max(1, (x1 - x0) / 2), hh = Math.max(1, (y1 - y0) / 2);
-      for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
-        const px = x + 0.5, py = y + 0.5; let inside = false;
-        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside; }
-        if (inside) set(x, y, Array.isArray(tones) ? shade(tones, (px - cx) / hw, (py - cy) / hh) : tones);
+      // scanline: where each edge crosses this row, worked out once per row (not once per pixel); a pixel is inside
+      // when an odd number of those crossings lie to its right - the same even-odd test as before, just faster
+      const n = pts.length, xs = [];
+      for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
+        const py = y + 0.5; xs.length = 0;
+        for (let i = 0, j = n - 1; i < n; j = i++) { const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1]; if ((yi > py) !== (yj > py)) xs.push((xj - xi) * (py - yi) / (yj - yi) + xi); }
+        if (!xs.length) continue;
+        for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
+          const px = x + 0.5; let k = 0; for (let q = 0; q < xs.length; q++) if (px < xs[q]) k++;
+          if (k & 1) set(x, y, Array.isArray(tones) ? shade(tones, (px - cx) / hw, (py - cy) / hh) : tones);
+        }
       } },
     px(x, y, c) { set(x | 0, y | 0, c); },
     line(pts, c, th) {
@@ -50,7 +57,7 @@ function pixSprite(scene, key, w, h, paint, outline, post) {   // post(grid, w, 
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (src[y * w + x] < 0 && (at(x - 1, y) >= 0 || at(x + 1, y) >= 0 || at(x, y - 1) >= 0 || at(x, y + 1) >= 0)) grid[y * w + x] = OUTL;
   }
   if (post) post(grid, w, h);
-  if (typeof Pal !== 'undefined') { Pal.snapGrid(key, grid, w, h); Pal.done.add(key); }   // (v3.74) onto the master palette (palette.js)
+  if (typeof Pal !== 'undefined') { Pal.snapGrid(key, grid, w, h); Pal.done.add(key); }   // onto the master palette (palette.js)
   const tex = scene.textures.createCanvas(key, w, h), ctx = tex.getContext(), img = ctx.createImageData(w, h), D = img.data;
   for (let i = 0; i < w * h; i++) { const c = grid[i]; if (c < 0) continue; D[i * 4] = (c >> 16) & 255; D[i * 4 + 1] = (c >> 8) & 255; D[i * 4 + 2] = c & 255; D[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0); tex.refresh();
@@ -62,7 +69,7 @@ function pixArt(scene, key, palette, rows) {
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const h = rows.length, w = rows[0].length, tex = scene.textures.createCanvas(key, w, h), ctx = tex.getContext(), img = ctx.createImageData(w, h), D = img.data;
   rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = palette[ch]; if (c === undefined) return; const i = (y * w + x) * 4; D[i] = (c >> 16) & 255; D[i + 1] = (c >> 8) & 255; D[i + 2] = c & 255; D[i + 3] = 255; }));
-  if (typeof Pal !== 'undefined' && Pal.wants(key, D, w, h)) { Pal.snap(D); if (!PAL_NOTEX.test(key)) Pal.texture(D, w, h); Pal.done.add(key); }   // (v3.74)
+  if (typeof Pal !== 'undefined' && Pal.wants(key, D, w, h)) { Pal.snap(D); if (!PAL_NOTEX.test(key)) Pal.texture(D, w, h); Pal.done.add(key); }
   ctx.putImageData(img, 0, 0); tex.refresh();
 }
 const OUTPX = 0x1a1020;

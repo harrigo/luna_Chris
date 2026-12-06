@@ -1,4 +1,4 @@
-// ===== L9 PARMESAN PRIME: the art (v2.80) =====
+// ===== L9 PARMESAN PRIME: the art =====
 // A richer pixel painter (5-tone ramps, ordered dithering, grain, crystal glints, cracks, ink outline) and everything
 // drawn with it: the Parmesan planet itself (stamped rind lettering, crunchy crystals, strata, fissures to a molten
 // core, grated scars), the ruined imperial city on its horizon (the great palace with its cracked gold onion dome,
@@ -96,7 +96,7 @@ function ppPaint(scene, key, w, h, paint, opts) {
 
 // ---------------------------------------------------------------- the planet itself
 function makeParmPlanet(scene, key, Rw, opt) {
-  // (v3.199) REPAINTED AS A REAL WHEEL OF PARMESAN. The old one was dithered and speckled all over, so it read as
+  // REPAINTED AS A REAL WHEEL OF PARMESAN. The old one was dithered and speckled all over, so it read as
   // sand and the stamped rind was lost in the noise. Now it's bold and clean, cartoon-flat with hard shapes:
   //  - the city layer: a marble street paved on top (slabs and joints, a gold kerb), then a thick waxy golden RIND
   //    stamped PARMESAN PRIME in big pin-dots (the way a real wheel is branded), in three flat tones;
@@ -177,7 +177,7 @@ function makeParmPlanet(scene, key, Rw, opt) {
       px = nx; py = ny; a += (rnd() - 0.5) * 0.5;
     }
   }
-  // ---- (v3.201) WHAT'S IN THE GROUND. The cut-away under his feet was one big flat texture. Now it's a cross-section
+  // ---- WHAT'S IN THE GROUND. The cut-away under his feet was one big flat texture. Now it's a cross-section
   // of the rats' workings, like an ant farm: tunnels winding through the cheese (a dark bore, a paler back wall, a lit
   // floor), pit-props, hanging lamps with a glow, tiny rats and loaded carts, chambers at the tunnel ends piled with
   // gold or stacked with little cheeses, and ladder shafts up to the street. On the rind, between each PARMESAN PRIME,
@@ -341,7 +341,7 @@ function makeParmArt(scene) {
     for (const x of [116, 164]) a.line([[x, 96], [x - 6, 109]], 0x5a6272, 2);
     a.crack(60, 70, 30, 0.2, { c: 0x361a0a }); a.crack(220, 64, 20, 0.6, { c: 0x361a0a });
   });
-  // (v2.85) Parmesan shavings off the Royal Rasp: a curled ribbon, and a flat flake
+  // Parmesan shavings off the Royal Rasp: a curled ribbon, and a flat flake
   ppPaint(scene, 'ppshave', 16, 12, (a) => { for (let k = 0; k < 22; k++) { const t = k / 21 * 5.2, r = 5.5 - t * 0.7, x = 8 + Math.cos(t) * r, y = 6 + Math.sin(t) * r * 0.75; a.ell(x, y, 1.6, 1.4, P.PARM); } a.set(5, 3, 0xffffff); });
   ppPaint(scene, 'ppshave2', 12, 8, (a) => { a.poly([[1, 6], [3, 1], [10, 2], [11, 6], [6, 7]], P.PARM); a.set(4, 3, 0xfff8e0); });
   // ---- the street: props you walk past
@@ -398,7 +398,7 @@ function makeParmArt(scene) {
   });
 }
 
-// ---------------------------------------------------------------- (v2.80) the Rat Empire's finest + the Colossus, repainted
+// ---------------------------------------------------------------- the Rat Empire's finest + the Colossus, repainted
 function makeParmFolk(scene) {
   if (scene.game.__parmFolk) return; scene.game.__parmFolk = true; scene.game.__colTex = true;   // (blocks the old flat versions)
   const P = PPR, FUR = [0xeef0f8, 0xc8cce0, 0x9ea4bc, 0x747a94, 0x4c5068], PINK = [0xffd6dc, 0xffacbc, 0xe27c92, 0xb05a70, 0x783a4a],
@@ -507,7 +507,7 @@ function makeParmFolk(scene) {
   });
 }
 
-// ---------------------------------------------------------------- (v2.82) the statues of the King, sculpted properly
+// ---------------------------------------------------------------- the statues of the King, sculpted properly
 // Drawn with smooth canvas paths and gradients (so the forms are rounded and the folds flow), then crushed back down to
 // the game's palette with ordered dithering and an ink outline, so they sit with the rest of the pixel art.
 function ppSculpt(scene, key, w, h, s, draw, opts) {
@@ -683,7 +683,7 @@ function makeParmStatues(scene) {
   ppSculpt(scene, 'ppb_statue', 130, 270, 1.3, H => { H.g.translate(0, 7); ppKingStatue(H, true, true); });
 }
 
-// ---------------------------------------------------------------- (v2.90) the layers under the crust
+// ---------------------------------------------------------------- the layers under the crust
 // The mines: timber pit-props with a hanging lantern, a rat mine-cart full of grated Parmesan, a grater-wheel on a
 // gantry. The crystal core: great clusters of cheese crystals (tyrosine), glowing.
 function makeParmDeep(scene) {
@@ -730,7 +730,7 @@ function makeParmDeep(scene) {
 }
 
 
-// ================= (v3.199) THE CAVERNS =================
+// ================= THE CAVERNS =================
 // Under the crust it used to be one flat brown sheet. Each layer now has a painted cavern behind it, in two bands that
 // slide past at different speeds as he runs (so the cave has depth): far away, and nearer. They tile sideways.
 //   THE MINES         umber rock, timber pit-props and cross-beams, a colossal bucket-wheel, lanterns glowing on the beams;
@@ -759,14 +759,14 @@ function makeParmCaves(scene) {
   // ---- THE MINES
   mk('ppcave1f', 512, 300, 1811, P => {
     const top = x => 46 + 26 * Math.abs(P.wv(x, 3)) + 9 * P.wv(x, 11, 1) + 5 * P.wv(x, 23, 2), bot = x => 252 - 22 * Math.abs(P.wv(x, 2, 0.7)) - 6 * P.wv(x, 9);
-    P.rock(top, bot, 0x163a44, 0x3a8a88);   // (v3.201) slate-teal rock (it was brown), lit amber by the lamps
+    P.rock(top, bot, 0x163a44, 0x3a8a88);   // slate-teal rock (it was brown), lit amber by the lamps
     // the bucket-wheel: a great spoked wheel with a bucket on every other spoke, an arm holding it
     { const cx = 256, cy = 150, r = 62; for (let a = 0; a < 720; a++) { const an = a / 720 * Math.PI * 2; for (const rr of [r, r - 1, r - 2, r - 7]) P.put(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr, rr === r ? 0x5a3a20 : 0x24160c); }
       for (let k = 0; k < 12; k++) { const an = k / 12 * Math.PI * 2; for (let q = 8; q < r - 6; q++) P.put(cx + Math.cos(an) * q, cy + Math.sin(an) * q, 0x24160c);
         if (k % 2 === 0) { const bx = cx + Math.cos(an) * (r + 5), by = cy + Math.sin(an) * (r + 5); P.rect(bx - 5, by - 4, bx + 5, by + 4, 0x24160c); P.rect(bx - 5, by - 4, bx + 5, by - 4, 0x5a3a20); } }
       P.rect(cx - 7, cy - 7, cx + 7, cy + 7, 0x3a2412); P.rect(cx - 2, cy - 2, cx + 2, cy + 2, 0xffb040);
       for (let q = 0; q < 110; q++) { P.rect(cx + q * 0.9, cy + q * 0.95 - 3, cx + q * 0.9 + 3, cy + q * 0.95 + 3, 0x24160c); } }
-    // (v3.200) seams of crystal in the back wall, catching the lamplight
+    // seams of crystal in the back wall, catching the lamplight
     for (let k = 0; k < 46; k++) { const x = Math.round(P.rnd(0, 512)), yy = Math.round(P.rnd(96, 236)); P.put(x, yy, 0xffe6a8); if (k % 3 === 0) { P.put(x + 1, yy, 0xd89a48); P.put(x, yy + 1, 0xd89a48); } }
     for (const yy of [112, 150, 196]) for (let x = 0; x < 512; x++) if (PP_BAYER[(yy & 3) * 4 + (x & 3)] > 0.1 && Math.sin(x * 0.05 + yy) > -0.3) P.put(x, yy + Math.round(3 * Math.sin(x / 512 * Math.PI * 2 * 3 + yy)), 0x2a6a70);
     // a tunnel mouth, lit from deep inside: a bright arch, rails running into it, timber round it
@@ -831,13 +831,13 @@ function makeParmCaves(scene) {
 }
 
 
-// (v3.212) THE CAVE BACKDROPS, BENT ROUND THE PLANET. They were flat strips across the screen: on these little curved
+// THE CAVE BACKDROPS, BENT ROUND THE PLANET. They were flat strips across the screen: on these little curved
 // worlds the ground falls away at the sides, so the strip's straight bottom edge showed above it, and they slid at a
 // different rate to the ground, so they seemed to spin. Now each band is wrapped into a RING round that layer's planet
 // (repeated a whole number of times so it joins up), drawn centred on the planet and turned with it - slower than the
 // ground (parallax) - so it curves with the horizon and never shows an edge. Built in texture pixels at half size and
 // shown at 2x, like the strips were. (Built just before it's needed: makeParmCaveRing at the start of each quake.)
-// (v3.216) built a few rows per frame in the background (no hitch); the texture appears only when it's finished
+// built a few rows per frame in the background (no hitch); the texture appears only when it's finished
 function makeParmCaveRing(scene, key, bandKey, Rw) { const g = makeParmCaveRingG(scene, key, bandKey, Rw); while (!g.next().done); }
 function* makeParmCaveRingG(scene, key, bandKey, Rw) {
   if (scene.textures.exists(key) || !scene.textures.exists(bandKey)) return;
@@ -864,7 +864,7 @@ function* makeParmCaveRingG(scene, key, bandKey, Rw) {
   const tex = scene.textures.createCanvas(key, S, S); tex.getContext().putImageData(img, 0, 0); tex.refresh();
 }
 
-// (v3.213) THE JOIN between two levels of Parmesan Prime, seen while you fall. Two pieces, both built only for the arc
+// THE JOIN between two levels of Parmesan Prime, seen while you fall. Two pieces, both built only for the arc
 // round the view (in a planet's own frame, half-res like the planets, so the pixels match):
 //  - makeParmJoinTop rides with the OLD world, just under its broken floor: the old level's own ground carrying on
 //    down (its inside - under the city's street and rind it's the paste - sampled from that planet's texture at the
@@ -884,7 +884,7 @@ function ppArcCanvas(scene, key, ac, span, rIn, rOut) {
 const ppJHash = (x, y) => { let n = (x * 374761393 + y * 668265263 + 991) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const ppJRock = L => { const hx = v => [(v >> 16) & 255, (v >> 8) & 255, v & 255], RC = hx([0, 0x10303a, 0x0e2236, 0x2a0a04][L]);
   return { RC, RL: hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L]), RD: RC.map(v => Math.round(v * 0.62)), RM: RC.map((v, i) => Math.round(v * 0.75 + hx([0, 0x3a8a88, 0x5ab8d0, 0xff8a2a][L])[i] * 0.25)) }; };
-// (v3.214) the soft fade: a smooth gradient (the old ground's colour sliding into the new cavern's own tone, alpha
+// the soft fade: a smooth gradient (the old ground's colour sliding into the new cavern's own tone, alpha
 // easing out) with only a fine ordered-dither grain on the alpha (5 steps), instead of hard on/off dots and an outline
 function ppJSoft(K, c, k, b) {
   const s = k * k * (3 - 2 * k), m = Math.pow(1 - s, 1.2) * 0.85, lo = 0.55 + 0.45 * s;
@@ -948,7 +948,7 @@ function* makeParmJoinTop(scene, key, upKey, L, ac, span) {
   return C.done();
 }
 
-// (v3.221) RIPPLING FRAMES of a flag: key_1..key_n, the cloth's columns slid up and down along a travelling wave that
+// RIPPLING FRAMES of a flag: key_1..key_n, the cloth's columns slid up and down along a travelling wave that
 // grows away from the pole (the pole, on the left, and the foot stay put)
 function ppWaveFrames(scene, key, n) {
   if (!scene.textures.exists(key) || scene.textures.exists(key + '_1')) return;

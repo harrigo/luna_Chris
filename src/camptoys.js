@@ -1,18 +1,18 @@
-// ================================================================= CAMP TOYS (v3.42)
+// ================================================================= CAMP TOYS
 // More things to muck about with at Moon Camp, each one quietly training a move:
 //   HIGH STRIKER  (-0.7)  a fairground strength tester. Bash the pad and the puck flies up the tower: a plain bash gets
 //                         about halfway, an UPPERCUT more, a SPIKE from high up more again, and anything in CHEESE TIME
 //                         hits harder still. Ring the bell! Your best is chalked on the board.
 //   CLAY CHEESE   (-2.55) Clank's trap. Press DOWN for "PULL!" and he lobs 8 little cheese wheels into the sky over
 //                         12 seconds: shoot them, or bash one as it comes in to PARRY it back (worth double).
-//   CRATE TOWER   (2.4)   (v3.68) a stack of crates and barrels to SMASH. You walk straight past them (they never block
+//   CRATE TOWER   (2.4)   a stack of crates and barrels to SMASH. You walk straight past them (they never block
 //                         you); two shots or one bash and a crate bursts into planks and drops a golden crumb. What was
 //                         on top comes tumbling down. The stack is rebuilt a minute after the first one goes.
-//   TIN CANS      (-1.9)  (v3.68) five tins on a fence rail. Shoot them off (or bash them): they ping away spinning.
+//   TIN CANS      (-1.9)  five tins on a fence rail. Shoot them off (or bash them): they ping away spinning.
 //                         Clear all five for a CLEAN SWEEP; your fastest sweep is chalked on the post.
 //   HOOP          (0.86)  a basketball hoop. Get the beach ball through it (shoot, bash, uppercut, header...). Biscuit
 //                         goes wild. Streaks count.
-const TOY_UNLOCK = { hoop: 1, cans: 1, striker: 2, tower: 3, clay: 4, cave: 5 };   // (v3.43) runs finished (won or lost) before each one turns up
+const TOY_UNLOCK = { hoop: 1, cans: 1, striker: 2, tower: 3, clay: 4, cave: 5 };   // runs finished (won or lost) before each one turns up
 const TOY_NAME = { hoop: 'A BASKETBALL HOOP', striker: 'A HIGH STRIKER', tower: 'A CRATE TOWER', cans: 'TIN CANS ON THE FENCE', clay: 'CLANK\'S CLAY CHEESE TRAP', cave: 'SOMETHING UNDER A BOULDER...' };
 const TOY = { strikerTh: -0.7, hoopTh: 0.86, trapTh: -2.55, towerTh: 1.1, cansTh: -1.9, railH: 34, strikerH: 150, rimH: 141, rimHalf: 29, rimOff: -3 };
 
@@ -54,8 +54,8 @@ function makeToyTextures(scene) {
 }
 
 const CampToysMixin = {
-  // (v3.43) the toys turn up one at a time as you finish runs (dying counts - something to come home to)
-  toyOpen(id) { if (Progress.testMode) return true; if (typeof Story !== 'undefined') return Story.built({ hoop: 'toys', cans: 'toys', striker: 'toys', tower: 'tower', clay: 'clay', cave: 'cave' }[id] || 'toys'); return (Meta.stats().runs || 0) >= (TOY_UNLOCK[id] || 0); },   // (v3.132) the story brings them
+  // the toys turn up one at a time as you finish runs (dying counts - something to come home to)
+  toyOpen(id) { if (Progress.testMode) return true; if (typeof Story !== 'undefined') return Story.built({ hoop: 'toys', cans: 'toys', striker: 'toys', tower: 'tower', clay: 'clay', cave: 'cave' }[id] || 'toys'); return (Meta.stats().runs || 0) >= (TOY_UNLOCK[id] || 0); },   // the story brings them
   toysInit() {
     makeToyTextures(this);
     const add = (tex, th, sc, depth) => { const spr = this.add.image(0, 0, tex).setOrigin(0.5, 1).setDepth(depth); spr.bsx = spr.bsy = sc; spr.pixSnap = tex !== 'ty_hoop' && tex !== 'ty_striker';   /* (their rim and puck are lined up with the art in world units) */ const a = { spr, theta: th, h: -this.campSink(spr, sc), rot: 0 }; this.actors.push(a); return a; };
@@ -150,7 +150,7 @@ const CampToysMixin = {
     if (T.calmT > 5) { for (const b of T.blocks) this.burst(b.theta, 14, 'puff', 4, 0.6); Sound.sfx('reveal'); this.towerBuild(); }
   },
 
-  // ---- TIN CANS (v3.68): five on the fence rail. Shoot them off; all five = a clean sweep, timed
+  // ---- TIN CANS : five on the fence rail. Shoot them off; all five = a clean sweep, timed
   cansReset(quiet) {
     const C = this.cans; if (!C) return;
     for (const c of C.list) { c.up = true; c.theta = wrap(TOY.cansTh + (c.i - 2) * 17 / R); c.h = TOY.railH; c.vt = c.vh = c.vr = 0; c.rot = 0; if (!quiet) this.burst(c.theta, c.h + 8, 'puff', 2, 0.4); }

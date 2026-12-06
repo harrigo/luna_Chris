@@ -3570,3 +3570,9 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
 - Enemies: penguin rats (waddle, then belly-slide and can't stop), snowball rats (roll a growing snowball and boot it at you), rats frozen in ice blocks (harmless; shoot them and they slide off like curling stones, skittling other rats — STRIKE!).
 - Boss: the Halloumi Yeti — ground slam with shockwaves both ways (jump them), ice-shard spit, squeaks when hit; below half health it's faster and double-slams.
 - Code: src/ice.js (art, IceMixin, level def, bonus win/lose rules via iceInstall). Hooks in main.js: run-line grip, iceUpdate/iceDraw, AI dispatch, yeti setup/AI, icy pit drawing.
+
+## v3.227 — Tidy-up and faster loading
+- The live site now loads ONE minified game file (tools/bundle.mjs, run by the deploy) instead of ~70 separate scripts fetched one after another with a cache-busting timestamp. 3.05 MB of script → 1.8 MB (≈650 KB compressed), and it's named by its content hash so the browser can keep it until the game changes. Add `?dev` to the address to load the separate files (readable error line numbers).
+- Startup textures: while the ~900 sprites are drawn, their GPU uploads are held back (most are copied onto the shared sheet and thrown away straight after); polygons fill a row at a time; the backdrop hill rings work out the hill height once per sliver of angle instead of per pixel. All sprites come out pixel-identical (the hill rings differ by a handful of edge pixels).
+- Fixed: the Rat King's hit callouts could crash the game (the popup rationing meant there wasn't always a popup to enlarge).
+- Removed 11 unused functions and ~900 "(vX.YY)" history tags from code comments (the history lives here).

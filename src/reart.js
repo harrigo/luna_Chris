@@ -1,4 +1,4 @@
-// ================================================================= RE-ART (v3.97)
+// ================================================================= RE-ART
 // The weakest sprites, found by measuring every texture (flat single-colour areas, long ruler-straight edges, few
 // colours) and then looking at the worst: skeletons made of evenly spaced sticks, rocks that were a triangle split
 // corner to corner into a light half and a dark half, barrels and crates with no grain. They're redrawn here with the

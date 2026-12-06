@@ -1,5 +1,5 @@
 // =====================================================================================================================
-//  proplife.js - BRINGING THE SCENERY TO LIFE (v3.222)
+//  proplife.js - BRINGING THE SCENERY TO LIFE
 //  ------------------------------------------------------------------------------------------------------------------
 //  Most of the planets' props were dead stamps. Each prop texture can now have a LIFE entry: a gentle sway, a breath
 //  (squash in and out), rippling frames, and little EMITTERS at points on the sprite - smoke and embers from the
@@ -46,7 +46,7 @@ const PROP_LIFE = {
   p_bunting: { wave: 4 },
   p_goblet: { fx: [{ k: 'glint', pts: [[3, 30]] }] },
   p_mushroom: { breathe: 0.04, sp: 1.7 },
-  // (v3.225) the Royal Saucer's deck
+  // the Royal Saucer's deck
   sc_mast: { fx: [{ k: 'blink', pts: [[0, 86]], col: 0xff3030 }] },
   sc_radar: { frames: 4, fps: 3 },
   sc_vent: { fx: [{ k: 'steam', x: [-10, 10], y: [10, 12], rate: 5 }] },

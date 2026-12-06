@@ -1,5 +1,5 @@
 // =====================================================================================================================
-//  blimp.js - THE IMPERIAL BOMBER (v3.221): the Rat Empire's airships over Parmesan Prime, as real enemies
+//  blimp.js - THE IMPERIAL BOMBER : the Rat Empire's airships over Parmesan Prime, as real enemies
 //  ------------------------------------------------------------------------------------------------------------------
 //  The blimps in the sky over the city were scenery. These ones fight: a patched red gasbag with gold ribs and the
 //  crown on its side, a wooden gondola slung under it with a goggled rat at the wheel and a propeller thrashing at

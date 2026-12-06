@@ -1,5 +1,5 @@
 // =====================================================================================================================
-//  enemyanim.js - THE STIFF ENEMIES, ANIMATED (v3.223)
+//  enemyanim.js - THE STIFF ENEMIES, ANIMATED
 //  ------------------------------------------------------------------------------------------------------------------
 //  Nine enemies had one drawing each and lived on squash-and-stretch alone. They're redrawn here with proper frame sets,
 //  and EN_ANIM picks the frame from what the enemy is actually doing (its AI state), so the poses tell the story:

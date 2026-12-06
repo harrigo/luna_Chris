@@ -22,7 +22,7 @@ function depthCanvas(scene, key, w, h, fill) {
 }
 
 function makeDepthTextures(scene, id, Rw, cfg, res) {
-  res = res || 1; const sfx = res > 1 ? 'hd' : '';                         // (v3.79) res 2: full resolution (the pixels match the sprites')
+  res = res || 1; const sfx = res > 1 ? 'hd' : '';                         // res 2: full resolution (the pixels match the sprites')
   if (res > 1) id = id + sfx;
   const S = Math.round(Rw * res), c = S / 2, L = cfg.light || [-0.55, -0.75, 0.45], Ln = Math.hypot(L[0], L[1], L[2]);
   const lx = L[0] / Ln, ly = L[1] / Ln, lz = L[2] / Ln, DK = cfg.dark || [20, 8, 30];
@@ -64,7 +64,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
         for (const f of feats) { const d = Math.abs(dA(a, f.a)) / f.w; if (d < 1) h = Math.max(h, f.h * Math.pow(1 - d, 0.7)); }
         return h;
       }
-      if (st === 'gorge') {                                                     // (v2.61) canyon country: flat-topped mesas in steps, sheer sides, slot canyons cut through, the odd needle butte
+      if (st === 'gorge') {                                                     // canyon country: flat-topped mesas in steps, sheer sides, slot canyons cut through, the odd needle butte
         const raw = 0.5 + 0.3 * Math.sin(a * 4 + n * 2) + 0.2 * Math.sin(a * 9 + n) + 0.3 * walk(a);
         let h = Math.round(Math.max(0.12, Math.min(1, raw)) * 4) / 4 + 0.02 * Math.sin(a * 60);
         for (const f of feats) { const d = Math.abs(dA(a, f.a)) / (f.w * 0.7);
@@ -72,8 +72,8 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
           else if (f.s > 0.8 && d < 0.6) h = Math.max(h, f.h * (d < 0.35 ? 1 : 0.86)); }   // a needle
         return h;
       }
-      if (st === 'reef') return 0.1 + 0.07 * Math.sin(a * 13 + n) + 0.05 * walk(a) + 0.05 * Math.max(0, Math.sin(a * 31 + n * 2));   // (v2.83) the seabed: rubble and brain-coral mounds
-      if (st === 'skyline' || st === 'machines') return 0.12 + 0.08 * Math.sin(a * 11 + n) + 0.06 * walk(a);   // (v2.81) rubble between the buildings
+      if (st === 'reef') return 0.1 + 0.07 * Math.sin(a * 13 + n) + 0.05 * walk(a) + 0.05 * Math.max(0, Math.sin(a * 31 + n * 2));   // the seabed: rubble and brain-coral mounds
+      if (st === 'skyline' || st === 'machines') return 0.12 + 0.08 * Math.sin(a * 11 + n) + 0.06 * walk(a);   // rubble between the buildings
       if (st === 'wrecks' || st === 'factory' || st === 'cogs' || st === 'tiers') return 0.16 + 0.1 * Math.sin(a * 6 + n) + 0.06 * walk(a);
       return 0.55 + 0.25 * Math.sin(a * 7 + n) + 0.15 * Math.sin(a * 19 + n * 2) + 0.35 * walk(a);   // jagged hills
     };
@@ -128,7 +128,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
       }
       return 0;
     };
-    // (v2.81) L9: the imperial city's skyline - domed palaces (some with a bite out of the dome), minarets (some
+    // L9: the imperial city's skyline - domed palaces (some with a bite out of the dome), minarets (some
     // leaning), colonnades with snapped columns, arches; little lit windows (2) and a lit rim along the tops (3)
     const hsh = (x, y) => { let q = (Math.floor(x) * 374761393 + Math.floor(y) * 668265263 + n * 977) | 0; q = (q ^ (q >>> 13)) * 1274126177 | 0; return ((q ^ (q >>> 16)) >>> 0) / 4294967296; };
     const skyline = (a, dd) => {
@@ -162,7 +162,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
       }
       return 0;
     };
-    // (v2.81) L9: the mining machines on the horizon - lattice drill rigs (a warning lamp on top), cranes with a grater
+    // L9: the mining machines on the horizon - lattice drill rigs (a warning lamp on top), cranes with a grater
     // hanging off the jib, grater boxes on tracks
     const machines = (a, dd) => {
       const Z = rg.size || 1, v = (dd - (Rw + rg.off)) / Z;
@@ -189,7 +189,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
       }
       return 0;
     };
-    // (v2.83) L7: the deep reef - branching coral towers, lacy sea fans, tall kelp ribbons with bladders, rock arches;
+    // L7: the deep reef - branching coral towers, lacy sea fans, tall kelp ribbons with bladders, rock arches;
     // the coral tips and the anemones glow (2)
     const reef = (a, dd) => {
       const Z = rg.size || 1, v = (dd - (Rw + rg.off)) / Z;
@@ -235,13 +235,18 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
     };
     const holes = rg.holes ? feats.map(f => ({ a: f.a, r: 9 + f.s * 16, d: 0.2 + f.h * 0.5 })) : null;   // gruyère holes in the hills
     const C = rg.col, TOP = rg.top || C.map(x => Math.min(255, x + 40));
-    // (v3.75) shaded hills: a darker, cooler tone in the lower part of each hill, a crisp lit cap, shadowed hole lips
+    // shaded hills: a darker, cooler tone in the lower part of each hill, a crisp lit cap, shadowed hole lips
     const SH = rg.shade !== false ? [Math.round(C[0] * 0.72), Math.round(C[1] * 0.68), Math.round(Math.min(255, C[2] * 0.82 + 10))] : null;
+    // the hill height only depends on the angle: work it out once per sliver of angle (finer than a pixel at the rim),
+    // not once per pixel - the spiky styles loop over every feature for each call
+    const HN = Math.max(4096, Sr * 8), HL = new Float32Array(HN + 1);
+    const bare = !['wrecks', 'factory', 'cogs', 'reef', 'skyline', 'machines', 'tiers'].includes(st), topMax = Rw + rg.off + rg.amp + 1;
+    for (let k = 0; k <= HN; k++) HL[k] = Math.max(0, Math.min(1, hill(-Math.PI + k / HN * Math.PI * 2)));
     depthCanvas(scene, 'dridge' + id + '_' + n, Sr, Sr, D => {
       for (let y = 0; y < Sr; y++) for (let x = 0; x < Sr; x++) {
         const dx = x + 0.5 - cr, dy = y + 0.5 - cr, dd = Math.hypot(dx, dy) / cr * outer;   // distance in world units
-        if (dd < Rw - 8) continue;
-        const a = Math.atan2(dy, dx), top = Rw + rg.off + rg.amp * Math.max(0, Math.min(1, hill(a)));
+        if (dd < Rw - 8 || (bare && dd > topMax)) continue;                                   // (nothing up there on the plain hill styles)
+        const a = Math.atan2(dy, dx), top = Rw + rg.off + rg.amp * HL[Math.round((a + Math.PI) / (Math.PI * 2) * HN)];
         const i = (y * Sr + x) * 4, th = DEPTH_BAYER[(y & 3) * 4 + (x & 3)];
         let col = null;
         if (dd <= top) {
@@ -304,7 +309,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
         for (const [t, rw, rh] of [[0.22, 9, 8], [0.42, 7, 10], [0.62, 10, 7], [0.8, 6, 6]]) { const x = 500 + 110 * t, y = H - 1 - (H - 19) * t; for (let yy = -rh; yy <= rh; yy++) for (let xx = -rw; xx <= rw; xx++) if ((xx * xx) / (rw * rw) + (yy * yy) / (rh * rh) <= 1) set(x + xx, y + yy, FC); if (GL) set(x - rw * 0.5, y - rh * 0.6, GL); }   // ...with chunks on it
         for (let y = 0; y < 30; y++) { const half = y < 14 ? 13 - y * 0.55 : (y < 26 ? 2 : 2 + (y - 25) * 2.4); for (let x = -half; x <= half; x++) set(320 + x, H - 31 + y, FC); }   // a goblet
         if (GL) for (let x = -12; x <= 12; x++) set(320 + x, H - 31, GL);
-      } else if (st === 'chips') {                                              // (v2.61) the gorge: giant tortilla chips stuck in at angles, a chilli cactus, rubble
+      } else if (st === 'chips') {                                              // the gorge: giant tortilla chips stuck in at angles, a chilli cactus, rubble
         const tri = (x0, w, hh, lean) => { for (let y = 0; y < hh; y++) { const half = w * (y / hh) / 2, cx = x0 + lean * (hh - y); for (let x = -half; x <= half; x++) set(cx + x, H - hh + y, FC); if (GL) { set(cx + half, H - hh + y, GL); if (y % 9 === 4) set(cx + half * 0.3, H - hh + y, GL); } } };
         tri(40, 46, 58, 0.25); tri(78, 30, 36, -0.3); tri(18, 22, 26, 0.1); tri(520, 52, 62, -0.2); tri(566, 28, 34, 0.35); tri(300, 26, 30, 0.05);
         for (const [cx, hh] of [[430, 44], [150, 30]]) {                                                    // cacti
@@ -314,7 +319,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
           if (GL) { set(cx, H - hh - 1, GL); set(cx - 10, H - hh * 0.75 - 1, GL); set(cx + 10, H - hh * 0.75 - 6, GL); }
         }
         for (const [cx, w, hh] of [[230, 16, 9], [370, 22, 12], [610, 18, 10]]) for (let x = cx - w; x <= cx + w; x++) { const d = (x - cx) / w, y = Math.round(H - hh * Math.sqrt(Math.max(0, 1 - d * d))); for (let yy = y; yy < H; yy++) set(x, yy, FC); if (GL) set(x, y, GL); }
-      } else if (st === 'coral') {                                              // (v2.83) L7: the reef, right up against the glass
+      } else if (st === 'coral') {                                              // L7: the reef, right up against the glass
         const disc = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) set(cx + x, cy + y, FC); };
         const thick = (x0, y0, x1, y1, w) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let k = 0; k <= n; k++) { const t = k / n, ww = w * (1 - t * 0.35); for (let o = -ww / 2; o < ww / 2; o++) { set(x0 + (x1 - x0) * t + o, y0 + (y1 - y0) * t, FC); } } };
         const tips = [];
@@ -328,7 +333,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
         for (let y = H - 6; y < H; y++) for (let x = 444; x < 457; x++) set(x, y, FC);
         for (const [cx, w, hh] of [[160, 26, 9], [520, 22, 11], [400, 16, 6]]) for (let x = cx - w; x <= cx + w; x++) { const d = (x - cx) / w, y = Math.round(H - hh * Math.sqrt(Math.max(0, 1 - d * d))); for (let yy = y; yy < H; yy++) set(x, yy, FC); }   // rocks
         if (GL) { for (const [x, y] of tips) { set(x, y, GL); set(x + 1, y, GL); set(x, y - 1, [255, 140, 220]); } for (let k = 0; k < 7; k++) set(80 + k * 5, H - 14 + (k % 2) * 3, GL); }
-      } else if (st === 'ruins') {                                              // (v2.81) L9: the ruins of the imperial city, up close
+      } else if (st === 'ruins') {                                              // L9: the ruins of the imperial city, up close
         const disc = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) set(cx + x, cy + y, FC); };
         const thick = (x0, y0, x1, y1, w) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let k = 0; k <= n; k++) { const t = k / n; for (let o = -w / 2; o < w / 2; o++) set(x0 + (x1 - x0) * t + o, y0 + (y1 - y0) * t, FC); } };
         // a snapped fluted column with a jagged top
@@ -438,7 +443,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
 const DepthMixin = {
   depthInit() {
     const cfg = this.def.depth; if (!cfg || !this.planetImg) return;
-    const id = this.camp ? 77 : this.levelId;   // (v3.142) the camp's own ridges
+    const id = this.camp ? 77 : this.levelId;   // the camp's own ridges
     const res = this.pixRes || 1, did = res > 1 ? id + 'hd' : id;
     makeDepthTextures(this, id, R, cfg, res);
     const F = this.depthFx = { cfg, ridges: [], res };
@@ -451,9 +456,9 @@ const DepthMixin = {
   },
   drawDepth(cx, cy, Rz, unwV) {
     const F = this.depthFx; if (!F) return;
-    { const under = !!(this.cave && this.cave.ring > 0);                       // (v2.72) down in the L8 labyrinth: none of it
+    { const under = !!(this.cave && this.cave.ring > 0);                       // down in the L8 labyrinth: none of it
       for (const o of [F.shade, F.rim, F.crack, F.orn, F.fg, ...F.ridges.map(r => r.im)]) if (o) o.setVisible(!under);
-      // (v2.90) under Parmesan Prime's crust: no skyline. (v3.207) But while he's FALLING out of the city the far skyline stays, slipping up out of view
+      // under Parmesan Prime's crust: no skyline. But while he's FALLING out of the city the far skyline stays, slipping up out of view
       const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;
       if (this.pp && this.pp.layer > 0) for (const o of [F.fg, F.rim, F.shade, F.crack, F.orn, ...(pf ? [] : F.ridges.map(r => r.im))]) if (o) o.setVisible(false);
       if (under) return; }
@@ -463,7 +468,7 @@ const DepthMixin = {
     if (F.crack) F.crack.setPosition(cx, cy).setScale(ps).setRotation(-unwV).setAlpha((F.cfg.crackA || 0.55) + 0.3 * Math.sin(this.t * (F.cfg.crackPulse || 1.7)));
     if (F.orn) F.orn.setPosition(cx, cy).setScale(ps).setRotation(-unwV);
     for (const r of F.ridges) { if (r.d0 === undefined) r.d0 = r.im.depth; r.im.setPosition(cx, cy).setScale(ps).setRotation(-unwV * r.k); }   // same pixels-per-unit as the planet: same scale
-    { const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;   // (v3.207) the old planet's centre and size, drifting up (far things slowest)
+    { const pf = this.pp && this.pp.fall && this.pp.fall.from === 0 ? this.pp.fall : null;   // the old planet's centre and size, drifting up (far things slowest)
       if (pf) F.ridges.forEach((r, i) => r.im.setPosition(cx, pf.cy0 - pf.pan * (0.7 + 0.15 * i)).setScale((2 * pf.Rz0) / S).setDepth(2.85 + i * 0.001));   // (v3.210: over the next level's cave while it falls away)
       else F.ridges.forEach((r, i) => { if (r.im.depth > 2) r.im.setDepth(r.d0 || 0.33); }); }
     if (F.fg) {

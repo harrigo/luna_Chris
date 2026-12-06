@@ -7,7 +7,7 @@
 // slows the fall right down; it costs nothing but time. Hold DOWN to BOOST: his jet boots (pointing up now) fire and
 // drive him down faster, using the fuel bar.
 //
-// (v2.73) Rebuilt to feel like a HUGE kamado: a bowed, glossy, crazed and soot-streaked ceramic shaft with riveted steel
+// Rebuilt to feel like a HUGE kamado: a bowed, glossy, crazed and soot-streaked ceramic shaft with riveted steel
 // bands, heavy cast-iron grates with burnt bits on them, a disc of daylight up at the lid shrinking as you fall, drifting
 // smoke in front and behind, embers streaming up, the coals getting brighter and redder until the whole screen glows.
 // Speed lines and a camera that pulls out when you're fast and in when you brake; every knock is a jolt, sparks, a squash
@@ -49,7 +49,7 @@ function makeFreefallTextures(scene) {
       const y0 = Math.round(R() * h); c.fillStyle = 'rgba(4,6,4,0.7)'; c.fillRect(x, y0, ww, len); c.fillRect(x - 1, y0 + len - 2, ww + 2, 4);
       if (R() < 0.5) { c.fillStyle = 'rgba(4,6,4,0.45)'; c.fillRect(x + ww, y0, 1, len * 0.6); }
     }
-    for (let k = 0; k < 9; k++) {                                          // (v2.74) glaze runs instead of steel bands: long glossy drips down the shell
+    for (let k = 0; k < 9; k++) {                                          // glaze runs instead of steel bands: long glossy drips down the shell
       const x = Math.round(R() * w), y0 = Math.round(R() * h), len = 40 + R() * 120;
       c.fillStyle = 'rgba(90,150,100,0.35)'; c.fillRect(x, y0, 2, len); c.fillStyle = 'rgba(170,220,180,0.5)'; c.fillRect(x, y0, 1, len * 0.7); c.fillRect(x - 1, y0 + len - 2, 4, 3);
     }
@@ -66,7 +66,7 @@ function makeFreefallTextures(scene) {
     c.putImageData(img, 0, 0);
     for (let k = 0; k < 30; k++) { let x = R() * 200, y = R() * h; c.strokeStyle = k % 2 ? 'rgba(4,10,6,0.85)' : 'rgba(160,210,170,0.4)'; c.beginPath(); c.moveTo(Math.round(x), Math.round(y)); for (let s = 0; s < 4; s++) { x += (R() - 0.5) * 30; y += R() * 24; c.lineTo(Math.round(x), Math.round(y)); } c.stroke(); }
     for (let k = 0; k < 5; k++) { const y = Math.round(R() * h); c.fillStyle = '#2a1a10'; c.fillRect(210, y, 6, 3 + Math.round(R() * 4)); c.fillStyle = '#c8b090'; c.fillRect(211, y + 1, 3, 2); }   // chips in the lip
-    for (let y = 6; y < h; y += 30) { c.fillStyle = '#0a160e'; c.fillRect(176, y, 4, 4); c.fillStyle = '#7ab088'; c.fillRect(176, y, 2, 1); }   // (v2.74) a vertical seam of rivets, not a band
+    for (let y = 6; y < h; y += 30) { c.fillStyle = '#0a160e'; c.fillRect(176, y, 4, 4); c.fillStyle = '#7ab088'; c.fillRect(176, y, 2, 1); }   // a vertical seam of rivets, not a band
     c.fillStyle = 'rgba(6,14,9,0.8)'; c.fillRect(181, 0, 1, h);
   });
   // ---- cast-iron grate bars (shown 2x): a thick slab with a lit top, char, burnt-on grease; and a red-hot one
@@ -113,7 +113,7 @@ function makeFreefallTextures(scene) {
     a.poly([[9 - sw, 9], [13, 20], [11, 28], [7, 28], [5, 20]], [0xfff0a0, 0xffd23f, 0xffa020]);
     a.ell(9, 25, 2.5, 3, 0xffffff);
   }, false);
-  // (v2.74) the SPLAT: a burst of sauce with splashes thrown out round it, lumps of cheese in it; and a loose eyeball
+  // the SPLAT: a burst of sauce with splashes thrown out round it, lumps of cheese in it; and a loose eyeball
   pixSprite(scene, 'ffsplat', 72, 64, a => {
     const SAU = [0xff6a4a, 0xd62828, 0x7a0a0a];
     a.ell(36, 32, 20, 17, SAU); a.ell(24, 26, 11, 9, SAU); a.ell(48, 38, 12, 10, SAU); a.ell(40, 18, 9, 7, SAU);
@@ -187,20 +187,20 @@ class FreefallScene extends Phaser.Scene {
       prev = q;
     }
     // ---- the in-between hazards: spinning KEBAB SKEWERS, a SPATULA swinging out of the wall, SMOKE clouds that hold you
-    // up (and hide the trail), and (v2.73) a greasy PATTY stuck to the wall that drips streams of grease
+    // up (and hide the trail), and a greasy PATTY stuck to the wall that drips streams of grease
     this.haz = [];
     for (let i = 0; i < this.rows.length; i++) {
       const a = i ? this.rows[i - 1].y : 200, b = this.rows[i];
       if (b.sw || b.y - a < 560 || Math.random() < 0.12) continue;
       const y = (a + b.y) / 2 + rnd(-40, 40), lx = this.lineXAt(y), type = ['spin', 'swing', 'smoke', 'spin', 'swing', 'patty'][Math.floor(Math.random() * 6)];
       if (this.vents.some(v => Math.abs(v.y - y) < 160)) continue;
-      if (type === 'spin') { const sd = lx > SW / 2 ? -1 : 1; this.haz.push({ type, x: Math.max(120, Math.min(SW - 120, lx + sd * rnd(150, 190))), y, len: 105, ang: rnd(0, 6), w: (Math.random() < 0.5 ? -1 : 1) * rnd(1.1, 1.5) * (y > SH / 2 ? 1.2 : 1) }); }   // (v2.76) beside the line, its tip sweeping across it: time it
+      if (type === 'spin') { const sd = lx > SW / 2 ? -1 : 1; this.haz.push({ type, x: Math.max(120, Math.min(SW - 120, lx + sd * rnd(150, 190))), y, len: 105, ang: rnd(0, 6), w: (Math.random() < 0.5 ? -1 : 1) * rnd(1.1, 1.5) * (y > SH / 2 ? 1.2 : 1) }); }   // beside the line, its tip sweeping across it: time it
       else if (type === 'swing') { const side = lx > SW / 2 ? 1 : -1; this.haz.push({ type, side, y, px: side < 0 ? 0 : SW, py: y - 230, len: 260, ph: rnd(0, 6), sp: rnd(1.1, 1.4) }); }   // (v2.76: slower, a bit shorter)
       else if (type === 'patty') { const side = lx > SW / 2 ? -1 : 1; this.haz.push({ type, side, y: y - 120, x: side < 0 ? 30 : SW - 30, on: false, t: rnd(0, 1.5) }); }
       else this.haz.push({ type, x: rnd(150, SW - 150), y, r: 150, ph: rnd(0, 6) });
     }
     this.drops = [];                                                         // grease drops in flight
-    // ---- (v2.73) vermin on the grates: BACON RATS scuttling along the bars; burnt SAUSAGES that roll off and drop
+    // ---- vermin on the grates: BACON RATS scuttling along the bars; burnt SAUSAGES that roll off and drop
     this.rats = []; this.sausages = []; this.sausT = 1.5; this.flares = [];
     for (const r of this.rows) {
       if (r.slide || r.sw || r.y < 900 || Math.random() > (r.y > SH / 2 ? 0.6 : 0.35)) continue;
@@ -214,7 +214,7 @@ class FreefallScene extends Phaser.Scene {
 
     // ---- the prize: a gun floating over the pizza stone at the bottom (an extra life once every gun's won)
     this.prize = ZeroGScene.prototype.pickPrize.call(this);
-    Bonus.begin(this, 'freefall');                                  // (v2.77) 3 tries at the prize
+    Bonus.begin(this, 'freefall');                                  // 3 tries at the prize
     this.gunY = SH - 80;
     this.gunImg = this.add.image(SW / 2, this.gunY, this.prize ? this.prize.gunTex : 'burger').setDepth(3).setScale(2.2);
     this.cage = this.add.graphics().setDepth(3.1);
@@ -279,7 +279,7 @@ class FreefallScene extends Phaser.Scene {
     const t = this.add.text(x + (Math.random() - 0.5) * 40, y - 50, word, { fontFamily: PIXEL, fontSize: heavy ? '20px' : '16px', color: col || '#ffffff', stroke: '#1a1020', strokeThickness: 6 }).setOrigin(0.5).setDepth(12).setRotation((Math.random() - 0.5) * 0.5).setScale(0.2);
     this.tweens.add({ targets: t, scale: 1.25, duration: 110, ease: 'Back.out', yoyo: false, onComplete: () => this.tweens.add({ targets: t, scale: 1, y: t.y - 30, alpha: 0, delay: 250, duration: 450, onComplete: () => t.destroy() }) });
   }
-  // (v2.74) hitting a hazard is the end: Chris goes SPLAT - a burst of sauce on whatever got him, bits of him flying
+  // hitting a hazard is the end: Chris goes SPLAT - a burst of sauce on whatever got him, bits of him flying
   // (hat, moustache, boots, an arm, his head), eyeballs bouncing, a splat on the lens that slides down, then the result
   splat(x, y, why) {
     if (this.done) return;
@@ -351,7 +351,7 @@ class FreefallScene extends Phaser.Scene {
     for (let i = 0; i < 14; i++) this.flames.push({ im: this.add.image(rnd(10, SW - 10), SH + rnd(-6, 20), 'ffflame0').setOrigin(0.5, 1).setDepth(2.1).setScale(rnd(1.8, 2.8)).setBlendMode(Phaser.BlendModes.ADD), ph: rnd(0, 6), sp: rnd(9, 15) });
     this.add.image(SW / 2, SH - 4, 'ffstone').setOrigin(0.5, 1).setScale(2).setDepth(2.2);
   }
-  // (v2.76) WHERE NEXT: chevrons over the next grate's gap; if it's still below the screen, they sit on the bottom edge
+  // WHERE NEXT: chevrons over the next grate's gap; if it's still below the screen, they sit on the bottom edge
   // right above where the gap is, pulsing (blue = brake for this one)
   drawNextGap(viewTop, viewH) {
     const g = this.nextG || (this.nextG = this.add.graphics().setScrollFactor(0).setDepth(19)), z = this.zoomK, W = this.scale.width, H = this.scale.height, cam = this.cameras.main;
@@ -374,9 +374,8 @@ class FreefallScene extends Phaser.Scene {
   }
   gapsAt(r, t) { return r.slide ? r.gaps.map(g => g.x0 !== undefined ? { x: g.x0 + Math.sin(t * g.sp + g.ph) * g.amp, w: g.w } : g) : r.gaps; }
   inGap(r, x, half) { return this.gapsAt(r, this.t).some(g => x - half >= g.x && x + half <= g.x + g.w); }
-  nearestGapX(r, x) { let best = null, bd = 1e9; for (const g of this.gapsAt(r, this.t)) { const c = g.x + g.w / 2, d = Math.abs(c - x); if (d < bd) { bd = d; best = c; } } return best; }
 
-  // (v2.74) the same touch controls as the rest of the game: a floating MOVE stick wherever the thumb lands. Steer left
+  // the same touch controls as the rest of the game: a floating MOVE stick wherever the thumb lands. Steer left
   // and right; push UP = brake (jet, like jumping); pull DOWN = boost (drop fast, like ducking).
   readTouch() {
     const st = { l: false, r: false, b: false, d: false, live: null }, H = this.scale.height;
@@ -416,12 +415,6 @@ class FreefallScene extends Phaser.Scene {
   }
   puff(x, y, n, col, spd, life, size) { ZeroGScene.prototype.puff.call(this, x, y, n, col, spd, life, size); }
   pop(x, y, txt, col) { ZeroGScene.prototype.pop.call(this, x, y, txt, col); }
-  penalty(x, y, why) {
-    if (this.penaltyT > 0 || this.done) return;
-    this.penaltyT = 0.8; this.timeLeft = Math.max(0, this.timeLeft - 2); this.chain = 0;
-    Sound.sfx(['ouch1', 'ouch2', 'ouch3'][Math.floor(Math.random() * 3)]); Sound.sfx('hiss');
-    this.smack(x, y, why, '#ff9a5a', true); this.pop(x, y - 10, '-2s', '#ff7a5a'); this.puff(x, y, 14, 0xff7a1a, 220, 0.45, 3);
-  }
 
   update(time, dms) {
     let dt = Math.min(0.05, dms / 1000); this.t += dt;
@@ -472,7 +465,7 @@ class FreefallScene extends Phaser.Scene {
     // ---- grates: miss the gap and it's the end
     for (const r of this.rows) {
       if (prevY <= r.y && this.pos.y >= r.y && !this.inGap(r, this.pos.x, 8)) {          // (a little forgiving at the edges)
-        // (v2.75) the grates are deadly too: miss the gap and you go SPLAT on the bars
+        // the grates are deadly too: miss the gap and you go SPLAT on the bars
         this.pos.y = r.y - 1;
         this.splat(this.pos.x, r.y - 20, r.hot ? 'SIZZLED ON A HOT GRATE!' : ['GRATED!', 'GRILLED!', 'SLICED BY THE BARS!', 'CHAR-MARKED!'][Math.floor(Math.random() * 4)]);
         break;
@@ -573,7 +566,7 @@ class FreefallScene extends Phaser.Scene {
 
     // ---- camera: Chris in the upper third, looking further ahead the faster he falls
     // (the faster you go, the further ahead the camera looks; braking lets it settle back)
-    // (v2.76) the world is zoomed out on short (landscape phone) screens so you can see ~2 grates ahead; Chris rides
+    // the world is zoomed out on short (landscape phone) screens so you can see ~2 grates ahead; Chris rides
     // high on the screen, a little higher the faster he falls
     const z = Math.min(1, H / 600); this.zoomK = z; cam.setZoom(z); cam.scrollX = SW / 2 - W / 2;
     const fTop = this.done ? 0.3 : 0.24 - Math.min(0.06, Math.max(0, this.vel.y - 300) / 4000);
@@ -602,7 +595,7 @@ class FreefallScene extends Phaser.Scene {
         h.im.setVisible(true).setScale(2 + (h.on ? Math.sin(this.t * 20) * 0.05 : 0));
         if (h.on) { dg.fillStyle(0xd8b050, 0.5).fillRect(h.x - h.side * 12 - 2, h.y + 10, 4, 12); }
       } else if (h.type === 'smoke') {
-        for (let k2 = 0; k2 < 9; k2++) { const a = this.t * 0.5 + k2 * 0.7 + h.ph, rr = h.r * (0.35 + 0.45 * ((k2 * 37) % 10) / 10); pxCloud(sm, h.x + Math.cos(a) * rr * 0.6, h.y + Math.sin(a * 1.3) * rr * 0.5, h.r * (0.3 + 0.2 * ((k2 * 53) % 10) / 10), 4, k2 % 2 ? [0x8a8088, 0x5e565c, 0x3e383e] : [0x9a9098, 0x6e666c, 0x4a4248]); }   // (v3.114) chunky pixel lobes, not see-through circles
+        for (let k2 = 0; k2 < 9; k2++) { const a = this.t * 0.5 + k2 * 0.7 + h.ph, rr = h.r * (0.35 + 0.45 * ((k2 * 37) % 10) / 10); pxCloud(sm, h.x + Math.cos(a) * rr * 0.6, h.y + Math.sin(a * 1.3) * rr * 0.5, h.r * (0.3 + 0.2 * ((k2 * 53) % 10) / 10), 4, k2 % 2 ? [0x8a8088, 0x5e565c, 0x3e383e] : [0x9a9098, 0x6e666c, 0x4a4248]); }   // chunky pixel lobes, not see-through circles
       }
     }
     if (this.bits) for (const b of this.bits) {                           // bits of Chris tumbling away; the eyeballs bounce

@@ -1,5 +1,5 @@
 // ============================================================================
-//  crawler.js - THE DANGLER (v3.204): a thing that lives on the cave roof
+//  crawler.js - THE DANGLER : a thing that lives on the cave roof
 //
 //  A cave has a ceiling, and until now nothing used it. The Dangler does: a bloated, pale grub-spider that scuttles
 //  along the roof upside down on six jointed legs, a swollen sac of glowing bile hanging under it, a head at the

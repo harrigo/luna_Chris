@@ -58,7 +58,7 @@ const Atlas = (() => {
       if (page.y + it.h + PAD > PAGE) newPage(mgr);
       it.pg = page; it.x = page.x; it.y = page.y;
       let img = it.img;
-      // (v3.74) onto the master palette (palette.js), if the painter didn't do it already. The PNG sprites were snapped
+      // onto the master palette (palette.js), if the painter didn't do it already. The PNG sprites were snapped
       // in the files themselves, so they're left alone (unless ?palfiles: how the files were made)
       if (typeof Pal !== 'undefined' && !Pal.done.has(it.key) && (!SPRITE_FILES.has(it.key) || /[?&]palfiles\b/.test(location.search))) {
         const cv = document.createElement('canvas'); cv.width = it.w; cv.height = it.h; const cx = cv.getContext('2d'); cx.drawImage(it.img, 0, 0);
@@ -95,6 +95,11 @@ const Atlas = (() => {
 function buildAllTextures(scene) {
   if (scene.registry.get('atlasBuilt')) return;
   const t0 = performance.now();
+  // Every generator draws onto a canvas and calls refresh(), which sends it to the GPU - but nearly all of them are
+  // about to be copied onto the shared sheet and thrown away. So while they're drawn, hold those uploads back, and
+  // only send the few that don't end up on the sheet (about half the GPU work at boot).
+  const rnd_ = scene.sys.game.renderer, held = new Set(), upd = rnd_ && rnd_.updateCanvasTexture;
+  if (upd) rnd_.updateCanvasTexture = function (src, tex) { held.add(src); return tex; };
   makeIntroTextures(scene); makeTextures(scene); makeLevelTextures(scene); makeChrisTextures(scene); makeHudTextures(scene);
   makeCosmicTextures(scene); makeWarpTextures(scene); makePlatformTextures(scene); makeRoadmapTextures(scene); makeFactoryTextures(scene); makeOvenTextures(scene); makeBrieTextures(scene); makeGorgeTextures(scene); makePowerupTextures(scene); makeIntroPix(scene); makeEndingPix(scene); makeHalo(scene);
   for (const id of Object.keys(LEVELS)) {                                            // the pixel planets
@@ -102,15 +107,20 @@ function buildAllTextures(scene) {
     if (d.surface) { makePlanetTexture(scene, 'surf' + id, d.radius || 420, d.surface.pal, d.surface.seed, d.surface); makePlanetShade(scene, 'shade' + id, d.radius || 420, d.surface.rimLight, d.surface.dark); }
     if (d.nebula) for (let i = 0; i < d.nebula.n; i++) if (!scene.textures.exists('neb' + id + '_' + i)) makeNebula(scene, 'neb' + id + '_' + i, 900 + i * 41, d.nebula.pal);
   }
-  if (typeof makeStoryTextures === 'function') { makeFolkTextures(scene); makeStoryTextures(scene); }   // (v3.132) the story folk + the construction site
-  if (typeof REART !== 'undefined') REART.make(scene);                              // (v3.97) the weakest sprites, redrawn (reart.js)
+  if (typeof makeStoryTextures === 'function') { makeFolkTextures(scene); makeStoryTextures(scene); }   // the story folk + the construction site
+  if (typeof REART !== 'undefined') REART.make(scene);                              // the weakest sprites, redrawn (reart.js)
   // pre-made glow versions (see bakedGlow in main.js) so they live on the sheet too
   for (const [k, c, s, d] of [['lava_pool', 0xff7a1a, 3, 6], ['swissball', 0xffe27a, 2, 6], ['power', 0xfff3a0, 3, 8],
     ['spore', 0x7dff8a, 2, 6], ['blade', 0xdfe6f0, 2, 6], ['crumb', 0xffc040, 2, 6], ['cube', 0xffc040, 2, 6], ['meatball', 0xffc040, 2, 6],
     ['pepper', 0xff6a3a, 2, 6], ['ghostorb', 0x9fd8ff, 2, 6], ['chili', 0xff4a2a, 2, 6], ['psyorb', 0xc080ff, 2, 6], ['pepbomb', 0xff6a3a, 2, 6], ['tribolt', 0x5ae890, 2, 6], ['toastmissile', 0xff9a3a, 2, 6], ['mouldmissile', 0x7dff8a, 2, 6]]) {
     if (scene.textures.exists(k)) makeGlowTexture(scene, k, c, s, d);
   }
+  if (upd) delete rnd_.updateCanvasTexture;                                         // (back to Phaser's own)
   const n = Atlas.pack(scene);
+  if (upd) for (const k of Object.keys(scene.textures.list)) {                     // the ones that stayed off the sheet: upload them now
+    const t = scene.textures.list[k], src = t && t.source && t.source[0];
+    if (src && held.has(src.image) && src.glTexture) src.update();
+  }
   scene.registry.set('atlasBuilt', true);
   console.log('[atlas] packed ' + n + ' sprites onto ' + Atlas.pages.length + ' sheet(s) in ' + Math.round(performance.now() - t0) + 'ms');
 }
