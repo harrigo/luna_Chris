@@ -3504,3 +3504,19 @@ The level looked sloppy: a speckled sand-coloured planet, see-through buildings 
   - The grater crawler shakes and its stack puffs smoke; the drill rig shudders and smokes.
   - Crystals in the mines, crystal core and molten heart glow and pulse.
 - Not changed: the rats' own walk cycles (already four frames plus the cartoon squash-and-stretch pass).
+
+## v3.222 – Scenery comes to life (proplife.js)
+- An audit of every level found most props were dead stamps. Animated already: kelp/fans/anemones/reeds (sway), shroom glows, beacons, Parmesan banners and fountains. Single-frame enemies are left for a later batch: drone, ironclad, polterwedge, magma golem, oven drone, dipped, goggle rat, slicer, paladin.
+- `PROP_LIFE` gives a prop texture a sway, a breath (squash in and out), rippling frames, and emitters at points on the sprite (texture pixels: x from the centre, y up from the feet).
+- What each level gets:
+  - Gruyère: tufts sway; skulls have ghost-lit eye sockets with wisps curling up.
+  - Gorgonzola: swamp trees creak with fireflies round them; mushrooms breathe and puff spores; stalks sway.
+  - Brie-muda: horned skull, bone pile and skulls get glowing eyes and wisps; wisps drift off the ribcage.
+  - Mozzarella: the three crater mountains smoke and spit embers; the others shed dust.
+  - Great Grater: steam pipes hiss; the scaffold work-light blinks; oil barrels fume.
+  - Cheddar Gorge: crumbs trickle from the arches; spire tips glint; chilli cacti sway in the heat with sparks.
+  - Armada: bubbles stream from the wreck's funnel and hull, the corals and the clam; the clam and brain coral breathe; the pearl glints.
+  - Labyrinth: the pipes drip.
+  - Fondue Fountain: the bunting ripples (generated frames, `plWaveFrames`); goblets glint; mushrooms breathe.
+- Rocks, crates, carts and stone statues stay still on purpose.
+- The particles go on three Graphics layers (behind, among and in front of the scenery), only for props on screen, capped at 260, and none on low graphics.
