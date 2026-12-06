@@ -173,37 +173,7 @@ function makeTextures(scene) {
     g.lineStyle(1.5, 0xb84e00, 1).strokeEllipse(8, 4.5, 9, 4);
   });
 
-  // Crusty Croque Monsieur drop-ship: a flying cheeseburger with cannons on both sides and a turret underneath
-  pixSprite(scene, 'croque', 160, 96, a => {
-    const BREAD = [0xf0c070, 0xd9a04f, 0x9a6a2a], STL = [0xdfe6f0, 0x8c98ab, 0x4a5262];
-    a.poly([[38, 72], [56, 72], [47, 92]], [0xffe27a, 0xff8a1a, 0xd04a10]); a.poly([[104, 72], [122, 72], [113, 92]], [0xffe27a, 0xff8a1a, 0xd04a10]);   // thrusters
-    a.rrect(70, 70, 90, 84, 4, STL); a.rect(76, 84, 84, 93, 0x4a5262); a.rect(77, 84, 83, 92, 0x8c98ab); a.rect(76, 92, 84, 93, 0x1a1020);   // belly turret
-    a.rrect(0, 50, 16, 62, 3, STL); a.rect(0, 52, 3, 60, 0x1a1020); a.rect(5, 50, 6, 62, 0x4a5262);                                // left cannon
-    a.rrect(144, 50, 160, 62, 3, STL); a.rect(157, 52, 160, 60, 0x1a1020); a.rect(154, 50, 155, 62, 0x4a5262);                      // right cannon
-    a.rrect(12, 56, 148, 74, 9, BREAD);                                                                         // bottom bun
-    a.px(30, 64, 0x8b5a2b); a.px(31, 64, 0x8b5a2b); a.px(124, 66, 0x8b5a2b);                                     // scorch
-    for (let x = 12; x < 148; x += 8) a.poly([[x, 56], [x + 4, 51], [x + 8, 56], [x + 4, 59]], [0x9aff6a, 0x4fcf4a, 0x2a8a2a]);   // lettuce frill
-    a.rrect(10, 42, 150, 56, 6, [0x9a5a2a, 0x6a3a1a, 0x3a200c]);                                               // the beef patty
-    for (let y = 44; y < 55; y++) for (let x = 12; x < 148; x++) if (((x * 7 + y * 13) % 11) === 0) a.px(x, y, 0x4a2a10);   // dithered char texture
-    for (const x of [30, 58, 86, 114]) a.line([[x, 46], [x + 10, 52]], 0x2a1608, 2);                            // grill marks
-    a.poly([[8, 36], [152, 36], [152, 44], [128, 44], [122, 54], [116, 44], [84, 44], [78, 58], [72, 44], [42, 44], [36, 52], [30, 44], [8, 44]], [0xfff09a, 0xffd23f, 0xd9a51a]);   // melting cheese slice
-    a.rect(10, 37, 150, 37, 0xfff8c0);
-    a.rrect(14, 11, 145, 39, 11, BREAD);                                                                        // top bun
-    for (const [x, y] of [[30, 16], [44, 22], [60, 15], [104, 16], [118, 23], [132, 15]]) { a.rect(x, y, x + 2, y + 1, 0xfff4d8); }   // sesame seeds
-    a.ell(80, 18, 15, 15, [0xd8f4ff, 0x7fd3ff, 0x3a8ac0]);                                                    // cockpit
-    a.ell(73, 13, 4, 4, 0xf49ab0); a.ell(87, 13, 4, 4, 0xf49ab0);
-    a.ell(80, 21, 8, 7, [0xc4c8da, 0x868ca6, 0x5a5e78]);                                                      // rat pilot
-    a.rect(76, 19, 77, 21, 0xff2020); a.rect(83, 19, 84, 21, 0xff2020); a.rect(79, 25, 81, 26, 0xffffff);
-    a.line([[69, 9], [75, 6]], 0xffffff, 2);                                                                     // glass glint
-    // armour: riveted steel plates bolted over the top slice + a cage over the cockpit (stomp-proof)
-    const ARM = [0xeef2f8, 0xa8b0bc, 0x5a6272];
-    a.poly([[16, 20], [20, 9], [62, 7], [64, 20]], ARM); a.poly([[96, 20], [98, 7], [140, 9], [144, 20]], ARM);
-    a.rect(16, 19, 64, 21, 0x3b4252); a.rect(96, 19, 144, 21, 0x3b4252);
-    for (const x of [24, 36, 48, 58, 102, 114, 126, 138]) { a.px(x, 12, 0x3b4252); a.px(x, 16, 0x3b4252); a.px(x - 1, 11, 0xffffff); }   // rivets
-    for (const [x0, x1] of [[20, 62], [98, 140]]) for (let x = x0; x <= x1; x += 6) a.poly([[x, 8], [x + 3, 3], [x + 6, 8]], ARM);   // stubby ridge
-    a.line([[66, 18], [70, 6], [80, 2], [90, 6], [94, 18]], 0x5a6272, 2);                                         // cockpit cage
-    a.line([[80, 2], [80, 33]], 0x5a6272, 2); a.line([[67, 12], [93, 12]], 0x5a6272, 1);
-  }, 2);
+  // (the Crusty Croque Monsieur himself is drawn in croque.js now: 18 poses)
 
   // the burger boss's cannon shot: a sizzling meatball
   pixSprite(scene, 'meatball', 14, 14, a => {

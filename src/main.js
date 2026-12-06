@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.231';
+const BUILD = 'v3.232';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -3134,10 +3134,11 @@ class Level1 extends Phaser.Scene {
                   }
                   this.muzzleFlash(c.theta, c.h);
                 }
+                e.cqFireT = this.t + 0.16; e.cqFireSide = st === 1 ? facing : 0;   // (his pose: croque.js)
                 Sound.sfx('cube');
               }
               if (e.fanCd <= 0 && !hunting) {           // belly turret: a spread of toast crumbs fired downwards
-                e.fanCd = st === 1 ? 4.6 : st === 2 ? 3.6 : 3.2;
+                e.fanCd = st === 1 ? 4.6 : st === 2 ? 3.6 : 3.2; e.cqFanT = this.t + 0.35;
                 Sound.sfx('fan');
                 const c = this.bossGun(e, 0, 93), n = st === 1 ? 4 : st === 2 ? 5 : 7;
                 for (let k = 0; k < n; k++) {
@@ -3150,7 +3151,7 @@ class Level1 extends Phaser.Scene {
             if (st === 3) {                                                 // homing toast missiles out of the top hatches: shoot them down
               e.missCd = (e.missCd === undefined ? 1.5 : e.missCd) - dt;
               if (e.missCd <= 0 && !(e.slam && e.slam.st !== 'up')) {
-                e.missCd = 3.4;
+                e.missCd = 3.4; e.cqHatchT = this.t + 0.55;
                 for (const sd of [-1, 1]) {
                   const c = this.bossGun(e, sd * 34, 6), b = this.addEBullet('toastmissile', c.theta, c.h, sd * 120, 230, 9, 5.5);
                   b.home = 3.2; b.homeV = 175; b.face = true; b.shootable = true; b.smoke = 0; this.muzzleFlash(c.theta, c.h);
@@ -3159,6 +3160,7 @@ class Level1 extends Phaser.Scene {
               }
             }
           }
+          this.croqueAnim(e, toP, st);                                   // his pose + thruster flames (croque.js)
         } else if (e.ai === 'baron') {
           this.baronAI(e, dt, phase2, toP, distP);
         } else if (e.ai === 'mandoline') {              // L3: see mandoline.js (laser eye, claw slams, three acts)
@@ -4853,7 +4855,7 @@ class Level1 extends Phaser.Scene {
   }
 }
 Object.assign(Level1.prototype, CaveMixin);   // (src/cave.js)
-Object.assign(Level1.prototype, HudMixin); Object.assign(Level1.prototype, CrowdMixin);   // (src/hud.js)
+Object.assign(Level1.prototype, HudMixin); Object.assign(Level1.prototype, CrowdMixin, CroqueAnimMixin);   // (src/hud.js)
 Object.assign(Level1.prototype, FactoryMixin);   // (src/factory.js)
 Object.assign(Level1.prototype, SwampMixin);   // (src/swamp.js)
 

@@ -76,7 +76,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('golem', 0), S('mouse', 0.8), S('flyer', 1.6), S('mouse', 2.4), S('flyer', 3), S('golem', 4), S('mouse', 4.6), S('flyer', 5.2), S('mouse', 6), S('flyer', 6.8), S('mouse', 7.4), S('flyer', 8.4), S('mouse', 9)] },
       { name: 'WAVE 3', spawns: [S('golem', 0), S('mouse', 1), S('flyer', 1.8), S('golem', 2.6), S('mouse', 3), S('flyer', 3.6), S('mouse', 4.2), S('golem', 5.4), S('flyer', 6), S('mouse', 6.6), S('flyer', 7.6), S('mouse', 8.2), S('golem', 9), S('flyer', 9.6), S('mouse', 10.2)] }
     ],
-    boss: { tex: 'croque', hp: 149, ai: 'croque', armouredTop: true },   // (v3.45: 195 -> 166, 15% less; v3.69: 166 -> 149, 10% less)
+    boss: { tex: 'cq_idle0', hp: 149, ai: 'croque', armouredTop: true },   // (v3.45: 195 -> 166, 15% less; v3.69: 166 -> 149, 10% less)
     win: 'The Croque Monsieur is toast. Literally.\nBessie was safe... for about ten seconds.\nAfter that rat-ship!'
   },
 
@@ -2082,7 +2082,8 @@ function makeRoadmapTextures(scene) {
   makeMozzTextures(scene);
   makeFondueTextures(scene);
   if (typeof makeEnemyAnimArt === 'function') makeEnemyAnimArt(scene);
-  if (typeof makeIceArt === 'function') makeIceArt(scene);              // the Frozen Feta Fjords (ice.js)   // the stiff enemies' frame sets (enemyanim.js)
+  if (typeof makeIceArt === 'function') makeIceArt(scene);
+  if (typeof makeCroqueArt === 'function') makeCroqueArt(scene);          // (v3.232) the Croque Monsieur's poses (croque.js)              // the Frozen Feta Fjords (ice.js)   // the stiff enemies' frame sets (enemyanim.js)
   makeToonTextures(scene);                                      // the redrawn cartoon enemies (toons.js) - after everything they replace                                    // L5.5: the Fondue Fountain, its rats and Le Grand Fromage (fondue.js)                                      // L4: the Magma-Golem, boulders, anchovies, the volcano (mozz.js)                                  // L3: the Phantom Milkmaid, her parts and her ghost cows (milkmaid.js)
   pixSprite(scene, 'wheel', 96, 96, p => {                      // L6: the gargantuan Spicy Pepper Jack
     p.ell(48, 48, 46, 46, [0xf0d890, 0xd8b050, 0x9a7020]);

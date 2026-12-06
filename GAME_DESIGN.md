@@ -3610,3 +3610,9 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - **Stomping him:** only 4 damage (8 for a ground-pound), he flinches; three bounces within 4 s sets his crown CRACKLING for ~3 s and landing on it then hurts. In the last fifth it crackles on its own now and then. His stomp height is his head now (e.stompTop), not his belly.
 - **Phases:** at half health he ROARS and rains rats, then everything's faster: slams chain 2 in a row (3 in the last fifth, and he leads where you're running), sweeps often follow up at the other height, beams fire twice.
 - Slot machine's Rat King symbol re-cropped for the new canvas.
+
+## v3.232 — The Croque Monsieur comes alive
+- New src/croque.js: the same burger drop-ship, now one posable drawing in 18 poses (same 160x96 canvas, so cannons, cracks and bossGun still line up): flying with the lettuce fluttering and cheese dripping (3), blink, the pilot rat looking at Chris (left/right), each cannon recoiling + both, belly turret dropping (crumb fan), the shudder before a slam (gritted teeth, sweat), coming down (yelling), the splat, dazed on the ground with stars circling (2), roaring at an act change, top hatches open for the act-3 missiles, a flinch now and then when hit.
+- Squash and stretch on the sprite's scale: bunched up and shuddering in the tell, long on the way down, splatted flat and springing back on landing, puffed up roaring, a slow breathe in flight.
+- Thruster flames are their own flickering sprites: longer when he's racing over your head or lifting off, sputtering when he's down.
+- Moves and difficulty unchanged (it's the first boss). The old single 'croque' texture is gone.
