@@ -3647,3 +3647,6 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - The ghost-ship / fog sections (theremin and choir) from v3.236 are gone, along with those instruments and the bell/creak/wind drums.
 - The main loop itself is reworked rather than padded out: 4 bars of Em B C B became 8 bars of Em C Am B7 | Em G–D C–Am B7 at 112 bpm (was 100), with a walking 8th-note bass, a hopping beat (hats come in as the waves build), the ghostly echo one step behind the lead kept, and the opening "B C B G" phrase kept from the old tune. An alternate melody comes round on repeats.
 - All plain chip sounds (pulse lead, pulse echo and arpeggio, triangle bass).
+
+## v3.238 — The Rat King's Saucer gets its own sci-fi tune
+- Level 10 used Parmesan Prime's tune (`level9`); now it has `level10`: sci-fi in plain chip sounds, A minor at 138 bpm. A sequencer bass pumping 16ths with octave jumps, fast space arpeggios, a quiet held pad, a soaring long-note lead, and laser zaps in the drums (new drum `z`). Verse (Am F Dm E) twice, then the hook (F G Am, F G E) twice, about 55 s before it comes round; alternate melodies on repeats; layers up wave by wave like the other level tunes. The Rat King keeps the 'final' boss tune.

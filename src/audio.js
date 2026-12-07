@@ -645,6 +645,29 @@ const Sound = (() => {
       { drums: true, p: 'k.hsk.hsk.hsk.hs', vol: 0.95 }
     ] }),
 
+    // LEVEL 10: THE RAT KING'S SAUCER - sci-fi (v3.238). A minor at 138 bpm: a sequencer bass pumping 16ths with octave
+    // jumps, fast space arpeggios, a sustained pad, a long-note lead that soars, and laser zaps in the drums. Verse
+    // (Am F Dm E) twice, then the hook (F G Am, F G E) twice; alternate melodies come round on repeats.
+    level10: song({ bpm: 138, order: 'AABB',
+      A: { ch: [
+        { p: J('A4:6 C5:2 E5:4 A5:4', 'G5:4 E5:4 D5:2 C5:2 B4:4', 'C5:6 F5:2 A5:8', 'G5:2 A5:2 G5:2 F5:2 E5:8', 'D5:6 F5:2 A5:4 D6:4', 'C6:4 A5:4 F5:4 D5:4', 'E5:4 G#5:4 B5:4 D6:4', 'C6:2 B5:2 G#5:4 E5:8'),
+          alt: J('A5:2 E5:1 A5:1 C6:4 B5:2 A5:2 E5:4', 'G5:2 A5:2 B5:2 C6:2 D6:4 E6:4', 'F6:4 E6:2 C6:2 A5:8', 'G5:2 F5:2 E5:2 F5:2 G5:8', 'A5:2 D6:2 F6:4 E6:2 D6:2 A5:4', 'C6:2 D6:2 C6:2 A5:2 F5:8', 'G#5:2 B5:2 E6:4 D6:2 B5:2 G#5:4', 'B5:4 C6:4 B5:4 G#5:4'),
+          w: 'pulse', duty: 0.25, vol: 0.19, gate: 0.92 },
+        { p: J('C5:32', 'A4:32', 'F4:32', 'G#4:32'), w: 'pulse', duty: 0.5, vol: 0.04, gate: 1, rhythm: true },   // a pad, holding the chord
+        { p: J(arpBar([69, 72, 76]), arpBar([69, 72, 76]), arpBar([65, 69, 72]), arpBar([65, 69, 72]), arpBar([62, 65, 69]), arpBar([62, 65, 69]), arpBar([64, 68, 71]), arpBar([64, 68, 71])), w: 'pulse', duty: 0.125, vol: 0.065, pluck: true, gate: 0.6 },
+        { p: J(...[45, 45, 41, 41, 38, 38, 40, 40].map(r => `${r}:1 ${r}:1 ${r+12}:1 ${r}:1 `.repeat(4).trim())), w: 'triangle', vol: 0.4, gate: 0.6 },
+        { drums: true, p: 'k.h.s.hkk.h.s.h.' + 'k.h.s.hkk.hks.hz', vol: 0.9 }
+      ] },
+      B: { hook: true, ch: [
+        { p: J('A5:4 C6:4 F6:6 E6:2', 'D6:4 B5:4 G5:4 D6:4', 'E6:8 C6:4 A5:4', 'B5:2 C6:2 B5:2 A5:2 E5:8', 'A5:4 C6:4 F6:4 A6:4', 'G6:4 F6:2 E6:2 D6:8', 'E6:4 D6:2 C6:2 B5:4 G#5:4', 'B5:8 -:4 E5:2 G#5:2'),
+          alt: J('F5:2 A5:2 C6:4 F6:4 E6:4', 'D6:2 B5:2 G5:4 B5:4 D6:4', 'C6:4 E6:4 A6:8', 'G6:2 E6:2 C6:2 B5:2 A5:8', 'C6:2 F6:2 A6:4 G6:2 F6:2 C6:4', 'D6:4 G6:4 F6:2 E6:2 D6:4', 'B5:2 D6:2 E6:4 G#6:4 B6:4', 'A6:8 -:8'),
+          w: 'pulse', duty: 0.25, vol: 0.2, gate: 0.92 },
+        { p: J('A4:16', 'B4:16', 'C5:32', 'A4:16', 'B4:16', 'G#4:32'), w: 'pulse', duty: 0.5, vol: 0.04, gate: 1, rhythm: true },
+        { p: J(arpBar([65, 69, 72]), arpBar([67, 71, 74]), arpBar([69, 72, 76]), arpBar([69, 72, 76]), arpBar([65, 69, 72]), arpBar([67, 71, 74]), arpBar([64, 68, 71]), arpBar([64, 68, 71])), w: 'pulse', duty: 0.125, vol: 0.065, pluck: true, gate: 0.6 },
+        { p: J(...[41, 43, 45, 45, 41, 43, 40, 40].map(r => `${r}:1 ${r}:1 ${r+12}:1 ${r}:1 `.repeat(4).trim())), w: 'triangle', vol: 0.4, gate: 0.6 },
+        { drums: true, p: 'k.hks.hkk.hks.hk' + 'k.hks.hkkkhks.zz', vol: 1 }
+      ] } }),
+
     // Level 5: The Brie-muda Triangle - spooky, but it bounces. (v3.237) the old 4-bar loop (Em B C B) grown into 8 bars
     // with more going on underneath: Em C Am B7 | Em G-D C-Am B7, a walking bass, a hopping beat, the same ghostly echo
     // one step behind the lead, and the opening 'B C B G' phrase kept from the old tune. Plain chip sounds throughout.
@@ -780,6 +803,7 @@ const Sound = (() => {
     else if (kind === 'w') { noise({ ft: 'bandpass', f1: 3800, q: 2, dur: 0.03, vol: 0.14 * v, t, bus }); noise({ ft: 'bandpass', f1: 4600, q: 2, dur: 0.03, vol: 0.1 * v, t: t + 0.03, bus }); }   // washboard: a scrape-scrape
     else if (kind === 'f') { for (let i = 0; i < 3; i++) tone({ type: 'square', f: 118 - i * 9, f2: 82 - i * 6, dur: 0.05, vol: 0.09 * v, t: t + i * 0.055, bus }); }   // a frog: rrr-ibbit
     else if (kind === 'b') tone({ type: 'sine', f: 280, f2: 1100, dur: 0.07, vol: 0.18 * v, t, bus });   // a bubble going plop
+    else if (kind === 'z') { tone({ type: 'square', f: 1900, f2: 140, dur: 0.12, vol: 0.06 * v, t, bus }); tone({ type: 'pulse', duty: 0.25, f: 950, f2: 90, dur: 0.1, vol: 0.04 * v, t: t + 0.02, bus }); }   // a laser zap
   }
 
   // ---- wave progression for the level tracks. Three tiers (the game picks one per wave; the boss keeps its own tune):
