@@ -401,6 +401,27 @@ const Sound = (() => {
     lfo.start(t); lfo.stop(t + d + 0.05); lp.connect(g); g.connect(o.bus || sfxBus);
   }
 
+  // a THEREMIN for the ghost ship: a pure tone that swoops up into each note and wavers, the waver deepening as it's held
+  function ghost(o) {
+    const t = o.t, f = o.f, d = o.dur, g = ctx.createGain(), osc = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    osc.type = 'sine'; o2.type = 'triangle'; g2.gain.value = 0.25;
+    for (const q of [osc, o2]) { q.frequency.setValueAtTime(f * 0.89, t); q.frequency.exponentialRampToValueAtTime(f, t + 0.14); }
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.2; lg.gain.setValueAtTime(f * 0.006, t); lg.gain.linearRampToValueAtTime(f * 0.03, t + Math.min(d, 1.2));
+    lfo.connect(lg); lg.connect(osc.frequency); lg.connect(o2.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + 0.08); g.gain.setValueAtTime(o.vol, t + Math.max(0.1, d - 0.15)); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); o2.connect(g2); g2.connect(g); g.connect(o.bus || sfxBus);
+    for (const q of [osc, o2, lfo]) { q.start(t); q.stop(t + d + 0.05); }
+  }
+  // a CHOIR of drowned sailors: two detuned saws through 'oo' formants, slow to swell, slow to fade
+  function choir(o) {
+    const t = o.t, f = o.f, d = o.dur, g = ctx.createGain(), mix = ctx.createGain(); mix.gain.value = 1;
+    const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.frequency.value = 380; f2.frequency.value = 820; f1.Q.value = 5; f2.Q.value = 7;
+    for (const det of [-9, 9]) { const q = ctx.createOscillator(); q.type = 'sawtooth'; q.frequency.value = f; q.detune.value = det; q.connect(mix); q.start(t); q.stop(t + d + 0.3); }
+    mix.connect(f1); mix.connect(f2); f1.connect(g); f2.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol * 2.2, t + Math.min(0.6, d * 0.4)); g.gain.setValueAtTime(o.vol * 2.2, t + Math.max(0.6, d - 0.4)); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.25);
+    g.connect(o.bus || sfxBus);
+  }
+
   // ------------------------------------------------------------ music (tiny tracker)
   const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
   function midi(tok) {
@@ -645,14 +666,31 @@ const Sound = (() => {
       { drums: true, p: 'k.hsk.hsk.hsk.hs', vol: 0.95 }
     ] }),
 
-    // Level 5: The Brie-muda Triangle - slow, spooky and echoey
-    level5: build({ bpm: 100, ch: [
+    // Level 5: The Brie-muda Triangle - slow, spooky and echoey. (v3.236) a SONG now: the main loop as it always was
+    // (twice), then THE GHOST SHIP - a theremin wailing over a choir of drowned sailors and a ship's bell - the main
+    // loop again, then THE FOG: just the choir, a drone, creaking timbers and the wind, before it all comes round.
+    level5: song({ bpm: 100, order: 'AABAC',
+      A: { ch: [
       { p: J('B4:4 C5:2 B4:2 G4:4 F#4:4', 'E4:4 G4:2 B4:2 D#5:8', 'C5:4 D5:2 C5:2 A4:4 G4:4', 'F#4:2 A4:2 C5:2 D#5:2 E5:8'), w: 'triangle', vol: 0.22, gate: 0.95 },
       { p: J('-:1 B4:4 C5:2 B4:2 G4:4 F#4:3', 'E4:4 G4:2 B4:2 D#5:8', 'C5:4 D5:2 C5:2 A4:4 G4:4', 'F#4:2 A4:2 C5:2 D#5:2 E5:8'), w: 'pulse', duty: 0.125, vol: 0.045, gate: 0.9 },   // a ghostly echo, one step behind
       { p: J(arpBar([52, 55, 59]), arpBar([47, 51, 54]), arpBar([48, 52, 55]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.5, vol: 0.04, pluck: true, gate: 1 },
       { p: J(...[40, 35, 36, 35].map(r => `${r}:8 ${r + 12}:8`)), w: 'triangle', vol: 0.3, gate: 0.9 },
       { drums: true, p: 'k.......s.......', vol: 0.6 }
-    ] }),
+      ] },
+      B: { hook: true, ch: [                                              // THE GHOST SHIP
+        { p: J('E5:8 G5:4 F#5:4', 'D#5:12 -:4', 'E5:4 G5:4 C6:6 B5:2', 'A#5:4 B5:12', 'G5:8 F#5:4 E5:4', 'D#5:8 F#5:4 A5:4', 'G5:6 F#5:2 E5:4 C5:4', 'B4:16'), w: 'ghost', vol: 0.15, gate: 0.97 },
+        { p: J('G4:16 F#4:16 G4:16 F#4:16 G4:16 F#4:16 E4:16 D#4:16'), w: 'choir', rhythm: true, vol: 0.07, gate: 1 },
+        { p: J('E4:16 D#4:16 E4:16 D#4:16 B3:16 B3:16 C4:16 B3:16'), w: 'choir', rhythm: true, vol: 0.06, gate: 1 },
+        { p: J(arpBar([52, 55, 59]), arpBar([47, 51, 54]), arpBar([48, 52, 55]), arpBar([47, 51, 54]), arpBar([52, 55, 59]), arpBar([47, 51, 54]), arpBar([48, 52, 55]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.5, vol: 0.035, pluck: true, gate: 1 },
+        { p: J(...[40, 35, 36, 35, 40, 35, 36, 35].map(r => `${r}:8 ${r + 12}:8`)), w: 'triangle', vol: 0.3, gate: 0.9 },
+        { drums: true, p: 'x...............' + 'k.......s.....r.' + 'k.......s.......' + 'k.....k.s...r...', vol: 0.7 }
+      ] },
+      C: { ch: [                                                          // THE FOG: the main tune, slowed, sung by the drowned
+        { p: J('B4:8 G4:8', 'D#5:16', 'C5:8 A4:8', 'B4:16'), w: 'choir', rhythm: true, vol: 0.09, gate: 1 },
+        { p: J('E4:16', 'B3:16', 'A3:16', 'B3:16'), w: 'choir', rhythm: true, vol: 0.05, gate: 1 },
+        { p: J('E2:16', 'B1:16', 'C2:16', 'B1:16'), w: 'triangle', vol: 0.3, gate: 1 },
+        { drums: true, p: 'g.......r.......' + 'x...............' + 'g.......r.....r.' + 'k...k...k.k.k.s.', vol: 0.8 }
+      ] } }),
 
     // Level 6: Cheddar Gorge - breakneck punk, the Pepper Jack is right behind you
     level6: build({ bpm: 172, ch: [
@@ -776,6 +814,9 @@ const Sound = (() => {
     else if (kind === 'w') { noise({ ft: 'bandpass', f1: 3800, q: 2, dur: 0.03, vol: 0.14 * v, t, bus }); noise({ ft: 'bandpass', f1: 4600, q: 2, dur: 0.03, vol: 0.1 * v, t: t + 0.03, bus }); }   // washboard: a scrape-scrape
     else if (kind === 'f') { for (let i = 0; i < 3; i++) tone({ type: 'square', f: 118 - i * 9, f2: 82 - i * 6, dur: 0.05, vol: 0.09 * v, t: t + i * 0.055, bus }); }   // a frog: rrr-ibbit
     else if (kind === 'b') tone({ type: 'sine', f: 280, f2: 1100, dur: 0.07, vol: 0.18 * v, t, bus });   // a bubble going plop
+    else if (kind === 'x') { for (const [f, vv, d] of [[330, 0.16, 2.2], [792, 0.07, 1.6], [1188, 0.05, 1.1], [1650, 0.03, 0.7]]) tone({ type: 'sine', f, dur: d, vol: vv * v, t, bus }); }   // a ship's bell, tolling
+    else if (kind === 'r') { noise({ ft: 'bandpass', f1: 520, f2: 260, q: 9, dur: 0.45, vol: 0.12 * v, t, bus }); tone({ type: 'sawtooth', f: 92, f2: 70, dur: 0.4, vol: 0.03 * v, t, bus }); }   // old timbers creaking
+    else if (kind === 'g') noise({ ft: 'lowpass', f1: 250, f2: 1100, q: 3, dur: 1.4, vol: 0.09 * v, t, bus });   // a gust of wind
   }
 
   // ---- wave progression for the level tracks. Three tiers (the game picks one per wave; the boss keeps its own tune):
@@ -868,6 +909,8 @@ const Sound = (() => {
         if (ch.w === 'dist') { guitar({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.5 : 1), t, bus: c.bus, chord: ch.chord, pm: ch.pm && e.len <= 1, drive: ch.drive }); continue; }
         if (ch.w === 'triangle') c.rootF = f;                             // the bass note now: jingles take their key from it
         if (ch.w === 'wob') wob({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.6 : 1), t, bus: c.bus }); else
+        if (ch.w === 'ghost') ghost({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.6 : 1), t, bus: c.bus }); else
+        if (ch.w === 'choir') choir({ f, dur, vol: ch.vol, t, bus: c.bus }); else
         tone({ type: ch.w, duty: ch.duty, f, dur, vol: ch.vol, t, bus: c.bus, sustain: !ch.pluck });
         if (!c.level) continue;
         if (ch.pluck) { if (top) tone({ type: 'pulse', duty: 0.25, f: f * 2, dur: Math.min(dur, c.dur), vol: ch.vol * 0.55, t, bus: c.bus }); continue; }   // the arpeggio, doubled up top

@@ -3636,3 +3636,9 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - New sounds for it: a woozy lead (two detuned reedy pulses that scoop up into each note and wobble on the long ones — `wob`), a banjo picking the chords, a walking boogie bass, and new drums: washboard scrapes (`w`), frog croaks (`f`) and bubble plops (`b`). Tracks can now swing (`swing`: the off-beat 16ths come late).
 - Same loudness as level 1; still layers up wave by wave and does the wave fills like the other level tunes.
 - The Frozen Feta Fjords keeps the old loop, renamed `icefjord` (and now layers up like a level tune too).
+
+## v3.236 — The Brie-muda Triangle's tune grows into a song
+- The loved main loop (`level5`) is kept exactly as it was and is still most of the song: order A A B A C (about a minute before it comes round).
+- B, THE GHOST SHIP: a theremin (`ghost`: a pure tone that swoops up into each note and wavers more the longer it's held) wails a new line over the same chords, with a choir of drowned sailors (`choir`: detuned saws through 'oo' formants, slow swell) and a ship's bell tolling.
+- C, THE FOG: the main tune slowed right down and sung by the choir over a low drone, with creaking timbers and gusts of wind, then a little run back into the loop.
+- New drums: ship's bell (`x`), creaking timbers (`r`), wind gust (`g`). Same loudness as before.
