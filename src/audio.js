@@ -559,8 +559,8 @@ const Sound = (() => {
     // the Frozen Feta Fjords (the old level-2 loop: a woozy minor-key tune)
     icefjord: build({ bpm: 120, ch: [
       { p: J('D5:2 -:1 C#5:1 D5:2 F5:2 A5:4 G5:2 F5:2', 'E5:2 -:1 D#5:1 E5:2 G5:2 A#5:4 A5:2 G5:2', 'F5:2 -:1 E5:1 F5:2 A5:2 C6:4 A#5:2 A5:2', 'G5:2 F5:2 E5:2 D5:2 C#5:4 D5:4'),
-        w: 'pulse', duty: 0.125, vol: 0.16, gate: 0.85 },
-      { p: J(arpBar([50, 53, 57]), arpBar([52, 55, 59]), arpBar([53, 57, 60]), arpBar([55, 58, 62])), w: 'pulse', duty: 0.5, vol: 0.06, pluck: true, gate: 1 },
+        w: 'pulse', duty: 0.125, vol: 0.22, gate: 0.85 },
+      { p: J(arpBar([50, 53, 57]), arpBar([52, 55, 59]), arpBar([53, 57, 60]), arpBar([55, 58, 62])), w: 'pulse', duty: 0.5, vol: 0.08, pluck: true, gate: 1 },
       { p: J(bassBar(38), bassBar(40), bassBar(41), bassBar(43)), w: 'triangle', vol: 0.34, gate: 0.8 },
       { drums: true, p: 'k...s...k.k.s...', vol: 0.85 }
     ] }),
@@ -581,29 +581,29 @@ const Sound = (() => {
       A: { ch: [                                                          // the riff
         { p: J('E2:1 E2:1 E2:1 -:1 E2:1 E2:1 G2:2 E2:1 E2:1 E2:1 -:1 A2:2 G2:2', 'E2:1 E2:1 E2:1 -:1 E2:1 E2:1 A#2:2 A2:2 G2:2 F#2:2 G2:2',
                 'C3:2 C3:1 C3:1 -:1 C3:1 C3:2 D3:2 D3:1 D3:1 -:1 D3:1 D3:2', 'E2:1 E2:1 E2:1 E2:1 G2:2 E2:2 A2:2 G2:2 B2:4'),
-          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.075, drive: 6, gate: 0.95 },
+          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.1, drive: 6, gate: 0.95 },
         { p: J('E4:2 G4:2 B4:2 E5:4 D5:2 B4:2 G4:2', 'A4:2 B4:2 C5:2 B4:2 A4:2 G4:2 F#4:4', 'G4:2 A4:2 B4:2 C5:4 B4:2 A4:2 G4:2', 'F#4:2 G4:2 A4:2 B4:6 -:4'),
           alt: J('E5:4 D5:2 B4:2 G4:4 B4:4', 'A4:4 C5:4 B4:2 A4:2 F#4:4', 'G4:4 C5:4 E5:4 D5:4', 'B4:2 D5:2 F#5:2 B5:6 -:4'),
-          w: 'dist', chord: [0, 12], vol: 0.045, drive: 9, gate: 0.92 },
-        { p: J(...['E5', 'E5', 'C5', 'D5'].map(n => (n + ':1 ').repeat(16).trim())), w: 'pulse', duty: 0.125, vol: 0.035, pluck: true, gate: 0.6 },
+          w: 'dist', chord: [0, 12], vol: 0.09, drive: 9, gate: 0.92 },
+        { p: J(...['E5', 'E5', 'C5', 'D5'].map(n => (n + ':1 ').repeat(16).trim())), w: 'pulse', duty: 0.125, vol: 0.05, pluck: true, gate: 0.6 },
         { p: J(bassBar(28), bassBar(28), bassBar(36), bassBar(28)), w: 'triangle', vol: 0.36, gate: 0.7 },
         { drums: true, p: 'c.kks.kkk.kks.kk' + 'k.kks.kkk.kks.ks' + 'k.kks.kkk.kks.kk' + 'kkkks.kkkkkks.ss', vol: 1 }
       ] },
       B: { hook: true, ch: [                                              // the chorus: big ringing chords, half-time, the lead soaring
         { p: J('C3:4 C3:2 C3:2 G2:4 G2:2 G2:2', 'D3:4 D3:2 D3:2 A2:4 A2:2 B2:2', 'C3:4 C3:2 C3:2 G2:4 G2:2 G2:2', 'B2:2 B2:2 B2:2 B2:2 B2:1 B2:1 B2:1 B2:1 B2:1 B2:1 B2:1 B2:1'),
-          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.075, drive: 6, gate: 0.95 },
+          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.1, drive: 6, gate: 0.95 },
         { p: J('E5:6 G5:2 E5:4 D5:4', 'F#5:6 A5:2 F#5:4 E5:4', 'G5:6 E5:2 G5:4 B5:4', 'B5:8 A5:2 G5:2 F#5:2 D#5:2'),
           alt: J('G5:4 E5:4 C5:4 D5:4', 'A5:4 F#5:4 D5:4 E5:4', 'G5:2 E5:2 G5:2 B5:2 C6:4 B5:4', 'B5:4 F#5:4 D#5:2 F#5:2 B5:4'),
-          w: 'dist', chord: [0, 12], vol: 0.05, drive: 9, gate: 0.95 },
+          w: 'dist', chord: [0, 12], vol: 0.095, drive: 9, gate: 0.95 },
         { p: J(bassBar(36), bassBar(38), bassBar(36), bassBar(35)), w: 'triangle', vol: 0.36, gate: 0.7 },
         { drums: true, p: 'c.h.s.h.k.h.s.h.' + 'k.h.s.h.k.h.s.h.' + 'k.h.s.h.k.h.s.h.' + 'k.k.s.k.kkkkssss', vol: 1 }
       ] },
       C: { ch: [                                                          // the solo: a gallop underneath, the lead shredding
         { p: J(('E2:2 E2:1 E2:1 ').repeat(4).trim(), ('E2:2 E2:1 E2:1 ').repeat(4).trim(), ('G2:2 G2:1 G2:1 ').repeat(4).trim(), ('A2:2 A2:1 A2:1 ').repeat(4).trim()),
-          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.07, drive: 6, gate: 0.9 },
+          w: 'dist', rhythm: true, chord: [0, 7, 12], pm: true, vol: 0.095, drive: 6, gate: 0.9 },
         { p: J('E5:1 G5:1 A5:1 B5:1 D6:1 B5:1 A5:1 G5:1 E5:1 G5:1 A5:1 B5:1 D6:1 E6:1 D6:1 B5:1', 'E6:2 D6:1 B5:1 A5:2 G5:1 E5:1 G5:2 A5:2 B5:4',
                 'G5:1 B5:1 D6:1 G6:1 D6:1 B5:1 G5:1 B5:1 D6:1 G6:1 D6:1 B5:1 G5:1 D5:1 G5:1 B5:1', 'A5:2 C6:2 E6:4 D6:2 B5:2 E6:4'),
-          w: 'dist', chord: [0], vol: 0.06, drive: 10, gate: 0.9 },
+          w: 'dist', chord: [0], vol: 0.09, drive: 10, gate: 0.9 },
         { p: J(bassBar(28), bassBar(28), bassBar(31), bassBar(33)), w: 'triangle', vol: 0.36, gate: 0.7 },
         { drums: true, p: 'kkkkskkkkkkkskkk'.repeat(3) + 'kkkkskkkkkssssss', vol: 1 }
       ] } }),
@@ -734,19 +734,19 @@ const Sound = (() => {
     // Level 7: The Astro-Rat Armada - a pompous rat military march
     level7: build({ bpm: 128, ch: [
       { p: J('C5:3 C5:1 C5:2 Eb5:2 G5:4 F5:2 Eb5:2', 'D5:3 D5:1 D5:2 F5:2 Ab5:4 G5:4', 'Eb5:3 Eb5:1 Eb5:2 G5:2 C6:4 Bb5:2 Ab5:2', 'G5:2 F5:2 Eb5:2 D5:2 C5:8'),
-        w: 'pulse', duty: 0.25, vol: 0.17, gate: 0.85 },
-      { p: J(arpBar([48, 51, 55]), arpBar([43, 47, 50]), arpBar([44, 48, 51]), arpBar([43, 47, 50])), w: 'pulse', duty: 0.125, vol: 0.06, pluck: true, gate: 1 },
+        w: 'pulse', duty: 0.25, vol: 0.24, gate: 0.85 },
+      { p: J(arpBar([48, 51, 55]), arpBar([43, 47, 50]), arpBar([44, 48, 51]), arpBar([43, 47, 50])), w: 'pulse', duty: 0.25, vol: 0.085, pluck: true, gate: 1 },
       { p: J(bassBar(36), bassBar(31), bassBar(32), bassBar(31)), w: 'triangle', vol: 0.34, gate: 0.8 },
-      { drums: true, p: 's.s.k...s.ssk...', vol: 0.9 }
+      { drums: true, p: 's.s.k...s.ssk...', vol: 1 }
     ] }),
 
     // Level 8: Lactose Labyrinth - creeping through the holes in the Swiss
     level8: build({ bpm: 118, ch: [
       { p: J('F5:2 -:2 Ab5:2 -:2 G5:2 F5:2 E5:4', 'C5:2 -:2 Db5:2 -:2 C5:2 Bb4:2 C5:4', 'F5:2 -:2 Ab5:2 -:2 Bb5:2 C6:2 Db6:4', 'C6:2 Bb5:2 Ab5:2 G5:2 F5:8'),
-        w: 'pulse', duty: 0.125, vol: 0.16, gate: 0.7 },
-      { p: J(arpBar([53, 56, 60]), arpBar([49, 53, 56]), arpBar([46, 49, 53]), arpBar([48, 52, 55])), w: 'pulse', duty: 0.5, vol: 0.06, pluck: true, gate: 1 },
+        w: 'pulse', duty: 0.25, vol: 0.2, gate: 0.7 },
+      { p: J(arpBar([53, 56, 60]), arpBar([49, 53, 56]), arpBar([46, 49, 53]), arpBar([48, 52, 55])), w: 'pulse', duty: 0.5, vol: 0.08, pluck: true, gate: 1 },
       { p: J(bassBar(41), bassBar(37), bassBar(34), bassBar(36)), w: 'triangle', vol: 0.34, gate: 0.7 },
-      { drums: true, p: 'k..hk..hs..hk.hh', vol: 0.85 }
+      { drums: true, p: 'k..hk..hs..hk.hh', vol: 0.95 }
     ] }),
 
     // Level 9: Parmesan Prime - the big one, eight bars of A-minor heroics
@@ -762,10 +762,10 @@ const Sound = (() => {
     // Secret level 5.5: The Forbidden Fondue Fountain - a bouncy fondue party
     level55: build({ bpm: 140, ch: [
       { p: J('F5:2 A5:2 C6:2 A5:1 C6:1 D6:4 C6:4', 'Bb5:2 A5:2 G5:2 F5:2 G5:4 -:4', 'E5:2 G5:2 Bb5:2 G5:1 Bb5:1 C6:4 Bb5:4', 'A5:2 G5:2 F5:2 E5:2 F5:8'),
-        w: 'pulse', duty: 0.5, vol: 0.15, pluck: true, gate: 1 },
-      { p: J(arpBar([53, 57, 60]), arpBar([46, 50, 53]), arpBar([48, 52, 55]), arpBar([53, 57, 60])), w: 'pulse', duty: 0.25, vol: 0.06, pluck: true, gate: 1 },
+        w: 'pulse', duty: 0.5, vol: 0.16, gate: 0.6 },   // (v3.240: not a pluck - plucks wait for the action to warm up, so the tune went missing)
+      { p: J(arpBar([53, 57, 60]), arpBar([46, 50, 53]), arpBar([48, 52, 55]), arpBar([53, 57, 60])), w: 'pulse', duty: 0.25, vol: 0.09, pluck: true, gate: 1 },
       { p: J(...[41, 34, 36, 41].map(r => `${r}:3 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2 ${r}:3 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2`)), w: 'triangle', vol: 0.32, gate: 0.7 },
-      { drums: true, p: 'k.hsh.k.hkh.s.hh', vol: 0.85 }
+      { drums: true, p: 'k.hsh.k.hkh.s.hh', vol: 1 }
     ] }),
 
     // The final boss: the Grand Rat-King. Fastest thing in the game.

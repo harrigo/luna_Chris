@@ -3654,3 +3654,11 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 ## v3.239 — Brie-muda Triangle: the v3.236 song back, in retro voices
 - v3.237's rework is undone: the original main loop is back exactly as it was, with the v3.236 sections around it (A A B A C: main loop twice, THE GHOST SHIP, main loop, THE FOG).
 - The new voices are chip/16-bit now instead of smooth synth: the ghost lead is two thin detuned pulses that swoop into each note and waver more as they're held (a chip theremin); the choir is a soft-swelling pad of two detuned squares and a triangle an octave down with a gentle chorus wobble (the old console 'aah' pad); the ship's bell is built from triangle partials. Creaks and wind stay on the noise channel. Same loudness as before.
+
+## v3.240 - music loudness balance
+Measured every track through a phone-speaker filter (nothing below ~350 Hz, which is all a phone plays) instead of raw volume - the triangle bass was hiding how thin some tunes were.
+- **Astro-Rat Armada (level7):** lead 0.17 -> 0.24, arpeggio 0.06 -> 0.085 (and a fatter 25% duty), drums 0.9 -> 1. About 6 dB louder on a phone.
+- **Great Grater metal (levelmetal):** rhythm guitar 0.075 -> 0.1, lead guitar roughly doubled in every section, tremolo 0.035 -> 0.05. About 4 dB louder, and the lead sits on top of the chugs now.
+- **Forbidden Fondue Fountain (level55):** the melody was a `pluck` channel, and level tracks hold plucks back until the energy warms up - so the tune was missing (bass and drums only) for the start of every attempt. Now a short-gated sustained pulse, always on. ~10 dB louder.
+- **Lactose Labyrinth (level8) / Frozen Feta Fjords (icefjord):** lead and arpeggio nudged up.
+All tracks now within about 3 dB of each other on a phone speaker; peaks still under the limiter.
