@@ -3616,3 +3616,10 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - Squash and stretch on the sprite's scale: bunched up and shuddering in the tell, long on the way down, splatted flat and springing back on landing, puffed up roaring, a slow breathe in flight.
 - Thruster flames are their own flickering sprites: longer when he's racing over your head or lifting off, sputtering when he's down.
 - Moves and difficulty unchanged (it's the first boss). The old single 'croque' texture is gone.
+
+## v3.233 — The Phantom Milkmaid comes alive (and keeps up the pressure)
+- Her body is now posable (milkmaid.js `body(key, f, pose)`): 4 float frames (the ragged hem, trailing wisps, apron hem, apron tie and ectoplasm swirls all ripple) × 2 holds — churn at her hip, or hoisted to her chest for pouring, the dasher slam, summoning the stampede, triangulation, the wisp rings and the act-2 scream. The churn glides between the two holds (and the pour, drips and wisps come from where it actually is). The hem flutters faster when she's moving fast.
+- Each frame keeps her cold glow (baked once per frame, with its finer copy, when she appears — no mid-fight hitch).
+- Face: blinks now and then; the head sways and shakes while she screams. Act 2's cow skull chatters its jaw.
+- A faint trail of after-images whenever she sweeps about quickly (not just teleports), copied from the exact frame she's showing; ghostly ectoplasm drips slowly off her hem.
+- More pressure: breathers between moves 1.2–1.7 s → 0.85–1.25 s (act 2: 0.7–1.1 → 0.55–0.9), churn whack every 2.0 s when you're close (was 2.6), wisp rings a little faster (150 → 165).

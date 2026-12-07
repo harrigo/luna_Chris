@@ -28,6 +28,7 @@
 const MM = {
   head: [0, -57],       // offsets from the body sprite's centre, in texture pixels (y down)
   churn: [19, 20],
+  churnUp: [23, -1],    // (v3.233) hoisted to her chest
   mouth: [0, -17],      // the churn's mouth, from the churn's centre
   heart: [0, -25],
   top: 335,             // the cage lid height
@@ -45,26 +46,36 @@ function makeMilkmaidTextures(scene) {
     }
   };
 
-  // ---- the body: gown, apron, bodice with ribs showing, puffed sleeves, bony arms reaching for the churn
-  pixSprite(scene, 'milkmaid', 112, 150, p => {
-    const pts = [[38, 64], [74, 64], [88, 96], [106, 132]];
-    for (let k = 12; k >= 0; k--) { const x = 6 + k * 100 / 12; pts.push([x, k % 2 ? 128 + (k % 4 === 1 ? 10 : 4) : 147 - (k % 3) * 5]); }
-    pts.push([6, 132], [24, 96]);
-    p.poly(pts, GD);                                                                       // the gown, ragged at the hem
-    p.poly([[16, 136], [10, 149], [22, 140]], GD); p.poly([[90, 136], [100, 149], [96, 134]], GD);   // trailing wisps
-    p.poly([[45, 66], [67, 66], [74, 122], [68, 130], [61, 122], [55, 131], [49, 122], [43, 130], [38, 122]], AP);   // apron
-    for (const y of [82, 96, 110]) { const pts2 = []; for (let x = 44; x <= 68; x += 4) pts2.push([x, y + Math.round(Math.sin(x * 0.5 + y) * 2)]); p.line(pts2, 0xa8c4ea); }   // ectoplasm swirls
-    p.rect(40, 62, 72, 66, 0xe8f0ff); p.line([[40, 64], [32, 74], [30, 84]], 0xe8f0ff, 2);  // waistband and apron tie
+  // ---- the body: gown, apron, bodice with ribs showing, puffed sleeves, bony arms reaching for the churn.
+  // (v3.233) posable: f = 0..3, the ragged hem and trailing wisps rippling as she floats; pose 'hold' (churn at her
+  // hip) or 'up' (churn hoisted to her chest - pouring, summoning, slamming the dasher)
+  const body = (key, f, pose) => pixSprite(scene, key, 112, 150, p => {
+    const ph = f * Math.PI / 2, pts = [[38, 64], [74, 64], [88 + Math.sin(ph) * 2, 96], [106 + Math.sin(ph + 1) * 3, 132]];
+    for (let k = 12; k >= 0; k--) { const x = 6 + k * 100 / 12 + Math.sin(ph + k * 0.9) * 2; pts.push([x, (k % 2 ? 128 + (k % 4 === 1 ? 10 : 4) : 147 - (k % 3) * 5) + Math.round(Math.sin(ph * 1 + k * 1.3) * 2.5)]); }
+    pts.push([6 + Math.sin(ph + 2) * 3, 132], [24 + Math.sin(ph) * 1.5, 96]);
+    p.poly(pts, GD);                                                                       // the gown, ragged at the hem (rippling)
+    const wa = Math.sin(ph) * 3, wb = Math.cos(ph) * 3;
+    p.poly([[16, 136], [10 + wa, 149], [22, 140]], GD); p.poly([[90, 136], [100 + wb, 149], [96, 134]], GD);   // trailing wisps
+    p.poly([[45, 66], [67, 66], [74 + Math.sin(ph) * 1.5, 122], [68, 130 + Math.round(Math.sin(ph + 1) * 1.5)], [61, 122], [55, 131 + Math.round(Math.sin(ph + 2) * 1.5)], [49, 122], [43, 130 + Math.round(Math.sin(ph + 3) * 1.5)], [38 - Math.sin(ph) * 1.5, 122]], AP);   // apron
+    for (const y of [82, 96, 110]) { const pts2 = []; for (let x = 44; x <= 68; x += 4) pts2.push([x, y + Math.round(Math.sin(x * 0.5 + y + ph * 1.5) * 2)]); p.line(pts2, 0xa8c4ea); }   // ectoplasm swirls (swirling)
+    p.rect(40, 62, 72, 66, 0xe8f0ff); p.line([[40, 64], [32 + Math.sin(ph) * 2, 74], [30 + Math.sin(ph + 1) * 3, 84]], 0xe8f0ff, 2);  // waistband and apron tie (fluttering)
     p.poly([[42, 28], [70, 28], [74, 64], [38, 64]], GH);                                   // bodice
     for (let i = 0; i < 5; i++) { const y = 36 + i * 5; p.line([[54, y], [47, y + 2], [44, y + 5]], 0x6a7aa8); p.line([[58, y], [65, y + 2], [68, y + 5]], 0x6a7aa8); }   // ribs through the cloth
     p.line([[56, 34], [56, 60]], 0x6a7aa8);
     p.ell(56, 28, 11, 4, AP); for (let x = 46; x <= 66; x += 4) p.px(x, 31, 0xc8d8f0);      // lace collar
     p.ell(38, 35, 8, 7, GH); p.ell(74, 35, 8, 7, GH);                                       // puffed sleeves
-    p.line([[34, 40], [38, 60], [60, 84]], GD[1], 5); p.line([[78, 40], [84, 62], [84, 80]], GD[1], 5);   // arms
-    p.ell(62, 86, 4, 4, GH); p.ell(85, 83, 4, 4, GH);                                       // hands
+    if (pose === 'up') {                                                                    // churn hoisted to her chest: elbows out, hands up at its handles
+      p.line([[34, 40], [36, 58], [66, 70]], GD[1], 5); p.line([[78, 40], [92, 54], [90, 66]], GD[1], 5);
+      p.ell(67, 70, 4, 4, GH); p.ell(91, 66, 4, 4, GH);
+    } else {
+      p.line([[34, 40], [38, 60], [60, 84]], GD[1], 5); p.line([[78, 40], [84, 62], [84, 80]], GD[1], 5);   // arms
+      p.ell(62, 86, 4, 4, GH); p.ell(85, 83, 4, 4, GH);                                     // hands
+    }
     p.rect(52, 20, 60, 28, GH[1]);                                                          // neck
-    for (const [x, y] of [[30, 100], [80, 104], [60, 120], [20, 118]]) p.px(x, y, 0xffffff);
+    for (const [x, y] of [[30, 100], [80, 104], [60, 120], [20, 118]]) p.px(x, y + (f % 2), 0xffffff);
   }, 1, dither(98, 112, 126));
+  body('milkmaid', 0, 'hold');
+  for (let f = 0; f < 4; f++) { body('mm_b' + f, f, 'hold'); body('mm_u' + f, f, 'up'); }
 
   // ---- her head: a tattered bonnet and three faces (0 hollow-eyed, 1 eyes wide - attacking, 2 screaming - hit)
   const head = (key, v) => pixSprite(scene, key, 50, 50, p => {
@@ -75,7 +86,9 @@ function makeMilkmaidTextures(scene) {
     p.line([[9, 28], [5, 42]], 0xb090d0, 2); p.line([[41, 28], [45, 42]], 0xb090d0, 2);     // ribbons
     p.line([[14, 26], [11, 40]], 0xdde8f6, 2); p.line([[36, 26], [39, 40]], 0xdde8f6, 2);   // wisps of hair
     p.ell(25, 32, 11, 13, GH);                                                              // face
-    if (v === 2) {                                                                          // SCREAM: eyes screwed up, maw agape
+    if (v === 3) {                                                                          // BLINK: the sockets close to dark slits
+      p.line([[16, 30], [24, 31]], DARK, 2); p.line([[26, 31], [34, 30]], DARK, 2); p.ell(25, 39, 2, 2.5, DARK);
+    } else if (v === 2) {                                                                   // SCREAM: eyes screwed up, maw agape
       p.line([[16, 28], [23, 31]], DARK, 2); p.line([[34, 28], [27, 31]], DARK, 2);
       p.px(19, 30, 0xffe24a); p.px(31, 30, 0xffe24a);
       p.ell(25, 40, 6, 7, DARK); p.ell(25, 43, 3, 3, 0x6a2a8a);
@@ -88,7 +101,7 @@ function makeMilkmaidTextures(scene) {
       if (v === 1) p.ell(25, 40, 3, 4, DARK); else p.ell(25, 39, 2, 2.5, DARK);
     }
   }, 1, (g, w) => { for (const [x, y] of [[3, 12], [4, 13], [46, 10], [45, 11], [12, 4], [38, 5], [30, 3], [47, 18]]) g[y * w + x] = -2; });   // moth-eaten bonnet
-  head('mm_head0', 0); head('mm_head1', 1); head('mm_head2', 2);
+  head('mm_head0', 0); head('mm_head1', 1); head('mm_head2', 2); head('mm_head3', 3);
 
   // ---- act 2: a spectral cow skull (1 = eyes blazing red, jaw dropped)
   const skull = (key, v) => pixSprite(scene, key, 58, 54, p => {
@@ -98,11 +111,12 @@ function makeMilkmaidTextures(scene) {
     p.ell(25, 45, 2, 2, DARK); p.ell(33, 45, 2, 2, DARK);                                   // nostrils
     p.line([[29, 8], [27, 16], [30, 22]], 0xa89878);                                        // a crack
     p.ell(22, 19, 5, 5, DARK); p.ell(36, 19, 5, 5, DARK);                                   // sockets
-    const c = v ? [0xfff0c0, 0xff4a2a, 0x9a1010] : [0xfffbe0, 0xffe24a, 0xc89a1a];
-    p.ell(22, 19, v ? 3 : 2, v ? 3 : 2, c); p.ell(36, 19, v ? 3 : 2, v ? 3 : 2, c);
-    if (v) { p.rect(23, 49, 35, 52, DARK); p.poly([[22, 50], [36, 50], [34, 53], [24, 53]], BONE); }
+    const c = v === 1 ? [0xfff0c0, 0xff4a2a, 0x9a1010] : [0xfffbe0, 0xffe24a, 0xc89a1a], er = v === 1 ? 3 : 2;
+    p.ell(22, 19, er, er, c); p.ell(36, 19, er, er, c);
+    if (v === 1) { p.rect(23, 49, 35, 52, DARK); p.poly([[22, 50], [36, 50], [34, 53], [24, 53]], BONE); }
+    if (v === 2) { p.rect(23, 48, 35, 49, DARK); p.poly([[22, 49], [36, 49], [34, 51], [24, 51]], BONE); }   // the jaw, chattering
   }, 1);
-  skull('mm_skull0', 0); skull('mm_skull1', 1);
+  skull('mm_skull0', 0); skull('mm_skull1', 1); skull('mm_skull2', 2);
 
   // ---- the churn: rusted, with ghostly whey glowing at the rim
   pixSprite(scene, 'mm_churn', 36, 50, p => {
@@ -159,6 +173,7 @@ const MilkmaidMixin = {
     S.heart = this.add.image(0, 0, 'mm_heart').setDepth(6.015).setAlpha(0);
     bakedGlow(S.heart, 0xff3a4a, 3, 8); bakedGlow(S.churn, 0xfff6e0, 1, 4);
     e.spr.setAlpha(0.9); bakedGlow(e.spr, 0x9fd8ff, 2, 8);           // a cold spectral glow
+    this.mmWarm(e);
     if (!this.mm) this.mmScene();
     this.mm.boss = e;
     return S;
@@ -178,7 +193,7 @@ const MilkmaidMixin = {
     const arenaOn = M.arena && M.arena.st !== 'break';
     // TOO CLOSE: she swings the milk churn at you - a quick wind-up (churn back, a flash), then WHACK
     S.whackCd = (S.whackCd || 0) - dt;
-    if (S.st === 'idle' && S.whackCd <= 0 && Math.abs(angDiff(P.theta, e.theta)) * R < 105 && Math.abs(P.h + 30 - e.h) < 120) { this.mmStart(e, 'whack', P); S.whackCd = 2.6; }
+    if (S.st === 'idle' && S.whackCd <= 0 && Math.abs(angDiff(P.theta, e.theta)) * R < 105 && Math.abs(P.h + 30 - e.h) < 120) { this.mmStart(e, 'whack', P); S.whackCd = 2.0; }
     switch (S.st) {
       case 'whack': {
         e.mmLock = false; S.wide = 0.2;
@@ -219,7 +234,7 @@ const MilkmaidMixin = {
         if (S.t > 0.55 && S.n < 2 && S.t > 0.55 + S.n * 0.7) {
           const m = this.mmMouth(e), n = S.p2 ? 10 : 8, curl = (S.n % 2 ? -1 : 1) * (S.p2 ? 0.95 : 0.75), off = S.n * TAU / n / 2;
           for (let k = 0; k < n; k++) {
-            const a = off + k * TAU / n, b = this.addEBullet('mm_wisp', m.theta, m.h, 150 * Math.sin(a), 150 * Math.cos(a), 7, 5.5);
+            const a = off + k * TAU / n, b = this.addEBullet('mm_wisp', m.theta, m.h, 165 * Math.sin(a), 165 * Math.cos(a), 7, 5.5);
             b.curl = curl; b.face = true;
           }
           S.n++; Sound.sfx('whoo'); S.tiltGoal = 0.5;
@@ -330,20 +345,40 @@ const MilkmaidMixin = {
     if (a === 'cascade') S.tgt = wrap(P.theta + (Math.random() < 0.5 ? -1 : 1) * 0.1);
     if (a === 'teleport') { S.from = e.theta; S.h0 = e.h; S.tgt = wrap(P.theta - Math.sign(angDiff(e.theta, P.theta) || 1) * rnd(0.35, 0.5)); Sound.sfx('whoo'); }
   },
-  mmIdle(e, cd) { const S = e.mmS; S.st = 'idle'; S.t = 0; S.cd = cd !== undefined ? cd : (S.p2 ? rnd(0.7, 1.1) : rnd(1.2, 1.7)); e.mmLock = false; },
+  mmIdle(e, cd) { const S = e.mmS; S.st = 'idle'; S.t = 0; S.cd = cd !== undefined ? cd : (S.p2 ? rnd(0.55, 0.9) : rnd(0.85, 1.25)); e.mmLock = false; },   // (v3.233: shorter breathers: 1.2-1.7 / 0.7-1.1 before)
   mmEnd(e) { const M = this.mm; if (M) { M.stream = null; } e.mmS.tiltGoal = 0.12; e.spr.setAlpha(0.9); },
 
   // where the churn's mouth is, on the planet
   mmMouth(e) {
     const S = e.mmS, a = S.tilt, [mx, my] = MM.mouth;
-    return this.mmPt(e, MM.churn[0] + mx * Math.cos(a) - my * Math.sin(a), MM.churn[1] + mx * Math.sin(a) + my * Math.cos(a));
+    const C = S.ca || MM.churn;
+    return this.mmPt(e, C[0] + mx * Math.cos(a) - my * Math.sin(a), C[1] + mx * Math.sin(a) + my * Math.cos(a));
   },
   mmClampIn(theta, margin) {
     const A = this.mm.arena, d = angDiff(theta, A.c), lim = A.half - (margin || 0);
     return Math.abs(d) > lim ? wrap(A.c + Math.sign(d) * lim) : theta;
   },
+  // which hold: churn hoisted for pouring, the dasher slam, summoning, the rage scream and triangulation
+  mmPose(S) {
+    return (S.st === 'cascade' && S.t > 0.5 && S.t < 2.6) || (S.st === 'spouts' && S.t < 0.7) || (S.st === 'stampede' && S.t < 1.4)
+      || (S.st === 'rage' && S.t < 1.0) || (S.st === 'triangle' && S.t < 1.0) || (S.st === 'rings' && S.t > 0.35 && S.t < 1.9);
+  },
+  // swap her body frame, keeping the cold glow (each frame's glow is baked once, the first time it's shown)
+  mmSetBody(e, key) {
+    const S = e.mmS; if (S.bodyKey === key) return; S.bodyKey = key;
+    const G = e.spr.__glowBase;
+    if (!G) { e.spr.setTexture(key); return; }
+    const d = 8, gk = makeGlowTexture(this, key, 0x9fd8ff, 2, d);
+    e.spr.setTexture(gk); e.spr.setDisplayOrigin(G.dox + d, G.doy + d); G.key = key;
+  },
+  // bake every body frame's glow (and its finer copy) at the start, so she never hitches mid-fight
+  mmWarm(e) {
+    if (!e.spr.__glowBase) return;
+    for (const f of [0, 1, 2, 3]) for (const k of ['mm_b' + f, 'mm_u' + f]) { const gk = makeGlowTexture(this, k, 0x9fd8ff, 2, 8); if (e.spr.densF && typeof densTex === 'function') densTex(this, gk, e.spr.densF); }
+  },
   mmGhost(e) {                                         // a fading after-image
-    const S = e.mmS, im = this.add.image(e.spr.x, e.spr.y, 'milkmaid').setDepth(5.9).setRotation(e.spr.rotation).setScale(e.spr.scaleX, e.spr.scaleY).setTint(0x6aa8ff).setAlpha(0.55).setBlendMode(Phaser.BlendModes.ADD);
+    const S = e.mmS, im = this.add.image(e.spr.x, e.spr.y, e.spr.texture.key).setDepth(5.9).setRotation(e.spr.rotation).setScale(e.spr.scaleX, e.spr.scaleY).setTint(0x6aa8ff).setAlpha(0.55).setBlendMode(Phaser.BlendModes.ADD);
+    im.setDisplayOrigin(e.spr.displayOriginX, e.spr.displayOriginY);   // (an exact copy of the frame she's showing)
     const hd = this.add.image(S.head.x, S.head.y, S.head.texture.key).setDepth(5.9).setRotation(S.head.rotation).setScale(S.head.scaleX, S.head.scaleY).setTint(0x6aa8ff).setAlpha(0.55).setBlendMode(Phaser.BlendModes.ADD);
     S.ghosts.push({ ims: [im, hd], life: 0.45 });
   },
@@ -435,10 +470,15 @@ const MilkmaidMixin = {
       C.f += dt; if (C.f > 0.11) { C.f = 0; b.spr.setTexture(b.spr.texture.key === 'ghostcow0' ? 'ghostcow1' : 'ghostcow0'); }
       b.spr.setFlipX(C.dir < 0);
     }
+    // (v3.233) how fast she's moving; a faint trail of after-images when she sweeps about; ectoplasm off her hem
+    const sp = S.lastTh === undefined ? 0 : Math.hypot(angDiff(boss.theta, S.lastTh) * R, boss.h - S.lastH) / Math.max(dt, 0.001);
+    S.lastTh = boss.theta; S.lastH = boss.h; S.fast = sp > 140;
+    if (S.fast && S.st !== 'teleport' && (S.trailT = (S.trailT || 0) - dt) <= 0) { S.trailT = 0.09; this.mmGhost(boss); }
+    if ((S.hemT = (S.hemT || 0) - dt) <= 0) { S.hemT = 0.1; const hp = this.mmPt(boss, rnd(-44, 44), rnd(56, 70)); S.drips.push({ theta: hp.theta, h: hp.h, vh: rnd(-30, 10), life: 0.7, ecto: true }); }
     // whey dripping off the churn
     S.dripT -= dt;
     if (S.dripT <= 0) { S.dripT = 0.12; const m = this.mmMouth(boss); S.drips.push({ theta: wrap(m.theta + rnd(-8, 8) / R), h: m.h - 6, vh: -40, life: 1.6 }); }
-    for (let i = S.drips.length - 1; i >= 0; i--) { const d = S.drips[i]; d.vh -= 420 * dt; d.h += d.vh * dt; d.life -= dt; if (d.life <= 0 || d.h < 0) S.drips.splice(i, 1); }
+    for (let i = S.drips.length - 1; i >= 0; i--) { const d = S.drips[i]; d.vh -= (d.ecto ? 120 : 420) * dt; d.h += d.vh * dt; d.life -= dt; if (d.life <= 0 || d.h < 0) S.drips.splice(i, 1); }
     for (let i = S.ghosts.length - 1; i >= 0; i--) { const G = S.ghosts[i]; G.life -= dt; for (const im of G.ims) im.setAlpha(Math.max(0, G.life / 0.45 * 0.55)); if (G.life <= 0) { G.ims.forEach(im => im.destroy()); S.ghosts.splice(i, 1); } }
   },
   mmFloodAt(theta) {                                   // how deep the ghost-milk is here: a crest rolling out both ways, a pool behind it
@@ -471,10 +511,18 @@ const MilkmaidMixin = {
     if (e.mmS.st !== 'teleport') e.spr.setAlpha((S.p2 ? 0.82 : 0.88) + 0.08 * Math.sin(this.t * 3));
     const al = e.spr.alpha;
     const put = (im, off, extra, a) => { const p = this.mScreen(e, off); im.setPosition(p.x, p.y).setRotation(rot + (extra || 0)).setScale(sx, sy).setVisible(vis).setAlpha(a === undefined ? al : a); };
+    // (v3.233) her body: the hem ripples as she floats (4 frames), and she hoists the churn to her chest to pour,
+    // slam the dasher, summon or scream; the churn glides between the two holds so it never jumps
+    const up = this.mmPose(S), fr = (up ? 'mm_u' : 'mm_b') + (Math.floor(this.t * 7 + (S.fast ? this.t * 5 : 0)) % 4);
+    this.mmSetBody(e, fr);
+    const ct = up ? MM.churnUp : MM.churn; S.ca = S.ca || MM.churn.slice();
+    S.ca[0] += (ct[0] - S.ca[0]) * Math.min(1, (this.lastDt || 0.016) * 14); S.ca[1] += (ct[1] - S.ca[1]) * Math.min(1, (this.lastDt || 0.016) * 14);
+    // her face: wide-eyed attacking, screaming when hit, blinking now and then; act 2 the skull's jaw chatters
     const face = S.scream > 0 ? 2 : (S.wide > 0 ? 1 : 0);
-    S.head.setTexture(S.p2 ? (face ? 'mm_skull1' : 'mm_skull0') : 'mm_head' + face);
-    put(S.head, [MM.head[0], MM.head[1] + (S.p2 ? -2 : 0) + Math.sin(this.t * 2.2) * 1.5], Math.sin(this.t * 1.7) * 0.06);
-    put(S.churn, MM.churn, S.tilt, Math.min(1, al + 0.1));
+    S.blinkT = (S.blinkT === undefined ? 2 : S.blinkT) - (this.lastDt || 0.016); if (S.blinkT < -0.14) S.blinkT = rnd(1.8, 4);
+    S.head.setTexture(S.p2 ? (face ? 'mm_skull1' : (Math.floor(this.t * 9) % 4 === 0 ? 'mm_skull2' : 'mm_skull0')) : 'mm_head' + (face || (S.blinkT < 0 ? 3 : 0)));
+    put(S.head, [MM.head[0] + Math.sin(this.t * 1.1) * 1.5, MM.head[1] + (S.p2 ? -2 : 0) + Math.sin(this.t * 2.2) * 1.5 + (up ? -2 : 0)], Math.sin(this.t * 1.7) * 0.06 + (S.scream > 0 ? Math.sin(this.t * 50) * 0.08 : 0));
+    put(S.churn, S.ca, S.tilt, Math.min(1, al + 0.1));
     S.heartFlash = Math.max(0, (S.heartFlash || 0) - (this.lastDt || 0.016));
     put(S.heart, MM.heart, 0, S.p2 ? 0.75 + 0.25 * Math.sin(this.t * 9) : 0);
     S.heart.setScale(sx * (1 + 0.15 * Math.sin(this.t * 9)) * (S.heartFlash > 0 ? 1.4 : 1), sy * (1 + 0.15 * Math.sin(this.t * 9)) * (S.heartFlash > 0 ? 1.4 : 1));
@@ -486,7 +534,7 @@ const MilkmaidMixin = {
     const g = M.g, gl = M.glow, S = e.mmS, z = this.zoom, vt = this.viewT();
     g.clear(); gl.clear();
     // whey drips
-    for (const d of S.drips) { const p = this.screenPos(d.theta, d.h); if (p.vis) g.fillStyle(0xffffff, Math.min(1, d.life)).fillRect(p.x - 1.5 * z, p.y - 2 * z, 3 * z, 4 * z); }
+    for (const d of S.drips) { const p = this.screenPos(d.theta, d.h); if (p.vis) g.fillStyle(d.ecto ? 0xa8d8ff : 0xffffff, Math.min(1, d.life) * (d.ecto ? 0.7 : 1)).fillRect(p.x - 1.5 * z, p.y - 2 * z, 3 * z, (d.ecto ? 3 : 4) * z); }
     // the pour: a wobbling column of curdled ghost-milk from the churn's mouth to the ground
     if (M.stream) {
       const st = M.stream, n = 14, w0 = 10 * z, reach = Math.min(1, st.t / 0.35);
