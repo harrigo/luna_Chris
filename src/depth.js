@@ -444,7 +444,9 @@ const DepthMixin = {
   depthInit() {
     const cfg = this.def.depth; if (!cfg || !this.planetImg) return;
     const id = this.camp ? 77 : this.levelId;   // the camp's own ridges
-    const res = this.pixRes || 1, did = res > 1 ? id + 'hd' : id;
+    // (v3.241: the huge planets - Lactose Labyrinth, radius 1100 - keep these layers at half size: at full size they'd be
+    // six textures 2200-2600 across, too much memory for a phone; the ground itself is at full size)
+    const res = R > 620 ? 1 : (this.pixRes || 1), did = res > 1 ? id + 'hd' : id;
     makeDepthTextures(this, id, R, cfg, res);
     const F = this.depthFx = { cfg, ridges: [], res };
     (cfg.ridges || []).forEach((rg, n) => F.ridges.push({ im: this.add.image(0, 0, 'dridge' + did + '_' + n).setDepth(rg.depth || 0.36), k: rg.k || 0.6 }));
@@ -477,7 +479,7 @@ const DepthMixin = {
       // a big ring (radius 700 strip px, not tied to the planet - on a small planet like the Grater a planet-sized ring
       // curled up at the screen sides and its rocks floated), its base just BELOW the bottom edge so they stand on it,
       // sliding past only a little faster than the planet's surface (1.2x)
-      const H = this.scale.height, k = Math.max(1, this.zoom * 1.4), Rs = F.fgRb * k;
+      const H = this.scale.height, k = Math.max(1, Math.round(this.zoom * 1.4)), Rs = F.fgRb * k;   // (v3.241: a whole number of screen pixels per pixel, so its pixels are the same size as everything else's)
       F.fg.setPosition(cx, H + 6 + Rs + (this.camLiftPx || 0) * 1.3).setScale(k).setRotation(-unwV * 1.2 * (Rz / Rs));
     }
   }

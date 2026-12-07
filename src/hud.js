@@ -31,11 +31,12 @@ const HudMixin = {
     this.maxStarR = Math.hypot(W, this.cy);
 
     if (this.def.skyCols) {                             // 16-bit dithered sky bands
-      const sw = Math.ceil(W / 3), sh = Math.ceil(H / 3);
+      // (v3.241: drawn at one screen pixel per pixel, like everything else, instead of chunky 3x3 blocks)
+      const SK = this.skyK = 1, sw = Math.ceil(W / SK), sh = Math.ceil(H / SK), arc = { cx: this.cx / SK, cy: (this.groundY + Rz) / SK, R: Rz / SK, g: this.groundY / SK };
       if (this.skyImg) this.skyImg.destroy();
-      makeSkyDither(this, 'skyd' + (this.camp ? 77 : this.levelId), sw, sh, this.def.skyCols, this.def.skyClean, { cx: this.cx / 3, cy: (this.groundY + Rz) / 3, R: Rz / 3, g: this.groundY / 3 });
-      this.skyImg = this.add.image(0, 0, 'skyd' + (this.camp ? 77 : this.levelId)).setOrigin(0).setScale(3).setDepth(-1);
-      if ((this.camp || this.def.dn) && this.dnSkies) this.dnSkies(sw, sh, { cx: this.cx / 3, cy: (this.groundY + Rz) / 3, R: Rz / 3, g: this.groundY / 3 });   // day and night
+      makeSkyDither(this, 'skyd' + (this.camp ? 77 : this.levelId), sw, sh, this.def.skyCols, this.def.skyClean, arc);
+      this.skyImg = this.add.image(0, 0, 'skyd' + (this.camp ? 77 : this.levelId)).setOrigin(0).setScale(SK).setDepth(-1);
+      if ((this.camp || this.def.dn) && this.dnSkies) this.dnSkies(sw, sh, arc);   // day and night
       this.skyG.clear();
     } else this.skyG.clear().fillGradientStyle(this.def.sky[0], this.def.sky[0], this.def.sky[1], this.def.sky[1], 1).fillRect(0, 0, W, H);
 

@@ -308,6 +308,56 @@ function makeShelf(scene, opts) {
   return api;
 }
 
+// ---- the sky's suns, moons and clouds (v3.241: each can draw itself at s times the pixels, for pixmatch.js)
+function makeDuskSun(scene, key, s) {
+  fineNative(key, s, (sc, nk, f) => makeDuskSun(sc, nk, f));
+  const B = [0xfff4c0, 0xffe08a, 0xffc060, 0xff9a4a, 0xff7a4a, 0xf05a5a];
+  pixTexS(scene, key, 72, 72, s, (x, y, t) => {
+    const d = Math.hypot(x - 35.5, y - 35.5); if (d > 34) return null;
+    const yy = Math.floor(y + 0.0001); if (yy > 44 && (yy - 44) % 7 < Math.min(3, 1 + Math.floor((yy - 44) / 9))) return null;   // the sunset slats
+    const v = y / 71 * (B.length - 1), lo = Math.floor(v), f = v - lo;
+    return B[Math.min(B.length - 1, Math.max(0, lo) + (f > t ? 1 : 0))];
+  });
+}
+function makeDnSun(scene, key, s) {
+  fineNative(key, s, (sc, nk, f) => makeDnSun(sc, nk, f));
+  pixTexS(scene, key, 72, 72, s, (x, y, t) => { const d = Math.hypot(x - 35.5, y - 35.5); return d > 34 ? null : d > 31 ? 0xffe890 : d > 26 && t > 0.5 ? 0xfff4c0 : 0xfffbe8; });
+}
+function makeDnMoon(scene, key, s) {                         // a fat crescent: the shadow bite
+  fineNative(key, s, (sc, nk, f) => makeDnMoon(sc, nk, f));
+  pixTexS(scene, key, 40, 40, s, (x, y) => {
+    const d = Math.hypot(x - 19.5, y - 19.5); if (d > 18) return null;
+    const sh = Math.hypot(x - 27, y - 14) < 16;
+    if (sh && Math.hypot(x - 27, y - 14) < 14.5) return null;
+    return sh ? 0xb8c4e0 : (Math.hypot(x - 11, y - 22) < 3 || Math.hypot(x - 15, y - 30) < 2) ? 0xc8d2ea : 0xeef2ff;
+  });
+}
+function makeDnMoon2(scene, key, s) {                        // the second moon: big, copper, its craters punched in rows like a grater's holes
+  fineNative(key, s, (sc, nk, f) => makeDnMoon2(sc, nk, f));
+  pixTexS(scene, key, 48, 48, s, (x, y, t) => {
+    const d = Math.hypot(x - 23.5, y - 23.5); if (d > 22) return null;
+    const sh = Math.hypot(x - 15, y - 15), lit = sh < 26 ? 0 : 1;                                 // lit from the upper left, darker round the lower right
+    const X = Math.floor(x + 0.0001), Y = Math.floor(y + 0.0001);
+    const row = Math.floor((Y - 6) / 7), hx = (X + (row % 2) * 4) % 8, hy = (Y - 6) % 7;
+    const hole = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy >= 2 && hy <= 3 && d < 19;     // a grater slot
+    const lip = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy === 4 && d < 19;
+    let c = d > 20.5 ? 0x8a4a2a : lit ? 0xb86a3a : (d + t * 4 > 17 ? 0xd88a50 : 0xf0b07a);
+    if (hole) c = lit ? 0x4a2414 : 0x6a3420; else if (lip) c = lit ? 0xd88a50 : 0xffd0a0;
+    return c;
+  });
+}
+function makeDuskCloud(scene, key, i, s) {                  // long thin sundown clouds, lit from below-right
+  fineNative(key, s, (sc, nk, f) => makeDuskCloud(sc, nk, i, f));
+  let sd = 77 + i * 13; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const W = 110 + i * 24, bumps = []; for (let k = 0; k < 6; k++) bumps.push([10 + rnd() * (W - 20), 4 + rnd() * 5, 8 + rnd() * 16]);
+  pixTexS(scene, key, W, 20, s, (x, y) => {
+    const edge = Math.max(0, Math.min(x, W - 1 - x)); let top = 14 - Math.min(5, edge / 4);
+    for (const [bx, bh, bw] of bumps) top = Math.min(top, 14 - bh * Math.max(0, 1 - Math.abs(x - bx) / bw));
+    if (y < top || y > 16 - (edge < 6 ? (6 - edge) / 2 : 0)) return null;
+    return y > 14 ? 0xfff4e0 : y > 12 ? 0xe4e0ec : y < top + 1.2 ? 0xd0cce0 : 0xb0aec8;   // neutral: the time of day tints them
+  });
+}
+
 // ---------------------------------------------------------------- the camp, as a mode of the level scene (mixed into Level1)
 const CampMixin = {
   // ---- DAY AND NIGHT: a four-minute loop on the real clock (so it carries on between visits).
@@ -320,7 +370,7 @@ const CampMixin = {
       ['night', [0x101a3c, 0x18264e, 0x223462, 0x2c4276, 0x3a528a, 0x4a64a0]], ['dawn', [0x1c2a52, 0x3a4a7a, 0x7a6a9a, 0xd08a9a, 0xf2ae94, 0xfcd8a8]]];
     for (const [k, cols] of K) { if (this.textures.exists('dnsky_' + k)) this.textures.remove('dnsky_' + k); makeSkyDither(this, 'dnsky_' + k, sw, sh, cols, true, arc); }
     if (this.skyB) this.skyB.destroy();
-    this.skyB = this.add.image(0, 0, 'dnsky_dusk').setOrigin(0).setScale(3).setDepth(-0.99).setAlpha(0);
+    this.skyB = this.add.image(0, 0, 'dnsky_dusk').setOrigin(0).setScale(this.skyK || 1).setDepth(-0.99).setAlpha(0);
     this.dnLast = -1;
   },
   dayNight(dt) {
@@ -572,42 +622,16 @@ const CampMixin = {
     this.dnMoon = this.add.image(0, 0, 'dn_moon').setDepth(-0.9).setScale(SS * 0.8).setVisible(false);
     this.dnMoon2 = null;
     if (this.def.dn && this.def.dn.moons2) {   // the second moon: big, copper, its craters punched in rows like a grater's holes
-      if (!T.exists('dn_moon2')) pixTex(this, 'dn_moon2', 48, 48, put => {
-        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
-          const d = Math.hypot(x - 23.5, y - 23.5); if (d > 22) continue;
-          const sh = Math.hypot(x - 15, y - 15), lit = sh < 26 ? 0 : 1;                                 // lit from the upper left, darker round the lower right
-          const row = Math.floor((y - 6) / 7), hx = (x + (row % 2) * 4) % 8, hy = (y - 6) % 7;
-          const hole = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy >= 2 && hy <= 3 && d < 19;     // a grater slot
-          const lip = row >= 0 && row < 5 && hx >= 2 && hx <= 5 && hy === 4 && d < 19;
-          let c = d > 20.5 ? 0x8a4a2a : lit ? 0xb86a3a : (d + bay(x, y) * 4 > 17 ? 0xd88a50 : 0xf0b07a);
-          if (hole) c = lit ? 0x4a2414 : 0x6a3420; else if (lip) c = lit ? 0xd88a50 : 0xffd0a0;
-          put(x, y, c);
-        }
-      });
+      if (!T.exists('dn_moon2')) makeDnMoon2(this, 'dn_moon2', 1);
       this.dnMoon2 = this.add.image(0, 0, 'dn_moon2').setDepth(-0.9).setScale(SS * 1.05).setVisible(false);
     }
   },
   dnTex() {
     const T = this.textures;
-    if (!T.exists('dusk_sun')) pixTex(this, 'dusk_sun', 72, 72, put => {
-      const B = [0xfff4c0, 0xffe08a, 0xffc060, 0xff9a4a, 0xff7a4a, 0xf05a5a];
-      for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) {
-        const d = Math.hypot(x - 35.5, y - 35.5); if (d > 34) continue;
-        if (y > 44 && (y - 44) % 7 < Math.min(3, 1 + Math.floor((y - 44) / 9))) continue;
-        const v = y / 71 * (B.length - 1), lo = Math.floor(v), f = v - lo;
-        put(x, y, B[Math.min(B.length - 1, lo + (f > bay(x, y) ? 1 : 0))]);
-      }
-    });
+    if (!T.exists('dusk_sun')) makeDuskSun(this, 'dusk_sun', 1);
     if (!T.exists('dn_sun')) {
-      pixTex(this, 'dn_sun', 72, 72, put => { for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d <= 34) put(x, y, d > 31 ? 0xffe890 : d > 26 && bay(x, y) > 0.5 ? 0xfff4c0 : 0xfffbe8); } });
-      pixTex(this, 'dn_moon', 40, 40, put => {
-        for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
-          const d = Math.hypot(x - 19.5, y - 19.5); if (d > 18) continue;
-          const sh = Math.hypot(x - 27, y - 14) < 16;
-          if (sh && Math.hypot(x - 27, y - 14) < 14.5) continue;
-          put(x, y, sh ? 0xb8c4e0 : (Math.hypot(x - 11, y - 22) < 3 || Math.hypot(x - 15, y - 30) < 2) ? 0xc8d2ea : 0xeef2ff);
-        }
-      });
+      makeDnSun(this, 'dn_sun', 1);
+      makeDnMoon(this, 'dn_moon', 1);
     }
   },
   duskDecor() {
@@ -615,39 +639,15 @@ const CampMixin = {
     this.dnWash = this.dnGlows = null;   // a restart (back out of the tent) must not keep the last visit's dead wash and glows
     if (!T.exists('px_star')) makePixStar(this);
     if (!T.exists('dusk_sun')) {
-      pixTex(this, 'dusk_sun', 72, 72, put => {
-        const B = [0xfff4c0, 0xffe08a, 0xffc060, 0xff9a4a, 0xff7a4a, 0xf05a5a];
-        for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) {
-          const d = Math.hypot(x - 35.5, y - 35.5); if (d > 34) continue;
-          if (y > 44 && (y - 44) % 7 < Math.min(3, 1 + Math.floor((y - 44) / 9))) continue;       // the sunset slats
-          const v = y / 71 * (B.length - 1), lo = Math.floor(v), f = v - lo;
-          put(x, y, B[Math.min(B.length - 1, lo + (f > bay(x, y) ? 1 : 0))]);
-        }
-      });
-      for (let i = 0; i < 3; i++) pixTex(this, 'dusk_cl' + i, 110 + i * 24, 20, put => {        // long thin sundown clouds, lit from below-right
-        let sd = 77 + i * 13; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-        const W = 110 + i * 24, bumps = []; for (let k = 0; k < 6; k++) bumps.push([10 + rnd() * (W - 20), 4 + rnd() * 5, 8 + rnd() * 16]);
-        for (let y = 0; y < 20; y++) for (let x = 0; x < W; x++) {
-          const edge = Math.min(x, W - 1 - x); let top = 14 - Math.min(5, edge / 4);
-          for (const [bx, bh, bw] of bumps) top = Math.min(top, 14 - bh * Math.max(0, 1 - Math.abs(x - bx) / bw));
-          if (y < top || y > 16 - (edge < 6 ? (6 - edge) / 2 : 0)) continue;
-          put(x, y, y > 14 ? 0xfff4e0 : y > 12 ? 0xe4e0ec : y < top + 1.2 ? 0xd0cce0 : 0xb0aec8);   // neutral: the time of day tints them
-        }
-      });
+      makeDuskSun(this, 'dusk_sun', 1);
+      for (let i = 0; i < 3; i++) makeDuskCloud(this, 'dusk_cl' + i, i, 1);
     }
     const W = this.scale.width;
     this.duskHalo = this.add.image(W * 0.74, this.groundY - 30, 'blob').setDepth(-0.95).setTint(0xff8a40).setScale(13).setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD);
     this.duskSun = this.add.image(W * 0.74, this.groundY - 30, 'dusk_sun').setDepth(-0.9).setScale(2.4);
     if (!T.exists('dn_sun')) {
-      pixTex(this, 'dn_sun', 72, 72, put => { for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) { const d = Math.hypot(x - 35.5, y - 35.5); if (d <= 34) put(x, y, d > 31 ? 0xffe890 : d > 26 && bay(x, y) > 0.5 ? 0xfff4c0 : 0xfffbe8); } });
-      pixTex(this, 'dn_moon', 40, 40, put => {
-        for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
-          const d = Math.hypot(x - 19.5, y - 19.5); if (d > 18) continue;
-          const sh = Math.hypot(x - 27, y - 14) < 16;                                     // a fat crescent: the shadow bite
-          if (sh && Math.hypot(x - 27, y - 14) < 14.5) continue;
-          put(x, y, sh ? 0xb8c4e0 : (Math.hypot(x - 11, y - 22) < 3 || Math.hypot(x - 15, y - 30) < 2) ? 0xc8d2ea : 0xeef2ff);
-        }
-      });
+      makeDnSun(this, 'dn_sun', 1);
+      makeDnMoon(this, 'dn_moon', 1);
     }
     this.dnDaySun = this.add.image(0, 0, 'dn_sun').setDepth(-0.89).setScale(2.4).setVisible(false);
     // behind everything: hills, planet, the camp

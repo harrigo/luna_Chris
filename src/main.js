@@ -6,13 +6,13 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.240';
+const BUILD = 'v3.241';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
 const TAU = Math.PI * 2;
 let R = 420; // planet radius in world units (set per level from LEVELS[n].radius)
-const PIX_HD_R = 620;
+const PIX_HD_R = 1100;   // (v3.241: was 620 - the big planets too)
 // PIXEL SIZE for scenery: a sprite drawn 1.3x or 1.6x has some art pixels one screen pixel wide and some two. Scenery
 // (level props, decor, the camp's furniture and toys) is snapped to a whole number of screen pixels per art pixel, 1x or 2x
 // (or 3x for the really big ones), whichever's nearest. Sign is kept (a flipped sprite stays flipped).
@@ -402,6 +402,7 @@ class Level1 extends Phaser.Scene {
     this.strands = []; this.strandT = 2; this.chaser = null; this.sweeps = []; this.sweepT = 3; this.rocks = []; this.rockT = 2; this.lumps = []; this.erupt = null; this.eruptT = 9; this.bossLaser = null; this.hazG = null;
     this.buffFx = null; this.giantK = 1; this.slowRect = null; this.buffIcon = null; this.buffHead = null; this.stepT = 0; this.buffsSeen = []; this.waveBuff = -1;
     this.bashTipShown = false; this.chargeSpr = null; this.chargeG = null; this.macG = null; this.magG = null; this.bashTrail = null; this.blastFx = []; this.puddles = []; this.blastG = null; this.puddleG = null;
+    this.pmN = 0;                                        // (pixmatch.js: a fresh look round on every start)
     this.popups = []; this.popPool = []; this.combo = 0; this.comboT = 0; this.maxCombo = 0; this.comboText = null; this.vign = null; this.beatT = 0;
     this.hurtCount = 0; this.wheelsGot = []; this.wheels = []; this.bossCard = null; this.oneUp = null; this.ko = null; this.koStars = null; this.goCam = null; this.goReady = false; this.leavingGO = false;
     if (!(this.registry.get('lives') > 0)) { this.registry.set('lives', CFG.startLives); this.registry.set('gunLv', {}); Shop.reset(this.registry); }   // a fresh game
@@ -550,13 +551,16 @@ class Level1 extends Phaser.Scene {
       // PIXEL SIZE: the planet used to be drawn at half resolution (each of its pixels twice the size of a sprite's);
       // planets up to 620 across now get a full-resolution copy for play, so the ground's pixels match everyone's on it.
       // (The half-size one is still made at boot for the maps.) The special planets draw their own way and keep theirs.
-      const sf = this.def.surface, hd = R <= PIX_HD_R && !sf.grater && !sf.fountain && !sf.parm;
+      // (v3.241: every planet now, the big ones and the special ones too - those draw their own way, so theirs is
+      // drawn as before and then redrawn at twice the pixels, pixmatch.js pmUpscale)
+      const sf = this.def.surface, special = sf.grater || sf.fountain || sf.parm, hd = R <= PIX_HD_R;
       this.pixRes = hd ? 2 : 1;
       // (the full-resolution layers are big: only keep the current planet's)
-      for (const k of Object.keys(this.textures.list)) { const m = /^(?:surfhd|shadehd)([\d.]+)$/.exec(k) || /^d(?:shade|rim|ridge|crack|orn|fg)([\d.]+)hd/.exec(k); if (m && m[1] !== String(this.camp ? 77 : this.levelId)) this.textures.remove(k); }
+      for (const k of Object.keys(this.textures.list)) { const m = /^(?:surfhd|shadehd)([\d.]+)$/.exec(k) || /^d(?:shade|rim|ridge|crack|orn|fg)([\d.]+)hd/.exec(k) || /^(?:surf|shade)(9)_\dhd$/.exec(k); if (m && m[1] !== String(this.camp ? 77 : this.levelId)) this.textures.remove(k); }
       const lid = this.camp ? 77 : this.levelId;   // the camp has its own look: its own textures (77)
       const key = (hd ? 'surfhd' : 'surf') + lid;
-      makePlanetTexture(this, key, R * this.pixRes, sf.pal, sf.seed, Object.assign({}, sf, { res: this.pixRes }));
+      if (hd && special) { makePlanetTexture(this, 'surf' + lid, R, sf.pal, sf.seed, sf); pmUpscale(this, 'surf' + lid, key, 2); }
+      else makePlanetTexture(this, key, R * this.pixRes, sf.pal, sf.seed, Object.assign({}, sf, { res: this.pixRes }));
       makePlanetShade(this, (hd ? 'shadehd' : 'shade') + lid, R * this.pixRes, sf.rimLight, sf.dark);
       this.planetImg = this.add.image(0, 0, key).setDepth(1.05);
       this.planetShade = this.add.image(0, 0, (hd ? 'shadehd' : 'shade') + lid).setDepth(1.1);
@@ -4721,6 +4725,7 @@ class Level1 extends Phaser.Scene {
     this.drawWarns();
     this.perfTick();
     for (let i = 0; i < 2 && this.densQ && this.densQ.length; i++) { const [k, f] = this.densQ.shift(); if (this.textures.exists(k)) densTex(this, k, f); }
+    this.pixMatchTick();                                  // scenery shown in big blocks: its finer art (pixmatch.js)
     if (this.def.dn && !this.camp && this.dayNight) { this.dayNight(0.016); if (this.dnMech) this.dnMech(0.016); if (this.dnWeather) this.dnWeather(); }   // the level's day and night (it feeds the light map's ambient)
     this.pxLights();
     for (const b of this.eBullets) this.place(b.spr, b.theta, b.h, b.face ? Math.atan2(-b.vh, b.vt) : b.spin);
@@ -4855,7 +4860,7 @@ class Level1 extends Phaser.Scene {
   }
 }
 Object.assign(Level1.prototype, CaveMixin);   // (src/cave.js)
-Object.assign(Level1.prototype, HudMixin); Object.assign(Level1.prototype, CrowdMixin, CroqueAnimMixin);   // (src/hud.js)
+Object.assign(Level1.prototype, HudMixin, PixMatchMixin); Object.assign(Level1.prototype, CrowdMixin, CroqueAnimMixin);   // (src/hud.js)
 Object.assign(Level1.prototype, FactoryMixin);   // (src/factory.js)
 Object.assign(Level1.prototype, SwampMixin);   // (src/swamp.js)
 

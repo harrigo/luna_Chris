@@ -10,7 +10,10 @@ The aim: a 90s grotesque cartoon in pixels. Consistent art, detailed characters,
   Sprites redrawn finer are listed in `TEX_DENS` (main.js) so they keep their size on screen. Enemies drawn at scale k ≥ 1.1
   (and the bosses in `BOSS_DENS`) are shown with a finer redraw of every frame automatically (`densTex`).
 - Never smooth-scale art. No soft gradients in sprites; if it needs a gradient, use 3–4 flat steps.
-- Far background (sky, nebulae, distant ships) may be chunkier or finer: distance is allowed to break the rule.
+- The background follows the rule too (v3.241): skies are drawn at one screen pixel per pixel, every planet is at full
+  resolution, and anything else shown at more than ~1.3 screen pixels per art pixel is given a finer copy at runtime
+  (`pixmatch.js`). Procedural backdrop art should be written so it can draw itself at any size (`pixTexS` + `fineNative`,
+  levels.js) - then the finer copy is drawn properly instead of resampled.
 - The pixel grid post-pass (`?pixlook`) is parked; the game runs at full resolution.
 
 ## 2. Colour

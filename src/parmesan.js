@@ -185,6 +185,7 @@ const ParmMixin = {
     for (let n = 1; n <= 3; n++) {
       if (!this.textures.exists('surf9_' + n)) makeParmPlanet(this, 'surf9_' + n, PP_LAYERS[n].R, { layer: n });
       if (typeof makePlanetShade === 'function' && !this.textures.exists('shade9_' + n)) makePlanetShade(this, 'shade9_' + n, PP_LAYERS[n].R, this.def.surface.rimLight, this.def.surface.dark);
+      if ((this.pixRes || 1) > 1) { pmUpscale(this, 'surf9_' + n, 'surf9_' + n + 'hd', 2); if (!this.textures.exists('shade9_' + n + 'hd')) makePlanetShade(this, 'shade9_' + n + 'hd', PP_LAYERS[n].R * 2, this.def.surface.rimLight, this.def.surface.dark); }   // (made now, not mid-fall)
     }
     this.ppJobs = [];
     if (typeof makeParmCaveRingG === 'function') for (let n = 1; n <= 3; n++) for (const s2 of ['f', 'n']) this.ppJobs.push({ tag: 'ring' + n, g: makeParmCaveRingG(this, 'ppring' + n + s2, 'ppcave' + n + s2, PP_LAYERS[n].R) });
@@ -197,9 +198,9 @@ const ParmMixin = {
   ppApplyLayer(n) {
     const S = this.pp, L = PP_LAYERS[n]; S.layer = n; S.rmin = L.R - 70; R = L.R;
     if (n > 0) {
-      const key = 'surf9_' + n; if (!this.textures.exists(key)) makeParmPlanet(this, key, L.R, { layer: n });
-      if (this.planetImg) this.planetImg.setTexture(key);
-      if (this.planetShade) { const sk = 'shade9_' + n; if (!this.textures.exists(sk)) makePlanetShade(this, sk, L.R, this.def.surface.rimLight, this.def.surface.dark); this.planetShade.setTexture(sk); }   // (sized for the new radius)
+      const key = 'surf9_' + n, hd = (this.pixRes || 1) > 1; if (!this.textures.exists(key)) makeParmPlanet(this, key, L.R, { layer: n });
+      if (this.planetImg) this.planetImg.setTexture(hd ? pmUpscale(this, key, key + 'hd', 2) : key);   // (v3.241: at full resolution, like the city's)
+      if (this.planetShade) { const sk = 'shade9_' + n + (hd ? 'hd' : ''); if (!this.textures.exists(sk)) makePlanetShade(this, sk, L.R * (hd ? 2 : 1), this.def.surface.rimLight, this.def.surface.dark); this.planetShade.setTexture(sk); }   // (sized for the new radius)
       for (const B of this.ppCity || []) B.im.destroy(); this.ppCity = [];
       for (const F of this.ppFire || []) [F.base, F.fl, F.gl].forEach(o => o.destroy()); this.ppFire = [];
       if (this.ppShip) { this.ppShip.destroy(); this.ppShip = null; } if (this.ppShip2) { this.ppShip2.destroy(); this.ppShip2 = null; } if (this.ppHaze) this.ppHaze.clear();

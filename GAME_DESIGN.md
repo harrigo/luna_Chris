@@ -3662,3 +3662,13 @@ Measured every track through a phone-speaker filter (nothing below ~350 Hz, whic
 - **Forbidden Fondue Fountain (level55):** the melody was a `pluck` channel, and level tracks hold plucks back until the energy warms up - so the tune was missing (bass and drums only) for the start of every attempt. Now a short-gated sustained pulse, always on. ~10 dB louder.
 - **Lactose Labyrinth (level8) / Frozen Feta Fjords (icefjord):** lead and arpeggio nudged up.
 All tracks now within about 3 dB of each other on a phone speaker; peaks still under the limiter.
+
+## v3.241 - one pixel size, backdrops included
+Measured every textured object on every level (screen pixels per art pixel, against Chris). The cast and most of the ground already matched; the backdrops didn't: skies were drawn in 3x3 blocks, nebulae at 3-6x, suns and moons ~2x, the big and special planets (Grater, Fondue Fountain, Lactose Labyrinth, Parmesan Prime) at 2x, swamp trees, coral, wrecks, cogs, smoke and fog at 2-3x.
+- **Skies:** the dithered sky (and the four day/night skies) are drawn at one screen pixel per pixel instead of 3x3 blocks (hud.js `skyK`).
+- **pixmatch.js (new):** a few times a second it finds anything on show at more than ~1.3 screen pixels per art pixel and gives it a finer copy of its art, with as many pixels as it covers on screen. The copy's frame still claims the original size (its UVs cover the whole bigger image), so keys, sizes, origins, tweens and animations are untouched; frame/texture swaps are wrapped so animations stay fine. Left alone: glows and light, smoke puffs (2x2 by design), the planets/skies (made at size), enemies (their own redraws and hitboxes) and anything in a container (Chris's rig). `?nopm` turns it off.
+- **Drawn again, not resampled:** nebulae, galaxies, star clusters, black holes, the tractor beam, fog banks, smoke clouds, the suns, moons and sundown clouds can now draw themselves at any size (`pixTexS`, `fineNative`); their finer copies are real redraws with fine dither.
+- **Everything else** (trees, coral, cogs, wrecks, statues...) is redrawn like the enemies: a soft area sample snapped to the art's own colours; outlined art stays crisp, unoutlined art is re-dithered in fine pixels.
+- **Planets:** all of them at full resolution now (PIX_HD_R 620 -> 1100). The special planets draw as before and are then redrawn at 2x (`pmUpscale`), Parmesan Prime's three lower layers too. Lactose Labyrinth (radius 1100): the ground at full size, but its shading/rim/hill rings stay half size (full size would be ~140MB of textures on a phone).
+- The foreground rock ring is scaled by a whole number (1x) instead of 1.23-1.4x.
+- Level start costs: L5/L5.5 +~0.6s, L9 +~1s (desktop test); others unchanged.

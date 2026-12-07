@@ -1825,6 +1825,15 @@ function pixTex(scene, key, w, h, draw) {
   ctx.putImageData(img, 0, 0); tex.refresh(); tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 const bay = (x, y) => BAYER4[(y & 3) * 4 + (x & 3)];
+// a per-pixel generator drawn at s times the pixels (v3.241, pixmatch.js): fn(x, y, t) is called for every pixel with x, y in
+// the art's own coordinates (fractions when s > 1) and t the dither threshold at that pixel; it returns a colour, or null
+// for nothing there. At s = 1 it's exactly the old loop.
+function pixTexS(scene, key, w, h, s, fn) {
+  pixTex(scene, key, Math.round(w * s), Math.round(h * s), (put, W, H) => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = fn(s === 1 ? x : (x + 0.5) / s - 0.5, s === 1 ? y : (y + 0.5) / s - 0.5, bay(x, y)); if (c != null) put(x, y, c); }
+  });
+}
+const fineNative = (key, s, fn) => { if (s === 1 && typeof FINE_NATIVE !== 'undefined') FINE_NATIVE[key] = fn; };
 function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 function vnoise(rand, G) {
   const g = []; for (let i = 0; i < (G + 1) * (G + 1); i++) g.push(rand());
@@ -1836,64 +1845,61 @@ function vnoise(rand, G) {
 }
 
 // swirling nebula: domain-warped noise, quantised to a few tones with Bayer dithering, dithered soft edge
-function makeNebula(scene, key, seed, pal) {
-  pixTex(scene, key, 140, 90, (put, w, h) => {
-    const r = rng(seed), n1 = vnoise(r, 6), n2 = vnoise(r, 12);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let u = x / w - 0.5, v = y / h - 0.5;
-      const d = Math.hypot(u * 1.1, v * 1.5), ang = Math.atan2(v, u) + (0.55 - d) * 4.2;      // swirl
-      const su = 0.5 + Math.cos(ang) * d, sv = 0.5 + Math.sin(ang) * d;
-      let den = n1(su, sv) * 0.75 + n2(su, sv) * 0.4 - d * 1.5 + 0.12;
-      const t = bay(x, y);
-      if (den < 0.08 + t * 0.12) continue;                                                 // dithered transparent edge
-      const lv = Math.min(pal.length - 1, Math.floor((den - 0.08) * 7 + t * 0.9));
-      put(x, y, pal[lv], 255);
-    }
+function makeNebula(scene, key, seed, pal, s) {
+  s = s || 1; fineNative(key, s, (sc, nk, f) => makeNebula(sc, nk, seed, pal, f));
+  const r = rng(seed), n1 = vnoise(r, 6), n2 = vnoise(r, 12), w = 140, h = 90;
+  pixTexS(scene, key, w, h, s, (x, y, t) => {
+    const u = x / w - 0.5, v = y / h - 0.5;
+    const d = Math.hypot(u * 1.1, v * 1.5), ang = Math.atan2(v, u) + (0.55 - d) * 4.2;      // swirl
+    const su = 0.5 + Math.cos(ang) * d, sv = 0.5 + Math.sin(ang) * d;
+    const den = n1(su, sv) * 0.75 + n2(su, sv) * 0.4 - d * 1.5 + 0.12;
+    if (den < 0.08 + t * 0.12) return null;                                                // dithered transparent edge
+    return pal[Math.min(pal.length - 1, Math.floor((den - 0.08) * 7 + t * 0.9))];
   });
 }
 
 // star cluster: a dithered glow core with lots of single-pixel stars and a few cross-shaped bright ones
-function makeCluster(scene, key, seed) {
-  pixTex(scene, key, 48, 48, (put, w, h) => {
-    const r = rng(seed), cols = [0xffffff, 0xbfe4ff, 0xfff1a0, 0xffc0f0];
+function makeCluster(scene, key, seed, s) {
+  s = s || 1; fineNative(key, s, (sc, nk, f) => makeCluster(sc, nk, seed, f));
+  pixTex(scene, key, Math.round(48 * s), Math.round(48 * s), (put, w, h) => {
+    const r = rng(seed), cols = [0xffffff, 0xbfe4ff, 0xfff1a0, 0xffc0f0], P = (x, y, c) => put(x * s, y * s, c);   // (stars: one fine pixel each)
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const d = Math.hypot(x - 24, y - 24) / 24;
+      const d = Math.hypot((x + 0.5) / s - 0.5 - 24, (y + 0.5) / s - 0.5 - 24) / 24;
       if (d < 0.75 && (0.75 - d) * 0.9 > bay(x, y) + 0.25) put(x, y, d < 0.3 ? 0x6a52d8 : 0x3a2e8a);
     }
-    for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = Math.pow(r(), 1.8) * 22; put(24 + Math.cos(a) * d, 24 + Math.sin(a) * d, cols[i % 4]); }
+    for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = Math.pow(r(), 1.8) * 22; P(24 + Math.cos(a) * d, 24 + Math.sin(a) * d, cols[i % 4]); }
     for (let i = 0; i < 5; i++) {
-      const a = r() * 6.28, d = r() * 14, x = 24 + Math.cos(a) * d | 0, y = 24 + Math.sin(a) * d | 0, c = cols[i % 4];
-      put(x, y, 0xffffff); put(x - 1, y, c); put(x + 1, y, c); put(x, y - 1, c); put(x, y + 1, c); if (i < 2) { put(x - 2, y, c); put(x + 2, y, c); put(x, y - 2, c); put(x, y + 2, c); }
+      const a = r() * 6.28, d = r() * 14, x = (24 + Math.cos(a) * d) * s | 0, y = (24 + Math.sin(a) * d) * s | 0, c = cols[i % 4], k = s > 1 ? 2 : 1;   // (the bright ones: a cross)
+      put(x, y, 0xffffff); for (let q = 1; q <= k; q++) { put(x - q, y, c); put(x + q, y, c); put(x, y - q, c); put(x, y + q, c); }
+      if (i < 2) for (let q = k + 1; q <= 2 * k; q++) { put(x - q, y, c); put(x + q, y, c); put(x, y - q, c); put(x, y + q, c); }
     }
   });
 }
 
 // spiral galaxy, pixel version
-function makeGalaxyPix(scene, key, seed, pal) {
-  pixTex(scene, key, 64, 40, (put, w, h) => {
-    const r = rng(seed);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = (x - 32) / 30, v = (y - 20) / 18, d = Math.hypot(u, v);
-      if (d > 1) continue;
-      const ang = Math.atan2(v, u), arm = Math.cos(2 * (ang - d * 4.5));                   // two arms
-      const val = (arm * 0.5 + 0.5) * (1 - d) * 1.4 + (d < 0.22 ? 0.9 : 0) + (r() - 0.5) * 0.15;
-      const t = bay(x, y);
-      if (val < 0.18 + t * 0.2) continue;
-      put(x, y, pal[Math.min(pal.length - 1, Math.floor(val * 3 + t * 0.8))]);
-    }
+function makeGalaxyPix(scene, key, seed, pal, s) {
+  s = s || 1; fineNative(key, s, (sc, nk, f) => makeGalaxyPix(sc, nk, seed, pal, f));
+  const r = rng(seed);
+  pixTexS(scene, key, 64, 40, s, (x, y, t) => {
+    const u = (x - 32) / 30, v = (y - 20) / 18, d = Math.hypot(u, v);
+    if (d > 1) return null;
+    const ang = Math.atan2(v, u), arm = Math.cos(2 * (ang - d * 4.5));                     // two arms
+    const val = (arm * 0.5 + 0.5) * (1 - d) * 1.4 + (d < 0.22 ? 0.9 : 0) + (r() - 0.5) * 0.15;
+    if (val < 0.18 + t * 0.2) return null;
+    return pal[Math.min(pal.length - 1, Math.floor(val * 3 + t * 0.8))];
   });
 }
 
 // black hole: dithered orange accretion ring, pitch-black core, purple halo
-function makeBlackHolePix(scene, key) {
-  pixTex(scene, key, 56, 40, (put, w, h) => {
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = (x - 28) / 26, v = (y - 20) / 13, d = Math.hypot(u, v), t = bay(x, y);
-      if (d < 0.38) put(x, y, 0x000000);
-      else if (d < 0.44) put(x, y, 0xfff3c0);
-      else if (d < 0.78) { const k = (d - 0.44) / 0.34; put(x, y, k + t * 0.35 < 0.45 ? 0xffd23f : (k + t * 0.35 < 0.85 ? 0xff8a1a : 0xc0401a)); }
-      else if (d < 1 && (1 - d) * 3 > t) put(x, y, 0x4a1ab0);
-    }
+function makeBlackHolePix(scene, key, s) {
+  s = s || 1; fineNative(key, s, (sc, nk, f) => makeBlackHolePix(sc, nk, f));
+  pixTexS(scene, key, 56, 40, s, (x, y, t) => {
+    const u = (x - 28) / 26, v = (y - 20) / 13, d = Math.hypot(u, v);
+    if (d < 0.38) return 0x000000;
+    if (d < 0.44) return 0xfff3c0;
+    if (d < 0.78) { const k = (d - 0.44) / 0.34; return k + t * 0.35 < 0.45 ? 0xffd23f : (k + t * 0.35 < 0.85 ? 0xff8a1a : 0xc0401a); }
+    if (d < 1 && (1 - d) * 3 > t) return 0x4a1ab0;
+    return null;
   });
 }
 
@@ -1932,18 +1938,16 @@ function makePixStar(scene) {
 }
 
 // the tractor beam: dithered cone with bright rings; several frames so the rings travel down
-function makeBeam(scene) {
-  for (let f = 0; f < 4; f++) pixTex(scene, 'beam' + f, 40, 84, (put, w, h) => {
-    for (let y = 0; y < h; y++) {
-      const half = 4 + (y / h) * 16;
-      for (let x = 0; x < w; x++) {
-        const dx = Math.abs(x + 0.5 - w / 2) / half; if (dx > 1) continue;
-        const t = bay(x, y), ring = ((y + f * 3) % 12) < 2;
-        const fade = y / h < 0.55 ? 1 : Math.max(0, 1 - (y / h - 0.55) / 0.45);          // the bottom of the beam fades out
-        const a = ((1 - dx) * 0.9 + (ring ? 0.35 : 0) - (y / h) * 0.25) * fade;
-        if (a > t * 0.55) put(x, y, ring ? 0xfffbe0 : (dx < 0.45 ? 0xffe04a : 0xffa21a));
-      }
-    }
+function makeBeam(scene) { for (let f = 0; f < 4; f++) makeBeamFrame(scene, 'beam' + f, f, 1); }
+function makeBeamFrame(scene, key, fr, s) {
+  fineNative(key, s, (sc, nk, k) => makeBeamFrame(sc, nk, fr, k));
+  const w = 40, h = 84;
+  pixTexS(scene, key, w, h, s, (x, y, t) => {
+    const half = 4 + (y / h) * 16, dx = Math.abs(x + 0.5 - w / 2) / half; if (dx > 1) return null;
+    const ring = ((Math.floor(y) + fr * 3) % 12 + 12) % 12 < 2;
+    const fade = y / h < 0.55 ? 1 : Math.max(0, 1 - (y / h - 0.55) / 0.45);            // the bottom of the beam fades out
+    const a = ((1 - dx) * 0.9 + (ring ? 0.35 : 0) - (y / h) * 0.25) * fade;
+    return a > t * 0.55 ? (ring ? 0xfffbe0 : (dx < 0.45 ? 0xffe04a : 0xffa21a)) : null;
   });
 }
 
@@ -2371,13 +2375,26 @@ function makeBrieTextures(scene) {
     const edge = (P0, P1) => { for (let t = 0; t <= 1; t += 0.01) { const x = Math.round(P0[0] + (P1[0] - P0[0]) * t), y = Math.round(P0[1] + (P1[1] - P0[1]) * t); put(x, y, 0xffffff); put(x + 1, y, c); put(x, y + 1, c); } };
     edge(A, B); edge(B, C); edge(C, A);
   });
-  for (let i = 0; i < 2; i++) pixTex(scene, 'fogbank' + i, 160, 48, (put, w, h) => {   // a bank of pixel fog (alpha set in game)
-    const r = rng(800 + i * 17), n1 = vnoise(r, 6), n2 = vnoise(r, 14);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = x / w - 0.5, v = y / h - 0.5, den = n1(x / w, y / h) * 0.7 + n2(x / w, y / h) * 0.4 - Math.hypot(u * 1.1, v * 2.2) * 1.6 + 0.3;
-      if (den < 0.12 + bay(x, y) * 0.2) continue;
-      put(x, y, den > 0.4 ? 0xf0e8ff : 0xc8b8f0, 255);
-    }
+  for (let i = 0; i < 2; i++) makeFogbank(scene, 'fogbank' + i, i, 1);
+}
+
+function makeFogbank(scene, key, i, s) {                     // a bank of pixel fog (alpha set in game)
+  fineNative(key, s, (sc, nk, f) => makeFogbank(sc, nk, i, f));
+  const r = rng(800 + i * 17), n1 = vnoise(r, 6), n2 = vnoise(r, 14), w = 160, h = 48;
+  pixTexS(scene, key, w, h, s, (x, y, t) => {
+    const u = x / w - 0.5, v = y / h - 0.5, den = n1(x / w, y / h) * 0.7 + n2(x / w, y / h) * 0.4 - Math.hypot(u * 1.1, v * 2.2) * 1.6 + 0.3;
+    return den < 0.12 + t * 0.2 ? null : (den > 0.4 ? 0xf0e8ff : 0xc8b8f0);
+  });
+}
+function makeSmokecloud(scene, key, i, s) {                  // a big greasy smoke cloud, dithered
+  fineNative(key, s, (sc, nk, f) => makeSmokecloud(sc, nk, i, f));
+  const r = rng(700 + i * 31), n1 = vnoise(r, 5), n2 = vnoise(r, 11), w = 110, h = 60;
+  pixTexS(scene, key, w, h, s, (x, y, t) => {
+    const u = x / w - 0.5, v = y / h - 0.5, d = Math.hypot(u * 1.1, v * 1.8);
+    const ex = Math.min(1, Math.max(0, Math.min(x, w - 1 - x)) / (w * 0.14)), ey = Math.min(1, Math.max(0, Math.min(y, h - 1 - y)) / (h * 0.18));   // thins out to nothing at its edges (it was cut off square)
+    const den = n1(x / w, y / h) * 0.8 + n2(x / w, y / h) * 0.4 - d * 1.7 + 0.25 - (1 - ex) * 0.7 - (1 - ey) * 0.7;
+    if (den < 0.1 + t * 0.15) return null;
+    return den > 0.45 ? 0x2a1008 : (den > 0.3 ? 0x3e1a0c : 0x5a2a18);   // (v3.89: dark ember-brown, not black)
   });
 }
 
@@ -2442,16 +2459,7 @@ function makeOvenTextures(scene) {
     for (const [bx, by] of [[12, 6], [36, 5], [26, 7], [50, 6]]) { put(bx, by, 0xffffff); put(bx + 1, by, 0xe8d4b0); }
   });
   pixSprite(scene, 'cheesebub', 8, 8, p => { p.ell(4, 4, 3, 3, [0xffffff, 0xf4ead6, 0xc8b496]); p.px(3, 2, 0xffffff); });
-  for (let i = 0; i < 3; i++) pixTex(scene, 'smokecloud' + i, 110, 60, (put, w, h) => {   // a big greasy smoke cloud, dithered
-    const r = rng(700 + i * 31), n1 = vnoise(r, 5), n2 = vnoise(r, 11);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = x / w - 0.5, v = y / h - 0.5, d = Math.hypot(u * 1.1, v * 1.8);
-      const ex = Math.min(1, Math.min(x, w - 1 - x) / (w * 0.14)), ey = Math.min(1, Math.min(y, h - 1 - y) / (h * 0.18));   // thins out to nothing at its edges (it was cut off square)
-      const den = n1(x / w, y / h) * 0.8 + n2(x / w, y / h) * 0.4 - d * 1.7 + 0.25 - (1 - ex) * 0.7 - (1 - ey) * 0.7, t = bay(x, y);
-      if (den < 0.1 + t * 0.15) continue;
-      put(x, y, den > 0.45 ? 0x2a1008 : (den > 0.3 ? 0x3e1a0c : 0x5a2a18), 255);   // (v3.89: dark ember-brown, not black)
-    }
-  });
+  for (let i = 0; i < 3; i++) makeSmokecloud(scene, 'smokecloud' + i, i, 1);
 }
 
 // L3 "Planet Grat'o-Cheese": the cheese factory. Rusty cogs, scaffolds, the cheese claw, crates, barrels, beacons, goggle-rats
