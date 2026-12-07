@@ -3642,3 +3642,8 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - B, THE GHOST SHIP: a theremin (`ghost`: a pure tone that swoops up into each note and wavers more the longer it's held) wails a new line over the same chords, with a choir of drowned sailors (`choir`: detuned saws through 'oo' formants, slow swell) and a ship's bell tolling.
 - C, THE FOG: the main tune slowed right down and sung by the choir over a low drone, with creaking timbers and gusts of wind, then a little run back into the loop.
 - New drums: ship's bell (`x`), creaking timbers (`r`), wind gust (`g`). Same loudness as before.
+
+## v3.237 — Brie-muda Triangle tune reworked (and back to plain chip)
+- The ghost-ship / fog sections (theremin and choir) from v3.236 are gone, along with those instruments and the bell/creak/wind drums.
+- The main loop itself is reworked rather than padded out: 4 bars of Em B C B became 8 bars of Em C Am B7 | Em G–D C–Am B7 at 112 bpm (was 100), with a walking 8th-note bass, a hopping beat (hats come in as the waves build), the ghostly echo one step behind the lead kept, and the opening "B C B G" phrase kept from the old tune. An alternate melody comes round on repeats.
+- All plain chip sounds (pulse lead, pulse echo and arpeggio, triangle bass).
