@@ -3630,3 +3630,9 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 - **Dreadnought (L7)**: crew bobbing, lookout's spyglass swinging, flag rippling (4 frames); a moment before each broadside the barrels cock up with lit fuses glowing (flickering — the tell), then they recoil with a muzzle flash, the hull shudders and gun smoke rolls off. Difficulty unchanged.
 - These bosses (and the Milkmaid) now use only their drawn frames, not the old baked sprite files (gf_pot, gf_rat, mandoline, milkmaid PNGs), so every frame matches.
 - **Fix:** the Milkmaid's body sat a little off her head/churn in v3.233 (the old baked file had a bigger canvas); every frame is centred now, and her finer redraw is kept (BOSS_DENS mm_b0).
+
+## v3.235 — Gorgonzola Gulch gets its own swampy tune
+- Level 2's music (`level2` in audio.js) was a short 4-bar loop on the same chip sounds as level 1. Now it's a whole song: a lazy, swung swamp-blues shuffle in D minor at 98 bpm (verse, chorus, verse, breakdown, chorus — about 1½ minutes before it comes round, and the usual variations on top).
+- New sounds for it: a woozy lead (two detuned reedy pulses that scoop up into each note and wobble on the long ones — `wob`), a banjo picking the chords, a walking boogie bass, and new drums: washboard scrapes (`w`), frog croaks (`f`) and bubble plops (`b`). Tracks can now swing (`swing`: the off-beat 16ths come late).
+- Same loudness as level 1; still layers up wave by wave and does the wave fills like the other level tunes.
+- The Frozen Feta Fjords keeps the old loop, renamed `icefjord` (and now layers up like a level tune too).

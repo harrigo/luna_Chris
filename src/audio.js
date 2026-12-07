@@ -385,6 +385,22 @@ const Sound = (() => {
     pre.connect(hp); hp.connect(sh); sh.connect(lp); lp.connect(out); out.connect(o.bus || sfxBus);
   }
 
+  // a WOOZY lead for the swamp: two slightly detuned reedy pulses that scoop up into the note from a little below,
+  // and a slow wobble that creeps in on the long ones
+  function wob(o) {
+    const t = o.t, f = o.f, d = o.dur, g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + 0.02); g.gain.setValueAtTime(o.vol, t + Math.max(0.03, d - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 4.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.018, t + Math.min(d, 0.35));
+    lfo.connect(lg);
+    for (const [duty, det, v] of [[0.25, -7, 1], [0.5, 7, 0.55]]) {
+      const osc = ctx.createOscillator(), og = ctx.createGain(); osc.setPeriodicWave(pulseWave(duty)); osc.detune.value = det; og.gain.value = v;
+      osc.frequency.setValueAtTime(f * 0.94, t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+      lg.connect(osc.frequency); osc.connect(og); og.connect(lp); osc.start(t); osc.stop(t + d + 0.05);
+    }
+    lfo.start(t); lfo.stop(t + d + 0.05); lp.connect(g); g.connect(o.bus || sfxBus);
+  }
+
   // ------------------------------------------------------------ music (tiny tracker)
   const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
   function midi(tok) {
@@ -417,12 +433,12 @@ const Sound = (() => {
       if (c.alt) { byAlt = {}; parseNotes(c.alt).events.forEach(e => { (byAlt[e.step] = byAlt[e.step] || []).push(e); }); }   // an alternate take on the melody
       return Object.assign({}, c, { steps: p.steps, by, byAlt });
     });
-    return { bpm: def.bpm, loop: def.loop !== false, hook: !!def.hook, chans, total: Math.max(...chans.map(c => c.steps)) };
+    return { bpm: def.bpm, swing: def.swing || 0, loop: def.loop !== false, hook: !!def.hook, chans, total: Math.max(...chans.map(c => c.steps)) };
   }
   // a SONG: named sections played in an order ('ABACB'), each one a little track of its own
   function song(def) {
     const secs = {};
-    for (const k of new Set(def.order.split(''))) secs[k] = build(Object.assign({ bpm: def.bpm }, def[k]));
+    for (const k of new Set(def.order.split(''))) secs[k] = build(Object.assign({ bpm: def.bpm, swing: def.swing }, def[k]));
     return { song: true, bpm: def.bpm, loop: true, order: def.order.split(''), secs };
   }
 
@@ -482,8 +498,39 @@ const Sound = (() => {
       { drums: true, p: 'k.k.s.k.k.k.s.sk' + 'k.k.s.k.k.k.s.sk' + 'k...', vol: 0.9 }
     ] }),
 
-    // Level 2: Gorgonzola Gulch, a woozy minor-key swamp
-    level2: build({ bpm: 120, ch: [
+    // Level 2: GORGONZOLA GULCH - a lazy, swung swamp-blues shuffle in D minor (v3.235). A woozy lead that scoops up into
+    // every note and wobbles on the long ones, a banjo picking the chords, a walking boogie bass, washboard and frog
+    // croaks for drums; verse, chorus, verse, a murky breakdown (bubbles and frogs) and the chorus again.
+    level2: song({ bpm: 98, swing: 0.34, order: 'ABACB',
+      A: { ch: [
+        { p: J('D5:3 F5:1 A5:4 G5:2 F5:2 D5:4', 'F5:2 G5:2 G#5:1 A5:3 C6:4 A5:4', 'G5:3 A#5:1 D6:4 C6:2 A#5:2 G5:4', 'A5:2 G5:2 F5:2 D5:2 F5:4 -:4',
+                'E5:3 G5:1 C#6:4 A#5:2 A5:2 G5:4', 'D6:2 C6:2 A#5:2 G5:2 A#5:4 -:2 G5:2', 'A5:3 F5:1 D5:2 F5:2 G#5:2 A5:2 F5:4', 'E5:2 F5:2 E5:2 C#5:2 D5:6 -:2'),
+          alt: J('D5:2 D5:2 F5:2 A5:2 G5:4 F5:4', 'G#5:2 A5:6 C6:2 A5:2 G5:4', 'A#5:2 A#5:2 D6:4 A#5:2 G5:2 A#5:4', 'A5:4 F5:4 D5:4 -:4',
+                 'C#6:2 E6:2 C#6:2 A5:2 G5:4 E5:4', 'A#5:4 D6:4 C6:2 A#5:2 G5:4', 'F5:2 A5:2 C6:2 A5:2 G#5:2 G5:2 F5:4', 'E5:4 C#5:4 D5:8'),
+          w: 'wob', vol: 0.13, gate: 0.9 },
+        { p: J(arpBar([62, 65, 69]), arpBar([62, 65, 69]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64])), w: 'pulse', duty: 0.125, vol: 0.055, pluck: true, gate: 0.5 },
+        { p: J(...['D2 F2 A2 C3', 'D2 F2 A2 C3', 'G2 A#2 D3 F3', 'D2 F2 A2 C3', 'A2 C#3 E3 G3', 'G2 A#2 D3 F3', 'D2 F2 A2 C3', 'A2 C#3 E3 C#3'].map(q => q.split(' ').map(n => n + ':2').join(' ') + ' ' + q.split(' ').reverse().map(n => n + ':2').join(' '))), w: 'triangle', vol: 0.34, gate: 0.75 },
+        { drums: true, p: 'k.w.s.w.k.wks.w.' + 'k.w.s.w.k.wks.wf' + 'k.w.s.w.k.wks.w.' + 'k.w.s.wbk.wks.fs', vol: 0.9 }
+      ] },
+      B: { hook: true, ch: [                                              // the chorus: the long notes, Gm Dm A7 Dm
+        { p: J('A#5:4 D6:4 C6:4 A#5:4', 'A5:6 F5:2 D5:8', 'C#6:4 E6:4 D6:2 C#6:2 A5:4', 'D6:8 -:4 A5:2 C6:2',
+                'D6:4 A#5:4 G5:4 A#5:4', 'A5:4 F5:2 A5:2 D6:8', 'E6:3 D6:1 C#6:4 A#5:4 G5:4', 'A5:4 F5:4 D5:8'),
+          alt: J('G5:2 A#5:2 D6:4 C6:2 A#5:2 G5:4', 'F5:2 A5:2 D6:4 C6:2 A5:2 F5:4', 'E5:2 A5:2 C#6:4 E6:4 C#6:4', 'D6:4 C6:2 A5:2 F5:4 A5:4',
+                 'A#5:4 G5:2 A#5:2 D6:4 F6:4', 'F6:4 D6:4 A5:4 D6:4', 'C#6:2 E6:2 G6:4 E6:2 C#6:2 A5:4', 'D6:8 -:8'),
+          w: 'wob', vol: 0.14, gate: 0.95 },
+        { p: J(arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64]), arpBar([62, 65, 69]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64]), arpBar([62, 65, 69])), w: 'pulse', duty: 0.125, vol: 0.055, pluck: true, gate: 0.5 },
+        { p: J(...['G2 A#2 D3 F3', 'D2 F2 A2 C3', 'A2 C#3 E3 G3', 'D2 F2 A2 C3', 'G2 A#2 D3 F3', 'D2 F2 A2 C3', 'A2 C#3 E3 G3', 'D2 A2 D3 A2'].map(q => q.split(' ').map(n => n + ':2').join(' ') + ' ' + q.split(' ').reverse().map(n => n + ':2').join(' '))), w: 'triangle', vol: 0.34, gate: 0.75 },
+        { drums: true, p: 'k.w.s.wwk.wks.ws' + 'k.w.s.wwk.wks.wf', vol: 1 }
+      ] },
+      C: { ch: [                                                          // the breakdown: murk, bubbles, frogs, then it creeps back in
+        { p: J('D5:8 -:8', 'F5:4 G#5:4 A5:8', '-:16', 'C6:2 A5:2 G5:2 F5:2 E5:4 -:4'), w: 'wob', vol: 0.11, gate: 0.95 },
+        { p: J(arpBar([62, 65, 69]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64])), w: 'pulse', duty: 0.125, vol: 0.045, pluck: true, gate: 0.5 },
+        { p: J('D2:8 D2:8', 'G2:8 G2:8', 'D2:8 D2:8', 'A2:4 A2:4 A2:2 A2:2 A2:2 A2:2'), w: 'triangle', vol: 0.34, gate: 0.9 },
+        { drums: true, p: 'f.....b.....f...' + '..b...f.b.......' + 'f.....b...f.b...' + 'k...k...k.k.kkss', vol: 0.9 }
+      ] } }),
+
+    // the Frozen Feta Fjords (the old level-2 loop: a woozy minor-key tune)
+    icefjord: build({ bpm: 120, ch: [
       { p: J('D5:2 -:1 C#5:1 D5:2 F5:2 A5:4 G5:2 F5:2', 'E5:2 -:1 D#5:1 E5:2 G5:2 A#5:4 A5:2 G5:2', 'F5:2 -:1 E5:1 F5:2 A5:2 C6:4 A#5:2 A5:2', 'G5:2 F5:2 E5:2 D5:2 C#5:4 D5:4'),
         w: 'pulse', duty: 0.125, vol: 0.16, gate: 0.85 },
       { p: J(arpBar([50, 53, 57]), arpBar([52, 55, 59]), arpBar([53, 57, 60]), arpBar([55, 58, 62])), w: 'pulse', duty: 0.5, vol: 0.06, pluck: true, gate: 1 },
@@ -726,6 +773,9 @@ const Sound = (() => {
     else if (kind === 'k') tone({ type: 'sine', f: 150, f2: 45, dur: 0.13, vol: 0.5 * v, t, bus });
     else if (kind === 's') { noise({ ft: 'highpass', f1: 1500, dur: 0.11, vol: 0.26 * v, t, bus }); tone({ type: 'triangle', f: 220, f2: 120, dur: 0.06, vol: 0.12 * v, t, bus }); }
     else if (kind === 'h') noise({ ft: 'highpass', f1: 7000, dur: 0.035, vol: 0.11 * v, t, bus });
+    else if (kind === 'w') { noise({ ft: 'bandpass', f1: 3800, q: 2, dur: 0.03, vol: 0.14 * v, t, bus }); noise({ ft: 'bandpass', f1: 4600, q: 2, dur: 0.03, vol: 0.1 * v, t: t + 0.03, bus }); }   // washboard: a scrape-scrape
+    else if (kind === 'f') { for (let i = 0; i < 3; i++) tone({ type: 'square', f: 118 - i * 9, f2: 82 - i * 6, dur: 0.05, vol: 0.09 * v, t: t + i * 0.055, bus }); }   // a frog: rrr-ibbit
+    else if (kind === 'b') tone({ type: 'sine', f: 280, f2: 1100, dur: 0.07, vol: 0.18 * v, t, bus });   // a bubble going plop
   }
 
   // ---- wave progression for the level tracks. Three tiers (the game picks one per wave; the boss keeps its own tune):
@@ -737,7 +787,7 @@ const Sound = (() => {
   // the melody drops out under a snare roll and tom run, then a crash lands on the downbeat, the song restarts
   // from the top at the next intensity, and the game launches the next wave on that beat.
   let intensity = 0;
-  const isLevelTrack = n => /^level|^final$/.test(n || '');
+  const isLevelTrack = n => /^level|^final$|^icefjord$/.test(n || '');
   const FILL_BAR = 'k.k.s.k.s.sks.ss';                                    // the run-in, if the fill gets a whole bar
   function fillDrum(left, at) {                                           // `left` steps before the downbeat
     if (left <= 4) return ['l', 'l', 'm', 't'][left - 1];               // toms tumbling down into the crash
@@ -777,7 +827,7 @@ const Sound = (() => {
     rollSection(c);
   }
   function playStep(c) {
-    const t = c.next, F = c.fill, st16 = c.step % 16;
+    const t = c.next + (c.tr.swing && c.step % 2 ? c.tr.swing * c.dur : 0), F = c.fill, st16 = c.step % 16;   // (swing: the off-beat 16ths come late - a shuffle)
     const inFill = F && c.step >= F.from && c.step < F.to, left = inFill ? F.to - c.step : 0;
     if (st16 === 0) {                                                    // the bar line: how hot is it now?
       c.E = c.level ? energyNow() + (c.boost > 0 ? 1 : 0) : 3;
@@ -817,6 +867,7 @@ const Sound = (() => {
         const f = 440 * Math.pow(2, (e.note - 69) / 12) * tp, dur = Math.max(0.05, e.len * c.dur * (ch.gate || 0.9));
         if (ch.w === 'dist') { guitar({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.5 : 1), t, bus: c.bus, chord: ch.chord, pm: ch.pm && e.len <= 1, drive: ch.drive }); continue; }
         if (ch.w === 'triangle') c.rootF = f;                             // the bass note now: jingles take their key from it
+        if (ch.w === 'wob') wob({ f, dur, vol: ch.vol * (tense && ch === c.lead ? 0.6 : 1), t, bus: c.bus }); else
         tone({ type: ch.w, duty: ch.duty, f, dur, vol: ch.vol, t, bus: c.bus, sustain: !ch.pluck });
         if (!c.level) continue;
         if (ch.pluck) { if (top) tone({ type: 'pulse', duty: 0.25, f: f * 2, dur: Math.min(dur, c.dur), vol: ch.vol * 0.55, t, bus: c.bus }); continue; }   // the arpeggio, doubled up top

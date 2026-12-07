@@ -330,7 +330,7 @@ const ICE_RULES = {
 // ---- the level itself: a small frosty moon. Snow drifts = grip; pale glassy strips = thin ice.
 LEVELS[ICE_ID] = {
   id: ICE_ID, hpMul: 1.4, iceBonus: true, ice: true, rules: ICE_RULES, name: 'The Frozen Feta Fjords', short: 'FETA FJORDS', blurb: 'A slippery little moon of frozen feta.',
-  music: 'level2', bossName: 'THE HALLOUMI YETI', tip: 'SNOW = GRIP',
+  music: 'icefjord', bossName: 'THE HALLOUMI YETI', tip: 'SNOW = GRIP',
   radius: 380, sky: [0x0a1a40, 0x2a5a8a], skyCols: [0x060c2a, 0x0a1a40, 0x123060, 0x1a4a7a, 0x2a6a90, 0x4a90a8], bg: '#060c2a', starTint: 0xd8f4ff, dustAlpha: 0.8, bgDecor: 'cosmic',
   surface: { pal: [0x2a4a7a, 0x4a7ab0, 0x7aaad8, 0xa8d0f0, 0xd8ecff, 0xffffff], seed: 6606, clean: true }, skyClean: true,
   depth: { clean: true, light: [-0.55, -0.75, 0.45], dark: [20, 40, 90], shadeA: [0, 55, 100, 140], rim: [220, 245, 255], atmo: [160, 230, 255], atmoW: 0.07, atmoA: 70,
