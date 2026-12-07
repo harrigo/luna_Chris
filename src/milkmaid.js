@@ -369,7 +369,7 @@ const MilkmaidMixin = {
     const G = e.spr.__glowBase;
     if (!G) { e.spr.setTexture(key); return; }
     const d = 8, gk = makeGlowTexture(this, key, 0x9fd8ff, 2, d);
-    e.spr.setTexture(gk); e.spr.setDisplayOrigin(G.dox + d, G.doy + d); G.key = key;
+    e.spr.setTexture(gk); e.spr.setOrigin(0.5, 0.5); G.key = key;          // (the glow pads every side evenly: centred)
   },
   // bake every body frame's glow (and its finer copy) at the start, so she never hitches mid-fight
   mmWarm(e) {

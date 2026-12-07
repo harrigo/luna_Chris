@@ -23,7 +23,7 @@ function makeArmadaTextures(scene, toonRat) {
   const FUR = [0xc4c8dc, 0x868ca6, 0x4a4f6a], PINK = [0xffb0c0, 0xe07a90, 0xa04a60], GLOW = [0xfff6c0, 0xffd23f, 0xd8901a];
   // ---- an IRONCLAD: a riveted rusty hull riding low (waterline at y 52 of 80), a red boot-topping stripe, portholes,
   // a squat funnel, a deck gun in a turret, a bridge, a skull-and-crossforks flag, three rats at the rail, the keel glowing.
-  const hull = (key, W2, H2, wl, keels, big, f) => pixSprite(scene, key, W2, H2, p => {   // f: an animation frame (crew bob, spyglass, flag)
+  const hull = (key, W2, H2, wl, keels, big, f, gun) => pixSprite(scene, key, W2, H2, p => {   // f: an animation frame (crew bob, spyglass, flag); gun: 'aim' (barrels cocked high: about to fire) | 'fire' (recoiled, muzzle flash)
     const fq = f || 0;
     const r = rng(W2 * 7 + H2);
     const x0 = 4, x1 = W2 - 5, bow = x1 - (big ? 26 : 18);
@@ -47,7 +47,10 @@ function makeArmadaTextures(scene, toonRat) {
     const fx = big ? 116 : 70;
     p.rrect(fx, wl - (big ? 62 : 52), fx + (big ? 14 : 11), wl - 20, 2, [0x5a5a6a, 0x3a3a48, 0x1e1e2c]); p.rect(fx, wl - (big ? 58 : 48), fx + (big ? 14 : 11), wl - (big ? 55 : 45), 0xc8301a); p.rect(fx + 1, wl - (big ? 62 : 52), fx + (big ? 13 : 10), wl - (big ? 61 : 51), INK);   // funnel
     for (const tx of big ? [24, bow - 10] : [bow - 12]) {                                                                                  // turrets, guns cocked up
-      p.ell(tx, wl - 22, 10, 6, IRON); p.rect(tx - 10, wl - 22, tx + 10, wl - 20, IRON[1]); p.line([[tx + 4, wl - 26], [tx + 18, wl - 34]], 0x3a3a48, 4); p.line([[tx + 4, wl - 27], [tx + 18, wl - 35]], 0x8a8a98, 1); p.ell(tx + 18, wl - 34, 2, 2, INK);
+      const rc = gun === 'fire' ? 4 : 0, up = gun === 'aim' ? 5 : 0, ex = tx + 18 - rc, ey = wl - 34 + rc * 0.5 - up;
+      p.ell(tx, wl - 22, 10, 6, IRON); p.rect(tx - 10, wl - 22, tx + 10, wl - 20, IRON[1]); p.line([[tx + 4 - rc, wl - 26 + rc * 0.3], [ex, ey]], 0x3a3a48, 4); p.line([[tx + 4 - rc, wl - 27 + rc * 0.3], [ex, ey - 1]], 0x8a8a98, 1); p.ell(ex, ey, 2, 2, INK);
+      if (gun === 'aim') p.ell(ex, ey, 2.6, 2.6, [0xfff6c0, 0xffd23f, 0xd8901a]);                                       // a lit fuse glowing in the muzzle
+      if (gun === 'fire') { p.poly([[ex + 1, ey - 4], [ex + 12, ey - 9], [ex + 8, ey - 1], [ex + 14, ey + 2], [ex + 2, ey + 3]], [0xfff6c0, 0xffb03a, 0xd8501a]); p.ell(ex - 2, ey - 7, 3, 2.5, 0x8a8a9a); }   // FLASH, and a puff
     }
     // the flag: a rat skull over crossed forks
     const fpx = bx + 10;
@@ -66,6 +69,8 @@ function makeArmadaTextures(scene, toonRat) {
   hull('ironclad', 140, 82, 58, [70], false);
   for (let f = 0; f < 4; f++) hull('ironclad_k' + f, 140, 82, 58, [70], false, f);   // its animation frames (enemyanim.js)
   hull('dreadnought', 230, 104, 76, [60, 115, 170], true);
+  for (let f = 0; f < 4; f++) hull('dn_k' + f, 230, 104, 76, [60, 115, 170], true, f);   // (v3.234) the Dreadnought animates too: crew, lookout, flag
+  hull('dn_aim', 230, 104, 76, [60, 115, 170], true, 1, 'aim'); hull('dn_fire', 230, 104, 76, [60, 115, 170], true, 2, 'fire');
   pixSprite(scene, 'keelglow', 24, 16, a => { a.ell(12, 8, 11, 7, 0xd8901a); a.ell(12, 8, 7, 4.5, 0xffd23f); a.ell(12, 8, 3.5, 2.2, 0xfff6c0); }, 0);
   pixSprite(scene, 'keelplate', 22, 14, a => { a.ell(11, 7, 10, 6, [0xffffff, 0xf0f0f0, 0xb8b8b8]); a.ell(11, 7, 5, 3, 0xffffff); for (const x of [3, 19]) a.px(x, 7, 0x6a6a6a); });   // (tinted: green -> amber -> red as it takes damage)
   pixSprite(scene, 'keelcrack', 22, 14, a => { a.line([[4, 4], [9, 7], [7, 11]], 0x1a1020); a.line([[9, 7], [15, 5], [18, 9]], 0x1a1020); a.line([[13, 6], [14, 11]], 0x1a1020); a.px(16, 3, 0x1a1020); }, 0);
@@ -234,6 +239,10 @@ const ArmadaMixin = {
       }
       e.spr.setFlipX(S.dir < 0);
       const fl = S.dir < 0 ? -1 : 1;
+      if (S.big && game.textures.exists('dn_k0')) {          // (v3.234) its frames: crew and flag going; the guns cocked up a moment before a broadside, then the recoil
+        const f = S.fireT > this.t ? 'dn_fire' : (S.fireCd < 0.55 && dist < 520 && this.state === 'play') ? (Math.floor(this.t * 12) % 2 ? 'dn_aim' : 'dn_k1') : 'dn_k' + (Math.floor(this.t * 3) % 4);
+        if (e.spr.texture.key.replace(/@d$/, '') !== f) e.spr.setTexture(f);
+      }
       if ((S.smoke -= dt) <= 0) { S.smoke = 0.12; const im = this.add.image(0, 0, 'puff').setDepth(4.8).setTint(Math.random() < 0.5 ? 0x3a3a48 : 0x6a6a7a).setAlpha(0.6); im.bsx = im.bsy = rnd(0.25, 0.4); this.parts.push({ theta: wrap(e.theta + fl * ((S.big ? 1 : -1) * (S.big ? 8 : 6)) * k / (R + e.h)), h: e.h + (S.big ? 62 : 52) * k, vt: -S.dir * 30, vh: rnd(30, 55), life: rnd(1, 1.6), noGrav: true, grow: 1.8, spr: im }); }
       // keels: follow the hull, pulse
       for (const K of e.keels) {                         // keels: follow the hull. Star Fox style: green -> amber -> red, cracks, smoke; blown off = a smoking hole
@@ -264,7 +273,8 @@ const ArmadaMixin = {
           const b = this.addEBullet('cannonball', gx, gh, tx / T, vh, 9, 6); b.grav = g; b.cball = true; b.shootable = true; b.spr.bsx = b.spr.bsy = 1.4;
           this.muzzleFlash(gx, gh); this.burst(gx, gh, 'spark', 4, 0.6);
         }
-        Sound.sfx('crash'); this.cameras.main.shake(70, 0.003);
+        Sound.sfx('crash'); this.cameras.main.shake(70, 0.003); S.fireT = this.t + 0.22;
+        if (S.big) { e.spr.hsq = 0.6; for (let i = 0; i < 3; i++) this.burst(wrap(e.theta + fl * (i - 1) * 50 * k / (R + e.h)), e.h + 40 * k, 'puff', 2, 0.5); }   // the whole ship shudders; gun smoke
       }
       // depth charges on anyone swimming underneath
       if (under && (S.chargeCd -= dt) <= 0 && dist < (S.big ? 260 : 160)) {

@@ -221,7 +221,7 @@ const MandolineMixin = {
     }
     if (e.rainCd <= 0) {          // a slicing disc skimming the floor: jump it
       e.rainCd = st >= 3 ? 2.4 : 3.4;
-      for (const hh of (st >= 3 ? [14, 90] : [14])) this.addEBullet('blade', e.theta, hh, dirP * 270, 0, 11, 3);
+      for (const hh of (st >= 3 ? [14, 90] : [14])) this.addEBullet('blade', e.theta, hh, dirP * 270, 0, 11, 3); e.mdSlotT = this.t + 0.3;
       Sound.sfx('zing');
     }
     if (e.sumCd <= 0 && this.enemies.length < 3) { e.sumCd = st >= 2 ? 9 : 12; this.spawnEnemy('drone'); }
@@ -229,6 +229,30 @@ const MandolineMixin = {
       .concat(st >= 3 ? [[[-48, 20], [-38, 30], [-44, 46]], [[40, -40], [48, -28], [42, -16]], [[10, -50], [16, -40], [8, -32]]] : []),
       (ox, oy) => this.mPt(e, ox, oy), [0xff5a2a, 0xffd23f]);
     if (st >= 3 && Math.random() < dt * 8) { const q = this.mPt(e, rnd(-40, 40), rnd(-40, 50)); this.burst(q.theta, q.h, 'spark', 1, 0.6); }
+
+    this.mandoAnim(e, dt, beam);
+  },
+  // (v3.234) its face and works: the cog turns, the eye goes white-hot while a beam is lining up, the slot gapes as a
+  // disc comes out, a shutter blink now and then, a wince when it's hit; steam puffs from the handle; squash on slams
+  mandoAnim(e, dt, beam) {
+    const t = this.t, A = e.mdA || (e.mdA = { blinkT: 3, steamT: 0 });
+    A.blinkT -= dt; if (A.blinkT < -0.12) A.blinkT = rnd(2.5, 5);
+    if (e.flash > 0 && !(A.owCd > t)) { A.owT = t + 0.25; A.owCd = t + 1; }
+    let f;
+    if (A.owT > t) f = 'md_ow';
+    else if (beam && beam.t <= beam.warn) f = 'md_ch';
+    else if (beam) f = Math.floor(t * 30) % 2 ? 'md_ch' : 'md_c0';
+    else if (e.mdSlotT > t) f = 'md_sl';
+    else if (A.blinkT < 0) f = 'md_sh';
+    else f = ['md_c0', 'md_c1', 'md_c2'][Math.floor(t * (e.stage >= 3 ? 14 : 8)) % 3];
+    if (e.spr.texture.key.replace(/@d$/, '') !== f) e.spr.setTexture(f);
+    // a judder when an arm slams home; a slow hum otherwise
+    const slam = (e.arms || []).some(a => a.st === 'slam');
+    const j = slam ? Math.sin(t * 70) * 0.03 : Math.sin(t * 3) * 0.012; e.spr.sqx = 1 + j; e.spr.sqy = 1 - j;
+    if ((A.steamT -= dt) <= 0 && this.fxHaze) {                                       // steam from either end of the handle
+      A.steamT = e.stage >= 3 ? 0.12 : 0.3;
+      for (const sd of [-1, 1]) { const q = this.mScreen(e, [sd * 26, -62]); this.fxHaze.emitParticleAt(q.x, q.y, 1); }
+    }
   },
   mandoStage(e, P) {
     const f = e.hp / e.maxHp, want = f > 0.66 ? 1 : f > 0.33 ? 2 : 3;

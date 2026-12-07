@@ -181,38 +181,72 @@ function makeFondueTextures(scene) {
     for (const [x, y, l] of [[44, 63, 40], [104, 63, 44], [26, 113, 42], [124, 113, 40], [10, 163, 26], [140, 163, 26]]) p.line([[x, y], [x, y + l]], CH[1], 3);   // cheese pouring off them
     p.ell(75, 26, 12, 8, GOLD); p.ell(75, 20, 6, 6, CH);
   });
-  // LE GRAND FROMAGE: the pot, the rat, his fork, and the rat on foot (act 2)
-  pixSprite(scene, 'gf_pot', 124, 84, p => {
+  // LE GRAND FROMAGE: the pot, the rat, his fork, and the rat on foot (act 2). (v3.234) all posable, so they animate:
+  // the fondue bubbles and the burners flicker; the rat breathes, twitches his moustache, blinks, glares through his
+  // monocle as he aims, guffaws as he flings croutons, bellows as he tips the pot, and loses the monocle when hit; on
+  // foot he marches (4 steps, coat-tails and tail swinging), leans into a charge, tucks up in a leap and lands squashed.
+  const gfPot = (key, f) => pixSprite(scene, key, 124, 84, p => {
     const CU = [0xffb070, 0xd0703a, 0x7a3418];
     p.poly([[10, 22], [114, 22], [104, 70], [20, 70]], CU);                                  // copper pot
+    for (const x of [34, 62, 90]) p.line([[x, 30], [x - 2, 64]], 0xffc890);                    // a shine on the copper
     p.rect(12, 18, 112, 26, [0xffd0a0, 0xe08a4a, 0x8a4420][1]); p.rect(12, 18, 112, 20, 0xffe0c0);   // rim
     p.ell(62, 20, 48, 6, CH);                                                                 // bubbling fondue
-    for (const [x, y] of [[40, 19], [70, 18], [88, 20], [54, 21]]) p.ell(x, y, 3, 2, 0xfff8d0);
+    const B = [[[40, 19, 3], [70, 18, 2], [88, 20, 3], [54, 21, 1]], [[46, 18, 2], [64, 20, 3], [84, 19, 1], [30, 20, 2]], [[36, 20, 1], [58, 18, 3], [92, 18, 2], [74, 21, 2]]][f];
+    for (const [x, y, r] of B) { p.ell(x, y - r * 0.6, r + 1, r, 0xfff8d0); if (r > 2) p.px(x - 1, y - r, 0xffffff); }
     p.line([[10, 30], [0, 34], [4, 42]], 0x4a2a1a, 3); p.line([[114, 30], [123, 34], [119, 42]], 0x4a2a1a, 3);   // handles
-    for (const [x, l] of [[30, 10], [48, 6], [80, 12], [96, 7]]) p.line([[x, 24], [x, 24 + l]], CH[1], 2);       // drips over the side
+    for (const [x, l] of [[30, 10], [48, 6], [80, 12], [96, 7]]) { const ll = l + ((x + f * 3) % 4); p.line([[x, 24], [x, 24 + ll]], CH[1], 2); p.ell(x, 25 + ll, 1.5, 2, CH[1]); }   // drips over the side, stretching
     p.rect(30, 70, 94, 74, 0x3a3a44); p.rect(36, 74, 40, 80, 0x3a3a44); p.rect(84, 74, 88, 80, 0x3a3a44);   // the stand
-    for (let k = 0; k < 5; k++) p.poly([[42 + k * 10, 82], [46 + k * 10, 82], [44 + k * 10, 74]], [0xfff0a0, 0x5ac8ff, 0x1a6ab0]);   // blue burner flames
+    for (let k = 0; k < 5; k++) { const hh = [8, 6, 9, 7, 8][(k + f) % 5]; p.poly([[42 + k * 10, 83], [46 + k * 10, 83], [44 + k * 10 + ((k + f) % 3 - 1), 83 - hh]], [0xfff0a0, 0x5ac8ff, 0x1a6ab0]); }   // blue burner flames, flickering
   });
-  pixSprite(scene, 'gf_rat', 64, 62, p => {                     // pompous rat aristocrat: top hat, monocle, moustache, red coat
-    p.poly([[14, 60], [16, 34], [48, 34], [50, 60]], [0xff6a5a, 0xd02a2a, 0x7a1010]); p.rect(30, 36, 34, 60, 0xffd040);   // coat, gold buttons line
-    p.poly([[28, 34], [36, 34], [32, 44]], 0xffffff);                                         // cravat
-    p.ell(32, 24, 14, 11, RAT); p.ell(20, 14, 5, 5, [0xffd0d8, PINK, 0xc87888]); p.ell(44, 14, 5, 5, [0xffd0d8, PINK, 0xc87888]);
-    p.ell(32, 31, 4, 3, PINK); p.line([[24, 31], [16, 29]], DARK); p.line([[40, 31], [48, 29]], DARK);   // nose and moustache
-    p.ell(26, 24, 2, 2, DARK); p.ell(38, 24, 4, 4, [0xe0f0ff, 0xa0b8d0, 0x5a6a80]); p.ell(38, 24, 2, 2, DARK); p.line([[42, 26], [44, 34]], 0xffd040);   // eye, monocle on a chain
-    p.rect(22, 2, 42, 12, DARK); p.rect(18, 11, 46, 13, DARK); p.rect(22, 9, 42, 10, 0xd02a2a);   // top hat with a red band
+  gfPot('gf_pot', 0); gfPot('gf_pot0', 0); gfPot('gf_pot1', 1);   // (gf_pot itself is a baked file: the animation uses gf_pot0-2, all drawn here, so they match)
+  gfPot('gf_pot2', 2);
+  // o: { by: bob, eye: 'open'|'blink'|'glare'|'shut', mouth: 'shut'|'laugh'|'yell'|'ow', mono: monocle in / 'pop', tash: moustache twitch, hat: tilt px }
+  const gfRat = (key, o) => pixSprite(scene, key, 64, 62, p => {
+    const by = o.by || 0, ht = o.hat || 0, tw = o.tash || 0;
+    p.poly([[14, 60], [16, 34 + by], [48, 34 + by], [50, 60]], [0xff6a5a, 0xd02a2a, 0x7a1010]); p.rect(30, 36 + by, 34, 60, 0xffd040);   // coat, gold buttons line
+    p.poly([[28, 34 + by], [36, 34 + by], [32, 44 + by]], 0xffffff);                         // cravat
+    const y = by;
+    p.ell(32, 24 + y, 14, 11, RAT); p.ell(20, 14 + y, 5, 5, [0xffd0d8, PINK, 0xc87888]); p.ell(44, 14 + y, 5, 5, [0xffd0d8, PINK, 0xc87888]);
+    p.ell(32, 31 + y, 4, 3, PINK);
+    p.line([[24, 31 + y], [16, 29 + y - tw]], DARK); p.line([[40, 31 + y], [48, 29 + y - tw]], DARK);   // moustache (twitching)
+    p.line([[24, 32 + y], [17, 32 + y - tw]], DARK); p.line([[40, 32 + y], [47, 32 + y - tw]], DARK);
+    const m = o.mouth || 'shut';
+    if (m === 'laugh') { p.ell(32, 35 + y, 5, 3, 0x5a0a1a); p.rect(29, 33 + y, 35, 33 + y, 0xffffff); }
+    else if (m === 'yell') { p.ell(32, 36 + y, 4, 4, 0x5a0a1a); p.ell(32, 38 + y, 2, 1.5, 0xff8a9a); }
+    else if (m === 'ow') { p.ell(32, 35 + y, 3, 2.5, 0x5a0a1a); }
+    const e = o.eye || 'open';
+    if (e === 'blink' || e === 'shut') p.line([[24, 24 + y], [28, 24 + y]], DARK); else p.ell(26, 24 + y, 2, e === 'glare' ? 1.4 : 2, DARK);
+    if (e === 'glare' || m === 'yell') { p.line([[22, 19 + y], [29, 21 + y]], DARK, 2); p.line([[42, 18 + y], [35, 20 + y]], DARK, 2); }   // brows down
+    if (o.mono === 'pop') { p.ell(38, 24 + y, 2, 3, DARK); p.ell(46, 40 + y, 4, 4, [0xe0f0ff, 0xa0b8d0, 0x5a6a80]); p.line([[44, 26 + y], [46, 36 + y]], 0xffd040); }   // the monocle's fallen out: dangling on its chain
+    else { p.ell(38, 24 + y, 4, 4, [0xe0f0ff, 0xa0b8d0, 0x5a6a80]); p.ell(38, 24 + y, e === 'glare' ? 2.4 : 2, e === 'glare' ? 2.4 : 2, e === 'blink' ? 0xa0b8d0 : DARK); if (e === 'glare') p.px(37, 23 + y, 0xffffff); p.line([[42, 26 + y], [44, 34 + y]], 0xffd040); }
+    p.rect(22 + ht, 2 + y - Math.abs(ht) * 0.5, 42 + ht, 12 + y, DARK); p.rect(18 + ht * 0.6, 11 + y, 46 + ht * 0.6, 13 + y, DARK); p.rect(22 + ht, 9 + y, 42 + ht, 10 + y, 0xd02a2a);   // top hat with a red band
   });
+  gfRat('gf_rat', {}); gfRat('gf_rat0', {}); gfRat('gf_rat1', { by: 1, tash: 1 }); gfRat('gf_ratb', { eye: 'blink' });
+  gfRat('gf_ratg', { eye: 'glare', tash: -1 }); gfRat('gf_ratl', { mouth: 'laugh', eye: 'shut', hat: 2, by: -1, tash: 2 }); gfRat('gf_raty', { mouth: 'yell', hat: -2, by: -1 }); gfRat('gf_rato', { mouth: 'ow', mono: 'pop', by: 1 });
   pixSprite(scene, 'gf_fork', 120, 12, p => { p.rect(0, 4, 18, 8, 0x6a3a1a); p.rect(18, 5, 104, 7, SIL[1]); p.rect(18, 5, 104, 5, SIL[0]); for (const y of [2, 9]) p.rect(102, y, 119, y + 1, SIL[0]); p.rect(102, 2, 104, 10, SIL[1]); });
-  pixSprite(scene, 'gf_ratbig', 70, 96, p => {
-    p.poly([[18, 92], [16, 46], [54, 46], [52, 92]], [0xff6a5a, 0xd02a2a, 0x7a1010]); p.rect(33, 48, 37, 90, 0xffd040);
-    p.rect(20, 88, 30, 95, DARK); p.rect(42, 88, 52, 95, DARK);                              // boots
-    p.poly([[30, 46], [40, 46], [35, 56]], 0xffffff);
-    p.ell(35, 34, 16, 13, RAT); p.ell(21, 22, 6, 6, [0xffd0d8, PINK, 0xc87888]); p.ell(49, 22, 6, 6, [0xffd0d8, PINK, 0xc87888]);
-    p.ell(35, 42, 5, 3, PINK); p.line([[26, 42], [16, 39]], DARK); p.line([[44, 42], [54, 39]], DARK);
-    p.line([[24, 31], [32, 34]], DARK, 2); p.line([[46, 31], [38, 34]], DARK, 2);              // furious now
-    p.ell(29, 35, 2, 2, 0xff3a3a); p.ell(41, 35, 2, 2, 0xff3a3a);
-    p.rect(26, 6, 44, 18, DARK); p.rect(22, 17, 48, 19, DARK); p.line([[26, 10], [44, 14]], 0x6a6a74);   // a dented hat
-    p.line([[1, 70], [16, 60]], RAT[1], 3);                                                  // tail
+  // on foot: o = { step: legs [l, r] lift px, lean: px forward at the top, tuck, sq: squash, coat: coat-tail swing px, tail: phase, mouth, ow }
+  const gfBig = (key, o) => pixSprite(scene, key, 70, 96, p => {
+    const ln = o.lean || 0, sq = o.sq || 0, st = o.step || [0, 0], tk = o.tuck ? 10 : 0, cs = o.coat || 0;
+    const T = (x, y) => [Math.round(x + ln * (1 - y / 96)), Math.round(y + sq * (1 - y / 96))];   // (whole pixels: rects drop fractional ones)                      // lean the top forward, squash the top down
+    const poly = (pts, c) => p.poly(pts.map(([x, y]) => T(x, y)), c);
+    p.line([T(1 - cs, 70 + Math.sin(o.tail || 0) * 4), T(16, 60)].map(([x, y]) => [x, y]), RAT[1], 3);   // tail
+    p.rect(20, 88 - st[0] - tk, 30, 95 - st[0] - tk, DARK); p.rect(42, 88 - st[1] - tk, 52, 95 - st[1] - tk, DARK);   // boots
+    poly([[18 - cs, 92 - tk], [16, 46], [54, 46], [52 + cs, 92 - tk]], [0xff6a5a, 0xd02a2a, 0x7a1010]);
+    { const [x0, y0] = T(33, 48), [, y1] = T(33, 90 - tk); p.rect(x0, y0, x0 + 4, y1, 0xffd040); }
+    poly([[30, 46], [40, 46], [35, 56]], 0xffffff);
+    const H = T(35, 34), hx = H[0] - 35, hy = H[1] - 34;
+    p.ell(35 + hx, 34 + hy, 16, 13, RAT); p.ell(21 + hx, 22 + hy, 6, 6, [0xffd0d8, PINK, 0xc87888]); p.ell(49 + hx, 22 + hy, 6, 6, [0xffd0d8, PINK, 0xc87888]);
+    p.ell(35 + hx, 42 + hy, 5, 3, PINK); p.line([[26 + hx, 42 + hy], [16 + hx, 39 + hy]], DARK); p.line([[44 + hx, 42 + hy], [54 + hx, 39 + hy]], DARK);
+    p.line([[24 + hx, 31 + hy], [32 + hx, 34 + hy]], DARK, 2); p.line([[46 + hx, 31 + hy], [38 + hx, 34 + hy]], DARK, 2);   // furious now
+    if (o.ow) { p.line([[27 + hx, 35 + hy], [31 + hx, 35 + hy]], DARK); p.line([[39 + hx, 35 + hy], [43 + hx, 35 + hy]], DARK); }
+    else { p.ell(29 + hx, 35 + hy, 2, 2, 0xff3a3a); p.ell(41 + hx, 35 + hy, 2, 2, 0xff3a3a); }
+    if (o.mouth) { p.ell(35 + hx, 47 + hy, 4, 3, 0x5a0a1a); p.rect(32 + hx, 45 + hy, 38 + hx, 45 + hy, 0xffffff); }
+    p.rect(26 + hx, 6 + hy, 44 + hx, 18 + hy, DARK); p.rect(22 + hx, 17 + hy, 48 + hx, 19 + hy, DARK); p.line([[26 + hx, 10 + hy], [44 + hx, 14 + hy]], 0x6a6a74);   // a dented hat
   });
+  gfBig('gf_ratbig', {});
+  [[[4, 0], 2, 0], [[0, 0], 0, 1.6], [[0, 4], -2, 3.1], [[0, 0], 0, 4.7]].forEach(([st, cs, tl], i) => gfBig('gf_rw' + i, { step: st, coat: cs, tail: tl }));
+  gfBig('gf_rc', { lean: 10, step: [3, 0], coat: -3, mouth: true, tail: 1 }); gfBig('gf_rj', { tuck: true, mouth: true, coat: 3, tail: 2 });
+  gfBig('gf_rs', { sq: 10, step: [0, 0], coat: 4, mouth: true }); gfBig('gf_rh', { ow: true, lean: -4, tail: 3 });
 }
 
 const FD_FAR_K = 0.45, FD_SPOUT = 245, FD_ZIP = 340;   // curtain spout height, zipline speed
@@ -398,7 +432,7 @@ const FondueMixin = {
   gfInit(e) {
     const F = this.fd || this.fdInit();
     const S = e.gfS = { st: 'drift', t: 0, cd: 2.2, i: 0, p2: false, tilt: 0, aim: 0, thrust: 0 };
-    S.rat = this.add.image(0, 0, 'gf_rat').setDepth(5.98);
+    S.rat = this.add.image(0, 0, 'gf_rat0').setDepth(5.98);
     S.fork = this.add.image(0, 0, 'gf_fork').setDepth(6.05).setOrigin(0.12, 0.5);
     F.boss = e; e.mmLock = true;
     return S;
@@ -425,7 +459,7 @@ const FondueMixin = {
     } else {
       // ---- ACT 2: on foot
       if (S.st === 'shatter') {
-        if (!S.n) { S.n = 1; F.pour = null; this.fdWave(e.theta, 56); for (let k = 0; k < 12; k++) { const im = this.add.image(0, 0, 'db_rock').setDepth(6.2).setTint(0xd0703a); im.bsx = im.bsy = rnd(1, 1.8); this.parts.push({ theta: e.theta, h: e.h, vt: rnd(-260, 260), vh: rnd(100, 380), life: rnd(0.8, 1.3), spr: im, rot: 0, rv: rnd(-10, 10) }); } e.spr.setTexture('gf_ratbig'); S.rat.setVisible(false); e.spr.bsx = e.spr.bsy = 1.2; }
+        if (!S.n) { S.n = 1; F.pour = null; this.fdWave(e.theta, 56); for (let k = 0; k < 12; k++) { const im = this.add.image(0, 0, 'db_rock').setDepth(6.2).setTint(0xd0703a); im.bsx = im.bsy = rnd(1, 1.8); this.parts.push({ theta: e.theta, h: e.h, vt: rnd(-260, 260), vh: rnd(100, 380), life: rnd(0.8, 1.3), spr: im, rot: 0, rv: rnd(-10, 10) }); } e.spr.setTexture('gf_rw0'); S.rat.setVisible(false); e.spr.bsx = e.spr.bsy = 1.2; }
         e.h += (48 - e.h) * Math.min(1, dt * 6);
         if (S.t > 1.2) this.gfIdle(e);
         return;
@@ -462,15 +496,40 @@ const FondueMixin = {
   gfRain(e, S) {                                                         // a shower of croutons flung high
     if (!S.n) {
       S.n = 1;
-      for (let k = 0; k < (S.p2 ? 9 : 7); k++) { const b = this.addEBullet('crouton', e.theta, e.h + 40, rnd(-240, 240), rnd(520, 720), 8, 3.2); b.grav = 700; b.spinV = rnd(-8, 8); }
+      for (let k = 0; k < (S.p2 ? 10 : 8); k++) { const b = this.addEBullet('crouton', e.theta, e.h + 40, rnd(-240, 240), rnd(520, 720), 8, 3.2); b.grav = 700; b.spinV = rnd(-8, 8); }
       Sound.sfx('fan');
     }
     if (S.t > 1.6) this.gfIdle(e);
   },
-  gfIdle(e) { const S = e.gfS; S.side = 0; S.st = 'drift'; S.t = 0; S.cd = S.p2 ? rnd(0.8, 1.2) : rnd(1.2, 1.8); S.thrust = 0; },
+  gfIdle(e) { const S = e.gfS; if (S.st === 'leap') S.landT = 0.25; S.side = 0; S.st = 'drift'; S.t = 0; S.cd = S.p2 ? rnd(0.6, 0.95) : rnd(0.9, 1.35); S.thrust = 0; },   // (v3.234: shorter breathers: 1.2-1.8 / 0.8-1.2 before)
+  // (v3.234) which frame: the pot bubbling and flickering; the rat's face for what he's doing; on foot, his stride
+  gfAnim(e, S) {
+    const t = this.t, dt = this.lastDt || 0.016;
+    S.blinkT = (S.blinkT === undefined ? 2 : S.blinkT) - dt; if (S.blinkT < -0.13) S.blinkT = rnd(2, 4.5);
+    if (e.flash > 0 && !(S.owCd > t)) { S.owT = t + 0.3; S.owCd = t + 1.1; }
+    const ow = S.owT > t;
+    const set = (im, k) => { if (im.texture.key.replace(/@d$/, '') !== k) im.setTexture(k); };
+    if (!S.p2) {
+      set(e.spr, ['gf_pot0', 'gf_pot1', 'gf_pot2'][Math.floor(t * 8) % 3]);
+      const lancing = S.st === 'lance' && S.t < 1.0;
+      set(S.rat, ow ? 'gf_rato' : lancing ? 'gf_ratg' : S.st === 'rain' ? (Math.floor(t * 8) % 2 ? 'gf_ratl' : 'gf_rat1') : S.st === 'tip' ? 'gf_raty' : S.blinkT < 0 ? 'gf_ratb' : Math.floor(t * 2.5) % 2 ? 'gf_rat1' : 'gf_rat0');
+    } else if (S.st !== 'shatter' || S.t > 0.3) {
+      S.landT = Math.max(0, (S.landT || 0) - dt);
+      const air = S.st === 'leap' && e.h > 52;
+      let k;
+      if (ow) k = 'gf_rh';
+      else if (S.landT > 0) k = 'gf_rs';
+      else if (air) k = 'gf_rj';
+      else if (S.st === 'leap') k = 'gf_rs';
+      else if (S.st === 'charge') k = S.t < 0.5 ? (Math.floor(t * 20) % 2 ? 'gf_rc' : 'gf_rw0') : 'gf_rc';
+      else k = 'gf_rw' + (Math.floor(t * (S.st === 'rain' ? 6 : 10)) % 4);
+      set(e.spr, k); e.spr.setFlipX((e.dir || 1) < 0);
+    }
+  },
   gfParts(e) { const S = e.gfS; if (!S) return; for (const im of [S.rat, S.fork]) if (im) im.destroy(); S.rat = S.fork = null; if (this.fd) { this.fd.pour = null; this.fd.waves = []; } },
   gfDraw(e) {
     const S = e.gfS; if (!S || !S.fork) return;
+    this.gfAnim(e, S);
     const vis = e.spr.visible, sx = e.spr.scaleX, sy = e.spr.scaleY;
     if (!S.p2) {
       e.spr.setRotation(e.spr.rotation + S.tilt);

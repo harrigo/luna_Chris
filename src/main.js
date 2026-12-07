@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.233';
+const BUILD = 'v3.234';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -32,7 +32,7 @@ const TEX_DENS = { admiral: 1.3, admiral_b: 1.3, anchovy0: 1.38, anchovy1: 1.38,
 // finer redraw of whatever frame it's on: the PNGs above were redrawn offline, anything else is redrawn once at runtime (densTex)
 // the first time place() meets it, and its '@d' copy is used. Same size on screen, hitboxes unchanged.
 const DENS_K = 1.1;
-const BOSS_DENS = { baron: 1.35, milkmaid: 1.25, kingboss: 1.15 };
+const BOSS_DENS = { baron: 1.35, milkmaid: 1.25, mm_b0: 1.25, kingboss: 1.15 };
 // enemy eye-pop positions are in texture pixels: move them to the finer textures' pixels
 for (const t in ENEMY) { const e = ENEMY[t], k = e.k || 1.22; if (e.eyes && k >= DENS_K) e.eyes = e.eyes.map(q => q.map(v => v * k)); }
 // redraw a code-drawn texture with f times the pixels, as if drawn at that size: a soft area sample, snapped back to the sprite's own

@@ -168,7 +168,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('ghostpirate', 0), S('ghostpirate', 0.6), S('polterwedge', 1.4), S('phantom', 2.2), S('polterwedge', 3), S('ghostpirate', 3.8), S('polterwedge', 4.6), S('polterwedge', 5), S('phantom', 5.4), S('ghostpirate', 6.2), S('polterwedge', 7), S('ghostpirate', 7.8)] },
       { name: 'WAVE 3', spawns: [S('polterwedge', 0), S('ghostpirate', 0.5), S('ghostpirate', 1), S('phantom', 1.8), S('polterwedge', 2.4), S('polterwedge', 2.8), S('ghostpirate', 3.6), S('polterwedge', 4), S('phantom', 4.4), S('ghostpirate', 5), S('polterwedge', 5.6), S('polterwedge', 6), S('ghostpirate', 6.4), S('polterwedge', 7), S('phantom', 7.8), S('ghostpirate', 8.4)] }
     ],
-    boss: { tex: 'milkmaid', hp: 255, ai: 'milkmaid', scale: 1.25 },
+    boss: { tex: 'mm_b0', hp: 255, ai: 'milkmaid', scale: 1.25 },   // (v3.234: her drawn frames, not the old baked file, so every frame matches)
     win: 'The Phantom Milkmaid has curdled into mist!\nBessie floated free... straight into a waiting tractor beam.\nThe rats are fleeing to a smoking volcano planet.'
   },
 
@@ -255,7 +255,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('slicer', 0), S('slicer', 0.4), S('gogglerat', 0.4), S('gogglerat', 0.8), S('drone', 1.2), S('drone', 1.6), S('drone', 2.1), S('drone', 2.6), S('gogglerat', 3.4), S('slicer', 3.8), S('slicer', 4.2), S('drone', 5), S('gogglerat', 5.8), S('drone', 6.6), S('gogglerat', 7.1), S('slicer', 7.6), S('gogglerat', 8.2)] },
       { name: 'WAVE 3', spawns: [S('slicer', 0), S('slicer', 0.4), S('slicer', 0.4), S('drone', 0.4), S('gogglerat', 0.4), S('drone', 0.8), S('gogglerat', 1.4), S('drone', 2), S('gogglerat', 2.5), S('slicer', 3), S('gogglerat', 3.6), S('drone', 4.2), S('drone', 5), S('gogglerat', 5.6), S('drone', 6), S('slicer', 6.4), S('drone', 7), S('gogglerat', 7.6), S('drone', 8.2), S('gogglerat', 8.8), S('slicer', 9.4)] },
     ],
-    boss: { tex: 'mandoline', hp: 300, ai: 'mandoline' },
+    boss: { tex: 'md_c0', hp: 300, ai: 'mandoline' },
     win: 'The Mega-Mandoline is sliced and diced!\nBessie bounced clear of the blades... right into a tractor beam.\nThe rats are fleeing to a tiny cheddar moon.'
   },
 
@@ -335,7 +335,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('ironclad', 0), S('torprat', 1), ...SCHOOL(2, 6), S('sharkrat', 2.8), S('flyer', 3.5), S('torprat', 4.5), S('torprat', 5.5), S('ironclad', 6.5), S('sharkrat', 7), ...SCHOOL(7.5, 7), S('drone', 8.2), S('drone', 9), S('torprat', 10), S('sharkrat', 10.5), ...SCHOOL(11.5, 6), S('torprat', 12), S('torprat', 12.5), S('sharkrat', 13), S('flyer', 13.5)] },
       { name: 'WAVE 3', spawns: [S('ironclad', 0), ...SCHOOL(1, 7), S('torprat', 2), S('ironclad', 3), S('torprat', 4), S('flyer', 5), ...SCHOOL(6, 8), S('sharkrat', 6.5), S('torprat', 7), S('torprat', 7.8), S('ironclad', 8.5), S('sharkrat', 9), S('torprat', 9.5), S('drone', 10.5), ...SCHOOL(11, 8), ...SCHOOL(11.5, 8), S('torprat', 12.5), ...SCHOOL(13, 8), S('torprat', 13.5)] }
     ],
-    boss: { tex: 'dreadnought', hp: 90, ai: 'dreadnought', scale: 1.5 },
+    boss: { tex: 'dn_k0', hp: 90, ai: 'dreadnought', scale: 1.5 },
     win: 'The flagship is going down in flames!\nBessie was bundled into an escape pod...\n...that crashed straight into a giant block of Swiss.'
   },
 
@@ -517,7 +517,7 @@ const LEVELS = {
       { name: 'WAVE 2', spawns: [S('kamikaze', 0), S('dipped', 0.8), S('forkrat', 1.4), S('skimmer', 2.4), S('kamikaze', 3), S('forkrat', 3.8), S('dipped', 4.8), S('skimmer', 5.4), S('kamikaze', 6.2), S('forkrat', 7), S('dipped', 8), S('skimmer', 8.6)] },
       { name: 'WAVE 3', spawns: [S('dipped', 0), S('kamikaze', 0.8), S('forkrat', 1.6), S('skimmer', 2.2), S('kamikaze', 3), S('forkrat', 3.6), S('dipped', 4.6), S('kamikaze', 5.2), S('skimmer', 6), S('forkrat', 6.8), S('kamikaze', 7.6), S('dipped', 8.4), S('forkrat', 9.4)] }
     ],
-    boss: { tex: 'gf_pot', hp: 190, ai: 'grandfromage' },
+    boss: { tex: 'gf_pot0', hp: 190, ai: 'grandfromage' },
     win: 'Le Grand Fromage toppled into his own fondue!\nBessie bobbed up out of the fountain... and straight into another rat-ship.\nMore warps are out there somewhere...'
 
   }
@@ -813,7 +813,8 @@ function makeLevelTextures(scene) {
   // boss: the Mega-Mandoline, a giant box grater. A carry handle on top, angry brow plates over one big red laser
   // eye in a chrome bezel, a slicer slot full of teeth, rows of raised grater holes, a brass cog, wires, rivets and
   // shoulder sockets for its robot arms (the arms, the eye glow and the laser are drawn in mandoline.js)
-  pixSprite(scene, 'mandoline', 120, 128, a => {
+  // (v3.234) posable: o = { cog: turn phase, eye: 'open'|'charge'|'shut'|'small', brow: +1 lowered / -1 raised, slot: open 0..1 }
+  const mando = (key, o) => pixSprite(scene, key, 120, 128, a => {
     const DARK = [0x7a8494, 0x4a5262, 0x2a3040], STEEL = [0xf2f6fc, 0xb4bece, 0x7a8698];
     a.rrect(36, 0, 84, 18, 7, DARK); a.rrect(44, 5, 76, 12, 3, -1);                                          // carry handle
     a.rect(40, 14, 80, 18, 0x3b4252);
@@ -827,18 +828,24 @@ function makeLevelTextures(scene) {
     }
     a.poly([[edge(58) + 4, 58], [116 - edge(58), 58], [116 - edge(64), 64], [edge(64) + 4, 64]], 0x1c2232);      // the slicer slot...
     a.line([[edge(58) + 6, 58], [114 - edge(58), 58]], 0xffffff);
-    for (let x = edge(64) + 8; x < 110 - edge(64); x += 6) a.poly([[x, 63], [x + 4, 63], [x + 2, 67]], [0xffffff, 0xd8e0ec, 0x9aa4b4]);   // ...with serrated teeth
+    if (o.slot) { a.poly([[edge(58) + 4, 57], [116 - edge(58), 57], [116 - edge(68), 68], [edge(68) + 4, 68]], 0x1c2232); a.line([[edge(62) + 8, 62], [112 - edge(62), 62]], 0xff5a2a); }   // gaping: a glint of the blade inside
+    for (let x = edge(64) + 8; x < 110 - edge(64); x += 6) { const yo = o.slot ? 3 : 0; a.poly([[x, 63 + yo], [x + 4, 63 + yo], [x + 2, 67 + yo]], [0xffffff, 0xd8e0ec, 0x9aa4b4]); }   // ...with serrated teeth
     a.ell(60, 40, 16, 16, [0xffffff, 0x9aa4b4, 0x3b4252]); a.ell(60, 40, 12.5, 12.5, 0x1c2232);                // the eye: chrome bezel...
-    a.ell(60, 40, 11, 11, [0xff9a9a, 0xff2020, 0x8a0a0a]); a.ell(60, 40, 4.5, 4.5, [0xffe0e0, 0xffb0b0, 0xff6060]);   // ...red lens, hot core
-    a.rect(53, 33, 55, 35, 0xffffff); a.px(57, 32, 0xffffff);
-    a.poly([[30, 21], [54, 28], [54, 32], [28, 25]], DARK); a.poly([[90, 21], [66, 28], [66, 32], [92, 25]], DARK);   // angry brow plates
+    const ey = o.eye || 'open';
+    if (ey === 'shut') { a.ell(60, 40, 11, 11, DARK); a.line([[49, 40], [71, 40]], 0x1c2232, 2); for (const x of [52, 60, 68]) a.px(x, 37, 0xf2f6fc); }   // the shutter, closed
+    else if (ey === 'charge') { a.ell(60, 40, 11.5, 11.5, [0xffffff, 0xff6a6a, 0xd01010]); a.ell(60, 40, 7, 7, [0xffffff, 0xffe0a0, 0xff8a3a]); a.ell(60, 40, 3, 3, 0xffffff); for (const [dx, dy] of [[-14, -14], [14, -14], [-15, 13], [15, 13]]) a.line([[60 + dx * 0.85, 40 + dy * 0.85], [60 + dx * 1.1, 40 + dy * 1.1]], 0xffd23f); }   // white-hot, about to fire
+    else { const r = ey === 'small' ? 7 : 11; a.ell(60, 40, r, r, [0xff9a9a, 0xff2020, 0x8a0a0a]); a.ell(60, 40, r * 0.4, r * 0.4, [0xffe0e0, 0xffb0b0, 0xff6060]); a.rect(53, 33, 55, 35, 0xffffff); a.px(57, 32, 0xffffff); }
+    const bw = (o.brow || 0) * 4;                                                                            // angry brow plates (lowered to glare, raised when it's hurt)
+    a.poly([[30, 21 + bw * 0.3], [54, 28 + bw], [54, 32 + bw], [28, 25 + bw * 0.3]], DARK); a.poly([[90, 21 + bw * 0.3], [66, 28 + bw], [66, 32 + bw], [92, 25 + bw * 0.3]], DARK);
     a.ell(24, 46, 8, 8, [0xffe08a, 0xd0962a, 0x7a5414]);                                                       // brass cog
-    for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2; a.rect(Math.round(24 + Math.cos(t) * 9) - 1, Math.round(46 + Math.sin(t) * 9) - 1, Math.round(24 + Math.cos(t) * 9) + 1, Math.round(46 + Math.sin(t) * 9) + 1, 0xd0962a); }
+    for (let i = 0; i < 8; i++) { const t = (i + (o.cog || 0)) / 8 * Math.PI * 2; a.rect(Math.round(24 + Math.cos(t) * 9) - 1, Math.round(46 + Math.sin(t) * 9) - 1, Math.round(24 + Math.cos(t) * 9) + 1, Math.round(46 + Math.sin(t) * 9) + 1, 0xd0962a); }
     a.ell(24, 46, 2.5, 2.5, 0x3b4252);
     a.line([[92, 30], [99, 38], [100, 50]], 0xe03030); a.line([[95, 30], [103, 40], [104, 52]], 0x3a8aff);      // wires
     a.ell(9, 64, 7, 7, DARK); a.ell(9, 64, 3, 3, 0x1c2232); a.ell(111, 64, 7, 7, DARK); a.ell(111, 64, 3, 3, 0x1c2232);   // shoulder sockets
     a.line([[30, 100], [36, 103]], 0x7a8698); a.line([[86, 84], [92, 82]], 0x7a8698); a.px(70, 110, 0x7a8698);   // dents and scratches
   }, 2);
+  mando('mandoline', {}); mando('md_c0', {}); mando('md_c1', { cog: 0.33 }); mando('md_c2', { cog: 0.67 });
+  mando('md_ch', { eye: 'charge', brow: 1, cog: 0.5 }); mando('md_sh', { eye: 'shut' }); mando('md_sl', { slot: 1, brow: 1, cog: 0.2 }); mando('md_ow', { eye: 'small', brow: -1, cog: 0.8 });
   // a mandoline slicer blade, flung down from the slot during the waves (falls edge first)
   pixSprite(scene, 'mblade', 24, 44, a => {
     a.rect(5, 0, 19, 5, 0x3b4252); a.ell(8, 3, 1.5, 1.5, 0x9aa4b4); a.ell(16, 3, 1.5, 1.5, 0x9aa4b4);
