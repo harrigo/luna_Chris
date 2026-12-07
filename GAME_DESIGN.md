@@ -3650,3 +3650,7 @@ Measured with two new test scripts that sample every enemy and boss on every lev
 
 ## v3.238 — The Rat King's Saucer gets its own sci-fi tune
 - Level 10 used Parmesan Prime's tune (`level9`); now it has `level10`: sci-fi in plain chip sounds, A minor at 138 bpm. A sequencer bass pumping 16ths with octave jumps, fast space arpeggios, a quiet held pad, a soaring long-note lead, and laser zaps in the drums (new drum `z`). Verse (Am F Dm E) twice, then the hook (F G Am, F G E) twice, about 55 s before it comes round; alternate melodies on repeats; layers up wave by wave like the other level tunes. The Rat King keeps the 'final' boss tune.
+
+## v3.239 — Brie-muda Triangle: the v3.236 song back, in retro voices
+- v3.237's rework is undone: the original main loop is back exactly as it was, with the v3.236 sections around it (A A B A C: main loop twice, THE GHOST SHIP, main loop, THE FOG).
+- The new voices are chip/16-bit now instead of smooth synth: the ghost lead is two thin detuned pulses that swoop into each note and waver more as they're held (a chip theremin); the choir is a soft-swelling pad of two detuned squares and a triangle an octave down with a gentle chorus wobble (the old console 'aah' pad); the ship's bell is built from triangle partials. Creaks and wind stay on the noise channel. Same loudness as before.
