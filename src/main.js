@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.241';
+const BUILD = 'v3.242';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -403,6 +403,7 @@ class Level1 extends Phaser.Scene {
     this.buffFx = null; this.giantK = 1; this.slowRect = null; this.buffIcon = null; this.buffHead = null; this.stepT = 0; this.buffsSeen = []; this.waveBuff = -1;
     this.bashTipShown = false; this.chargeSpr = null; this.chargeG = null; this.macG = null; this.magG = null; this.bashTrail = null; this.blastFx = []; this.puddles = []; this.blastG = null; this.puddleG = null;
     this.pmN = 0;                                        // (pixmatch.js: a fresh look round on every start)
+    softFlash(this);                                     // (glow.js: the full-screen flashes, turned down)
     this.popups = []; this.popPool = []; this.combo = 0; this.comboT = 0; this.maxCombo = 0; this.comboText = null; this.vign = null; this.beatT = 0;
     this.hurtCount = 0; this.wheelsGot = []; this.wheels = []; this.bossCard = null; this.oneUp = null; this.ko = null; this.koStars = null; this.goCam = null; this.goReady = false; this.leavingGO = false;
     if (!(this.registry.get('lives') > 0)) { this.registry.set('lives', CFG.startLives); this.registry.set('gunLv', {}); Shop.reset(this.registry); }   // a fresh game
@@ -717,7 +718,7 @@ class Level1 extends Phaser.Scene {
 
     // particle emitters (screen space; positions come from screenPos())
     this.fxJet = this.add.particles(0, 0, 'flame', { lifespan: { min: 160, max: 340 }, speedY: { min: 140, max: 280 }, speedX: { min: -45, max: 45 }, scale: { start: 1.4, end: 0 }, alpha: { start: 0.95, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(6);
-    this.fxBang = this.add.particles(0, 0, 'spark', { lifespan: { min: 300, max: 750 }, speed: { min: 60, max: 300 }, angle: { min: 0, max: 360 }, scale: { start: 1.5, end: 0 }, alpha: { start: 1, end: 0 }, gravityY: 260, color: [0xfff3a0, 0xff9a2a, 0x8a2a10], colorEase: 'quad.out', blendMode: 'ADD', emitting: false }).setDepth(9);
+    this.fxBang = this.add.particles(0, 0, 'spark', { lifespan: { min: 300, max: 750 }, speed: { min: 60, max: 300 }, angle: { min: 0, max: 360 }, scale: { start: 1.25, end: 0 }, alpha: { start: 0.85, end: 0 }, gravityY: 260, color: [0xfff3a0, 0xff9a2a, 0x8a2a10], colorEase: 'quad.out', blendMode: 'ADD', emitting: false }).setDepth(9);
     { // redraw this level's enemies' frames finer now, a couple a frame (drawFrame), not the moment each one first appears
       const Q = this.densQ = [], seen = new Set(), add = (k, f) => { if (k && !seen.has(k) && !TEX_DENS[k]) { seen.add(k); Q.push([k, f]); } };
       for (const w of (this.def.waves || [])) for (const sp of (w.spawns || [])) { const st = ENEMY[sp.type], k = st && (st.k || 1.22); if (st && k >= DENS_K) { add(st.tex, k); for (const fr of (st.frames || [])) add(fr, k); for (const fr of (st.allFrames || [])) add(fr, k); } }
@@ -2552,12 +2553,12 @@ class Level1 extends Phaser.Scene {
     for (const pk of this.pickups) if (pk.kind === 'power') L.push([pk.theta, pk.h + 8, 50, 0xfff3a0, 0.3]);
     const A = this.abduct; if (A && A.theta !== undefined && A.a > 0.05) L.push([A.theta, A.h - 70, 110, 0xffd23f, 0.22 * A.a]);
     const z = this.zoom;
-    while (this.lightPool.length < L.length) this.lightPool.push(this.add.image(0, 0, 'halo').setBlendMode(Phaser.BlendModes.ADD).setDepth(9.6));
+    while (this.lightPool.length < L.length) this.lightPool.push(dglow(this.add.image(0, 0, 'halo').setBlendMode(Phaser.BlendModes.ADD).setDepth(9.6)));   // (glow.js: stepped and dithered)
     this.lightPool.forEach((im, i) => {
       const l = L[i];
       if (!l) { im.setVisible(false); return; }
       const sp = this.screenPos(l[0], l[1]);
-      im.setVisible(sp.vis).setPosition(sp.x, sp.y).setScale(l[2] * 2 * z / 128).setTint(l[3]).setAlpha(Math.max(0, Math.min(1, l[4])));
+      im.setVisible(sp.vis).setPosition(sp.x, sp.y).setScale(l[2] * 2 * z / 128).setTint(l[3]).setAlpha(Math.max(0, Math.min(1, l[4] * LIGHT_K)));
     });
     // heat haze rising off the geysers
     this.hazeT -= this.lastDt || 0.016;
@@ -3579,7 +3580,7 @@ class Level1 extends Phaser.Scene {
   // ENEMY SHOTS GLOW: a soft halo that breathes, a fading comet-trail behind them, and the biggest ones light
   // up the ground as they pass. One additive graphics layer for the lot, so it's cheap.
   bulletFx() {
-    if (!this.bfxG) this.bfxG = this.add.graphics().setDepth(7.95).setBlendMode(Phaser.BlendModes.ADD);
+    if (!this.bfxG) this.bfxG = dglow(this.add.graphics().setDepth(7.95).setBlendMode(Phaser.BlendModes.ADD));
     const g = this.bfxG, z = this.zoom || 1, t = this.t || 0; g.clear();
     for (const b of this.eBullets) {
       if (!b.trail) b.trail = [];
@@ -3587,7 +3588,7 @@ class Level1 extends Phaser.Scene {
       const col = b.reflected ? 0xff8ad8 : (b.gcol || 0xffc040), r = Math.max(3, b.r || 6) * z;
       b.age = (b.age || 0) + (this.lastDt || 0.016);
       const K = 0.8 * Math.min(1, b.life > 0 ? b.life / 0.35 : 0);              // 20% dimmer than before, and it fades out with the shot
-      if (b.age < 0.12 && !b.reflected) { const f = 1 - b.age / 0.12; g.fillStyle(0xffffff, 0.55 * f).fillCircle(p.x, p.y, r * (1.6 + 1.6 * (1 - f))); g.fillStyle(col, 0.45 * f).fillCircle(p.x, p.y, r * (3 + 3 * (1 - f))); }   // the muzzle flash
+      if (b.age < 0.12 && !b.reflected) { const f = 1 - b.age / 0.12; g.fillStyle(0xffffff, 0.28 * f).fillCircle(p.x, p.y, r * (1.4 + 1.2 * (1 - f))); g.fillStyle(col, 0.3 * f).fillCircle(p.x, p.y, r * (2.6 + 2.2 * (1 - f))); }   // the muzzle flash (v3.242: half as bright, a little smaller)
       b.trail.unshift({ x: p.x, y: p.y }); if (b.trail.length > 12) b.trail.length = 12;
       for (let i = b.trail.length - 1; i >= 1; i--) {                           // the comet tail
         const q = b.trail[i], k = 1 - i / b.trail.length;
@@ -3598,7 +3599,7 @@ class Level1 extends Phaser.Scene {
       g.fillStyle(col, 0.2 * K).fillCircle(p.x, p.y, r * 2.2 * pulse);
       g.fillStyle(col, 0.3 * K).fillCircle(p.x, p.y, r * 1.4 * pulse);
       g.fillStyle(0xffffff, 0.25 * K).fillCircle(p.x, p.y, r * 0.75);
-      if (Math.sin(t * 23 + b.theta * 90) > 0.85) { g.fillStyle(0xffffff, 0.4 * K).fillRect(p.x - r * 1.8, p.y - 0.5, r * 3.6, 1).fillRect(p.x - 0.5, p.y - r * 1.8, 1, r * 3.6); }   // a twinkle                  // a hot core
+      if (Math.sin(t * 23 + b.theta * 90) > 0.85) { g.fillStyle(0xffffff, 0.22 * K).fillRect(p.x - r * 1.8, p.y - 0.5, r * 3.6, 1).fillRect(p.x - 0.5, p.y - r * 1.8, 1, r * 3.6); }   // a twinkle                  // a hot core
       if ((b.r || 0) >= 8 && (b.litT = (b.litT || 0) - (this.lastDt || 0.016)) <= 0) { b.litT = 0.12; this.addLight(b.theta, b.h, 34 + b.r * 3, col, 0.4 * K, 0.14); }
     }
   }
@@ -3923,7 +3924,7 @@ class Level1 extends Phaser.Scene {
   // the Magnet Fork's pull, made visible: a crackling thread of blue-white light from the fork to each thing it has hold of,
   // a halo round the thing, and motes streaming down the thread into Chris's hand
   drawMagnet() {
-    if (!this.magG) this.magG = this.add.graphics().setDepth(6.05).setBlendMode(Phaser.BlendModes.ADD);
+    if (!this.magG) this.magG = dglow(this.add.graphics().setDepth(6.05).setBlendMode(Phaser.BlendModes.ADD));
     const g = this.magG, z = this.zoom, P = this.pl, t = this.t; g.clear();
     let any = false;
     const c = this.screenPos(P.theta, P.h + 26);
@@ -3939,7 +3940,7 @@ class Level1 extends Phaser.Scene {
     if (any) { g.fillStyle(0x6ab8ff, 0.16 + 0.06 * Math.sin(t * 18)).fillCircle(c.x, c.y, 20 * z); g.fillStyle(0xffffff, 0.25).fillCircle(c.x, c.y, 6 * z); }   // the fork hums
   }
   drawMacTrails() {
-    if (!this.macG) this.macG = this.add.graphics().setDepth(7.95).setBlendMode(Phaser.BlendModes.ADD);
+    if (!this.macG) this.macG = dglow(this.add.graphics().setDepth(7.95).setBlendMode(Phaser.BlendModes.ADD));
     const g = this.macG, z = this.zoom; g.clear();
     for (const b of this.pBullets) {
       const t = b.tr; if (!t || t.length < 4) continue;
@@ -3948,8 +3949,8 @@ class Level1 extends Phaser.Scene {
       g.fillStyle(0xff8a1a, 0.16 * fadeOut).fillCircle(p0.x, p0.y, 11 * z); g.fillStyle(0xffd060, 0.2 * fadeOut).fillCircle(p0.x, p0.y, 6 * z);     // hot halo round the shot
       for (let i = 1; i < n; i++) {                       // the ribbon: thick and bright at the shot, thinning to a thread
         const p1 = this.screenPos(t[i * 2], t[i * 2 + 1]), k = 1 - i / n;
-        g.lineStyle(Math.max(1.5, 10 * k * z), 0xff6a08, 0.6 * k * fadeOut).lineBetween(p0.x, p0.y, p1.x, p1.y);
-        g.lineStyle(Math.max(1, 4.5 * k * z), 0xffc840, 0.8 * k * fadeOut).lineBetween(p0.x, p0.y, p1.x, p1.y);
+        g.lineStyle(Math.max(1.5, 10 * k * z), 0xff6a08, 0.42 * k * fadeOut).lineBetween(p0.x, p0.y, p1.x, p1.y);
+        g.lineStyle(Math.max(1, 4.5 * k * z), 0xffc840, 0.55 * k * fadeOut).lineBetween(p0.x, p0.y, p1.x, p1.y);
         p0 = p1;
       }
     }

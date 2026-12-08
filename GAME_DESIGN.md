@@ -3672,3 +3672,9 @@ Measured every textured object on every level (screen pixels per art pixel, agai
 - **Planets:** all of them at full resolution now (PIX_HD_R 620 -> 1100). The special planets draw as before and are then redrawn at 2x (`pmUpscale`), Parmesan Prime's three lower layers too. Lactose Labyrinth (radius 1100): the ground at full size, but its shading/rim/hill rings stay half size (full size would be ~140MB of textures on a phone).
 - The foreground rock ring is scaled by a whole number (1x) instead of 1.23-1.4x.
 - Level start costs: L5/L5.5 +~0.6s, L9 +~1s (desktop test); others unchanged.
+
+## v3.242 - calmer light: dimmer, stepped and dithered
+Shots, their halos and trails, muzzle flashes and the light pools they throw were smooth, bright additive glows.
+- **glow.js (new):** a small WebGL pipeline (`dglow(obj)`) for additive light. Whatever brightness the object would have drawn is snapped to 4 steps with a 4x4 Bayer threshold read from screen position, so light falls off in flat bands joined by one-pixel dither. The threshold cycles slowly (0.4 a second), so the dither crawls gently, like embers. Applied to the light halos (addLight pool), the enemy shot glow/trail layer, the Mac-Grinder ribbons and the magnet glow. No WebGL, or `?nodg`: drawn as before.
+- **Dimmer:** every light halo at half its old brightness (`LIGHT_K`); enemy-shot muzzle flash ~half and a little smaller, twinkle ~half; Mac-Grinder ribbons ~30% down; spark bursts start at 85% and 1.25x (was 100%, 1.5x); bloom 30% lower.
+- **Full-screen flashes** in the levels (hits, blasts, boss kills, pick-ups) now peak at 30% instead of a white-out (`FLASH_K`, `softFlash`).

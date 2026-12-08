@@ -107,7 +107,7 @@ const FxMixin = {
     };
     X.vig = this.add.image(0, 0, '__vignette').setOrigin(0).setDepth(19.5).setScrollFactor(0)
       .setTint(Phaser.Display.Color.GetColor(Math.round(dk[0] * 0.5), Math.round(dk[1] * 0.5), Math.round(dk[2] * 0.5))).setAlpha(0.8);
-    FX_BLOOM_STR = this.def.bloom !== undefined ? this.def.bloom : 0.45;
+    FX_BLOOM_STR = (this.def.bloom !== undefined ? this.def.bloom : 0.45) * 0.7;   // (v3.242: the bloom off bright shots, turned down)
     this.fxApply();
   },
   // the bloom follows the graphics setting (called when it changes, too)
