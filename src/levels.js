@@ -46,6 +46,7 @@ const ENEMY = {
 const LEVELS = {
   1: {
     fullCam: true,                                                // CAMERA: FULL is allowed here (tested level)
+    gflip: true,                                                  // gravity flips now and then (gflip.js)
     id: 1, hpMul: 1.2, name: 'The Gruyère Globe', short: 'GRUYERE GLOBE', blurb: 'A cheesy cratered moon.\nGouda-Golems and space-mice.',
     music: 'level1', bossName: 'CRUSTY CROQUE MONSIEUR', tip: '',
     radius: 420, sky: [0x111a6a, 0x4a2296], skyCols: [0x0a0c40, 0x11186a, 0x1d1f86, 0x2d2192, 0x45249a, 0x5e2a9c], bg: '#0a0c40', starTint: 0xffffff, dustAlpha: 1.3, bgDecor: 'cosmic', lava: 9,

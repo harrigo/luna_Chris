@@ -308,6 +308,10 @@ const Sound = (() => {
     beam:    () => wobble({ type: 'sine', f: 330, f2: 520, dur: 1.3, vol: 0.16, rate: 9, depth: 70 }),
     moo:     () => wobble({ type: 'sawtooth', f: 150, f2: 98, dur: 1.0, vol: 0.22, rate: 6, depth: 7, lp: 900 }),
     whoosh:  () => noise({ f1: 400, f2: 4000, dur: 0.7, vol: 0.28, q: 0.5 }),
+    // gravity flip (gflip.js): a warning pip, then a rising chip sweep as the world turns over, and a falling one as it turns back
+    gfbeep:    () => { tone({ type: 'square', f: 988, dur: 0.07, vol: 0.08 }); tone({ type: 'square', f: 1319, dur: 0.07, vol: 0.07, t: ctx.currentTime + 0.09 }); },
+    gflip:     () => { const t = ctx.currentTime; for (let i = 0; i < 6; i++) tone({ type: 'pulse', duty: 0.25, f: 262 * Math.pow(1.26, i), f2: 262 * Math.pow(1.26, i + 1), dur: 0.09, vol: 0.08, t: t + i * 0.07 }); wobble({ type: 'sine', f: 300, f2: 1200, dur: 0.6, vol: 0.08, rate: 14, depth: 60 }); },
+    gflipBack: () => { const t = ctx.currentTime; for (let i = 0; i < 6; i++) tone({ type: 'pulse', duty: 0.25, f: 1046 / Math.pow(1.26, i), f2: 1046 / Math.pow(1.26, i + 1), dur: 0.09, vol: 0.08, t: t + i * 0.07 }); wobble({ type: 'sine', f: 1200, f2: 300, dur: 0.6, vol: 0.08, rate: 14, depth: 60 }); },
     sigh:    () => noise({ f1: 1400, f2: 260, dur: 0.9, vol: 0.14, q: 0.6 }),
     clang:   () => { tone({ type: 'square', f: 820, f2: 300, dur: 0.1, vol: 0.14 }); noise({ ft: 'highpass', f1: 4000, dur: 0.05, vol: 0.12 }); },
     stretch: () => tone({ type: 'sine', f: 180, f2: 900, dur: 0.32, vol: 0.2 }),

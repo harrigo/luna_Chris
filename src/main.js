@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.245';
+const BUILD = 'v3.246';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -289,7 +289,7 @@ const TEX_SHAPE = {};
 // MUCH LESS TEXT. Big banners only for what you need to know or do: a wave starting, a boss arriving or
 // running off with Bessie, an instruction (JUMP!/DUCK!/PULL UP!), a secret opening. Rewards and pick-ups become a small
 // word over Chris. Everything else - hazard commentary, boss taunts, flavour - isn't shown (the sound and shake carry it).
-const BANNER_KEEP = /^WAVE|^LAP|^FINAL|BOSS|^JUMP!|^DUCK!|^PULL UP|^FREE FALL|HARD TO|IS COMING|COMING OUT|COMING HOME|ON FOOT|BESSIE AGAIN|GOT BESSIE|TAKING BESSIE|SAUCER|GOING DOWN|WARP|HAS OPENED|^CHECKPOINT| \(/;
+const BANNER_KEEP = /^WAVE|^LAP|^FINAL|BOSS|^JUMP!|^DUCK!|^PULL UP|^FREE FALL|HARD TO|IS COMING|COMING OUT|COMING HOME|ON FOOT|BESSIE AGAIN|GOT BESSIE|TAKING BESSIE|SAUCER|GOING DOWN|WARP|HAS OPENED|^CHECKPOINT|^GRAVITY FLIP| \(/;
 const BANNER_SMALL = /^1UP|HEART|CHEESEBURGER|LEVEL \d|MAX LEVEL|TREASURE|THE BIG ONE|GOLDEN|HOARD|SLOW-MO|CROWN|SHIELD!|REFUND|CROUTONS|ZIPLINE|^SPARE|CHEESE TIME|DOUBLE CHEDDAR|SECONDS/;
 const BANNER_DROP = /WORN OFF|POWER-UP LOST|GUN BACK TO LEVEL|^SHIELD|^SQUASHED|^STUNNED|^FLATTENED|^OUCH|^KNOCKED OUT|^BROKE FREE|^CLANG|^BONK|^ONE MORE|COMBO!$|^OUT OF PASTA|^A+R+G+H|^ARMOUR CRACKED|^BLACK RIND SHATTERED|^GORED|^GRABBED|^STICKY|^STUCK IN THE GOOP|^STRING CHEESE|^YOU CAN'T STOMP|^SPARE /;   // (v3.95) status chatter, not shown
 const PERF_OFF = /[?&]noauto/.test(location.search) || !!navigator.webdriver;   // (automated test browsers run slowly on purpose)
@@ -655,6 +655,7 @@ class Level1 extends Phaser.Scene {
     if (this.def.fondue) this.fdInit();                   // L5.5: resets the soggy croutons too (fondue.js)
     this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
     this.kegInit();                                       // things that go boom (kegs.js)
+    this.gvInit();                                        // L1 gravity flips (gflip.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
       for (let i = 0; i < (pr.at ? pr.at.length : pr.n); i++) {
@@ -1574,6 +1575,7 @@ class Level1 extends Phaser.Scene {
       if (this.pickups.length) this.updatePickups(dt);            // any coins still about keep coming - nothing freezes mid-air
       if (this.ppEsc) this.parmEscapeUpdate(dt); else this.updateRescue(dt);
     }
+    if (this.gv) this.gvUpdate(dt);                       // L1 gravity flips (gflip.js)
     if (this.nap) this.updateNap(dt);
     if (this.warp) this.updateWarp(dt);
     this.updateFeel(rawDt);
@@ -1692,7 +1694,7 @@ class Level1 extends Phaser.Scene {
     if (d.fire && !d.fireP) d.fireP = 1;
     if (this.mouseAim && this.pl && this.pl.spr) {                       // mouse aim: point from Chris's gun to the cursor
       const m = this.input.manager.mousePointer, gx = this.pl.spr.x, gy = this.pl.spr.y - 40 * this.zoom;
-      const ax = m.x - gx, ay = m.y - gy, len = Math.hypot(ax, ay);
+      const ax = m.x - (this.gvMirror ? this.W - gx : gx), ay = m.y - (this.gvMirror ? this.H - gy : gy), len = Math.hypot(ax, ay);
       if (len > 18) d.mouseV = { x: ax / len, y: ay / len };          // only used while firing - otherwise he faces where he walks
       if (m.leftButtonDown()) { d.fire = true; d.fireP = 1; }
       if (m.rightButtonDown()) d.melee = true;
@@ -1728,6 +1730,7 @@ class Level1 extends Phaser.Scene {
     }
     if (d.fire) { d.fireP = d.fireP || 1; d.reach = d.reach || d.fireP; }
     if (d.mouseV && d.fire && !d.aim) d.aim = d.mouseV;
+    if (this.gvMirror) this.gvInput(d);                // the world is upside down: controls stay true to the screen (gflip.js)
     return d;
   }
 
@@ -2536,7 +2539,7 @@ class Level1 extends Phaser.Scene {
     this.punch = Math.max(0, this.punch - dt * 0.35);
     const cam = this.cameras.main;
     if (this.goCam) { cam.setZoom(this.goCam.z); cam.centerOn(this.goCam.x, this.goCam.y); }     // game over push-in
-    else { cam.setScroll(Math.round(K.x), Math.round(K.y)); cam.setZoom(1 + this.punch); }
+    else { cam.setScroll(Math.round(K.x), Math.round(K.y)); cam.setZoom((1 + this.punch) * (this.gvZoom || 1)); }
     for (let i = this.lights.length - 1; i >= 0; i--) { this.lights[i].life -= dt; if (this.lights[i].life <= 0) this.lights.splice(i, 1); }
     for (const e of this.enemies) if (e.spr.hsq > 0) e.spr.hsq = Math.max(0, e.spr.hsq - dt * 7);
   }
@@ -2845,6 +2848,7 @@ class Level1 extends Phaser.Scene {
       const pt = e.theta, ph = e.h;
       e.t += dt;
       if (e.launch) { this.launchUpdate(e, dt); continue; }   // bashed into orbit: smash.js
+      if (e.gv) { this.gvFloat(e, dt); continue; }             // fallen off the ceiling in a gravity flip: gflip.js
       if (e.dummy) { if (e.h > 0) e.h = Math.max(0, e.h - 300 * dt); continue; }   // a training-ground target rat just stands there
       if (e.kb) {                                        // knockback from hits: a shove that dies away quickly
         e.theta = wrap(e.theta + e.kb / R * dt); e.kb *= Math.exp(-11 * dt);
@@ -3627,6 +3631,7 @@ class Level1 extends Phaser.Scene {
       b.age += dt;
       b.bt = wrap(b.bt + (b.vt / R) * dt);
       if (b.grav) b.vh -= b.grav * dt;
+      if (this.gvOn) this.gvShot(b, dt);                  // gravity flip: shots curve away from the planet (gflip.js)
       b.bh += b.vh * dt;
       const w = Math.sin(b.age * 38 + b.ph) * (b.wob === undefined ? 5 : b.wob);      // corkscrew: pasta twisting out of the extruder
       b.theta = wrap(b.bt + (b.px * w) / R);
@@ -4901,7 +4906,8 @@ Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
-Object.assign(Level1.prototype, KegMixin);         // explosive props (src/kegs.js)
+Object.assign(Level1.prototype, KegMixin);
+Object.assign(Level1.prototype, GFlipMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)

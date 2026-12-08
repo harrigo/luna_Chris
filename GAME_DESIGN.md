@@ -3720,3 +3720,24 @@ from `makeEnemyAnimArt`). Same texture keys, so `EN_ANIM` picks the frames as be
 - Placed per ring once the cave is laid out (kegCaveBuild): 3 on the surface, then 6 / 5 / 4 / 3 down the tunnel rings
   (one per ~1000 units of tunnel), none in the core. Kept 70+ units clear of rock walls, floor holes and pipes, and
   120+ from where you drop in. Only the jars in the ring Chris is in are shown or can be set off.
+
+## v3.246 - gravity flips on the Gruyère Globe (gflip.js)
+Harri asked to try a gravity flip on a space planet. Level 1 fits best: a small, low-gravity cheese moon in open space.
+- Every 24-32 s of wave play (first one 14 s in; never during the boss) the moon's gravity hiccups.
+- **Warning (2.4 s):** a "GRAVITY FLIP!" banner, the alarm, a low rumble, two-note warning pips every 0.6 s and a
+  gentle screen tremble.
+- **The flip:** the whole world camera spins 180 degrees in 0.75 s (eased, with a small push-in mid-turn and a pale
+  flash), so the planet hangs at the top of the screen. A rising chip sweep plays (a falling one on the way back).
+  The HUD and touch buttons don't turn: while the world is upside down they are drawn by a second, steady camera
+  (depth 19.8 and up), set up only for the flip and removed after.
+- **Upside down (7 s):** every rat on the ground falls off the "ceiling": it floats out to its own height
+  (95-190 above the ground, big ones lower), bobbing, spinning and flailing. Floating rats can't walk, touch or shoot
+  Chris. New arrivals fall off too. Flyers carry on as normal. Chris's boots keep him on, but his gravity is 0.55x
+  (big floaty jumps). His shots curve away from the planet (+520 px/s/s upward), i.e. down the screen after the rats
+  (not the Swiss-Shot or lobbed shots, which keep their own arc).
+- **Flip back:** a 1.4 s warning (alarm + pips), the world spins back, and everything floating drops back onto the
+  planet with a thud: 2 damage each (a few splat), stunned 0.6 s.
+- Controls stay true to the screen while flipped: left/right swap so left on the stick is still left on screen, and
+  the aim stick (and mouse) points where you point. Pushing up still jumps.
+- Only on levels with `gflip: true` (level 1 for now), not in the camp, training ground or caves. Ends cleanly on a
+  boss, death, level end or restart. Meant to make the fight more fun, not harder: the floating rats are easy pickings.
