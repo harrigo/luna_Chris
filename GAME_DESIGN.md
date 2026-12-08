@@ -3678,3 +3678,21 @@ Shots, their halos and trails, muzzle flashes and the light pools they throw wer
 - **glow.js (new):** a small WebGL pipeline (`dglow(obj)`) for additive light. Whatever brightness the object would have drawn is snapped to 4 steps with a 4x4 Bayer threshold read from screen position, so light falls off in flat bands joined by one-pixel dither. The threshold cycles slowly (0.4 a second), so the dither crawls gently, like embers. Applied to the light halos (addLight pool), the enemy shot glow/trail layer, the Mac-Grinder ribbons and the magnet glow. No WebGL, or `?nodg`: drawn as before.
 - **Dimmer:** every light halo at half its old brightness (`LIGHT_K`); enemy-shot muzzle flash ~half and a little smaller, twinkle ~half; Mac-Grinder ribbons ~30% down; spark bursts start at 85% and 1.25x (was 100%, 1.5x); bloom 30% lower.
 - **Full-screen flashes** in the levels (hits, blasts, boss kills, pick-ups) now peak at 30% instead of a white-out (`FLASH_K`, `softFlash`).
+
+## v3.243 - The Rat-Paladin and the Welder rat, redrawn grotesque
+The two weakest enemies (a sprite audit of all ~125 enemy and boss drawings put them bottom): the Rat-Paladin read as a
+grey lump, the Welder rat as a muddle behind a grey bar. Both repainted with the Parmesan Prime painter (`ppPaint`:
+5-tone ramps, dithering, ink outline) in a grotesque, comic style, in a new file `grotrats.js` (`makeGrotRats`, called
+from `makeEnemyAnimArt`). Same texture keys, so `EN_ANIM` picks the frames as before.
+- **Rat-Paladin** (38x32 -> 54x50): a fat, mangy rat crammed into dented, rusty tin armour; his hairy pink belly
+  spills out under a straining belt, his snout pokes out of a hole in the bucket helm with a bloodshot eye pressed to
+  the slit, wonky yellow buck teeth and a string of drool, a moulting plume, a cheese-wedge shield with a bite out of
+  it (and mould), a rusty butter knife with butter on, a plaster on his scabby tail, a fly. Frames: 4-frame waddle
+  (plume flops, knife and shield bob, drool stretches, a feather drops); visor flipped up for a gawp (huge mismatched
+  bloodshot eyes, rotten grin, tongue lolling); NEW `en_paladin_p2`: cross-eyed BURP with a green cloud.
+- **Welder rat** (46x34 -> 58x46): a hunched, singed sewer rat in blue overalls and a scorched leather apron, a
+  hazard-striped gas tank on his back with a hose to the torch, cracked goggles, a burnt-off smouldering ear, a bald
+  singed patch, a smoking tail, a pink toe out of a hole in his boot; his riot shield is a sheet of grater with his
+  sore red nose poking through a hole. Frames: 4-frame march; tell: pops up grinning, tongue out, torch held high
+  spitting sparks; torching: shield dropped, goggles lit orange, cackling.
+- Feet line: `oy` paladin 0.92 -> 0.95, welder 0.95 -> 0.957 (set in `enAnimRegister`). Hit radii unchanged.

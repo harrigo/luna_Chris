@@ -13,9 +13,9 @@
 //                its jaw chewing - and a big roar with its fists up when it lobs; molten (cracked open) has the set too
 //   dipped       scuttles on four spindly legs, googly eyes rolling about, screaming, its toadstool wobbling; it glares
 //                red when it locks on and opens wide when it dives
-//   gogglerat    marches behind his riot shield (boots stamping, tail swishing); on the tell he pops up over it with the
+//   gogglerat    (v3.243: redrawn grotesque, grotrats.js) marches behind his riot shield (boots stamping, tail swishing); on the tell he pops up over it with the
 //                blowtorch held high; blowtorching, he grins
-//   paladin      clanks along - plume bouncing, shield bobbing - and every so often flips his visor up to have a goggle
+//   paladin      (v3.243: redrawn grotesque, grotrats.js) clanks along - plume bouncing, shield bobbing - and every so often flips his visor up to have a goggle
 //   ovendrone    the oven's fire roars and flickers, the pizza bobs, its eyes flare; on the tell it glows white-hot
 //   ironclad     the crew bob at the rail, the lookout swings his spyglass round, the flag flies (armada.js hull frames)
 //  Hooked into toonUpdate (toons.js) - the squash-and-stretch still runs on top.
@@ -162,49 +162,8 @@ function makeEnemyAnimArt(scene) {
   for (let k = 0; k < 4; k++) dipped('en_dipped_w' + k, { l: DL[k], e: DE[k], mo: [3, 4, 3, 2][k], sq: k % 2, cap: [0, 1, 0, -1][k], drool: k === 1 });
   dipped('en_dipped_l', { l: [0, 0, 0, 0], e: [1.6, 0], mo: 1.5, red: 1 }); dipped('en_dipped_d0', { l: [-3, -2, 2, 3], e: [1, 1], mo: 5, red: 1, sq: 1, drool: 1 });
 
-  // ---- THE GOGGLE RAT (the welder): behind his riot shield, blowtorch in hand
-  const goggle = (key, o) => pixSprite(scene, key, 46, 34, a => {
-    const SUIT = [0x9aa4b4, 0x5e6878, 0x323a48], BOOT = [0x5a4a3a, 0x3a2e22, 0x221a12], by = o.by || 0, hy = (o.hy || 0) + by;
-    a.line([[6, 26], [2 + o.tail, 20], [3 + o.tail, 13], [7 + o.tail * 0.5, 10]], 0xe9a8b8, 2);
-    a.rrect(8 + o.b[0], 28 - o.b[1], 15 + o.b[0], 33 - o.b[1], 2, BOOT); a.rrect(18 + o.b[2], 28 - o.b[3], 25 + o.b[2], 33 - o.b[3], 2, BOOT);
-    a.ell(16, 23 + by, 11, 9, SUIT); a.rect(10, 20 + by, 22, 22 + by, 0xffd23f);
-    a.ell(24, 13 + hy, 9, 8, FUR); a.poly([[28, 10 + hy], [36, 14 + hy], [34, 17 + hy], [28, 18 + hy]], FUR); a.ell(35, 14 + hy, 1.6, 1.6, PINK);
-    a.ell(18, 6 + hy, 4, 4.5, FUR); a.ell(18, 6 + hy, 2, 2.5, 0xe9a8b8);
-    a.rect(17, 10 + hy, 32, 12 + hy, 0x2a2a2a);
-    const lens = o.glow ? [0xffffff, 0xd8ffd8, 0x6ae870] : [0x9affa0, 0x3ac850, 0x1a6a2a];
-    a.ell(25, 11 + hy, 4, 4, lens); a.ell(31, 11 + hy, 3, 3.5, lens); a.px(24, 9 + hy, 0xffffff); a.px(30, 9 + hy, 0xffffff);
-    if (o.grin) { a.rect(29, 17 + hy, 34, 18 + hy, DARK); a.rect(30, 17 + hy, 33, 17 + hy, TOOTH); }
-    // the blowtorch: held back, held HIGH (the tell), or poking out past the shield
-    if (o.torch === 'up') { a.line([[14, 20 + by], [10, 8]], SUIT[1], 3); a.rrect(6, 2, 13, 7, 1, RED); a.rect(12, 3, 15, 5, 0x5a6272); a.px(16, 4, 0x9ff0ff); a.px(17, 3, 0xffffff); a.px(15, 1, 0xffe060); a.px(18, 6, 0xffe060); }
-    else if (o.torch === 'fwd') { a.line([[20, 22 + by], [33, 25]], SUIT[1], 3); a.rrect(30, 23, 36, 27, 1, RED); }
-    else { a.line([[14, 20 + by], [8, 16]], SUIT[1], 3); a.rrect(2, 12, 9, 16, 1, RED); a.rect(0, 13, 2, 15, 0x5a6272); a.px(0, 14, o.tail > 0 ? 0x9ff0ff : 0x5ce1ff); }
-    const sy = o.sy || 0;
-    a.rrect(35, 6 + sy, 45, 33, 2, [0xc8d0dc, 0x8a96aa, 0x4a5262]);
-    for (const y of [9 + sy, 30]) for (const x of [37, 43]) a.px(x, y, 0xffffff);
-    a.rect(36, 18 + sy, 44, 22 + sy, 0xffd23f); a.px(38, 19 + sy, 0x1a1020); a.px(40, 21 + sy, 0x1a1020); a.px(42, 19 + sy, 0x1a1020);
-    a.rect(36, 8 + sy, 37, 31, 0xeef4fc);
-  });
-  const GB = [[-2, 2, 2, 0], [0, 0, 0, 0], [2, 0, -2, 2], [0, 0, 0, 0]];
-  for (let k = 0; k < 4; k++) goggle('en_goggle_w' + k, { b: GB[k], by: k % 2 ? 1 : 0, tail: [-1, 0, 1, 0][k], sy: k % 2 });
-  goggle('en_goggle_t', { b: [0, 0, 0, 0], tail: 1, hy: -4, torch: 'up', glow: 1, grin: 1 });
-  goggle('en_goggle_f0', { b: [1, 0, 0, 0], tail: 0, torch: 'fwd', glow: 1, grin: 1 }); goggle('en_goggle_f1', { b: [1, 0, 0, 0], tail: 1, by: 1, torch: 'fwd', glow: 0, grin: 1 });
-
-  // ---- THE PALADIN: clanks along, and now and then flips his visor up for a look
-  const paladin = (key, o) => pixSprite(scene, key, 38, 32, a => {
-    const PL = [0xe8eef8, 0xa0aabc, 0x5a6272], by = o.by || 0;
-    a.line([[3, 22], [0 + o.tail, 14], [3 + o.tail, 9]], 0xd9a5b3, 2);
-    for (const [x, d] of [[11, o.l[0]], [21, o.l[1]]]) a.rect(x + d, 27 - Math.max(0, d) , x + 3 + d, 31 - Math.max(0, d), 0x5a6272);
-    a.ell(17, 20 + by, 12, 8, PL); a.rect(9, 18 + by, 25, 19 + by, 0x5a6272); a.px(13, 22 + by, 0xffffff); a.px(19, 23 + by, 0xffffff);
-    a.ell(28, 14 + by, 7, 7, PL);
-    if (o.peek) { a.rect(24, 6 + by, 33, 9 + by, 0x5a6272); a.ell(29, 14 + by, 4.5, 3.5, FUR); googly(a, 28, 13 + by, 2.4, 1, 0); googly(a, 32, 13 + by, 2, 1, 0.2); a.ell(34, 16 + by, 1.4, 1.2, PINK); }
-    else { a.rect(28, 13 + by, 35, 14 + by, 0x1a1020); a.px(31 + (o.eye || 0), 13 + by, 0xff4040); }
-    a.poly([[25, 7 + by], [29 - o.pl, 1 + by], [33 - o.pl, 2 + by], [30, 8 + by]], [0xff6a6a, 0xe02a2a, 0x8a1010]);
-    a.ell(24, 6 + by, 2, 3, 0xffb5c8);
-    a.rrect(29, 18 + by + (o.sh || 0), 37, 28 + by + (o.sh || 0), 2, GOLD); a.px(33, 22 + by + (o.sh || 0), 0xe63946); a.px(33, 23 + by + (o.sh || 0), 0xe63946);
-  });
-  const PLL = [[-2, 2], [0, 0], [2, -2], [0, 0]];
-  for (let k = 0; k < 4; k++) paladin('en_paladin_w' + k, { l: PLL[k], by: k % 2 ? 0 : -1, tail: [-1, 0, 1, 0][k], pl: [0, 1, 2, 1][k], sh: k % 2, eye: [0, 1, 2, 1][k] });
-  paladin('en_paladin_p', { l: [0, 0], by: 0, tail: 1, pl: 1, peek: 1 });
+  // ---- THE WELDER RAT and THE RAT-PALADIN: redrawn grotesque in v3.243 (grotrats.js)
+  makeGrotRats(scene);
 
   // ---- the oven drone: frames from its own painter (mozz.js); the ironclad's come with the armada art (armada.js)
   if (typeof makeOvenDroneFrames === 'function') makeOvenDroneFrames(scene);
@@ -217,12 +176,12 @@ function enAnimRegister() {
   const set = (t, tex, eyes) => { if (!E[t] || E[t].__ea) return; E[t].tex = tex; E[t].frames = undefined; if (eyes !== undefined) E[t].eyes = eyes ? eyes.map(q => q.map(v => v * (k(E[t]) >= DENS_K ? k(E[t]) : 1))) : undefined; E[t].__ea = 1; };
   set('drone', 'en_drone_f0', [[37, 17, 3.6]]); set('slicer', 'en_slicer_r0', [[17, 18, 4.5], [29, 17, 5.5]]); set('polterwedge', 'en_polter_g0', [[19, 15, 2.2], [26, 14, 2]]);
   set('mgolem', 'en_mgolem_w0', [[24, 26, 4], [40, 26, 4]]); set('dipped', 'en_dipped_w0', [[17, 24, 3.5], [27, 21, 2.6]]);
-  set('gogglerat', 'en_goggle_w0'); set('paladin', 'en_paladin_w0');
+  set('gogglerat', 'en_goggle_w0'); set('paladin', 'en_paladin_w0'); E.gogglerat.oy = 44 / 46; E.paladin.oy = 47.5 / 50;   // (v3.243: the bigger grotesque art)
   // every frame queued for its finer redraw with the level (main.js densQ), not drawn the moment it first shows
   const AF = { drone: ['f0', 'f1', 'f2', 'f3', 'a0', 'a1', 's0', 's1'].map(x => 'en_drone_' + x), slicer: ['r0', 'r1', 'v0', 'v1'].map(x => 'en_slicer_' + x),
     polterwedge: ['g0', 'g1', 'g2', 'o', 's0', 's1'].map(x => 'en_polter_' + x), mgolem: ['w0', 'w1', 'w2', 'w3', 'r'].flatMap(x => ['en_mgolem_' + x, 'en_mgolemh_' + x]),
     dipped: ['w0', 'w1', 'w2', 'w3', 'l', 'd0'].map(x => 'en_dipped_' + x), gogglerat: ['w0', 'w1', 'w2', 'w3', 't', 'f0', 'f1'].map(x => 'en_goggle_' + x),
-    paladin: ['w0', 'w1', 'w2', 'w3', 'p'].map(x => 'en_paladin_' + x), ovendrone: ['k0', 'k1', 'k2', 't0', 't1'].map(x => 'ovendrone_' + x), ironclad: ['k0', 'k1', 'k2', 'k3'].map(x => 'ironclad_' + x) };
+    paladin: ['w0', 'w1', 'w2', 'w3', 'p', 'p2'].map(x => 'en_paladin_' + x), ovendrone: ['k0', 'k1', 'k2', 't0', 't1'].map(x => 'ovendrone_' + x), ironclad: ['k0', 'k1', 'k2', 'k3'].map(x => 'ironclad_' + x) };
   for (const t in AF) if (E[t]) E[t].allFrames = AF[t];
 }
 
@@ -234,7 +193,7 @@ const EN_ANIM = {
   mgolem(e, t, T, sp) { const p = e.hot ? 'en_mgolemh_' : 'en_mgolem_'; if (e.burstQ > 0 || (e.spr.hsq || 0) > 1.05) return p + 'r'; return p + 'w' + (sp > 8 ? Math.floor(T.wk) % 4 : (Math.floor(t * 1.6 + T.ph) % 2) * 1); },
   dipped(e, t, T) { if (e.st === 'lock') return 'en_dipped_l'; if (e.st === 'dive') return 'en_dipped_d0'; return 'en_dipped_w' + (Math.floor(t * 10 + T.ph) % 4); },
   gogglerat(e, t, T, sp) { if (e.state === 'tell') return 'en_goggle_t'; if (e.state === 'flame') return 'en_goggle_f' + (Math.floor(t * 14) % 2); return 'en_goggle_w' + (sp > 8 ? Math.floor(T.wk) % 4 : 1); },
-  paladin(e, t, T, sp) { const c = (t * 0.23 + T.ph * 0.31) % 1; if (c < 0.09) return 'en_paladin_p'; return 'en_paladin_w' + (sp > 8 ? Math.floor(T.wk) % 4 : 1); },
+  paladin(e, t, T, sp) { const c = (t * 0.23 + T.ph * 0.31) % 1; if (c < 0.11) return c < 0.06 ? 'en_paladin_p' : 'en_paladin_p2';  /* visor up for a gawp... then a burp */ return 'en_paladin_w' + (sp > 8 ? Math.floor(T.wk) % 4 : 1); },
   ovendrone(e, t, T) { if (!game.textures.exists('ovendrone_k0')) return null; if (e.st === 'tell') return 'ovendrone_t' + (Math.floor(t * 16) % 2); return 'ovendrone_k' + (Math.floor(t * 9 + T.ph) % 3); },
   ironclad(e, t, T) { if (!game.textures.exists('ironclad_k0')) return null; return 'ironclad_k' + (Math.floor(t * 3 + T.ph) % 4); },
 };
