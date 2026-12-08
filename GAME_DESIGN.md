@@ -3822,3 +3822,11 @@ Harri asked for more unlockable, crazy, slightly grotesque arcade / dive-bar min
   anything else returns far less. The pile is kept between visits; Clank tops it up with 8 more when it gets low
   (a 35% chance one of them is golden). Wins are counted in lc_dive_haul.
 - Best scores per machine are saved (lc_dive_hi_<id>) and shown under each machine in the bar.
+## v3.252 - Life in the distance (bglife.js)
+- The far hills and the sky were empty, and what moved (prop smoke, sparks, fireflies) was easy to miss on a phone.
+- **Walkers:** little processions of rat silhouettes (24x22 art, one pixel per world unit) trudge along the top of the nearest far-hill ring, in that hill's own colours with a lit top edge. They ride the hill's parallax. Gruyère and Cheddar Gorge: carrying cheese wedges. Gorgonzola: hopping, with green swamp lanterns. Brie-muda: see-through flickering ghosts with glowing eyes. Mozzarella: torches. Grater, Labyrinth: lanterns. Fondue: pink party lanterns. 3-4 groups of 2-5 per planet (more on the big Labyrinth planet). depth.js now keeps each ridge's height profile (`scene.ridgeProf`) so they stand on it.
+- **Sky visitors** (cross the sky, leave, come back 6-20 s later, at 0.14x parallax): rat cargo barge with engine flame, beacon and smoke trail (Gruyère, Grater x2, Armada, Parmesan); zeppelin (Mozzarella, Parmesan); ghost galleon (Brie-muda). Flocks: stink-fly swarm (Gorgonzola), birds (Cheddar Gorge), gulls (Armada), bats (Labyrinth).
+- **Cheese moons** turning slowly far out (Gruyère x2, Cheddar Gorge). **Searchlights** sweeping up from the skyline (Grater 3, Parmesan 4). **Fireworks** every 1-3 s over the Fondue Fountain. **Ash and embers** drifting down over Mount Mozzarella.
+- Sky things are placed in the band of sky actually on screen (just over the far hills to just under the HUD). Fireworks, ash and smoke trails are off on low graphics.
+- Existing prop life (proplife.js) made easier to see: 1.6x as many particles, drawn 1.3x bigger, cap 260 -> 360.
+- Not on the Royal Saucer (it already has its escort fleet and clouds) or the camp.

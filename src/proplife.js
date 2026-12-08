@@ -80,8 +80,8 @@ const PropLifeMixin = {
           else if (F.k === 'blink') { const on = ((t * 1.2 + q.lph) % 1) < 0.45; if (on) { g.fillStyle(F.col, 0.25).fillCircle(sp.x, sp.y, 9 * s * z); g.fillStyle(0xffd0c0, 1).fillCircle(sp.x, sp.y, 1.8 * s * z); } }
           else if (F.k === 'glint') { const c = ((t * 0.45 + q.lph * 0.37) % 1); if (c < 0.12) { const k = Math.sin(c / 0.12 * Math.PI), l = 9 * k * s * z; g.fillStyle(0xffffff, 0.95 * k).fillRect(sp.x - l, sp.y - 0.7 * z, l * 2, 1.4 * z).fillRect(sp.x - 0.7 * z, sp.y - l, 1.4 * z, l * 2); g.fillStyle(0xffffff, 0.3 * k).fillCircle(sp.x, sp.y, 4 * s * z); } } }
           return; }
-        q.em[i] = (q.em[i] || Math.random()) - dt * F.rate; if (q.em[i] > 0) return; q.em[i] += 1;     // spawn
-        if (this.plParts.length > 260) return;
+        q.em[i] = (q.em[i] || Math.random()) - dt * F.rate * 1.6;   // (v3.247: 1.6x as many, they were too easy to miss) if (q.em[i] > 0) return; q.em[i] += 1;     // spawn
+        if (this.plParts.length > 360) return;
         const p = at(F.x[0] + Math.random() * (F.x[1] - F.x[0]), F.y[0] + Math.random() * (F.y[1] - F.y[0]));
         const P = { k: F.k, th: p.th, h: p.h, vt: 0, vh: 0, t: 0, g, col: F.col, s, ph: Math.random() * 6 };
         switch (F.k) {
@@ -112,7 +112,7 @@ const PropLifeMixin = {
       else if (P.k === 'crumb' || P.k === 'dust') { P.vh -= 60 * dt; P.h += P.vh * dt; P.th = wrap(P.th + P.vt / R * dt); }
       else { P.th = wrap(P.th + P.vt / R * dt); P.h += P.vh * dt; if (P.k === 'ember') P.vh -= 18 * dt; }
       if (Math.abs(angDiff(P.th, vt)) > vh) continue;
-      const sp = this.screenPos(P.th, P.h), g = P.g, s = P.s * z, a = Math.min(1, P.t / 0.2) * (1 - u);
+      const sp = this.screenPos(P.th, P.h), g = P.g, s = P.s * z * 1.3, a = Math.min(1, P.t / 0.2) * (1 - u);
       switch (P.k) {
         case 'smoke': g.fillStyle(u < 0.3 ? 0x5a4a44 : 0x8a8080, 0.6 * a).fillCircle(sp.x, sp.y, (P.r + 1 + u * 12) * s); g.fillStyle(0xb8acaa, 0.35 * a).fillCircle(sp.x - (P.r + u * 12) * 0.3 * s, sp.y - (P.r + u * 12) * 0.3 * s, (P.r + u * 12) * 0.5 * s); break;
         case 'steam': g.fillStyle(0xf4f8ff, 0.65 * a).fillCircle(sp.x, sp.y, (P.r + 1 + u * 8) * s); break;

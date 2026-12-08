@@ -242,6 +242,7 @@ function makeDepthTextures(scene, id, Rw, cfg, res) {
     const HN = Math.max(4096, Sr * 8), HL = new Float32Array(HN + 1);
     const bare = !['wrecks', 'factory', 'cogs', 'reef', 'skyline', 'machines', 'tiers'].includes(st), topMax = Rw + rg.off + rg.amp + 1;
     for (let k = 0; k <= HN; k++) HL[k] = Math.max(0, Math.min(1, hill(-Math.PI + k / HN * Math.PI * 2)));
+    (scene.ridgeProf || (scene.ridgeProf = []))[n] = { HL, HN, base: Rw + rg.off, amp: rg.amp, Rw };   // (bglife.js walks little rats along the top)
     depthCanvas(scene, 'dridge' + id + '_' + n, Sr, Sr, D => {
       for (let y = 0; y < Sr; y++) for (let x = 0; x < Sr; x++) {
         const dx = x + 0.5 - cr, dy = y + 0.5 - cr, dd = Math.hypot(dx, dy) / cr * outer;   // distance in world units
@@ -447,6 +448,7 @@ const DepthMixin = {
     // (v3.241: the huge planets - Lactose Labyrinth, radius 1100 - keep these layers at half size: at full size they'd be
     // six textures 2200-2600 across, too much memory for a phone; the ground itself is at full size)
     const res = R > 620 ? 1 : (this.pixRes || 1), did = res > 1 ? id + 'hd' : id;
+    this.ridgeProf = [];
     makeDepthTextures(this, id, R, cfg, res);
     const F = this.depthFx = { cfg, ridges: [], res };
     (cfg.ridges || []).forEach((rg, n) => F.ridges.push({ im: this.add.image(0, 0, 'dridge' + did + '_' + n).setDepth(rg.depth || 0.36), k: rg.k || 0.6 }));

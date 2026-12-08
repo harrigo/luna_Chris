@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.251';
+const BUILD = 'v3.252';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -570,7 +570,7 @@ class Level1 extends Phaser.Scene {
       this.rimG = this.add.graphics().setDepth(1.12);
     }
     this.fx = null; this.toon = null;
-    this.depthFx = null; this.depthInit();               // neo-retro depth: sphere shading, parallax hills, foreground rocks (depth.js)
+    this.depthFx = null; this.bgL = undefined; this.depthInit();               // neo-retro depth: sphere shading, parallax hills, foreground rocks (depth.js)
     if (!this.def.surface && !this.def.saucer) for (let i = 0; i < 28; i++) {
       const spr = this.add.image(0, 0, 'crater').setDepth(2).setTint(this.def.decorTint).setAlpha(this.def.decorAlpha);
       spr.bsx = rnd(0.6, 1.5); spr.bsy = rnd(0.8, 1.3); spr.pixSnap = true;
@@ -4534,6 +4534,7 @@ class Level1 extends Phaser.Scene {
       this.planetImg.setPosition(cx, cy).setScale(ps).setRotation(-unwV);
       this.planetShade.setPosition(cx, cy).setScale((2 * Rz) / this.planetShade.width);
       this.drawDepth(cx, cy, Rz, unwV);
+      this.bgLifeDraw(cx, cy, Rz, unwV);                // distant life on the far hills and in the sky (bglife.js)
       this.rimG.clear().lineStyle(3, 0x1a1020, 1).strokeCircle(cx, cy, Rz + 1);
       if (this.def.rimGlow) {                           // neon rim light (level 2)
         const gl = this.def.rimGlow, pulse = 0.85 + 0.15 * Math.sin(this.t * 2);
@@ -4918,6 +4919,7 @@ Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawl
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)
 Object.assign(Level1.prototype, DepthMixin);
+Object.assign(Level1.prototype, BgLifeMixin);
 Object.assign(Level1.prototype, ToonMixin);          // the cartoon pass: squash-and-stretch, walk cycles, eye pops (src/toons.js)
 Object.assign(Level1.prototype, GrandPaladinMixin);  // the Grand Paladin, redrawn and rigged (src/bossart.js)
 Object.assign(Level1.prototype, PixelLookMixin);    // the pixel look: one grid, light and dark, pixel particles (src/pixellook.js)
