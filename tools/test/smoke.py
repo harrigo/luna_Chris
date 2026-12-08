@@ -27,6 +27,8 @@ with sync_playwright() as p:
         try: pg.evaluate(G,[sc,{'level':1} if sc=='weapons' else {}]); pg.wait_for_timeout(2500); pg.screenshot(path=f'smoke/{sc}.png')
         except Exception as e: errs.append(str(e)[:200])
         chk(sc)
+    for L in pg.evaluate("()=>typeof ARRIVALS!=='undefined' ? Object.keys(ARRIVALS).map(Number) : []"):   # the story cutscenes (arrival.js)
+        pg.evaluate(G,['arrival',{'next':{'level':L,'direct':True,'autostart':True}}]); pg.wait_for_timeout(9000); pg.screenshot(path=f'smoke/arrival{L}.png'); chk('arrival %s'%L)
     for L in [1,2,3,4,5,5.5,6,6.6,7,8,9,10]:
         pg.evaluate(G,['level1',{'level':L,'autostart':True,'direct':True}]); pg.wait_for_timeout(5000)
         pg.evaluate(f"()=>{{const s={S}; s.pl.invuln=99999; s.pl.hp=99;}}")

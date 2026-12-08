@@ -78,7 +78,7 @@ const LEVELS = {
       { name: 'WAVE 3', spawns: [S('golem', 0), S('mouse', 1), S('flyer', 1.8), S('golem', 2.6), S('mouse', 3), S('flyer', 3.6), S('mouse', 4.2), S('golem', 5.4), S('flyer', 6), S('mouse', 6.6), S('flyer', 7.6), S('mouse', 8.2), S('golem', 9), S('flyer', 9.6), S('mouse', 10.2)] }
     ],
     boss: { tex: 'cq_idle0', hp: 149, ai: 'croque', armouredTop: true },   // (v3.45: 195 -> 166, 15% less; v3.69: 166 -> 149, 10% less)
-    win: 'The Croque Monsieur is toast. Literally.\nBessie was safe... for about ten seconds.\nAfter that rat-ship!'
+    win: 'The Croque Monsieur is toast. Literally.\nBessie was safe... for about ten seconds.\nThe rat-ship is heading for a stinking blue swamp...'
   },
 
   2: {
@@ -128,7 +128,7 @@ const LEVELS = {
     // like the mushrooms - still nothing like the yellow-green of the ground it's sunk into
     goopPal: { edge: 0x03141a, deep: 0x0a4250, mid: 0x1a9a96, top: 0x52e6cc, gloss: 0xe0fff6 }, goopGlow: 0x3ae8d0, goopBub: 'swampbub',
     boss: { tex: 'baron', hp: 120, ai: 'baron', scale: 1.35 },   // (v3.193: 149 -> 120)   // (175 -> 166: 5% less, it was a slog; v3.45: 195 -> 166, 15% less; v3.71: 166 -> 149, 10% less)
-    win: 'Baron von Blue is mould-y history!\nBessie squelched free... and got nabbed AGAIN.\nThe rats are heading for a giant grater...'
+    win: 'Baron von Blue is mould-y history!\nBessie squelched free... and got nabbed AGAIN.\nThe rats are fleeing into a fog bank full of wrecks...'
   },
 
   3: {

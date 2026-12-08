@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.246';
+const BUILD = 'v3.247';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -354,6 +354,7 @@ class Level1 extends Phaser.Scene {
     this.direct = !!(data && data.direct);
     this.fromPrime = !!(data && data.fromPrime);                 // arrived hanging off the Royal Saucer's ladder from Parmesan Prime                       // arrived from the level-select screen
     this.levelId = (data && data.level) || 1;
+    this.arrivalData = (data && data.direct && !data.autostart && !data.cp && !data.arrived && !data.warped && !(typeof Rush !== 'undefined' && Rush.on) && typeof Arrival !== 'undefined' && Arrival.want(this.levelId)) ? data : null;   // first visit: the planet's story cutscene first (arrival.js)
     this.cp = (data && data.cp) || null;                         // checkpoint to resume from after dying: { wave, score }
     this.deaths = (data && data.deaths) || 0;                    // deaths this attempt (counts against the level rank)
     this.runT0 = (data && data.runT) || 0;                       // time already spent before the last death
@@ -367,6 +368,7 @@ class Level1 extends Phaser.Scene {
 
   // ------------------------------------------------------------------ setup
   create() {
+    if (this.arrivalData) { const d = this.arrivalData; this.arrivalData = null; this.scene.start('arrival', { next: d }); return; }
     if (typeof Sound !== 'undefined' && Sound.ahead) Sound.ahead(2);     // building a level holds the page up: keep the tune going through it
     makeTextures(this);
     makeLevelTextures(this); makeShopTextures(this);
@@ -5023,7 +5025,7 @@ const startPhaser = () => { window.game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, width: fitSize().w, height: fitSize().h, zoom: fitSize().k, fullscreenTarget: document.documentElement },
   input: { activePointers: 4 },
   loader: { timeout: 15000 },   // a download that stalls gives up after 15s (the game carries on with drawn-in-code sprites) instead of hanging the loading screen
-  scene: [IntroScene, EndingScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
+  scene: [IntroScene, EndingScene, ArrivalScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
 });
   // Phones report the new size late when going fullscreen / rotating, so check a few times after each
   // event and also poll: whenever the window size and the game size disagree, refit.
