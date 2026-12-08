@@ -3758,3 +3758,15 @@ Harri asked to try a gravity flip on a space planet. Level 1 fits best: a small,
   New sprites: ax_drill, ax_chunk, ax_pile. smoke.py now plays every cutscene in ARRIVALS.
 - Level-clear text fixed to match the level order: L1 now points to the swamp, L2 to the fog bank of wrecks (it still
   said "a giant grater" from before the v1.46 swap).
+
+## v3.248 - Story cutscene: the Brie-muda Triangle, and who the Phantom Milkmaid is
+- Harri asked for a slower, curious cutscene here that dwells on the dead cows and asks what the rats want with them all,
+  and for the Milkmaid to be explained. Her backstory (agreed with Harri): she was the milkmaid on the very first farm the
+  rats ever raided; she followed her stolen herd into the Triangle and never left. She haunts the graveyard of wrecks,
+  gathering every ghost cow that drifts in, and now wants Bessie for her herd too.
+- ARRIVALS[3] 'arrBrie', about 24 s, three shots: (1) Chris creeps through drifting fog past wrecks, cow bones and ghost
+  cows ("...AND LOST COWS." / "...COWS?"), nudges a cowbell that makes no sound; (2) the wrecked rat-ship's log, written
+  out line by line: COWS TAKEN 212, COWS RETURNED 0 ("WHAT WERE THE RATS DOING WITH THEM ALL?"); (3) the rat-ship slips
+  overhead with Bessie, the legend in the caption, the Milkmaid rises (body, head and churn put together with milkmaid.js's
+  MM offsets), the ghost cows gather round her: "ANOTHER ONE FOR THE HERD..." / Chris: "SHE'S NOT YOURS."
+- New art: ax_brie (white rind / cream paste ground), ax_fog (dithered fog bank that drifts), ax_bell, ax_page.

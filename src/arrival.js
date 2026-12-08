@@ -3,7 +3,7 @@
 // ending: ArrivalScene extends IntroScene and borrows its stage, letterbox bars, typed captions, speech bubbles and the
 // real Chris rig. Level1.create() sends a level start here once (Arrival.want), then we hand the same start data back.
 
-const ARRIVALS = { 1: 'arrGruyere' };            // level id -> the method that plays its cutscene
+const ARRIVALS = { 1: 'arrGruyere', 3: 'arrBrie' };            // level id -> the method that plays its cutscene
 
 const Arrival = {
   _seen() { try { return JSON.parse(localStorage.getItem('lc_arrived') || '[]'); } catch (e) { return []; } },
@@ -37,6 +37,45 @@ function makeArrivalPix(scene) {
     p.poly([[0, 9], [13, 9], [13, 2], [5, 0]], CHZ);
     p.ell(5, 6, 1.5, 1.5, CHZ[2]); p.ell(10, 4, 1, 1, CHZ[2]); p.px(9, 7, CHZ[2]);
   });
+  pixSprite(scene, 'ax_bell', 12, 14, p => {                                       // a dented cowbell on a rotten strap
+    p.line([[2, 0], [6, 3], [10, 0]], 0x6a4424, 2);
+    p.poly([[3, 4], [9, 4], [11, 12], [1, 12]], [0xf0d890, 0xc0a050, 0x7a6024]); p.rect(1, 12, 11, 13, 0x7a6024); p.px(6, 13, 0x3a2a14);
+    p.px(4, 7, 0xfff4c0); p.px(8, 9, 0x5a4418);
+  });
+  pixSprite(scene, 'ax_page', 168, 92, p => {                                       // a page torn from a rat-ship's log: scorched edges, a cheese stain, paw prints
+    const PAPER = [0xf4e8c8, 0xe0d0a8, 0xb8a47a];
+    p.poly([[2, 4], [60, 1], [120, 5], [165, 2], [163, 50], [166, 88], [100, 90], [40, 87], [3, 90], [5, 46]], PAPER);
+    for (const [x, y, r] of [[160, 6, 5], [6, 86, 6], [164, 84, 4]]) p.ell(x, y, r, r, 0x6a4a2a);
+    p.ell(140, 70, 12, 8, [0xf8d870, 0xe8b848, 0xc89830]); p.ell(140, 70, 7, 4, 0xf4e8c8);
+    for (const [x, y] of [[18, 74], [26, 80], [34, 74]]) { p.ell(x, y, 2, 2, 0x8a6a4a); p.px(x - 2, y - 3, 0x8a6a4a); p.px(x, y - 4, 0x8a6a4a); p.px(x + 2, y - 3, 0x8a6a4a); }
+    for (let y = 22; y < 66; y += 11) p.line([[12, y], [150, y]], 0xd4c49c);
+  });
+  // the Brie-muda ground: powdery white rind on a creamy paste, lavender in the moonlight, a few old bones sunk in it
+  pixTex(scene, 'ax_brie', 760, 64, put => {
+    const r = rng(31), n = vnoise(r, 50), tones = [0xf4f0fa, 0xe4def0, 0xd0c8e4, 0xb4aad0, 0x8e84b0];
+    const top = []; for (let x = 0; x < 760; x++) top.push(Math.round(2 + n(x / 760, 0.5) * 4));
+    for (let x = 0; x < 760; x++) for (let y = top[x]; y < 64; y++) {
+      if (y <= top[x] + 1) { put(x, y, y === top[x] ? 0xffffff : 0xf8f4ff); continue; }
+      if (y <= top[x] + 3 && bay(x, y) > 0.5) { put(x, y, 0xfff4d8); continue; }          // the creamy paste peeking under the rind
+      put(x, y, tones[Math.min(4, Math.floor((y - top[x]) / 64 * 4.2 + bay(x, y) * 0.9))]);
+    }
+    for (let i = 0; i < 30; i++) {                                  // grey rind fuzz spots
+      const cx = r() * 760 | 0, cy = 8 + r() * 50 | 0;
+      for (let k = 0; k < 5; k++) put(cx + (r() * 5 | 0) - 2, cy + (r() * 3 | 0) - 1, 0xa8a0c0);
+    }
+    for (let i = 0; i < 9; i++) {                                   // little sunk bones
+      const cx = 20 + r() * 720 | 0, cy = 14 + r() * 40 | 0;
+      for (let x = -4; x <= 4; x++) put(cx + x, cy, 0xfff8e0);
+      put(cx - 5, cy - 1, 0xfff8e0); put(cx - 5, cy + 1, 0xfff8e0); put(cx + 5, cy - 1, 0xfff8e0); put(cx + 5, cy + 1, 0xfff8e0);
+    }
+  });
+  // a bank of fog: sparse ordered dither, thickest at the bottom, wrapping sideways so it can drift
+  pixSprite(scene, 'ax_fog', 400, 46, p => {
+    for (let y = 0; y < 46; y++) for (let x = 0; x < 400; x++) {
+      const k = y / 45 * (0.55 + 0.25 * Math.sin(x / 400 * Math.PI * 6) + 0.2 * Math.sin(x / 400 * Math.PI * 14 + 1));
+      if (bay(x, y) < k * 0.7) p.px(x, y, y > 30 ? 0xd8ccf4 : 0xc0b0e8);
+    }
+  }, 0);
   pixSprite(scene, 'ax_pile', 50, 22, p => {                                        // the heap they're loading
     p.ell(25, 18, 24, 5, [0xd8b84a, 0xb8902a, 0x8a6418]);
     for (const [x, y, w] of [[4, 12, 14], [16, 8, 16], [30, 11, 14], [22, 2, 12], [36, 6, 10]]) {
@@ -200,5 +239,98 @@ class ArrivalScene extends IntroScene {
       this.say('LUNA CHRIS HADN\'T HAD HIS BREAKFAST YET.');
     });
     this.at(16000, () => this.leave());
+  }
+
+  // ============================================================= LEVEL 3: the Brie-muda Triangle - a graveyard of cows
+  arrBrie() {
+    this.chapter.setText('LEVEL 3  -  THE BRIE-MUDA TRIANGLE');
+    Sound.music('sneak');
+    const T = (ms, fn) => this.at(ms, fn);
+    const yard = () => {                                            // the graveyard set: both outdoor shots share it
+      this.sky('ix_sky_night', 0xc8b0ff);
+      this.twinkles(-380, 420, -300, -40);
+      this.img(0, GY + 2, 'ix_hills_far').setTint(0x5a4a8a);
+      for (const [x, sc, fl, a] of [[-230, 1.1, false, 0.1], [150, 0.9, true, -0.08], [300, 1.3, false, 0.05]]) this.img(x, GY + 10, 'wreck').setScale(sc).setFlipX(fl).setRotation(a).setTint(0x8a7ab8);
+      this.img(0, GY + 4, 'ix_hills_mid').setTint(0x9a88b8);
+      this.img(80, GY + 14, 'ratship', 0.5, 1).setRotation(0.4).setTint(0x8a80a8);           // a rat-ship that never came out, nose-down in the brie
+      this.img(0, GY - 1, 'ax_brie', 0.5, 0);
+      this.img(220, GY + 3, 'bone_ribcage').setScale(0.8).setTint(0xe8e0f0);
+      this.img(-150, GY + 3, 'pile_bones').setScale(0.8).setTint(0xe8e0f0);
+      this.img(-14, GY + 3, 'bone_skull').setScale(0.6).setTint(0xf0ecf8);
+      this.img(14, GY + 2, 'ax_bell');
+    };
+    const fog = (y, a, sp) => {                                     // two strips of dithered fog, drifting
+      const f = [-400, 0, 400].map(x => this.img(x, y, 'ax_fog').setAlpha(a));
+      this.acts.push(dt => { for (const o of f) { o.x += sp * dt; if (o.x > 600) o.x -= 1200; } });
+    };
+    const herd = [];
+    const ghostCow = (x, y, sp, fl) => {                            // a ghost cow drifting through the fog
+      const c = this.img(x, y, 'ghostcow0', 0.5, 0.5).setAlpha(0.55).setFlipX(fl).setTint(0xd8e8ff);
+      const st = { sp, t: Math.random() * 5 };
+      this.acts.push(dt => { st.t += dt; c.x += st.sp * dt; c.y = Math.round(y + Math.sin(st.t * 1.4) * 4); c.setTexture(st.t % 0.8 < 0.4 ? 'ghostcow0' : 'ghostcow1'); });
+      herd.push({ c, st });
+      return c;
+    };
+
+    // ---- shot 1: Chris creeps through the fog; ghost cows drift by
+    yard(); fog(GY + 6, 0.55, 6);
+    this.makeChris(-300, 1, 'gun');
+    this.walkSpeed = 34; this.walkTo = -60;
+    this.camX = -90;
+    this.tweens.add({ targets: this, camX: 0, duration: 6500, ease: 'Sine.easeInOut' });
+    this.say('THE RATS FLED INTO THE BRIE-MUDA TRIANGLE: A GRAVEYARD OF LOST SHIPS...');
+    T(2200, () => { ghostCow(330, GY - 70, -16, true); ghostCow(420, GY - 40, -12, true); });
+    T(3600, () => { ghostCow(-380, GY - 96, 14, false); });
+    T(4300, () => this.say('...AND LOST COWS.'));
+    T(5400, () => this.bubble(this.cx + 2, GY - 104, '...COWS?', 1400));
+    T(7000, () => { this.P.duck = true; Sound.sfx('tink'); this.bubble(14, GY - 22, '...', 1000); });      // he nudges the bell: not a sound
+    T(7600, () => this.say('NOT ONE BELL RANG. THEN CHRIS FOUND THE WRECKED RAT-SHIP\'S LOG...'));
+    T(9400, () => this.cut(shotLog));
+
+    // ---- shot 2: the log
+    const shotLog = function () {
+      this.sky('ix_sky_night', 0x6a5a9a);
+      const page = this.add2(this.add.container(0, -8)).setAngle(-2);
+      page.add(this.add.image(0, 0, 'ax_page'));
+      const R = Math.max(2, Math.ceil(this.s * 1.5));
+      const line = (y, txt, col, size) => { const t = this.add.text(-70, y, '', { fontFamily: PIXEL, fontSize: (size || 8) + 'px', color: col || '#3a2a1a' }).setOrigin(0, 0.5).setResolution(R); page.add(t); return { t, txt }; };
+      const L = [line(-32, 'SHIP\'S LOG - THE SQUEAKY PETE', '#6a1a14'), line(-10, 'COWS TAKEN ....... 212'), line(12, 'COWS RETURNED .... 0', '#b01a14', 9)];
+      L.forEach((l, i) => this.at(300 + i * 900, () => { l.t.setText(l.txt); Sound.sfx('blip'); }));
+      this.at(2400, () => { Sound.sfx('clang'); this.shake(120, 0.004); });
+      this.say('TWO HUNDRED AND TWELVE COWS. NOT ONE OF THEM EVER WENT HOME.');
+      this.at(3200, () => this.say('WHAT WERE THE RATS DOING WITH THEM ALL?'));
+      this.at(5400, () => this.cut(shotMaid));
+    };
+
+    // ---- shot 3: the herd gathers, and their keeper rises
+    const shotMaid = function () {
+      Sound.music('tense');
+      yard(); fog(GY + 6, 0.55, 6);
+      this.makeChris(-60, 1, 'gun');
+      this.camX = 40;
+      const cows = [ghostCow(-200, GY - 60, 10, false), ghostCow(260, GY - 84, -9, true), ghostCow(330, GY - 50, -11, true)];
+      // the rat-ship, with Bessie in its beam, slips away through the fog overhead
+      const ship = this.img(-260, -84, 'ratship', 0.5, 0.5).setScale(0.45).setAlpha(0.85);
+      const bes = this.img(-260, -58, 'bessie', 0.5, 0.5).setScale(0.35).setAlpha(0.85);
+      this.tweens.add({ targets: [ship, bes], x: 420, duration: 4200 });
+      this.say('LEGEND SAYS THE FIRST MILKMAID THE RATS EVER ROBBED FOLLOWED HER HERD IN HERE...');
+      // the Phantom Milkmaid: her body, her head and her churn, put together as in the fight (milkmaid.js MM offsets)
+      const maid = this.add2(this.add.container(200, 22)).setAlpha(0);
+      const body = this.add.image(0, 0, 'mm_b0'), head = this.add.image(MM.head[0], MM.head[1], 'mm_head0'), churn = this.add.image(MM.churn[0], MM.churn[1], 'mm_churn');
+      maid.add([body, head, churn]);
+      let mt = 0;
+      this.acts.push(dt => { mt += dt; body.setTexture('mm_b' + ((mt * 7 | 0) % 4)); head.y = MM.head[1] + Math.round(Math.sin(mt * 2.2) * 1.5); });
+      T(2600, () => {
+        this.say('...AND NEVER LEFT.');
+        Sound.sfx('wail'); this.flash(0.25, 600);
+        this.tweens.add({ targets: maid, alpha: 0.88, y: -10, duration: 1600, ease: 'Sine.easeOut' });
+        for (const h of herd) if (h.c.active) { h.st.sp = 0; this.tweens.add({ targets: h.c, x: 200 + Phaser.Math.Between(-80, 80), duration: 1800, ease: 'Sine.easeInOut' }); }
+        this.P.facing = 1;
+      });
+      T(4600, () => this.bubble(80, -76, 'ANOTHER ONE FOR THE HERD...', 2400, '#5a4a9a'));
+      T(5000, () => { head.setTexture('mm_head1'); this.tweens.add({ targets: maid, angle: -6, duration: 500 }); });
+      T(7000, () => { this.say('SHE WANTS BESSIE FOR HER HERD.'); this.bubble(this.cx + 2, GY - 104, 'SHE\'S NOT YOURS.', 1800); });
+      T(9400, () => this.leave());
+    };
   }
 }
