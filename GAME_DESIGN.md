@@ -3799,3 +3799,26 @@ Level tunes at energy 0.6 now sit between -25 and -29 dB with no section more th
   overhead with Bessie, the legend in the caption, the Milkmaid rises (body, head and churn put together with milkmaid.js's
   MM offsets), the ghost cows gather round her: "ANOTHER ONE FOR THE HERD..." / Chris: "SHE'S NOT YOURS."
 - New art: ax_brie (white rind / cream paste ground), ax_fog (dithered fog bank that drifts), ax_bell, ax_page.
+## v3.251 - the BACK ROOM: three grotty dive-bar machines (divebar.js)
+Harri asked for more unlockable, crazy, slightly grotesque arcade / dive-bar mini games in the Moon Bar.
+- The bar is 240 art px longer (BAR.RW 760 -> 1000). Past the jukebox: the BACK ROOM - damp green tiles, a rusty
+  dripping pipe, a puddle of something, flies, a peeling WANTED poster of the Rat King, a flickering neon sign.
+- Three machines stand there under stained dust sheets ("OUT OF ORDER"). Walk up and Clank fixes one for crumbs
+  (Rat-a-Whack 30, Knuckle Buster 50, The Grabber 80; saved as lc_dive_<id>). Test mode opens them all. Coming back
+  out of a machine puts Chris in front of it (BarRoomScene init `at`).
+- **RAT-A-WHACK** (5 crumbs a go, 30 s): rats pop out of six holes in a mouldy cheese, tap to splat them with Chris's
+  frying pan (eyes pop out on stalks, teeth fly). Rat +1, fat rat in a saucepan helmet takes two whacks (+3), golden
+  rat +5 and quick, GRANNY (blue rinse, pearls) -5 and she swings her handbag. A streak of 5 adds +1 a hit, 10 adds +2.
+  Pops speed up over the 30 s. Pays a crumb per 12 points, max 10.
+- **KNUCKLE BUSTER** (5 crumbs, 3 punches): the pub boxer machine with a rat-faced punchbag. A lamp-column power meter
+  races up and down (faster each punch); tap to stop it and Chris's gloved fist swings in. Up to 333 a punch (top lamp
+  = CRITICAL). The bag gets a black eye, a cheesy nosebleed, a plaster, loses its teeth. 850+ is a KNOCKOUT: the bag
+  snaps off its chain. Pays a crumb per 100, +1 for a knockout (max 10).
+- **THE GRABBER** (8 crumbs a go): a claw machine full of junk. Hold to slide the claw, let go to drop it. It grabs the
+  top thing under it: grip chance = item grip x min(1, 0.3 + aim), and 1 in 4 held prizes fall off on the way back
+  (the dodgy claw). Junk (crumbs / grip): mouldy sock 0/.95, jar of toenails 1/.7, false teeth 3/.7 (they chatter),
+  pickled egg 3/.6, eyeball 4/.5 (it looks about), rat skull 4/.65, plush rat 5/.7, Bessie plush 18/.45, GOLDEN WEDGE
+  40/.3. Best possible return (golden wedge, dead centre every time) = 40 x .3 x .75 / 8 = 112% - under the 120% cap;
+  anything else returns far less. The pile is kept between visits; Clank tops it up with 8 more when it gets low
+  (a 35% chance one of them is golden). Wins are counted in lc_dive_haul.
+- Best scores per machine are saved (lc_dive_hi_<id>) and shown under each machine in the bar.

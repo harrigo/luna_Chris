@@ -5,7 +5,7 @@
 // as you discover them (BAR_GAMES[].found).
 // Side-on, one pixel grid (z screen px per art px, 200 art px tall), the room scrolls with Chris.
 //   left / right (or tap the floor): walk   A / up / tap a machine: play it   B: out of the door
-const BAR = { RW: 760, RH: 200, FL: 170 };      // room width / height (art px), the floor line
+const BAR = { RW: 1000, RH: 200, FL: 170 };   // (v3.247: +240 for the BACK ROOM, divebar.js)      // room width / height (art px), the floor line
 const BAR_GAMES = [   // the arcade cabinets: [id, art x, name, two-line marquee, colours [body, trim, screen]]
   { id: 'zerog', x: 388, name: 'ZERO-G ROOM', mq: 'ZERO-G', col: [0x0e3a5a, 0x2ad8e8, 0x5ce1ff] },
   { id: 'zerog2', x: 448, name: 'ZERO-G ROOM II', mq: 'ZERO-G 2', col: [0x3a0e4a, 0xc86aff, 0xff6ad0] },
@@ -107,17 +107,19 @@ function makeBarRoomArt(scene) {
 
 class BarRoomScene extends Phaser.Scene {
   constructor() { super('barroom'); }
+  init(d) { this.startAt = d && d.at; }   // back from a back-room machine: stand at it
   create() {
-    makeTextures(this); if (typeof makeFruityTextures === 'function') makeFruityTextures(this); makeBarRoomArt(this);
+    makeTextures(this); if (typeof makeFruityTextures === 'function') makeFruityTextures(this); makeBarRoomArt(this); makeDiveArt(this);
     if (typeof makeCampTextures === 'function' && !this.textures.exists('shopbot')) makeCampTextures(this);
     this.cameras.main.setBackgroundColor('#0e0618'); this.cameras.main.fadeIn(350, 0, 0, 0);
     Sound.init(); this.tracks = ['bar', 'title', 'level1', 'tent']; this.trackI = 0; Sound.music('bar');
     BarRoom.back = false;
-    this.t = 0; this.going = false; this.cx = 60; this.goal = null; this.useOnArrive = null; this.hold = 0;
+    this.t = 0; this.going = false; this.cx = this.startAt || 60; this.goal = null; this.useOnArrive = null; this.hold = 0;
     this.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0.1, power: 0, duck: false, facing: 1 };
     this.spots = [{ id: 'door', x: 23, name: 'THE DOOR', verb: 'BACK TO CAMP' }, { id: 'bot', x: 130, name: 'CLANK THE BARMAN', verb: 'BUY A BEER (' + BAR_BEER + ' CRUMBS)' },
       { id: 'slot', x: 290, name: 'RIDIC LOUISE', verb: 'PLAY' }]
-      .concat(BAR_GAMES.map(g => ({ id: g.id, x: g.x, name: g.name, verb: 'PLAY', game: g })), (typeof Story === 'undefined' || Story.built('juke') ? [{ id: 'juke', x: 716, name: 'THE JUKEBOX', verb: 'CHANGE THE TUNE' }] : []));   // DJ Camembeat brings it
+      .concat(BAR_GAMES.map(g => ({ id: g.id, x: g.x, name: g.name, verb: 'PLAY', game: g })), (typeof Story === 'undefined' || Story.built('juke') ? [{ id: 'juke', x: 716, name: 'THE JUKEBOX', verb: 'CHANGE THE TUNE' }] : []),
+      DIVE_GAMES.map(g => ({ id: 'dv_' + g.id, x: g.x, name: g.name, dive: g })));   // the back room (divebar.js)   // DJ Camembeat brings it
     this.build();
     this.scale.on('resize', this.build, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.build, this));
@@ -164,6 +166,7 @@ class BarRoomScene extends Phaser.Scene {
     this.hasJuke = typeof Story === 'undefined' || Story.built('juke');
     this.juke = this.add.image(...A(716, FL), 'br_juke').setOrigin(0.5, 1).setScale(z).setDepth(1.6).setVisible(this.hasJuke);
     if (this.hasJuke && typeof makeStoryTextures === 'function') { makeStoryTextures(this); this.dj = this.add.image(...A(690, FL), 'cf_dj0').setOrigin(0.5, 1).setScale(z * 0.9).setDepth(1.62); }
+    this.buildBackRoom(f, A);
     this.scrG = this.add.graphics().setDepth(1.65);
     this.fxG = this.add.graphics().setDepth(4);
     // Chris
@@ -201,8 +204,55 @@ class BarRoomScene extends Phaser.Scene {
     if (s.id === 'bot') { this.buyBeer(); return; }
     if (s.id === 'juke') { this.trackI = (this.trackI + 1) % this.tracks.length; Sound.music(this.tracks[this.trackI]); Sound.sfx('blip'); this.jukeT = 1; this.say('NOW PLAYING: ' + ['MOON BAR BOOGIE', 'THE CAMP ANTHEM', 'LEVEL ONE (LOUNGE MIX)', 'THE TENT LULLABY'][this.trackI]); return; }
     if (s.id === 'slot') { go(() => this.scene.start('fruity', { from: 'camp', back: 'bar' })); return; }
+    if (s.dive) { if (Dive.open(s.dive.id)) go(() => this.scene.start(s.dive.scene)); else this.fixDive(s.dive); return; }
     if (s.game) { if (typeof Run !== 'undefined' && Run.on) return; BarRoom.back = true; const id = s.id;
       go(() => { if (id === 'centrifuge') this.scene.start('centrifuge'); else if (id === 'freefall') this.scene.start('freefall'); else this.scene.start('zerog', { room: id }); }); }
+  }
+  // ---- the BACK ROOM (divebar.js): grimy tiles, a dripping pipe, flies, and the three machines - under dust sheets
+  // till Clank fixes them (for crumbs)
+  buildBackRoom(f, A) {
+    const z = this.z, { FL } = BAR, X0 = 762;
+    this.add.tileSprite(X0 * z, 0, (BAR.RW - X0) * z / z, FL, 'dv_wall').setOrigin(0).setScale(z).setDepth(0.2).setAlpha(0.92);
+    const g = this.add.graphics().setDepth(0.3);
+    g.fillStyle(0x1a1020, 1).fillRect((X0 - 4) * z, 0, 6 * z, FL * z); g.fillStyle(0x3a2a4a, 1).fillRect((X0 - 3) * z, 0, 3 * z, FL * z);   // the doorway post
+    for (const [x, w, h] of [[790, 20, 40], [850, 14, 70], [905, 26, 30], [968, 12, 55]]) for (let y = 4; y < h; y += 1) g.fillStyle(0x3a3a1a, 0.35 * (1 - y / h)).fillRect((x + Math.sin(y * 0.4) * 2) * z, y * z, Math.max(2, w * (1 - y / h)) * z, z);   // damp running down
+    g.fillStyle(0x1a1020, 1).fillRect(X0 * z, 6 * z, (BAR.RW - X0) * z, 7 * z); g.fillStyle(0x8a4a2a, 1).fillRect(X0 * z, 7 * z, (BAR.RW - X0) * z, 5 * z); g.fillStyle(0xc87a4a, 1).fillRect(X0 * z, 7 * z, (BAR.RW - X0) * z, z);   // a rusty pipe
+    for (const x of [820, 900]) { g.fillStyle(0x1a1020, 1).fillRect((x - 2) * z, 5 * z, 5 * z, 9 * z); g.fillStyle(0x5a3a2a, 1).fillRect((x - 1) * z, 6 * z, 3 * z, 7 * z); }
+    g.fillStyle(0x5a6a2a, 0.7).fillEllipse(838 * z, (FL + 3) * z, 30 * z, 4 * z); g.fillStyle(0x8a9a3a, 0.5).fillEllipse(835 * z, (FL + 2.5) * z, 16 * z, 2 * z);   // a puddle of something
+    this.add.image(...A(984, 92), 'br_dv_wanted').setScale(z).setAngle(5).setDepth(0.4);
+    this.backNeon = this.add.text(...A(880, 26), 'BACK ROOM', f(9, '#9aff5a', { stroke: '#e0ffd0', strokeThickness: Math.max(1, Math.round(z * 0.6)) })).setOrigin(0.5).setShadow(0, 0, '#3aff2a', 10 * z, true, true).setDepth(1);
+    this.neon.push(this.backNeon);
+    this.dives = DIVE_GAMES.map(gm => {
+      const im = this.add.image(...A(gm.x, FL), 'br_dv_' + gm.id).setOrigin(0.5, 1).setScale(z).setDepth(1.6);
+      const lab = this.add.text(...A(gm.x, FL + 7), '', f(3.4, '#ffffff', { strokeThickness: 2 })).setOrigin(0.5, 0).setDepth(1.7);
+      const sh = this.add.image(...A(gm.x, FL + 1), 'br_dv_sheet_' + gm.id).setOrigin(0.5, 1).setScale(z).setDepth(1.68);
+      const sign = this.add.text(...A(gm.x, FL - gm.h * 0.45), 'OUT OF\nORDER', f(3, '#1a1020', { stroke: '#1a1020', strokeThickness: 0, backgroundColor: '#d8b878', align: 'center', padding: { x: Math.round(2 * z), y: Math.round(1.5 * z) } })).setOrigin(0.5).setAngle(-6).setDepth(1.69);
+      const D = { gm, im, lab, sh, sign }; this.diveState(D); return D;
+    });
+    this.drips = []; this.flies = [];
+  }
+  diveState(D) { const open = Dive.open(D.gm.id); D.sh.setVisible(!open); D.sign.setVisible(!open); D.lab.setText(open ? (Dive.best(D.gm.id) ? 'BEST ' + Dive.best(D.gm.id) : D.gm.cost + ' CRUMBS') : D.gm.fix + ' TO FIX').setColor(open ? '#9aff5a' : '#ffb04a'); }
+  fixDive(gm) {
+    if (this.fixing) return;
+    if (Meta.crumbs() < gm.fix) { Sound.sfx('clunk'); this.botT = 0.6; this.say('CLANK: ' + gm.fix + ' CRUMBS TO FIX THAT ONE, CHEF.'); return; }
+    Meta.addCrumbs(-gm.fix); Dive.fix(gm.id); this.fixing = true; Sound.sfx('reveal'); this.botT = 1.2;
+    const D = this.dives.find(q => q.gm === gm), z = this.z;
+    this.tweens.add({ targets: [D.sh, D.sign], y: '-=' + 30 * z, alpha: 0, angle: 20, duration: 600, ease: 'Quad.easeIn', onComplete: () => { this.fixing = false; this.diveState(D); D.sh.setAlpha(1).setAngle(0).setY((BAR.FL + 1) * z); D.sign.setAlpha(1).setAngle(-6).setY((BAR.FL - gm.h * 0.45) * z); } });
+    for (let k = 0; k < 20; k++) { const p = this.add.rectangle(gm.x * z, (BAR.FL - gm.h / 2) * z, 2 * z, 2 * z, [0xc8c2b4, 0x8a6a3a, 0x9a9488][k % 3]).setDepth(4);   // a cloud of dust
+      this.tweens.add({ targets: p, x: p.x + (Math.random() - 0.5) * 80 * z, y: p.y + (Math.random() - 0.5) * 60 * z, alpha: 0, duration: 900, onComplete: () => p.destroy() }); }
+    this.time.delayedCall(300, () => Sound.sfx('bells'));
+    this.say(['CLANK: FIXED! ' + gm.name + ' IS OPEN.', 'CLANK: GOOD AS NEW. NEARLY. ' + gm.name + ' IS OPEN.'][Math.floor(Math.random() * 2)]);
+  }
+  backRoomTick(dt, t) {
+    const z = this.z, g = this.fxG;
+    // drips off the pipe, a little splash
+    if (Math.random() < dt * 1.4) this.drips.push({ x: [800, 836, 870, 930][Math.floor(Math.random() * 4)], y: 13, v: 0 });
+    this.drips = this.drips.filter(d => { d.v += 260 * dt; d.y += d.v * dt; if (d.y >= BAR.FL) { if (Math.random() < 0.3) Sound.sfx('tink'); return false; } g.fillStyle(0x9aaa4a, 0.85).fillRect(d.x * z, d.y * z, z, 2 * z); return true; });
+    // flies buzzing round the claw machine and the puddle
+    while (this.flies.length < 6) this.flies.push({ cx: [838, 944, 800][this.flies.length % 3], cy: [150, 70, 120][this.flies.length % 3], p: Math.random() * 9, r: 6 + Math.random() * 8 });
+    for (const fl of this.flies) { const a = t * 3.3 + fl.p, x = fl.cx + Math.cos(a) * fl.r + Math.sin(t * 11 + fl.p) * 1.5, y = fl.cy + Math.sin(a * 1.7) * fl.r * 0.5;
+      g.fillStyle(0x1a1020, 1).fillRect(Math.round(x) * z, Math.round(y) * z, z, z); if (Math.floor(t * 20 + fl.p) % 2) g.fillStyle(0xdff4ff, 0.6).fillRect((Math.round(x) - 1) * z, (Math.round(y) - 1) * z, z, z); }
+    if (this.backNeon && Math.random() < 0.02) this.backNeon.setText(Math.random() < 0.5 ? 'BACK ROO ' : 'BA K ROOM'); else if (this.backNeon && Math.random() < 0.1) this.backNeon.setText('BACK ROOM');
   }
   // a pint from Clank: costs crumbs, Chris glugs it, and he's tipsy for 30 seconds (src/tipsy.js)
   buyBeer() {
@@ -263,9 +313,9 @@ class BarRoomScene extends Phaser.Scene {
     // the prompt over whatever you're next to
     const s = this.near();
     if (s && !this.going) {
-      const top = s.id === 'slot' ? 104 : s.id === 'door' ? 96 : s.id === 'bot' ? 64 : s.id === 'juke' ? 74 : 86;
+      const top = s.dive ? s.dive.h + 10 : s.id === 'slot' ? 104 : s.id === 'door' ? 96 : s.id === 'bot' ? 64 : s.id === 'juke' ? 74 : 86;
       const pad = typeof Pad !== 'undefined' && Pad.state && Pad.state.connected;
-      this.prompt.setVisible(true).setText((pad ? 'A: ' : 'TAP / UP: ') + s.verb + (s.game || s.id === 'slot' ? ' ' + s.name : '')).setPosition(Math.max(cam.scrollX + this.prompt.width / 2 + 4, Math.min(cam.scrollX + W - this.prompt.width / 2 - 4, s.x * z)), (FL - top) * z + Math.sin(t * 4) * z);
+      this.prompt.setVisible(true).setText((pad ? 'A: ' : 'TAP / UP: ') + (s.dive ? (Dive.open(s.dive.id) ? 'PLAY ' + s.name + ' (' + s.dive.cost + ' CRUMBS)' : 'GET CLANK TO FIX IT (' + s.dive.fix + ' CRUMBS)') : s.verb + (s.game || s.id === 'slot' ? ' ' + s.name : ''))).setPosition(Math.max(cam.scrollX + this.prompt.width / 2 + 4, Math.min(cam.scrollX + W - this.prompt.width / 2 - 4, s.x * z)), (FL - top) * z + Math.sin(t * 4) * z);
     } else this.prompt.setVisible(false);
     if (this.capT && this.capT0 !== undefined && t - this.capT0 > 4) this.capT.setAlpha(Math.max(0, 1 - (t - this.capT0 - 4)));
     // the lights: spotlights sweeping, a disco ball, the dance floor pulsing to the beat, neon flicker
@@ -305,6 +355,7 @@ class BarRoomScene extends Phaser.Scene {
       this.juke.setScale(z * (1 + 0.03 * pulse * (this.jukeT > 0 ? 3 : 1)), z * (1 - 0.02 * pulse)); this.jukeT = Math.max(0, (this.jukeT || 0) - dt);
       if (Math.random() < dt * 3) { const nt = this.add.text(jx + (Math.random() - 0.5) * 20 * z, jy - 20 * z, Math.random() < 0.5 ? '♪' : '♫', { fontSize: Math.round(7 * z) + 'px', color: '#' + RAIN[Math.floor(Math.random() * 8)].toString(16).padStart(6, '0') }).setDepth(4).setOrigin(0.5);
         this.tweens.add({ targets: nt, y: nt.y - 30 * z, x: nt.x + (Math.random() - 0.5) * 20 * z, alpha: 0, duration: 1600, onComplete: () => nt.destroy() }); } }
+    this.backRoomTick(dt, t);
     // Clank polishes a glass (a bob), and bobs harder when you order
     this.botT = Math.max(0, (this.botT || 0) - dt);
     this.bot.setY((150 - Math.abs(Math.sin(t * (this.botT > 0 ? 10 : 2))) * (this.botT > 0 ? 3 : 1)) * z).setRotation(Math.sin(t * 1.5) * 0.03);
