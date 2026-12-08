@@ -3758,8 +3758,37 @@ Harri asked to try a gravity flip on a space planet. Level 1 fits best: a small,
   New sprites: ax_drill, ax_chunk, ax_pile. smoke.py now plays every cutscene in ARRIVALS.
 - Level-clear text fixed to match the level order: L1 now points to the swamp, L2 to the fog bank of wrecks (it still
   said "a giant grater" from before the v1.46 swap).
+## v3.248 - Gory, funny deaths (planet 1 first)
+Every rat used to die the same way (white flash, spin off screen). Now each kind gets its own cartoon death, built
+from the rat's own pixels: its frame is cut into chunks that fly apart, plus a kit of grisly bits drawn at one art
+pixel per world unit - eyeballs trailing their nerves, bones, teeth, a floppy tongue, goo that splats and lies on the
+ground for ~2 s. New file `src/deaths.js` (DeathMixin); `reapEnemies` asks `dzKill(e)` first, falls back to the old
+tumble for kinds that don't have a death yet. Particles gained three hooks: `p.fn` (per frame), `p.land`, `p.end`.
+- Space-mouse: POP. Swells up shaking for 0.16 s, then bursts: 6 chunks dribbling red goo, both eyeballs, 11 goo
+  splats, sometimes a bone.
+- Jetpack rat: CRASH. The jetpack conks out; he spirals down trailing black smoke and flames with a falling whistle,
+  goggles flying off, and blows up on the ground (chunks, eyes, bones, fire, a little shake).
+- Gouda-Golem: CRUMBLE. Cracks into 16 cheese cubes that tumble, sit there and then sag and melt into puddles; his
+  eyes roll away, 5 teeth scatter, his tongue flops out, cheese goo everywhere.
+- 4 new chip SFX (dzPop, dzFall, dzCrash, dzCrunch) via a new `Sound.addSfx(bank)`.
+- Gore is capped: over 240 particles on screen it throws fewer bits. Planet 1 sprites were checked and kept as they
+  are (not on the weak list). Next: one planet at a time.
+## v3.249 - level music no longer goes quiet; the rain stops drowning it
+Owner: "some sections go quiet and things like rain seems to overpower them". Measured every level tune with a new
+faster-than-real-time loudness map (`tools/test/musicmap.js` renders a tune, optionally with the rain, through an
+OfflineAudioContext; `musicmap.py` prints the loudness every half second through a 350 Hz high-pass, i.e. a phone
+speaker, per section, and the dips).
+- **The lead sitting a section out** (18% of later sections, all level tunes) left only bass and drums: 10-15 dB
+  quieter for 10-60 s, and on the one-loop tunes (L4, L6, L7, L8, L9, L5.5, final) that was the whole song. Removed
+  (`noLead` is always false). Variation still comes from the alternate melodies, fills, lifts and energy layers.
+- **Breakdowns** (L1 and L2 section C): a whole bar of rest in the lead, and in calm waves (energy under 1) the
+  arpeggio was muted too, so only the bass played - which a phone barely reproduces (-18 to -21 dB). The empty bar
+  now has two notes, and a breakdown's arpeggio has `keep: true` (plays at any energy; L1 0.07->0.1, L2 0.045->0.07).
+- **Rain** (L2 Gorgonzola Gulch at night, L7 storm): was a bright 900-5200 Hz hiss at 0.07, only ~4 dB under the
+  music (and louder than it whenever the tune thinned out). Now 600-2600 Hz at 0.025: about 15 dB under the music.
+Level tunes at energy 0.6 now sit between -25 and -29 dB with no section more than ~5 dB under its tune's median.
 
-## v3.248 - Story cutscene: the Brie-muda Triangle, and who the Phantom Milkmaid is
+## v3.250 - Story cutscene: the Brie-muda Triangle, and who the Phantom Milkmaid is
 - Harri asked for a slower, curious cutscene here that dwells on the dead cows and asks what the rats want with them all,
   and for the Milkmaid to be explained. Her backstory (agreed with Harri): she was the milkmaid on the very first farm the
   rats ever raided; she followed her stolen herd into the Triangle and never left. She haunts the graveyard of wrecks,
