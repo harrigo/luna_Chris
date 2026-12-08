@@ -3742,7 +3742,23 @@ Harri asked to try a gravity flip on a space planet. Level 1 fits best: a small,
 - Only on levels with `gflip: true` (level 1 for now), not in the camp, training ground or caves. Ends cleanly on a
   boss, death, level end or restart. Meant to make the fight more fun, not harder: the floating rats are easy pickings.
 
-## v3.247 - Gory, funny deaths (planet 1 first)
+## v3.247 - Story cutscenes: the Gruyère Globe arrival (src/arrival.js)
+- Harri wants cutscenes that explain why each level happens and how it fits the story. Plan (agreed Dec 2026): one short
+  pixel ARRIVAL cutscene per planet, the first time Chris gets there (story and runs), showing why the rats took Bessie
+  there. Story spine: the rats have eaten their own homeworld and need Bessie's Mad Cheese milk to grow new planets; each
+  planet reveals one more piece (the same order the camp folk's STORY talk in campfolk.js already follows). Full beats
+  for every planet: the "Luna Chris - story cutscenes draft" doc.
+- First one built as a sample: LEVEL 1. Far side of the Gruyère Globe at night: the rat-ship hovers over a rickety rat
+  cheese drill with Bessie in its beam ("FILL HER UP, LADS!"), rats trudge lumps of Gruyère from a heap into the beam.
+  Chris jets in on his boots and lands; the rats freeze. The Crusty Croque Monsieur rises out of the dig ("ORDER UP!"),
+  then a comic close-up of Chris: "RIGHT. BREAKFAST." About 16 s; tap twice to skip, as in the intro.
+- How: ArrivalScene extends IntroScene (same stage, bars, typed captions, bubbles, real Chris rig). Level1.init spots a
+  first-visit level start (direct, not autostart / checkpoint / warp / Boss Rush) and create() hands it to 'arrival',
+  which plays ARRIVALS[level] and then starts the level with the same data + arrived:true. Seen list: lc_arrived.
+  New sprites: ax_drill, ax_chunk, ax_pile. smoke.py now plays every cutscene in ARRIVALS.
+- Level-clear text fixed to match the level order: L1 now points to the swamp, L2 to the fog bank of wrecks (it still
+  said "a giant grater" from before the v1.46 swap).
+## v3.248 - Gory, funny deaths (planet 1 first)
 Every rat used to die the same way (white flash, spin off screen). Now each kind gets its own cartoon death, built
 from the rat's own pixels: its frame is cut into chunks that fly apart, plus a kit of grisly bits drawn at one art
 pixel per world unit - eyeballs trailing their nerves, bones, teeth, a floppy tongue, goo that splats and lies on the

@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.247';
+const BUILD = 'v3.248';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -354,6 +354,7 @@ class Level1 extends Phaser.Scene {
     this.direct = !!(data && data.direct);
     this.fromPrime = !!(data && data.fromPrime);                 // arrived hanging off the Royal Saucer's ladder from Parmesan Prime                       // arrived from the level-select screen
     this.levelId = (data && data.level) || 1;
+    this.arrivalData = (data && data.direct && !data.autostart && !data.cp && !data.arrived && !data.warped && !(typeof Rush !== 'undefined' && Rush.on) && typeof Arrival !== 'undefined' && Arrival.want(this.levelId)) ? data : null;   // first visit: the planet's story cutscene first (arrival.js)
     this.cp = (data && data.cp) || null;                         // checkpoint to resume from after dying: { wave, score }
     this.deaths = (data && data.deaths) || 0;                    // deaths this attempt (counts against the level rank)
     this.runT0 = (data && data.runT) || 0;                       // time already spent before the last death
@@ -367,6 +368,7 @@ class Level1 extends Phaser.Scene {
 
   // ------------------------------------------------------------------ setup
   create() {
+    if (this.arrivalData) { const d = this.arrivalData; this.arrivalData = null; this.scene.start('arrival', { next: d }); return; }
     if (typeof Sound !== 'undefined' && Sound.ahead) Sound.ahead(2);     // building a level holds the page up: keep the tune going through it
     makeTextures(this);
     makeLevelTextures(this); makeShopTextures(this);
@@ -3420,7 +3422,7 @@ class Level1 extends Phaser.Scene {
       this.addScore(pts);
       if (!this.training) this.spillCheddar(e.theta, e.h + e.ch, Math.round((e.type === 'boss' ? 60 : Math.max(1, Math.round(pts / nb * 0.022))) * nb));     // (v2.40: cut by ~69%; v2.45: ~30% less again)       // CHEDDAR for the space shop: it spills out, and doesn't lie about for long
       this.popup(e.theta, e.h + e.ch + e.r + 6, '+' + pts, e.type === 'boss' ? '#ffd23f' : nb > 1.12 ? '#7dff8a' : (this.comboMult() > 1 ? '#ff9d3a' : '#ffffff'), e.type === 'boss' || this.comboMult() > 1);
-      if (e.type !== 'boss' && e.spr.frame && !(this.dzKill && this.dzKill(e))) {          // (v3.247: a gory, funny death of its own first: deaths.js) the body tumbles off, spinning, instead of just vanishing
+      if (e.type !== 'boss' && e.spr.frame && !(this.dzKill && this.dzKill(e))) {          // (v3.248: a gory, funny death of its own first: deaths.js) the body tumbles off, spinning, instead of just vanishing
         const c = this.add.image(0, 0, e.spr.texture.key, e.spr.frame.name).setOrigin(e.spr.originX, e.spr.originY).setDepth(e.spr.depth).setFlipX(e.spr.flipX).setTintFill(0xffffff);
         c.bsx = e.spr.bsx || 1; c.bsy = e.spr.bsy || 1;
         const away = Math.sign(angDiff(e.theta, this.pl.theta)) || 1;
@@ -4012,7 +4014,7 @@ class Level1 extends Phaser.Scene {
       if (p.rv) p.rot += p.rv * dt;
       if (p.flashT > 0) { p.flashT -= dt; if (p.flashT <= 0) p.spr.setTint(0xff9d9d); }
       if (p.stay && p.h < 0) { p.h = 0; p.vh = Math.abs(p.vh) > 120 ? -p.vh * 0.35 : 0; p.vt *= 0.5; p.rv *= 0.5; if (!p.vh) { p.vt = 0; p.rv = 0; } if (Math.abs(p.vh) > 0) Sound.sfx('clang'); }
-      if (p.fn) p.fn.call(this, p, dt);                                                 // (v3.247) gory bits: their own motion, landing and ending (deaths.js)
+      if (p.fn) p.fn.call(this, p, dt);                                                 // (v3.248) gory bits: their own motion, landing and ending (deaths.js)
       if (p.land && p.h < 0 && p.vh < 0) p.land.call(this, p);
       if (p.corpse && p.h < 0 && p.vh < 0) { this.burst(p.theta, 4, 'spark', 3, 0.4); p.h = 0; p.life = 0; }    // a little poof as it lands
       if (p.puff === undefined) p.puff = p.spr.texture && p.spr.texture.key === 'puff' ? p.life : 0;   // smoke breaks up through a pixel pattern as it goes
@@ -5027,7 +5029,7 @@ const startPhaser = () => { window.game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, width: fitSize().w, height: fitSize().h, zoom: fitSize().k, fullscreenTarget: document.documentElement },
   input: { activePointers: 4 },
   loader: { timeout: 15000 },   // a download that stalls gives up after 15s (the game carries on with drawn-in-code sprites) instead of hanging the loading screen
-  scene: [IntroScene, EndingScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
+  scene: [IntroScene, EndingScene, ArrivalScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
 });
   // Phones report the new size late when going fullscreen / rotating, so check a few times after each
   // event and also poll: whenever the window size and the game size disagree, refit.

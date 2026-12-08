@@ -1,5 +1,5 @@
 // =====================================================================================================================
-//  deaths.js - GORY, FUNNY DEATHS (v3.247)
+//  deaths.js - GORY, FUNNY DEATHS (v3.248)
 //  ------------------------------------------------------------------------------------------------------------------
 //  Every rat used to die the same way: a white flash and a spin off screen. Now each kind gets its own cartoon death,
 //  built from the rat's OWN pixels (its frame is cut into chunks that fly apart), plus a kit of grisly bits: eyeballs
