@@ -504,8 +504,8 @@ const Sound = (() => {
         { drums: true, p: 'k.h.s.h.k.k.s.hs', vol: 1 }
       ] },
       C: { ch: [                                                          // the breakdown: it all drops away, then builds back
-        { p: J('A4:8 -:8', '-:16', 'C5:8 -:8', 'E5:4 D5:4 C5:4 B4:4'), w: 'pulse', duty: 0.5, vol: 0.12, gate: 0.9 },
-        { p: J(arpBar(Am), arpBar(F), arpBar(G), arpBar(E)), w: 'pulse', duty: 0.25, vol: 0.07, pluck: true, gate: 1 },
+        { p: J('A4:8 -:8', 'C5:8 A4:8', 'C5:8 -:8', 'E5:4 D5:4 C5:4 B4:4'), w: 'pulse', duty: 0.5, vol: 0.12, gate: 0.9 },   // (v3.247: bar 2 used to be a whole bar of rest - near silence on a phone)
+        { p: J(arpBar(Am), arpBar(F), arpBar(G), arpBar(E)), w: 'pulse', duty: 0.25, vol: 0.1, pluck: true, keep: true, gate: 1 },   // (keep: without it a calm wave left only bass a phone can't play)
         { p: J('45:8 45:8', '41:8 41:8', '43:8 43:8', '40:4 40:4 40:2 40:2 40:2 40:2'), w: 'triangle', vol: 0.34, gate: 0.9 },
         { drums: true, p: 'k.......k.......' + 'k.......k.....s.' + 'k...h...k...h...' + 'k...k...k.k.kkss', vol: 0.9 }
       ] } }),
@@ -554,8 +554,8 @@ const Sound = (() => {
         { drums: true, p: 'k.w.s.wwk.wks.ws' + 'k.w.s.wwk.wks.wf', vol: 1 }
       ] },
       C: { ch: [                                                          // the breakdown: murk, bubbles, frogs, then it creeps back in
-        { p: J('D5:8 -:8', 'F5:4 G#5:4 A5:8', '-:16', 'C6:2 A5:2 G5:2 F5:2 E5:4 -:4'), w: 'wob', vol: 0.11, gate: 0.95 },
-        { p: J(arpBar([62, 65, 69]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64])), w: 'pulse', duty: 0.125, vol: 0.045, pluck: true, gate: 0.5 },
+        { p: J('D5:8 -:8', 'F5:4 G#5:4 A5:8', 'D6:8 A5:8', 'C6:2 A5:2 G5:2 F5:2 E5:4 -:4'), w: 'wob', vol: 0.11, gate: 0.95 },   // (v3.247: bar 3 was a whole bar of rest)
+        { p: J(arpBar([62, 65, 69]), arpBar([55, 58, 62]), arpBar([62, 65, 69]), arpBar([57, 61, 64])), w: 'pulse', duty: 0.125, vol: 0.07, pluck: true, keep: true, gate: 0.5 },
         { p: J('D2:8 D2:8', 'G2:8 G2:8', 'D2:8 D2:8', 'A2:4 A2:4 A2:2 A2:2 A2:2 A2:2'), w: 'triangle', vol: 0.34, gate: 0.9 },
         { drums: true, p: 'f.....b.....f...' + '..b...f.b.......' + 'f.....b...f.b...' + 'k...k...k.k.kkss', vol: 0.9 }
       ] } }),
@@ -892,7 +892,7 @@ const Sound = (() => {
   function rollSection(c) {                                              // a section is starting: this time round...
     const later = c.pass > 0 || c.secN > 0;
     c.useAlt = later && Math.random() < 0.5;
-    c.noLead = c.level && later && !c.tr.hook && c.E < 2.5 && Math.random() < 0.18;
+    c.noLead = false;   // (v3.247: the lead no longer sits whole sections out - with only bass and drums left the tune dropped 10-15 dB for up to a minute)
     c.lead = c.tr.chans.find(ch => !ch.drums && !ch.pluck && ch.w !== 'triangle' && !ch.rhythm);
   }
   function setSection(c, i) {
@@ -936,7 +936,7 @@ const Sound = (() => {
         continue;
       }
       if (!evs) continue;
-      if (c.level && ch.pluck && (E < 1 || tense)) continue;              // the arpeggio comes in as things warm up
+      if (c.level && ch.pluck && (tense || (E < 1 && !ch.keep))) continue;   // the arpeggio comes in as things warm up (keep: a breakdown's always plays - v3.247)
       if (inFill && ch.w !== 'triangle') continue;                        // only the bass rides through the fill
       if (ch === c.lead && c.noLead) continue;                            // the lead sits this section out
       for (const e of evs) {
@@ -1067,18 +1067,21 @@ const Sound = (() => {
   }
 
   // RAIN: one looping hiss (soft, filtered noise) whose level follows how much rain is on screen (0..1)
+  // (v3.247: it was a bright 900-5200 Hz hiss only ~4 dB under the music - through a phone speaker it buried the tune.
+  //  Now a darker 600-2600 Hz wash, about 15 dB under the music: you hear it in the gaps, not over the top.)
   let rainG = null;
+  const RAIN_VOL = 0.025;
   function rain(level) {
     if (!ctx || !noiseBuf) return;
     if (!rainG) {
       if (level <= 0.01) return;
       const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 600;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
       rainG = ctx.createGain(); rainG.gain.value = 0;
       src.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(sfxBus); src.start();
     }
-    rainG.gain.setTargetAtTime(0.07 * Math.max(0, Math.min(1, level)), ctx.currentTime, 0.4);
+    rainG.gain.setTargetAtTime(RAIN_VOL * Math.max(0, Math.min(1, level)), ctx.currentTime, 0.4);
   }
 
   return {

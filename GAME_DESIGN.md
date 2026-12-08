@@ -3773,3 +3773,17 @@ tumble for kinds that don't have a death yet. Particles gained three hooks: `p.f
 - 4 new chip SFX (dzPop, dzFall, dzCrash, dzCrunch) via a new `Sound.addSfx(bank)`.
 - Gore is capped: over 240 particles on screen it throws fewer bits. Planet 1 sprites were checked and kept as they
   are (not on the weak list). Next: one planet at a time.
+## v3.249 - level music no longer goes quiet; the rain stops drowning it
+Owner: "some sections go quiet and things like rain seems to overpower them". Measured every level tune with a new
+faster-than-real-time loudness map (`tools/test/musicmap.js` renders a tune, optionally with the rain, through an
+OfflineAudioContext; `musicmap.py` prints the loudness every half second through a 350 Hz high-pass, i.e. a phone
+speaker, per section, and the dips).
+- **The lead sitting a section out** (18% of later sections, all level tunes) left only bass and drums: 10-15 dB
+  quieter for 10-60 s, and on the one-loop tunes (L4, L6, L7, L8, L9, L5.5, final) that was the whole song. Removed
+  (`noLead` is always false). Variation still comes from the alternate melodies, fills, lifts and energy layers.
+- **Breakdowns** (L1 and L2 section C): a whole bar of rest in the lead, and in calm waves (energy under 1) the
+  arpeggio was muted too, so only the bass played - which a phone barely reproduces (-18 to -21 dB). The empty bar
+  now has two notes, and a breakdown's arpeggio has `keep: true` (plays at any energy; L1 0.07->0.1, L2 0.045->0.07).
+- **Rain** (L2 Gorgonzola Gulch at night, L7 storm): was a bright 900-5200 Hz hiss at 0.07, only ~4 dB under the
+  music (and louder than it whenever the tune thinned out). Now 600-2600 Hz at 0.025: about 15 dB under the music.
+Level tunes at energy 0.6 now sit between -25 and -29 dB with no section more than ~5 dB under its tune's median.
