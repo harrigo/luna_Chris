@@ -3696,3 +3696,19 @@ from `makeEnemyAnimArt`). Same texture keys, so `EN_ANIM` picks the frames as be
   sore red nose poking through a hole. Frames: 4-frame march; tell: pops up grinning, tongue out, torch held high
   spitting sparks; torching: shield dropped, goggles lit orange, cackling.
 - Feet line: `oy` paladin 0.92 -> 0.95, welder 0.95 -> 0.957 (set in `enAnimRegister`). Hit radii unchanged.
+
+## v3.244 - Things that go boom (kegs.js)
+- Every main planet (1-7, 9, 10) now has a few explosive props sat on the ground: 3-6 depending on the planet's size
+  (3 on the Saucer's deck), never right where Chris starts. One shot sets one off. Each planet has its own:
+  Gouda kegs (L1), spore pods (L2), skull powder kegs (L3), chilli-oil drums (L4), hazard gas tanks (L5), TNT crates
+  (L6), spiky sea mines bobbing on the waves (L7), dynamite bundles (L9), power cells (L10). A whey-gas jar is drawn
+  for L8 but the Labyrinth's tunnels are left out for now. Art 32x40 (mine 34x34), one art pixel = one world unit.
+- Blast: radius 96, 12 damage to rats (8 to bosses), knock-back, the Swiss-Shot boom and shake, plus fire, sparks and a
+  mushroom of smoke in the planet's colour. It NEVER hurts Chris - the idea is depth, not difficulty.
+- Chain reactions: a blast sets off any prop in reach (0.2 s apart). Swiss-Shot blasts, the bash and the Spaghetti
+  whip set them off too. Spore pods and chilli drums also set the rats alight (burn 3 s).
+- When rats are within 120 units of a prop, a stepped glow pulses round it: "now!". A blast that takes out 3+ rats
+  pops KABOOM! and spills 4 cheddar per kill. Props grow back 14 s later (never under Chris's feet).
+- Hitbox is generous: anything from the ground up to waist height over the prop counts, so a level shot from the gun
+  catches it.
+- Hooks in main.js: kegInit (level set-up), kegUpdate (play loop), kegHit (shots, bash, whip, swissBlast).

@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.243';
+const BUILD = 'v3.244';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -654,6 +654,7 @@ class Level1 extends Phaser.Scene {
     });
     if (this.def.fondue) this.fdInit();                   // L5.5: resets the soggy croutons too (fondue.js)
     this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
+    this.kegInit();                                       // things that go boom (kegs.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
       for (let i = 0; i < (pr.at ? pr.at.length : pr.n); i++) {
@@ -1563,6 +1564,7 @@ class Level1 extends Phaser.Scene {
       if (this.def.mozz) this.mozzUpdate(dt);                                         // L4: volcano, boulders, golem puddles (mozz.js)
       if (this.def.parm) this.parmUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L9 (parmesan.js)
       if (this.ic) this.iceUpdate(dt);                                                      // ice.js
+      this.kegUpdate(dt);                                                                   // explosive props (kegs.js)
       if (this.def.fondue) this.fondueUpdate(dt, inp);                                     // L5.5: cheese curtains, soggy croutons, waves (fondue.js)
     }
     else if (this.state === 'campmenu') this.campUpdate(dt, {});
@@ -2360,6 +2362,7 @@ class Level1 extends Phaser.Scene {
     }
     if (this.relics && this.relics.length) hit += this.relicHit(wrap(P.theta + dir * reachT * 0.6), cy, CFG.bashRange * 0.5, CFG.bashDmg) ? 1 : 0;
     if (this.lumps && this.lumps.length) hit += this.lumpHit(wrap(P.theta + dir * reachT * 0.6), cy, CFG.bashRange * 0.5, CFG.bashDmg) ? 1 : 0;
+    if (this.kegs && this.kegs.length) hit += this.kegHit(wrap(P.theta + dir * reachT * 0.6), cy, CFG.bashRange * 0.5) ? 1 : 0;
     if (hit) {
       const sweet = best === 2, sour = best === 0;                           // the cleanest contact sets the feel
       if (sweet) {
@@ -2589,6 +2592,7 @@ class Level1 extends Phaser.Scene {
     }
     if (this.relics.length) this.relicHit(theta, h, rad, dmg);
     if (this.lumps.length) this.lumpHit(theta, h, rad, dmg);
+    if (this.kegs && this.kegs.length) this.kegHit(theta, h, rad * 0.8, true);   // a blast sets off any explosive prop it reaches (kegs.js)
     if (this.gz) this.gorgeHit(theta, h, rad);
     if (this.az) this.armadaHit(theta, h, rad, dmg);
     // big cheesy splat: shockwave ring, chunks, sparks, a puddle left on the ground
@@ -2695,6 +2699,7 @@ class Level1 extends Phaser.Scene {
       L.beamCd = Math.max(0, (L.beamCd || 0) - dt);
       if (L.beamCd <= 0 && near(L.theta, L.h, L.r + Wp.band)) { L.beamCd = tick * 2; this.lumpHit(L.theta, L.h, 1, 1); break; }
     }
+    if (this.kegs) for (const K of this.kegs) if (K.st === 'idle' && near(K.theta, K.h + 20, KEG.r + Wp.band)) this.kegHit(K.theta, K.h + 20, 1);   // kegs.js
     if (hitAny) { if (hitAny === true) Sound.sfx('hit'); else this.hitSfx(hitAny); }
     this.reapEnemies();
   }
@@ -3716,6 +3721,7 @@ class Level1 extends Phaser.Scene {
       if (!dead && this.cave && this.caveValveHit(b)) dead = true;
       if (!dead && this.relics.length && this.relicHit(b.theta, b.h, 6, b.dmg || 1)) dead = true;
       if (!dead && this.lumps.length && this.lumpHit(b.theta, b.h, 6, b.dmg || 1)) dead = true;
+      if (!dead && this.kegs && this.kegs.length && (this.kegHit(b.theta, b.h, 4) || this.kegHit(wrap(b.lt + angDiff(b.theta, b.lt) * 0.5), (b.lh + b.h) * 0.5, 4))) dead = true;   // kegs.js
       if (!dead && this.blocks && this.blocks.length && this.blockHit(b.theta, b.h, b.dmg || 1)) dead = true;
       if (!dead && this.chips && this.chips.length && this.chipHit(b.theta, b.h, b.dmg || 1)) dead = true;
       if (dead && b.blast) {
@@ -4895,6 +4901,7 @@ Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
+Object.assign(Level1.prototype, KegMixin);         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)
