@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.246';
+const BUILD = 'v3.247';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -654,6 +654,7 @@ class Level1 extends Phaser.Scene {
     });
     if (this.def.fondue) this.fdInit();                   // L5.5: resets the soggy croutons too (fondue.js)
     this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
+    if (this.dzArt) this.dzArt();                         // the gory bits (deaths.js)
     this.kegInit();                                       // things that go boom (kegs.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
@@ -3419,7 +3420,7 @@ class Level1 extends Phaser.Scene {
       this.addScore(pts);
       if (!this.training) this.spillCheddar(e.theta, e.h + e.ch, Math.round((e.type === 'boss' ? 60 : Math.max(1, Math.round(pts / nb * 0.022))) * nb));     // (v2.40: cut by ~69%; v2.45: ~30% less again)       // CHEDDAR for the space shop: it spills out, and doesn't lie about for long
       this.popup(e.theta, e.h + e.ch + e.r + 6, '+' + pts, e.type === 'boss' ? '#ffd23f' : nb > 1.12 ? '#7dff8a' : (this.comboMult() > 1 ? '#ff9d3a' : '#ffffff'), e.type === 'boss' || this.comboMult() > 1);
-      if (e.type !== 'boss' && e.spr.frame) {          // the body tumbles off, spinning, instead of just vanishing
+      if (e.type !== 'boss' && e.spr.frame && !(this.dzKill && this.dzKill(e))) {          // (v3.247: a gory, funny death of its own first: deaths.js) the body tumbles off, spinning, instead of just vanishing
         const c = this.add.image(0, 0, e.spr.texture.key, e.spr.frame.name).setOrigin(e.spr.originX, e.spr.originY).setDepth(e.spr.depth).setFlipX(e.spr.flipX).setTintFill(0xffffff);
         c.bsx = e.spr.bsx || 1; c.bsy = e.spr.bsy || 1;
         const away = Math.sign(angDiff(e.theta, this.pl.theta)) || 1;
@@ -4011,10 +4012,12 @@ class Level1 extends Phaser.Scene {
       if (p.rv) p.rot += p.rv * dt;
       if (p.flashT > 0) { p.flashT -= dt; if (p.flashT <= 0) p.spr.setTint(0xff9d9d); }
       if (p.stay && p.h < 0) { p.h = 0; p.vh = Math.abs(p.vh) > 120 ? -p.vh * 0.35 : 0; p.vt *= 0.5; p.rv *= 0.5; if (!p.vh) { p.vt = 0; p.rv = 0; } if (Math.abs(p.vh) > 0) Sound.sfx('clang'); }
+      if (p.fn) p.fn.call(this, p, dt);                                                 // (v3.247) gory bits: their own motion, landing and ending (deaths.js)
+      if (p.land && p.h < 0 && p.vh < 0) p.land.call(this, p);
       if (p.corpse && p.h < 0 && p.vh < 0) { this.burst(p.theta, 4, 'spark', 3, 0.4); p.h = 0; p.life = 0; }    // a little poof as it lands
       if (p.puff === undefined) p.puff = p.spr.texture && p.spr.texture.key === 'puff' ? p.life : 0;   // smoke breaks up through a pixel pattern as it goes
       if (p.puff > 0) { const f = p.life / p.puff, k = f > 0.6 ? 'puff' : f > 0.4 ? 'puff_1' : f > 0.2 ? 'puff_2' : 'puff_3'; if (p.spr.texture.key !== k) p.spr.setTexture(k); }
-      if (p.life <= 0 || p.h < 0) { p.spr.destroy(); this.parts.splice(i, 1); }
+      if (p.life <= 0 || p.h < 0) { if (p.end) { const f = p.end; p.end = null; f.call(this, p); } p.spr.destroy(); this.parts.splice(i, 1); }
     }
   }
 
@@ -4907,6 +4910,7 @@ Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
 Object.assign(Level1.prototype, KegMixin);
+Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
 Object.assign(Level1.prototype, GFlipMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)

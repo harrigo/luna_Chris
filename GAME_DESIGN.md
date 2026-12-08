@@ -3741,3 +3741,19 @@ Harri asked to try a gravity flip on a space planet. Level 1 fits best: a small,
   the aim stick (and mouse) points where you point. Pushing up still jumps.
 - Only on levels with `gflip: true` (level 1 for now), not in the camp, training ground or caves. Ends cleanly on a
   boss, death, level end or restart. Meant to make the fight more fun, not harder: the floating rats are easy pickings.
+
+## v3.247 - Gory, funny deaths (planet 1 first)
+Every rat used to die the same way (white flash, spin off screen). Now each kind gets its own cartoon death, built
+from the rat's own pixels: its frame is cut into chunks that fly apart, plus a kit of grisly bits drawn at one art
+pixel per world unit - eyeballs trailing their nerves, bones, teeth, a floppy tongue, goo that splats and lies on the
+ground for ~2 s. New file `src/deaths.js` (DeathMixin); `reapEnemies` asks `dzKill(e)` first, falls back to the old
+tumble for kinds that don't have a death yet. Particles gained three hooks: `p.fn` (per frame), `p.land`, `p.end`.
+- Space-mouse: POP. Swells up shaking for 0.16 s, then bursts: 6 chunks dribbling red goo, both eyeballs, 11 goo
+  splats, sometimes a bone.
+- Jetpack rat: CRASH. The jetpack conks out; he spirals down trailing black smoke and flames with a falling whistle,
+  goggles flying off, and blows up on the ground (chunks, eyes, bones, fire, a little shake).
+- Gouda-Golem: CRUMBLE. Cracks into 16 cheese cubes that tumble, sit there and then sag and melt into puddles; his
+  eyes roll away, 5 teeth scatter, his tongue flops out, cheese goo everywhere.
+- 4 new chip SFX (dzPop, dzFall, dzCrash, dzCrunch) via a new `Sound.addSfx(bank)`.
+- Gore is capped: over 240 particles on screen it throws fewer bits. Planet 1 sprites were checked and kept as they
+  are (not on the weak list). Next: one planet at a time.

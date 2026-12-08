@@ -1083,6 +1083,8 @@ const Sound = (() => {
 
   return {
     ahead, rain,
+    // (v3.247) another file adds its own sounds: { name: (A) => ... } where A = { tone, noise, wobble, arp, now }
+    addSfx(bank) { const A = { tone, noise, wobble, arp, now: () => ctx.currentTime }; for (const k in bank) if (!SFX[k]) SFX[k] = () => bank[k](A); },
     init, sfx, say, jet, music, fill, duck, intensity: setIntensity, heat: setHeat, boost, danger, gear,
     pause(on) { paused = on; if (musicBus) musicBus.gain.setTargetAtTime((on ? 0.12 : 0.5) * vol.music, ctx.currentTime, 0.05); if (on) jet(false); },
     setVolume, getVolume: (kind) => vol[kind],
