@@ -3712,3 +3712,11 @@ from `makeEnemyAnimArt`). Same texture keys, so `EN_ANIM` picks the frames as be
 - Hitbox is generous: anything from the ground up to waist height over the prop counts, so a level shot from the gun
   catches it.
 - Hooks in main.js: kegInit (level set-up), kegUpdate (play loop), kegHit (shots, bash, whip, swissBlast).
+
+## v3.245 - Glowing jars in the Lactose Labyrinth
+- The Labyrinth gets its explosive props too: jars of whey gas that glow green in the dark (a soft halo all the time,
+  and they light the tunnel round them; the glow pulses harder when rats are near). Same blast and chains as v3.244,
+  with green smoke.
+- Placed per ring once the cave is laid out (kegCaveBuild): 3 on the surface, then 6 / 5 / 4 / 3 down the tunnel rings
+  (one per ~1000 units of tunnel), none in the core. Kept 70+ units clear of rock walls, floor holes and pipes, and
+  120+ from where you drop in. Only the jars in the ring Chris is in are shown or can be set off.

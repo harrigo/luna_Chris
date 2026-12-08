@@ -14,7 +14,7 @@ const KEG = { rad: 96, dmg: 12, bossDmg: 8, fuse: 0.12, chain: 0.2, regrow: 14, 
 const KEG_STYLE = {
   1: { key: 'kg_gouda', col: 0xffc040 }, 2: { key: 'kg_pod', col: 0x7cff8a, burn: true }, 3: { key: 'kg_powder', col: 0xffa040 },
   4: { key: 'kg_chilli', col: 0xff5a20, burn: true }, 5: { key: 'kg_tank', col: 0xffe060 }, 6: { key: 'kg_tnt', col: 0xff8a30 },
-  7: { key: 'kg_mine', col: 0xff6040, float: true }, 8: { key: 'kg_jar', col: 0xc8ffb0 }, 9: { key: 'kg_dyna', col: 0xff7030 },
+  7: { key: 'kg_mine', col: 0xff6040, float: true }, 8: { key: 'kg_jar', col: 0xa8ff90, glow: true }, 9: { key: 'kg_dyna', col: 0xff7030 },
   10: { key: 'kg_cell', col: 0x70e0ff }
 };
 
@@ -99,24 +99,51 @@ const KegMixin = {
   kegInit() {
     this.kegs = [];
     const id = this.def && this.def.id, S = KEG_STYLE[id];
-    if (!S || this.camp || this.training || this.def.cave || this.def.ice) return;
+    if (!S || this.camp || this.training || this.def.ice) return;
     makeKegArt(this);
+    if (this.def.cave) { this.kegCave = 'wait'; return; }        // the Labyrinth: jars in every tunnel, placed once the cave is laid out
+    this.kegCave = null;
     let lo = 0, span = TAU;
     if (this.def.saucer) { span = 2 * (SAUCER_HALF - 60) / R; lo = -span / 2; }       // the Royal Saucer: on the deck only
     const n = this.def.saucer ? 3 : Math.max(3, Math.min(6, Math.round(TAU * R / 650)));
     for (let i = 0; i < n; i++) {
       let th = wrap(lo + span * (i + rnd(0.3, 0.7)) / n);
       if (!this.def.saucer && Math.abs(angDiff(th, 0)) < 200 / R) th = wrap(th + 260 / R);   // not on top of Chris at the start
-      const spr = this.add.image(0, 0, S.key).setOrigin(0.5, S.float ? 0.5 : 1).setDepth(5.2);
-      const spark = this.add.image(0, 0, 'spark').setDepth(5.25).setBlendMode(Phaser.BlendModes.ADD).setTint(S.col);
-      const halo = this.add.image(0, 0, 'pxglow').setDepth(5.15).setBlendMode(Phaser.BlendModes.ADD).setTint(S.col).setAlpha(0);
-      this.kegs.push({ theta: th, h: 0, spr, spark, halo, S, st: 'idle', t: rnd(0, 6), fuse: 0, regrow: 0, blink: 0, grow: 1 });
+      this.kegAdd(th, S);
     }
+  },
+  kegAdd(th, S, ring) {
+    const spr = this.add.image(0, 0, S.key).setOrigin(0.5, S.float ? 0.5 : 1).setDepth(5.2);
+    const spark = this.add.image(0, 0, 'spark').setDepth(5.25).setBlendMode(Phaser.BlendModes.ADD).setTint(S.col);
+    const halo = this.add.image(0, 0, 'pxglow').setDepth(5.15).setBlendMode(Phaser.BlendModes.ADD).setTint(S.col).setAlpha(0);
+    this.kegs.push({ theta: th, h: 0, spr, spark, halo, S, ring, st: 'idle', t: rnd(0, 6), fuse: 0, regrow: 0, blink: 0, grow: 1, litT: 0 });
+  },
+  // THE LACTOSE LABYRINTH: glowing jars of whey gas down every tunnel - kept clear of the rock walls, the holes in the
+  // floor and the pipes, so they never block the way or sit where you drop in
+  kegCaveBuild() {
+    const CV = this.def.cave, S = KEG_STYLE[this.def.id];
+    CV.rings.forEach((RG, ri) => {
+      const Rr = ri === 0 ? (this.def.radius || R) : RG.R, n = ri === 0 ? 3 : RG.core ? 0 : Math.max(3, Math.round(TAU * Rr / 1000));
+      const avoid = ri === 0 ? [this.caveHole.theta, 0] : [...(RG.walls || []), ...(RG.holes || []), ...(RG.hole !== undefined ? [RG.hole] : []), ...(RG.pipes || []).map(q => q[2])].map(o => this.caveAbs(o));
+      const hole = ri > 0 ? this.caveAbs(0) : null;                     // (where you drop in from above)
+      for (let i = 0; i < n; i++) {
+        let th = null;
+        for (let tries = 0; tries < 8 && th === null; tries++) {
+          const c = wrap((i + rnd(0.2, 0.8)) * TAU / n);
+          if (avoid.every(a => Math.abs(angDiff(c, a)) * Rr > 70) && (hole === null || Math.abs(angDiff(c, hole)) * Rr > 120)) th = c;
+        }
+        if (th !== null) this.kegAdd(th, S, ri);
+      }
+    });
   },
   kegBase(K) { return K.S.float && this.def.ocean ? WL + this.waveAt(K.theta) - 4 : 0; },
   kegUpdate(dt) {
+    if (this.kegCave === 'wait' && this.caveHole) { this.kegCave = 'done'; this.kegCaveBuild(); }
     if (!this.kegs || !this.kegs.length) return;
+    const ring = this.cave ? this.cave.ring : 0;
     for (const K of this.kegs) {
+      if (K.ring !== undefined && K.ring !== ring) { K.spr.setVisible(false); K.spark.setVisible(false); K.halo.setVisible(false); K.hidden = true; continue; }
+      K.hidden = false;
       K.t += dt;
       if (K.st === 'gone') {
         K.spr.setVisible(false); K.spark.setVisible(false); K.halo.setVisible(false);
@@ -136,7 +163,8 @@ const KegMixin = {
         for (const e of this.enemies) if (e.hp > 0 && !e.phased && Math.sqrt(dist2(K.theta, K.h + 12, e.theta, e.h + (e.ch || 0))) < KEG.near) { near = true; break; }
         K.blink = near ? K.blink + dt : 0;
         K.spr.clearTint();
-        K.halo.setAlpha(near ? 0.35 + 0.3 * (Math.floor(K.blink * 6) % 2) : 0);   // a stepped pulse of glow round it
+        K.halo.setAlpha(near ? 0.35 + 0.3 * (Math.floor(K.blink * 6) % 2) : K.S.glow ? 0.22 : 0);   // a stepped pulse of glow round it (the jars glow anyway)
+        if (K.S.glow && (K.litT -= dt) <= 0 && Math.abs(angDiff(K.theta, this.pl.theta)) * R < 700) { K.litT = 0.15; this.addLight(K.theta, K.h + 20, near ? 110 : 80, K.S.col, near ? 0.6 : 0.4, 0.2); }   // lights up the tunnel
         const e = (1 - Math.pow(1 - K.grow, 3)), wob = near ? Math.sin(K.t * 30) * 0.04 : 0;
         K.spr.bsx = e * (1 + wob); K.spr.bsy = e * (1 - wob);
       }
@@ -152,7 +180,7 @@ const KegMixin = {
     if (!this.kegs || !this.kegs.length) return false;
     let hit = false;
     for (const K of this.kegs) {
-      if (K.st !== 'idle' || K.grow < 0.6) continue;
+      if (K.st !== 'idle' || K.grow < 0.6 || K.hidden) continue;
       // (generous: a level shot from Chris's gun height still catches it - anything over it up to waist height counts)
       const lo = K.h - (K.S.float ? 30 : 4) - (rad || 0), hi = K.h + (K.S.float ? 30 : 52) + (rad || 0), dx = Math.abs(angDiff(theta, K.theta)) * R;
       if (h < lo || h > hi || dx > KEG.r + (rad || 0)) continue;
@@ -168,7 +196,7 @@ const KegMixin = {
     this.swissBlast(K.theta, Math.max(0, cy - 8), KEG.rad, KEG.dmg, KEG.bossDmg, false, false);   // (the blast, the knock-back, the shake: rats only)
     this.burst(K.theta, cy, 'flame', 14, 1.4); this.burst(K.theta, cy, 'spark', 10, 1.2);
     this.addLight(K.theta, cy + 10, KEG.rad * 2, K.S.col, 1, 0.5);
-    for (let k = 0; k < 4; k++) { const im = this.add.image(0, 0, 'puff').setDepth(8.4).setTint(K.S.burn ? K.S.col : 0x6a5a50).setAlpha(0.7); im.bsx = im.bsy = rnd(0.45, 0.7);   // a mushroom of smoke
+    for (let k = 0; k < 4; k++) { const im = this.add.image(0, 0, 'puff').setDepth(8.4).setTint(K.S.burn || K.S.glow ? K.S.col : 0x6a5a50).setAlpha(0.7); im.bsx = im.bsy = rnd(0.45, 0.7);   // a mushroom of smoke
       this.parts.push({ theta: wrap(K.theta + rnd(-20, 20) / R), h: cy + rnd(10, 30), vt: rnd(-40, 40), vh: rnd(90, 170), life: rnd(0.8, 1.2), fade: 1, a0: 0.7, noGrav: true, grow: 1.1, spr: im, rot: 0, rv: 0 }); }
     this.kegHit(K.theta, cy, KEG.rad, true);                 // CHAIN: sets off any other prop in reach
     const kills = was.filter(e => e.hp <= 0).length;
