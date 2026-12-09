@@ -3830,3 +3830,17 @@ Harri asked for more unlockable, crazy, slightly grotesque arcade / dive-bar min
 - Sky things are placed in the band of sky actually on screen (just over the far hills to just under the HUD). Fireworks, ash and smoke trails are off on low graphics.
 - Existing prop life (proplife.js) made easier to see: 1.6x as many particles, drawn 1.3x bigger, cap 260 -> 360.
 - Not on the Royal Saucer (it already has its escort fleet and clouds) or the camp.
+
+## v3.253 - calmer glows and scenery effects, Gorgonzola's nebula behind the moon
+Harri: the dither on the shots was too strong and too even, the fireflies and tree effects were too much, and on level 2
+the Milky Way backdrop sat in front of the moon.
+- **Dithered glow (glow.js)**: every dithered glow (shot halos and trails, muzzle flashes, light pools) drawn at 0.6x
+  brightness (DG_K); 6 brightness steps instead of 4, so each step is a fainter jump; the threshold is now 75% random
+  scatter + 25% Bayer, so the dots no longer form an even checker grid; crawl slowed 0.4 -> 0.25.
+- **Scenery effects (proplife.js)**: found a bug from v3.247 - the line that limited spawning had slipped into a comment,
+  so every emitter in view spawned a particle EVERY frame up to the cap. Fixed; the rate is now 8x each prop's base
+  rate (PL_RATE), which gives about half the old count (Gorgonzola ~180 -> ~95 particles in view), drawn at 0.75 alpha
+  (PL_A) and 1.1x size (was 1.3x).
+- **Prop glows** (the pulsing halos behind glowing mushrooms, crystals, beacons): half their old brightness.
+- **Backdrop depth (main.js)**: the milky-way dust band and the big nebulae now sit at depth -0.97 (SKY_BACK), behind
+  the sun and moon (-0.9) and just in front of the sky (-1). Before, they were at 0 and covered the moon on Gorgonzola.

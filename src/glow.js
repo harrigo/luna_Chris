@@ -12,7 +12,8 @@
 // =====================================================================================================================
 const LIGHT_K = 0.5;             // every light halo (addLight, muzzle, lava, pick-ups...) at this much of its old brightness
 const FLASH_K = 0.3;             // full-screen camera flashes in the levels: this much of a full white-out
-const DG_STEPS = 4, DG_CRAWL = 0.4;   // brightness steps; how fast the dither crawls (threshold cycles a second)
+const DG_STEPS = 6, DG_CRAWL = 0.25;  // brightness steps (v3.253: 6, finer, so the dots are fainter); how fast the dither crawls
+const DG_K = 0.6;                // v3.253: every dithered glow (shot halos, trails, light pools) at this much of its brightness
 const DG_FRAG = [
   '#define SHADER_NAME LC_DGLOW_FS',
   '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
@@ -21,6 +22,7 @@ const DG_FRAG = [
   'varying vec2 outTexCoord;', 'varying float outTexId;', 'varying float outTintEffect;', 'varying vec4 outTint;',
   'float m2(vec2 p) { return p.x * 2.0 + p.y * 3.0 - p.x * p.y * 4.0; }',                       // 2x2: 0 2 / 3 1
   'float bayer(vec2 p) { return (m2(floor(mod(p, 2.0))) * 4.0 + m2(floor(mod(p * 0.5, 2.0))) + 0.5) / 16.0; }',
+  'float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // a scatter, not a grid
   'void main () {',
   '  vec4 texture;',
   '  %forloop%',
@@ -28,9 +30,11 @@ const DG_FRAG = [
   '  vec4 color = texture * texel;',
   '  if (outTintEffect == 1.0) { color.rgb = mix(texture.rgb, outTint.bgr * outTint.a, texture.a); }',
   '  else if (outTintEffect == 2.0) { color = texel; }',
+  '  color *= ' + DG_K.toFixed(3) + ';',
   '  float a = color.a;',
   '  if (a < 0.004) { gl_FragColor = vec4(0.0); return; }',
-  '  float th = fract(bayer(floor(gl_FragCoord.xy)) + uCrawl);',
+  '  vec2 fp = floor(gl_FragCoord.xy);',
+  '  float th = fract(mix(bayer(fp), hash(fp), 0.75) + uCrawl);',   // (v3.253: mostly a random scatter, so no even checker pattern)
   '  float q = min(1.0, floor(a * ' + DG_STEPS + '.0 + th) / ' + DG_STEPS + '.0);',
   '  gl_FragColor = color * (q / a);',
   '}'

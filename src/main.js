@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.252';
+const BUILD = 'v3.253';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -416,11 +416,12 @@ class Level1 extends Phaser.Scene {
     // Parallax sky, all circling the planet centre at different speeds (k). Layers, far to near:
     //   milky-way dust band (slowest) -> faint far stars -> mid stars -> a few big twinkling near stars (fastest)
     this.bgStars = [];
+    const SKY_BACK = -0.97;   // (v3.253) the milky-way dust and the big nebulae sit right at the back: behind the sun and moon (-0.9), just in front of the sky (-1)
     this.unw = 0; this.lastTheta = 0; this.camT = undefined; this.camV = 0; this.camLag = 0; this.lagU = undefined; this.lastLag = 0; this.fullCam = false; this.axHeld = false; this.axFlip = 1;      // unwrapped player angle, so the sky never jumps when theta wraps past 2*pi
     const dust = this.def.dust;
     for (let i = 0; i < (this.def.bgDecor === 'cosmic' ? 0 : 46); i++) {
       const a = rnd(-0.55, 0.55) + (Math.random() < 0.5 ? 0 : Math.PI);        // two opposite smears so one is always passing
-      const s = this.add.image(0, 0, 'blob').setDepth(0).setTint(dust[i % dust.length]).setAlpha(Math.min(0.6, rnd(0.16, 0.32) * this.def.dustAlpha)).setScale(rnd(1.0, 2.4) * (this.levelId === 2 ? 1.5 : 1));
+      const s = this.add.image(0, 0, 'blob').setDepth(SKY_BACK).setTint(dust[i % dust.length]).setAlpha(Math.min(0.6, rnd(0.16, 0.32) * this.def.dustAlpha)).setScale(rnd(1.0, 2.4) * (this.levelId === 2 ? 1.5 : 1));
       this.bgStars.push({ s, a: a + 0.8, r: 0.25 + rnd(0, 0.5) + Math.sin(a * 2) * 0.1, k: 0.08, dust: true });
     }
     if (this.def.bgDecor === 'cosmic') {               // level 1: 16-bit parallax space, far -> near
@@ -488,7 +489,7 @@ class Level1 extends Phaser.Scene {
       const NB = this.def.nebula;
       for (let i = 0; i < NB.n; i++) {
         const key = 'neb' + this.levelId + '_' + i; if (!this.textures.exists(key)) makeNebula(this, key, 900 + i * 41, NB.pal);
-        const s = this.add.image(0, 0, key).setDepth(0).setAlpha(0.8).setScale(rnd(4.5, 5.5)).setFlipX(i % 2 === 1).setRotation(rnd(-0.6, 0.6));
+        const s = this.add.image(0, 0, key).setDepth(SKY_BACK).setAlpha(0.8).setScale(rnd(4.5, 5.5)).setFlipX(i % 2 === 1).setRotation(rnd(-0.6, 0.6));
         this.bgStars.push({ s, a: i * TAU / NB.n + rnd(-0.4, 0.4), r: rnd(0.12, 0.4), k: rnd(0.035, 0.06), rv: rnd(0.008, 0.02) * (i % 2 ? 1 : -1) });
       }
       for (let i = 0; i < 26; i++) {
@@ -672,7 +673,7 @@ class Level1 extends Phaser.Scene {
         let halo = null;
         if (pr.glow && Settings.lights) {                // a soft pulsing glow behind it (bioluminescent mushrooms, crystals)
           halo = this.add.image(0, 0, 'halo').setDepth((pr.depth || (pr.fg ? 8.2 : 2.5)) - 0.01).setTint(pr.glow).setBlendMode(Phaser.BlendModes.ADD);
-          halo.bsx = halo.bsy = spr.bsx * (spr.width / 128) * 2.6; halo.baseA = pr.glowA || 0.75; halo.blink = pr.blink || 0; halo.blinkOff = pr.blinkOff || 0;
+          halo.bsx = halo.bsy = spr.bsx * (spr.width / 128) * 2.6; halo.baseA = (pr.glowA || 0.75) * 0.5;   /* (v3.253: halved) */ halo.blink = pr.blink || 0; halo.blinkOff = pr.blinkOff || 0;
         }
         this.props.push({ spr, halo, theta: spot ? spot[0] : wrap((i + rnd(0.1, 0.9)) * TAU / pr.n), h: pr.h !== undefined ? pr.h : (pr.fg ? -4 : -2), sway: pr.sway ? rnd(0, 6) : -1, ph: rnd(0, 6) });
       }
