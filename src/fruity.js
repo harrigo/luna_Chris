@@ -925,8 +925,7 @@ class FruityScene extends Phaser.Scene {
           const flip = 0.6 + 0.4 * Math.abs(Math.cos(this.t * 9 + j * 1.9 + idx));   // (v3.219: a gentle turn, no stretching - they read as coins)   // spinning COINS, as it used to be: cheese coins only, each flipping over as it whizzes through
           im.setVisible(true).setPosition(c.x, y).setScale(sc * flip, sc * sy).setCrop(0, cutT, 22, 22 - cutT - cutB).setAlpha(0.9).setTint(flip < 0.75 ? 0xe0c080 : 0xffffff); });
         for (let q = 0; q < 4; q++) { const yy = top + ((el * 9 + q / 4 + idx * 0.13) % 1) * h; C.sh.fillStyle(0xffffff, 0.08).fillRect(c.x - w / 2 + 2, yy, w - 4, 1.5 * G.z); }   // speed streaks
-      } else { C.sp.forEach(im => im.setVisible(false));
-        if (stopAt > 0 && this.t - stopAt < 0.14) { const k = 1 - (this.t - stopAt) / 0.14; C.sh.fillStyle(0xffffff, 0.22 * k).fillRect(c.x - w / 2, top, w, h); C.sh.lineStyle(1.5 * G.z, 0xffd23f, 0.8 * k).strokeRect(c.x - w / 2 + 1, top + 1, w - 2, h - 2); } }   // the jolt as it stops
+      } else C.sp.forEach(im => im.setVisible(false));   // (v3.254) no white-and-gold flash as each reel stops - it fired on every respin and meant nothing
       // the reel's curve: darker toward the top and bottom of every cell
       for (let q = 0; q < 4; q++) { const bh = h * 0.07, a = [0.42, 0.28, 0.16, 0.07][q]; C.sh.fillStyle(0x05020a, a).fillRect(c.x - w / 2, top + q * bh, w, bh).fillRect(c.x - w / 2, bot - (q + 1) * bh, w, bh); }
       if (C.v) C.im.setAlpha(1); });
@@ -956,8 +955,8 @@ class FruityScene extends Phaser.Scene {
       else after();
     } });
     const after = () => {
-      show();
-      if (F.add.length) { F.add.forEach(i => { const C = this.colCells[i]; this.burstAt(C.c.x, C.c.y, 0xffd23f, 14); const fl = this.add.rectangle(C.c.x, C.c.y, G.cw, G.chh, 0xffffff, 0.9).setDepth(7); this.tweens.add({ targets: fl, alpha: 0, duration: 260, onComplete: () => fl.destroy() }); }); Sound.sfx('bells'); this.say('CHEESE! BACK TO 3 RESPINS', '#7dff8a'); this.comic(F.add.length > 1 ? F.add.length + ' CHEESES!' : ['CHEESE!', 'SPLAT!', 'BOOM!', 'KERCHING!'][Math.floor(Math.random() * 4)], '#ffd23f', { sub: 'RESPINS RESET', size: 0.85 }); }
+      show();   // (v3.254) no second white flash on the new cheeses here - each one already flashed as it landed
+      if (F.add.length) { F.add.forEach(i => { const C = this.colCells[i]; this.burstAt(C.c.x, C.c.y, 0xffd23f, 14); }); Sound.sfx('bells'); this.say('CHEESE! BACK TO 3 RESPINS', '#7dff8a'); this.comic(F.add.length > 1 ? F.add.length + ' CHEESES!' : ['CHEESE!', 'SPLAT!', 'BOOM!', 'KERCHING!'][Math.floor(Math.random() * 4)], '#ffd23f', { sub: 'RESPINS RESET', size: 0.85 }); }
       else { Sound.sfx('clunk'); this.say(F.lives ? F.lives + (F.lives > 1 ? ' RESPINS LEFT' : ' RESPIN LEFT') : 'NO MORE RESPINS - GRATE IT!', F.lives ? '#ffb04a' : '#ff5a3a'); }
       this.colI++;
       if (this.colI < f.frames.length) { this.time.delayedCall(F.add.length ? 750 : 520, () => this.colHold()); return; }

@@ -3844,3 +3844,11 @@ the Milky Way backdrop sat in front of the moon.
 - **Prop glows** (the pulsing halos behind glowing mushrooms, crystals, beacons): half their old brightness.
 - **Backdrop depth (main.js)**: the milky-way dust band and the big nebulae now sit at depth -0.97 (SKY_BACK), behind
   the sun and moon (-0.9) and just in front of the sky (-1). Before, they were at 0 and covered the moon on Gorgonzola.
+
+## v3.254 - no pointless flashes in Ridic Louise's hold and spin
+Harri: the flashes over the hold-and-spin respins were weird and did nothing. Removed:
+- the white box with a gold outline that blinked over every empty cell as each reel stopped (it fired on every
+  respin, win or not, so it meant nothing);
+- the second white flash on each new cheese after the peeks finished (the cheese had already flashed as it landed).
+Kept: the spinning coins, the slow 50/50 peek (drop in, hang, land with a bounce or spring back up), the single
+flash + sparkle + ding the moment a cheese actually lands, and the tick as each reel stops. No payout change.
