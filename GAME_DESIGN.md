@@ -4154,3 +4154,23 @@ Harri picked "Photo finish" to improve the bar and personalise it. New file `src
   AT THE SCRAPBOOK"). The open book: two photos a spread, each playing in slow motion, caption + planet + date in ink, dashed
   "?" slot for the next one; arrows / tap the sides / LEFT-RIGHT / pad to flip, X / tap outside / B / ESC to close.
 - New SFX `page` (page turn).
+
+## v3.272 - Mine Cart Mayhem: much faster, shoot in loops, cave zones, depth and life
+Harri: "the cart level needs work, much faster, shoot when in loops. Less monotone and more depth across the cave it's very
+boring it needs to come to life." Read as: the whole ride faster, the gun live all the way round the loops, and a cave
+that changes colour and moves.
+- **Speed**: flat speed 150 -> 240 art px/s (clamped 160..380 on slopes), leaps launch at 260+ (was 170), loops go round
+  at 290+. Track 9000 -> 14500 px so the ride still lasts about 65 s. Rats ~35 -> ~50 (density scaled with the length).
+- **Shooting in loops**: aim is worked out in Chris's own (upside-down) frame, so the gun points at the finger all the
+  way round. Cheese bombs can't hit while looping.
+- **Five zones** (MINE_ZONES, colours blend over 600 px, the name fades in briefly): THE MINE (purple, drips), THE
+  CHEDDAR SEAM (amber, sparkles, cheese nuggets), CRYSTAL CAVERN (blue, icy crystals), BLUE-MOULD GROTTO (green, glowing
+  mushrooms, spores), THE MOLTEN FORGE (red, cracks of magma, molten falls, embers). Background layers are neutral grey
+  and tinted per zone.
+- **Depth**: 4 parallax layers - deep cavern (0.12), far silhouettes + lamps (0.28), a timber wall with see-through
+  holes onto the far caverns (0.5), and dark rock teeth/chains sweeping past in front (1.4). Rat ore-trains trundle
+  along a far ledge.
+- **Life**: drips that splash on the rail, sparkles, spores, embers.
+- **Balance**: escapes allowed 3 -> 5; rat hit radii 19/19/17 -> 23/23/21 (flyers 25). Roof rats now run the way the
+  cart goes (they used to run left off screen under the goals panel - every escape in tests was one of them). A
+  perfect mouse bot clears 48/48 with 0 escapes.

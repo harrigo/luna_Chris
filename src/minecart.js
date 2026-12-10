@@ -18,14 +18,25 @@
 // =====================================================================================================================
 const MINE = {
   RH: 300,                    // the view's height (art px)
-  len: 9000,                  // where the buffers are (art px of track)
-  speed: 150,                 // the cart's speed on the flat (art px / s)
-  escMax: 3,                  // rats that may get away
+  len: 14500,                 // where the buffers are (art px of track)
+  speed: 240,                 // the cart's speed on the flat (art px / s)
+  escMax: 5,                  // rats that may get away
   hits: 3,                    // cheese bombs the cart can take
-  fire: 0.11, shot: 620,      // fire interval (s), pellet speed
+  fire: 0.09, shot: 760,      // fire interval (s), pellet speed
   g: 300,                     // gravity for bombs and leaps
   CW: 512                     // the near layer's chunk width
 };
+
+// (v3.272) THE ZONES: the mine changes as you go deeper - its rock, the light on the walls, what grows there, what's in
+// the air. rock: [top, second, body, dark], roof: [body, speckle, edge], tint: wall light, deep: far light, acc: the glow
+const MINE_ZONES = [
+  { at: 0, name: null, rock: [0x6a5070, 0x4a3852, 0x3a2c42, 0x2a1e30], roof: [0x2e2236, 0x3e3046, 0x4a3a52], tint: 0xb8a0e0, deep: 0x9a80d0, acc: 0xffc23a, life: 'drip', deco: 'nugget' },
+  { at: 0.2, name: 'THE CHEDDAR SEAM', rock: [0xb07a40, 0x7a5028, 0x5a3a1e, 0x3a2410], roof: [0x3a2614, 0x4e3420, 0x7a5028], tint: 0xffb070, deep: 0xff9040, acc: 0xffd23f, life: 'sparkle', deco: 'nugget' },
+  { at: 0.42, name: 'CRYSTAL CAVERN', rock: [0x5a7ab0, 0x3a5488, 0x2a3c66, 0x1a2644], roof: [0x1a2644, 0x2a3c66, 0x3a5488], tint: 0x88b4ff, deep: 0x5a90ff, acc: 0x7ae8ff, life: 'sparkle', deco: 'crystal' },
+  { at: 0.62, name: 'BLUE-MOULD GROTTO', rock: [0x5a8a6a, 0x3a6448, 0x2a4a34, 0x18301e], roof: [0x18301e, 0x2a4a34, 0x3a6448], tint: 0x8ae0a4, deep: 0x4ac070, acc: 0x9aff6a, life: 'spore', deco: 'shroom' },
+  { at: 0.82, name: 'THE MOLTEN FORGE', rock: [0x8a4030, 0x642c20, 0x461e16, 0x2a100c], roof: [0x2a100c, 0x461e16, 0x642c20], tint: 0xff8a6a, deep: 0xff5020, acc: 0xffa030, life: 'ember', deco: 'magma' }
+];
+const mineLerp = (a, b, k) => { const r = (a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * k, g = (a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * k, bl = (a & 255) + ((b & 255) - (a & 255)) * k; return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl); };
 
 function makeMineArt(scene) {
   if (madeTex(scene, 'mc_cartF')) return;
@@ -87,30 +98,65 @@ function makeMineArt(scene) {
   pixSprite(scene, 'mc_pellet', 6, 4, a => { a.rrect(0, 0, 5, 3, 1, [0xfff6c0, 0xffd23f, 0xc08a10]); });
   // ---- the cave walls (scrolling layers behind the rails). Back: deep, dark, a few cheese crystals. Mid: the mine's
   // timber arches, cheese seams in the rock, and the drop into the dark below.
-  const ROCK = [0x2a2032, 0x231a2a, 0x1c1422];
-  pixSprite(scene, 'mc_deep', 128, 300, a => {
-    a.rect(0, 0, 127, 299, ROCK[2]);
-    for (let i = 0; i < 240; i++) { const x = (i * 53) % 128, y = (i * 97) % 300; a.px(x, y, ROCK[1]); a.px((x + 1) % 128, y, ROCK[1]); }
-    for (const [x, y] of [[20, 90], [90, 160], [60, 45], [110, 60]]) { a.poly([[x, y + 4], [x + 2, y - 3], [x + 4, y + 4]], [0x8a7a3a, 0x6a5a2a, 0x4a3a1a]); a.poly([[x + 3, y + 4], [x + 6, y - 1], [x + 7, y + 4]], [0x8a7a3a, 0x6a5a2a, 0x4a3a1a]); }
-    for (let y = 220; y < 300; y++) for (let x = 0; x < 128; x++) if ((x + y * 3) % 4 < Math.min(4, (y - 220) / 14)) a.px(x, y, 0x0a0610);
+  // (v3.272) all three are drawn in neutral greys and lit (tinted) by the zone you're in
+  pixSprite(scene, 'mc_deep', 256, 300, a => {                                     // the far dark: faint glows, a bright floor far below
+    a.rect(0, 0, 255, 299, 0x1e1e26);
+    for (let i = 0; i < 420; i++) { const x = (i * 53) % 256, y = (i * 97) % 300; a.px(x, y, 0x26262e); }
+    for (const [x, y, r] of [[40, 90, 18], [170, 60, 12], [210, 150, 22], [100, 190, 14]]) for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { const d = (xx * xx + yy * yy) / (r * r); if (d < 1 && (xx + yy * 3 + 99) % (d < 0.4 ? 2 : 3) === 0) a.px(x + xx, y + yy, d < 0.4 ? 0x3a3a46 : 0x2e2e38); }
+    for (let y = 236; y < 300; y++) for (let x = 0; x < 256; x++) if ((x + y * 3) % 4 < Math.min(4, (y - 236) / 12)) a.px(x, y, 0x4a4a58);   // a glow down in the depths
   }, 0);
-  pixSprite(scene, 'mc_wall', 192, 300, a => {
+  pixSprite(scene, 'mc_far', 320, 300, a => {                                      // distant caverns: columns, spikes, a rock bridge, lamps
+    const C0 = 0x383844, C1 = 0x4a4a58;
+    for (const [x, w] of [[30, 26], [170, 38], [262, 20]]) for (let y = 0; y < 300; y++) { const ww = Math.round(w * (0.55 + 0.45 * Math.abs(Math.cos(y / 300 * Math.PI))) + Math.sin(y * 0.2 + x) * 2); a.rect(x - ww, y, x + ww, y, C0); a.px(x - ww, y, C1); }
+    for (const [x, h, w] of [[90, 70, 12], [120, 40, 8], [230, 56, 10], [300, 34, 7]]) a.poly([[x - w, 300], [x, 300 - h], [x + w, 300]], C0);
+    for (const [x, h, w] of [[100, 46, 9], [214, 30, 7], [300, 52, 10]]) a.poly([[x - w, 0], [x, h], [x + w, 0]], C0);
+    a.poly([[30, 176], [100, 160], [170, 172], [170, 184], [100, 172], [30, 188]], C0);
+    for (const [x, y] of [[64, 168], [130, 162], [196, 120], [36, 60], [262, 200]]) { a.rect(x, y, x + 1, y + 1, 0xfff0c0); a.px(x - 1, y, 0x8a8070); a.px(x + 2, y + 1, 0x8a8070); }
+  });
+  pixSprite(scene, 'mc_wall', 384, 300, a => {
     const h = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
-    for (let y = 0; y < 300; y++) for (let x = 0; x < 192; x++) {                      // rock in strata, with little lumps
+    // two openings onto the caverns behind (irregular): the wall is see-through there
+    const holes = [[96, 112, 46, 62], [292, 86, 30, 40]];
+    const inHole = (x, y) => holes.some(([cx, cy, rx, ry]) => { const th = Math.atan2(y - cy, x - cx), n = 1 + 0.1 * Math.sin(th * 3 + cx) + 0.06 * Math.sin(th * 7 + cy) + 0.03 * Math.sin(th * 13); const dx = (x - cx) / (rx * n), dy = (y - cy) / (ry * n); return dx * dx + dy * dy < 1; });
+    const rim = (x, y) => !inHole(x, y) && (inHole(x + 2, y) || inHole(x - 2, y) || inHole(x, y + 2) || inHole(x, y - 2));
+    for (let y = 0; y < 300; y++) for (let x = 0; x < 384; x++) {                   // rock in strata, with little lumps
+      if (inHole(x, y)) continue;
+      if (rim(x, y)) { a.px(x, y, inHole(x, y - 2) ? 0x5a5a66 : 0x1e1e24); continue; }
       const band = Math.sin((y + Math.sin(x * 0.05) * 6) * 0.11), lump = Math.sin(x * 0.31 + y * 0.17) * Math.sin(x * 0.13 - y * 0.29);
-      a.px(x, y, band > 0.93 ? 0x372a40 : lump > 0.5 ? 0x33273c : lump < -0.55 ? 0x2a2032 : 0x2e2337);
-      if (h(x, y) < 0.012) a.px(x, y, 0x45364e);
+      a.px(x, y, band > 0.93 ? 0x46464f : lump > 0.6 ? 0x42424b : lump < -0.65 ? 0x3a3a43 : 0x3e3e48);
+      if (h(x, y) < 0.012) a.px(x, y, 0x5a5a64);
     }
-    for (const [x, y] of [[18, 100], [120, 64], [84, 180], [166, 140], [100, 250], [14, 210]]) {   // little clusters of cheese in the rock
+    for (const [x, y] of [[18, 210], [160, 64], [200, 230], [250, 180], [350, 150], [330, 250]]) {   // little clusters of cheese in the rock
       for (const [dx, dy, r] of [[0, 0, 2], [4, 1, 1.5], [-3, 3, 1.5], [2, 4, 1]]) a.ell(x + dx, y + dy, r, r, [0xe8b840, 0xc89a30, 0x8a6a20]);
     }
-    // a timber arch: two posts and a beam, iron brackets
-    for (const x of [44, 146]) { a.rect(x, 30, x + 7, 299, WOOD[1]); a.rect(x, 30, x + 1, 299, WOOD[0]); a.rect(x + 7, 30, x + 7, 299, WOOD[2]); for (let y = 60; y < 300; y += 47) a.rect(x + 2, y, x + 6, y, WOOD[2]); }
-    a.rect(36, 22, 161, 31, WOOD[1]); a.rect(36, 22, 161, 23, WOOD[0]); a.rect(36, 31, 161, 31, WOOD[2]);
-    for (let x = 50; x < 150; x += 22) a.rect(x, 26, x + 6, 26, WOOD[2]);
-    for (const x of [44, 146]) { a.rect(x - 2, 29, x + 9, 35, IRON[1]); a.px(x + 1, 32, IRON[0]); a.px(x + 6, 32, IRON[0]); }
-    for (let y = 210; y < 300; y++) for (let x = 0; x < 192; x++) if ((x * 7 + y * 3) % 5 < Math.min(5, (y - 210) / 13)) a.px(x, y, 0x120c18);   // falling away into the dark
+    // timber arches: two posts and a beam each, iron brackets
+    for (const [p0, p1] of [[44, 146], [236, 338]]) {
+      for (const x of [p0, p1]) { a.rect(x, 30, x + 7, 299, WOOD[1]); a.rect(x, 30, x + 1, 299, WOOD[0]); a.rect(x + 7, 30, x + 7, 299, WOOD[2]); for (let y = 60; y < 300; y += 47) a.rect(x + 2, y, x + 6, y, WOOD[2]); }
+      a.rect(p0 - 8, 22, p1 + 15, 31, WOOD[1]); a.rect(p0 - 8, 22, p1 + 15, 23, WOOD[0]); a.rect(p0 - 8, 31, p1 + 15, 31, WOOD[2]);
+      for (const x of [p0, p1]) { a.rect(x - 2, 29, x + 9, 35, IRON[1]); a.px(x + 1, 32, IRON[0]); a.px(x + 6, 32, IRON[0]); }
+    }
+    // a little far-off rail line along the wall (the rats' ore trains run on it), bridging the openings on stilts
+    for (let x = 0; x < 384; x++) { a.px(x, 150, 0x8a90a0); a.px(x, 151, 0x4a4e5a); if (x % 6 < 3) a.px(x, 152, 0x5a3818); if (inHole(x, 156)) { if (x % 14 < 2) a.rect(x, 153, x, 190, 0x4a2c14); a.px(x, 153, 0x3a2410); } else { a.rect(x, 153, x, 154, 0x5a5a66); a.rect(x, 155, x, 157 + (x * 7 % 3), 0x2a2a32); } }
+    for (let y = 210; y < 300; y++) for (let x = 0; x < 384; x++) if (!inHole(x, y) && (x * 7 + y * 3) % 5 < Math.min(5, (y - 210) / 13)) a.px(x, y, 0x18181e);   // falling away into the dark
   }, 0);
+  // the near-dark foreground: rock teeth and a chain hanging into the top of the view, mounds along the bottom
+  pixSprite(scene, 'mc_fore', 640, 300, a => {
+    const K = 0x0c0a10, E = 0x1c1824;
+    for (const [x, w, h] of [[40, 16, 26], [190, 26, 34], [330, 12, 18], [470, 22, 30], [590, 14, 22]]) { a.poly([[x - w, 0], [x + w, 0], [x + Math.round(w / 3), Math.round(h * 0.6)], [x, h], [x - Math.round(w / 2), Math.round(h * 0.5)]], K); a.line([[x - w, 1], [x - Math.round(w / 2), Math.round(h * 0.5)]], E); }
+    for (const [x, w, h] of [[110, 60, 16], [400, 46, 12], [560, 70, 19]]) { a.ell(x, 300, w, h, K); a.ell(x - 4, 300 - h + 2, Math.round(w * 0.6), 2, E); }
+    for (let y = 0; y < 64; y += 4) { a.rect(270, y, 272, y + 2, 0x2a2a30); a.rect(269, y + 2, 273, y + 3, 0x1e1e24); }   // the chain
+    a.line([[271, 64], [271, 70], [276, 74], [279, 70]], 0x2a2a30, 2);
+  });
+  // an ore train far off along the wall: a rat in the front tub, then tubs of cheese
+  pixSprite(scene, 'mc_train', 58, 14, a => {
+    for (let i = 0; i < 3; i++) {
+      const x = 2 + i * 19;
+      a.rect(x, 5, x + 15, 11, IRON[1]); a.rect(x, 5, x + 15, 5, IRON[0]); a.px(x + 3, 13, 0x1a1a20); a.px(x + 12, 13, 0x1a1a20); a.rect(x + 2, 12, x + 4, 12, 0x2a2a30); a.rect(x + 11, 12, x + 13, 12, 0x2a2a30);
+      if (i) a.poly([[x + 2, 5], [x + 6, 1], [x + 10, 3], [x + 13, 5]], [0xfff0a0, 0xf8c840, 0xc08a20]);
+      if (i < 2) a.rect(x + 16, 8, x + 18, 8, 0x2a2a30);
+    }
+    a.ell(48, 3, 3, 3, [0xc8c0d0, 0x9a92a6, 0x6a6276]); a.px(46, 0, 0x9a92a6); a.px(51, 2, 0xffc0d0); a.px(49, 2, 0x1a1020);   // the rat driver (at the front: it heads right)
+  });
   // the end of the line: red-and-white buffers, a MINE EXIT sign
   pixSprite(scene, 'mc_buffer', 36, 44, a => {
     a.rect(8, 10, 13, 43, WOOD[1]); a.rect(8, 10, 8, 43, WOOD[0]); a.rect(22, 10, 27, 43, WOOD[1]); a.rect(22, 10, 22, 43, WOOD[0]);
@@ -215,19 +261,33 @@ class MineScene extends Phaser.Scene {
       const key = 'mc_chunk' + c, x0 = c * CW;
       if (this.textures.exists(key)) this.textures.remove(key);
       const tex = this.textures.createCanvas(key, CW + 2, RH), ctx = tex.getContext();   // (2 px over into the next: no seams)
-      const px = (x, y, w, h, cc) => { ctx.fillStyle = col(cc); ctx.fillRect(Math.round(x - x0), Math.round(y), w, h); };
+      const BW = CW + 2, img = ctx.createImageData(BW, RH), d = img.data;                   // (v3.272: into a pixel buffer - much quicker)
+      const px = (x, y, w, h, cc, al) => {
+        x = Math.round(x - x0); y = Math.round(y); const r = cc >> 16 & 255, g = cc >> 8 & 255, b = cc & 255, A = al === undefined ? 1 : al;
+        for (let yy = Math.max(0, y); yy < Math.min(RH, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(BW, x + w); xx++) {
+          const i = (yy * BW + xx) * 4;
+          if (A >= 1 || d[i + 3] === 0) { d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = A >= 1 ? 255 : Math.max(d[i + 3], A * 255); }
+          else { d[i] += (r - d[i]) * A; d[i + 1] += (g - d[i + 1]) * A; d[i + 2] += (b - d[i + 2]) * A; }
+        }
+      };
+      // (v3.272) zone extras behind everything: molten cheese falls into the drop (the forge)
+      for (let fx = Math.ceil(x0 / 170) * 170; fx < x0 + CW + 2; fx += 170) {
+        const Z = this.zoneOf(fx); if (Z.deco !== 'magma' || this.seg(fx).kind === 'rail' || hash(fx, 9) < 0.3) continue;
+        for (let y = Math.round(this.ceil(fx)); y < RH; y++) { px(fx - 3, y, 7, 1, 0xc8401a); px(fx - 2, y, 5, 1, (y >> 2) % 3 ? 0xff8a2a : 0xffc040); px(fx, y, 1, 1, 0xfff0a0); px(fx - 8, y, 16, 1, 0xff6a20, 0.12); }
+      }
       // the ceiling: rock and stalactites
       for (let x = x0; x < x0 + CW + 2; x++) {
         const cy = Math.round(this.ceil(x)), sp = (x % 47), spike = sp < 13 && !this.noSpike(x) ? Math.round((13 - Math.abs(sp - 6.5) * 2) * (0.8 + hash(Math.floor(x / 47), 3) * 1.5)) : 0;
-        for (let y = 0; y < cy + spike; y++) px(x, y, 1, 1, y > cy + spike - 2 ? 0x4a3a52 : hash(x, y) < 0.08 ? 0x3e3046 : 0x2e2236);
-        if (hash(x, 7) < 0.03) px(x, cy - 4, 3, 2, 0xd8a830);                     // cheese nuggets in the roof
+        const Z = this.pal(x);
+        for (let y = 0; y < cy + spike; y++) px(x, y, 1, 1, y > cy + spike - 2 ? Z.roof[2] : hash(x, y) < 0.08 ? Z.roof[1] : Z.roof[0]);
+        if (hash(x, 7) < 0.03) px(x, cy - 4, 3, 2, Z.acc);                     // cheese nuggets in the roof
       }
       // the ground / the drop, and the rails
       for (let x = x0; x < x0 + CW + 2; x++) {
-        const s = this.seg(x), y = Math.round(this.ty(x));
+        const s = this.seg(x), y = Math.round(this.ty(x)), Z = this.pal(x), RK = Z.rock;
         if (s.kind === 'rail') {
           const gy0 = y + 28;                                                       // (v3.266) the line stands up on stilts
-          for (let yy = gy0; yy < RH; yy++) { const h = hash(x, yy), lump = Math.sin(x * 0.23 + yy * 0.11) * Math.sin(x * 0.07 - yy * 0.31); px(x, yy, 1, 1, yy < gy0 + 2 ? 0x6a5070 : yy < gy0 + 4 ? 0x4a3852 : h < 0.05 ? 0x2a1e30 : h > 0.996 ? 0xd8a830 : lump > 0.55 ? 0x43334b : lump < -0.6 ? 0x31253a : 0x3a2c42); }
+          for (let yy = gy0; yy < RH; yy++) { const h = hash(x, yy), lump = Math.sin(x * 0.23 + yy * 0.11) * Math.sin(x * 0.07 - yy * 0.31); px(x, yy, 1, 1, yy < gy0 + 2 ? RK[0] : yy < gy0 + 4 ? RK[1] : h < 0.05 ? RK[3] : h > 0.996 ? Z.acc : lump > 0.55 ? Z.lumpL : lump < -0.6 ? Z.lumpD : RK[2]); }
         }
         if (s.kind === 'bridge' || s.kind === 'rail') {                             // a timber trestle (down into the dark, or to the ground)
           const k = (x - s.x0) % 36;
@@ -274,7 +334,7 @@ class MineScene extends Phaser.Scene {
         px(lx, top, 4, gy - top + 2, 0x7a4e28); px(lx, top, 1, gy - top + 2, 0xa87a48); px(lx + 3, top, 1, gy - top + 2, 0x3a2410);
         px(lx - 9, top, 13, 3, 0x5a3818); px(lx - 8, top + 3, 1, 4, 0x3a3e4c);
         px(lx - 13, top + 7, 11, 13, 0x3a3e4c); px(lx - 12, top + 8, 9, 11, 0xffd060); px(lx - 10, top + 10, 3, 5, 0xfff6c0); px(lx - 13, top + 13, 11, 1, 0x3a3e4c);
-        ctx.globalAlpha = 0.22; for (let yy = -22; yy <= 22; yy++) for (let xx = -22; xx <= 22; xx++) { const d = xx * xx + yy * yy; if (d > 64 && d < 484 && (xx + yy + 64) % 3 === 0 && hash(xx + lx, yy) < 0.9 - d / 600) px(lx - 8 + xx, top + 13 + yy, 1, 1, 0xffd060); } ctx.globalAlpha = 1;
+        for (let yy = -22; yy <= 22; yy++) for (let xx = -22; xx <= 22; xx++) { const dd = xx * xx + yy * yy; if (dd > 64 && dd < 484 && (xx + yy + 64) % 3 === 0 && hash(xx + lx, yy) < 0.9 - dd / 600) px(lx - 8 + xx, top + 13 + yy, 1, 1, 0xffd060, 0.22); }
       }
       // the props the rats use: rock shelves with a hole at each end, crates by the rails
       for (const p of this.props) {
@@ -282,15 +342,15 @@ class MineScene extends Phaser.Scene {
         if (p.kind === 'ledge') {
           for (let x = p.x0; x <= p.x1; x++) {
             const e = Math.min(x - p.x0, p.x1 - x), under = Math.max(3, Math.min(16, e)) + Math.round(hash(x, 1) * 3);
-            px(x, p.y, 1, 1, 0x8a7090); px(x, p.y + 1, 1, 2, 0x6a5070); px(x, p.y + 3, 1, under, hash(x, 2) < 0.1 ? 0x3a2c42 : 0x4a3852); px(x, p.y + 3 + under, 1, 1, 0x2a1e30);
+            const Z = this.pal(x); px(x, p.y, 1, 1, Z.hi); px(x, p.y + 1, 1, 2, Z.rock[0]); px(x, p.y + 3, 1, under, hash(x, 2) < 0.1 ? Z.rock[2] : Z.rock[1]); px(x, p.y + 3 + under, 1, 1, Z.rock[3]);
           }
           for (const hx of [p.x0 + 10, p.x1 - 10]) for (let yy = -16; yy <= 0; yy++) for (let xx = -9; xx <= 9; xx++) {
-            const d = (xx * xx) / 81 + ((yy + 8) * (yy + 8)) / 72; if (d <= 1) px(hx + xx, p.y + yy, 1, 1, d > 0.72 ? 0x2a1e30 : 0x0a0610);
+            const dd = (xx * xx) / 81 + ((yy + 8) * (yy + 8)) / 72; if (dd <= 1) px(hx + xx, p.y + yy, 1, 1, dd > 0.72 ? this.pal(hx).rock[3] : 0x0a0610);
           }
         } else if (p.kind === 'roof' || p.kind === 'dangle') {                     // a hole in the roof (the dangler's a small crack)
           for (const hx of p.kind === 'roof' ? [p.x0 + 10, p.x1 - 10] : [p.x]) {
             const hy = Math.round(this.ceil(hx)), rx = p.kind === 'roof' ? 10 : 6, ry = p.kind === 'roof' ? 6 : 4;
-            for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const d = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry); if (d <= 1) px(hx + xx, hy + yy, 1, 1, d > 0.7 ? 0x4a3a52 : 0x0a0610); }
+            for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const dd = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry); if (dd <= 1) px(hx + xx, hy + yy, 1, 1, dd > 0.7 ? this.pal(hx).roof[2] : 0x0a0610); }
           }
         } else if (p.kind === 'crate') {
           const gy = Math.round(this.ty(p.x)), cx = p.x - 17, cy = gy - 30;
@@ -299,6 +359,23 @@ class MineScene extends Phaser.Scene {
           px(cx + 1, cy + 1, 3, 29, 0x7a4e28); px(cx + 30, cy + 1, 3, 29, 0x7a4e28);
           px(cx + 10, cy + 12, 14, 7, 0xd8a830); px(cx + 10, cy + 12, 14, 1, 0xf8d860); px(cx + 13, cy + 14, 2, 2, 0x8a6a20); px(cx + 19, cy + 15, 2, 2, 0x8a6a20);   // a cheese stencil
         }
+      }
+      // (v3.272) what grows in each zone: crystals, blue-mould mushrooms, glowing cracks, cheese nuggets
+      for (let gx = Math.ceil(x0 / 23) * 23; gx < x0 + CW + 2; gx += 23) {
+        const Z = this.zoneOf(gx), P2 = this.pal(gx), hh = hash(gx, 11); if (hh < 0.35 || this.loops.some(q => Math.abs(q.xL - gx) < q.R + 12)) continue;
+        const sg = this.seg(gx), gy = Math.round(this.ty(gx)) + 28, onGround = sg.kind === 'rail', cy = Math.round(this.ceil(gx));
+        const A = P2.acc, AL = mineLerp(A, 0xffffff, 0.5), AD = mineLerp(A, 0x000000, 0.45);
+        if (Z.deco === 'crystal') {
+          const spike = (bx, by, w, h, dir) => { for (let i = -w; i <= w; i++) { const len = Math.round(h * (1 - Math.abs(i) / (w + 1))); for (let k = 0; k < len; k++) px(bx + i, by + dir * k, 1, 1, i < 0 ? AL : i === 0 ? A : AD); } };
+          if (onGround) { spike(gx, gy, 2, 10 + Math.round(hh * 10), -1); spike(gx + 5, gy, 1, 6 + Math.round(hh * 6), -1); }
+          if (hh > 0.6) spike(gx + 9, cy, 2, 8 + Math.round(hh * 8), 1);
+          for (let k = 0; k < 30; k++) { const a = k / 30 * 6.28, r = 7 + (k % 3) * 3; px(gx + Math.cos(a) * r, (onGround ? gy - 6 : cy + 5) + Math.sin(a) * r, 1, 1, A, 0.18); }
+        } else if (Z.deco === 'shroom' && onGround) {
+          for (const [ox, s2] of [[0, 1], [7, 0.7]]) { const hgt = Math.round((7 + hh * 6) * s2), cw = Math.round(5 * s2) + 1; px(gx + ox, gy - hgt, 2, hgt, 0xe8e0d0); for (let i = -cw; i <= cw; i++) { const hgt2 = Math.round(3 * Math.sqrt(1 - (i * i) / ((cw + 1) * (cw + 1)))); px(gx + ox + 1 + i, gy - hgt - hgt2, 1, hgt2 + 1, i < 0 ? AL : A); } px(gx + ox - 1, gy - hgt - 1, 1, 1, 0xffffff); }
+          for (let k = 0; k < 24; k++) { const a = k / 24 * 6.28; px(gx + 4 + Math.cos(a) * 11, gy - 10 + Math.sin(a) * 9, 1, 1, A, 0.2); }
+        } else if (Z.deco === 'magma' && onGround) {
+          let yy = gy + 6 + Math.round(hh * 10); for (let i = 0; i < 18; i++) { px(gx + i, yy, 1, 2, i % 5 ? A : 0xffe080); if (i % 4 === 3) yy += hash(gx, i) < 0.5 ? 1 : -1; }
+        } else if (onGround && hh > 0.7) { px(gx, gy + 8, 4, 3, A); px(gx + 1, gy + 8, 2, 1, AL); }
       }
       // the end of the line: a big MINE EXIT arch of daylight
       if (this.endX + 60 > x0 && this.endX - 40 < x0 + CW) {
@@ -309,8 +386,19 @@ class MineScene extends Phaser.Scene {
           if (hash(x, y) < 0.01) px(x, y, 1, 1, 0xffffff);
         }
       }
-      tex.refresh(); this.chunkKeys.push(key);
+      ctx.putImageData(img, 0, 0); tex.refresh(); this.chunkKeys.push(key);
     }
+  }
+  zoneOf(x) { let z = MINE_ZONES[0]; for (const q of MINE_ZONES) if (x >= q.at * MINE.len) z = q; return z; }
+  zoneIdx(x) { let i = 0; MINE_ZONES.forEach((q, j) => { if (x >= q.at * MINE.len) i = j; }); return i; }
+  // the zone's colours at x, blended over the 600 px before the next zone
+  pal(x) {
+    const key = Math.floor(x / 6), C = this.palC || (this.palC = new Map()); if (C.has(key)) return C.get(key);
+    const i = this.zoneIdx(x), a = MINE_ZONES[i], b = MINE_ZONES[i + 1], k = b ? Math.max(0, Math.min(1, (x - (b.at * MINE.len - 600)) / 600)) : 0;
+    const L = (p, q) => b ? mineLerp(p, q, k) : p, M = (arr, brr) => arr.map((c, j) => L(c, brr ? brr[j] : c));
+    const rock = M(a.rock, b && b.rock), roof = M(a.roof, b && b.roof);
+    const o = { rock, roof, acc: L(a.acc, b && b.acc), tint: L(a.tint, b && b.tint), deep: L(a.deep, b && b.deep), lumpL: mineLerp(rock[1], rock[2], 0.5), lumpD: mineLerp(rock[2], rock[3], 0.5), hi: mineLerp(rock[0], 0xffffff, 0.2) };
+    C.set(key, o); return o;
   }
   noSpike(x) { return (this.loops || []).some(q => Math.abs(x - q.xL) < q.R + 50) || this.props && this.props.some(p => (p.kind === 'ledge' && x > p.x0 - 20 && x < p.x1 + 20) || (p.kind === 'roof' && x > p.x0 - 30 && x < p.x1 + 30) || (p.kind === 'dangle' && Math.abs(x - p.x) < 26)); }
   dropChunks() { for (const k of this.chunkKeys || []) if (this.textures.exists(k)) this.textures.remove(k); this.chunkKeys = []; }
@@ -321,7 +409,7 @@ class MineScene extends Phaser.Scene {
     let x = 700, n = 0;
     const flatAt = (a, b) => { for (let q = a; q <= b; q += 6) if (this.seg(q).kind !== 'rail') return false; return Math.abs(this.ty(a) - this.ty(b)) < 6; };
     while (x < MINE.len - 380) {
-      if (this.loops.some(q => x > q.xL - 480 && x < q.xL + q.R + 120)) { x += 60; continue; }
+      if (this.loops.some(q => x > q.xL - 170 && x < q.xL + q.R + 70)) { x += 40; continue; }
       const late = x / MINE.len, r = Math.random();
       if (r < 0.28) {                                                              // a shelf on the back wall
         const len = R(170, 260), x0 = x, x1 = x + len;
@@ -360,7 +448,11 @@ class MineScene extends Phaser.Scene {
     const z = this.z = H / RH; this.oy = 0; this.VW = W / z;
     this.plan(); this.drawChunks();
     this.deep = this.add.tileSprite(0, 0, W, H, 'mc_deep').setOrigin(0).setTileScale(z).setDepth(-4);
+    this.far = this.add.tileSprite(0, 0, W, H, 'mc_far').setOrigin(0).setTileScale(z).setDepth(-3.5);
     this.wall = this.add.tileSprite(0, 0, W, H, 'mc_wall').setOrigin(0).setTileScale(z).setDepth(-3);
+    this.fore = this.add.tileSprite(0, 0, W, H, 'mc_fore').setOrigin(0).setTileScale(z).setDepth(9);
+    this.trains = []; this.trainT = 1; this.zoneI = 0;
+    this.zoneTxt = this.add.text(W / 2, 36, '', Object.assign(this.f(9, '#ffffff'), { align: 'center' })).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
     this.chunks = this.chunkKeys.map((k, i) => this.add.image(0, 0, k).setOrigin(0).setScale(z).setDepth(-1).setVisible(false));
     this.buffer = this.add.image(0, 0, 'mc_buffer').setOrigin(0.5, 1).setScale(z).setDepth(-0.9);
     this.sign = this.add.image(0, 0, 'mc_sign').setOrigin(0.5, 1).setScale(z).setDepth(-0.95);
@@ -392,18 +484,19 @@ class MineScene extends Phaser.Scene {
   spawn(e) {
     const z = this.z, R = (a, b) => a + Math.random() * (b - a);
     if (e.kind === 'ledge') {
-      const p = e.p, roof = p.kind === 'roof', spr = this.add.image(0, 0, 'mouse').setOrigin(0.5, roof ? 0 : 1).setScale(z / 1.1).setDepth(0).setFlipX(true).setFlipY(roof);
-      this.rats.push({ kind: 'ledge', roof, spr, x: p.x1 - 10, y: roof ? this.ceil(p.x1 - 10) : p.y, p, vx: -R(44, 62) * (roof ? 1.15 : 1), st: 'out', t: -e.i * 0.6, r: 19, cy: roof ? -15 : 15, frames: ['mouse', 'mouse_b'], fps: 9 });
+      const p = e.p, roof = p.kind === 'roof', spr = this.add.image(0, 0, 'mouse').setOrigin(0.5, roof ? 0 : 1).setScale(z / 1.1).setDepth(0).setFlipY(roof);
+      // (v3.272: they run AWAY now, the way the cart goes - on screen longer, and clear of the goals panel)
+      this.rats.push({ kind: 'ledge', roof, spr, x: p.x0 + 10, y: roof ? this.ceil(p.x0 + 10) : p.y, p, vx: R(44, 62) * (roof ? 1.15 : 1), st: 'out', t: -e.i * 0.6, r: 23, cy: roof ? -15 : 15, frames: ['mouse', 'mouse_b'], fps: 9 });
     } else if (e.kind === 'dangle') {
       const p = e.p, spr = this.add.image(0, 0, 'mouse').setOrigin(0.12, 0.5).setScale(z / 1.1).setDepth(0.5);
-      this.rats.push({ kind: 'dangle', spr, ax: p.x, ay: this.ceil(p.x) + 2, x: p.x, y: this.ceil(p.x), len: 0, L: R(60, 110) + e.i * 25, st: 'down', t: -e.i * 0.3, sw: 0, ph: Math.random() * 6, r: 19, cy: 0, frames: ['mouse', 'mouse_b'], fps: 6, dropped: Math.random() < 0.5 ? 0 : 1 });
+      this.rats.push({ kind: 'dangle', spr, ax: p.x, ay: this.ceil(p.x) + 2, x: p.x, y: this.ceil(p.x), len: 0, L: R(60, 110) + e.i * 25, st: 'down', t: -e.i * 0.3, sw: 0, ph: Math.random() * 6, r: 23, cy: 0, frames: ['mouse', 'mouse_b'], fps: 6, dropped: Math.random() < 0.5 ? 0 : 1 });
     } else if (e.kind === 'miner') {
       const p = e.p, gy = Math.round(this.ty(p.x)), spr = this.add.image(0, 0, 'mc_miner').setOrigin(0.5, 1).setScale(z).setDepth(-1.5);
-      this.rats.push({ kind: 'miner', spr, x: p.x + 1, y: gy - 29, base: gy - 29, p, st: 'hide', t: -R(0, 0.4), up: 0, thrown: 0, r: 17, cy: 22 });
+      this.rats.push({ kind: 'miner', spr, x: p.x + 1, y: gy - 29, base: gy - 29, p, st: 'hide', t: -R(0, 0.4), up: 0, thrown: 0, r: 21, cy: 22 });
     } else {
       const spr = this.add.image(0, 0, 'rocketrat').setOrigin(0.5, 0.5).setScale(z / 1.22).setDepth(4).setFlipX(true);
       const x = this.camX + this.VW + 40 + e.i * 30;
-      this.rats.push({ kind: 'flyer', spr, x, y: e.y, y0: e.y, vx: -R(40, 60), t: Math.random() * 6, st: 'fly', r: 21, cy: 0, frames: ['rocketrat', 'rocketrat_b', 'rocketrat_c', 'rocketrat_d'], fps: 12, dropped: Math.random() < 0.5 ? 0 : 1 });
+      this.rats.push({ kind: 'flyer', spr, x, y: e.y, y0: e.y, vx: -R(40, 60), t: Math.random() * 6, st: 'fly', r: 25, cy: 0, frames: ['rocketrat', 'rocketrat_b', 'rocketrat_c', 'rocketrat_d'], fps: 12, dropped: Math.random() < 0.5 ? 0 : 1 });
     }
   }
 
@@ -416,27 +509,27 @@ class MineScene extends Phaser.Scene {
     if (C.gone) {                                                                   // off the rails: tumbling into the dark
       C.gone.t += dt; C.gone.vy += MINE.g * dt; C.x += C.gone.vx * dt; C.gone.y += C.gone.vy * dt; C.ang += C.gone.spin * dt;
     } else if (C.loop) {                                                            // round the loop-the-loop
-      const Lp = C.loop; Lp.ph += Math.max(C.v, 190) / Lp.R * dt;
+      const Lp = C.loop; Lp.ph += Math.max(C.v, 290) / Lp.R * dt;
       if (Math.random() < dt * 40) { const q = Lp.ph; this.sparks(Lp.xL + Math.sin(q) * Lp.R, Lp.yL - Lp.R + Math.cos(q) * Lp.R, 1); }
       if (Lp.ph >= Math.PI * 2) { C.loop = null; C.ang = 0; C.x = Lp.xL + 1; C.bump = 0.6; Sound.sfx('clang'); this.pop(this.sx(C.x), this.sy(Lp.yL - 140), 'LOOP!', '#ffd23f'); }
     } else if (!this.done || C.v > 0) {
       const slope = (this.ty(C.x + 6) - this.ty(C.x - 6)) / 12;
-      let vt = this.intro > 0 ? 0 : Math.max(95, Math.min(250, MINE.speed * (1 + 1.6 * slope)));
-      if (C.x > this.endX - 200) vt = Math.max(0, Math.min(vt, (this.endX - 44 - C.x) * 1.2));   // braking into the buffers
+      let vt = this.intro > 0 ? 0 : Math.max(160, Math.min(380, MINE.speed * (1 + 1.3 * slope)));
+      if (C.x > this.endX - 360) vt = Math.max(0, Math.min(vt, (this.endX - 44 - C.x) * 1.4));   // braking into the buffers
       C.v += (vt - C.v) * Math.min(1, dt * (vt < C.v ? 2.2 : 1.4));
       C.x += C.v * dt;
       const s = this.seg(C.x + 30);
       if (!C.air && s.kind === 'gap' && C.x + 30 >= s.x0) {                          // LEAP!
         C.air = { x0: C.x, x1: s.x1 + 40, y0: this.ty(C.x), y1: this.ty(s.x1 + 40), hgt: 40 + (s.x1 - s.x0) * 0.15 };
-        C.v = Math.max(C.v, 170); Sound.sfx('jump'); Sound.sfx('whoo');
+        C.v = Math.max(C.v, 260); Sound.sfx('jump'); Sound.sfx('whoo');
       }
       const lp = this.loops.find(q => !q.used && C.x >= q.xL);
-      if (lp && !C.air) { lp.used = true; C.loop = { xL: lp.xL, yL: lp.yL, R: lp.R, ph: 0 }; C.x = lp.xL; C.v = Math.max(C.v, 190); Sound.sfx('whoo'); Sound.say && Sound.say('woohoo', { force: true }); }
+      if (lp && !C.air) { lp.used = true; C.loop = { xL: lp.xL, yL: lp.yL, R: lp.R, ph: 0 }; C.x = lp.xL; C.v = Math.max(C.v, 290); Sound.sfx('whoo'); Sound.say && Sound.say('woohoo', { force: true }); }
       if (C.air && C.x >= C.air.x1) { C.air = null; C.bump = 1; Sound.sfx('clang'); this.cameras.main.shake(120, 0.006); buzz(30); this.sparks(C.x, this.ty(C.x), 18); }
       if (!this.done && C.x >= this.endX - 50 && C.v < 8) this.finish(true);
     }
     const W = this.scale.width, H = this.scale.height;
-    this.camX = Math.round((C.x - this.VW * 0.26) * z) / z;
+    this.camX = Math.round((C.x - this.VW * 0.2) * z) / z;
     if (C.gone) this.camX = this.camLock; else this.camLock = this.camX;
     // ---- where the cart is: the wheels on the rails (or in the air), the body on top, tipped to match
     let yL, yR, ang, rbx = C.x;
@@ -457,7 +550,7 @@ class MineScene extends Phaser.Scene {
     this.cartBack.setTexture('mc_cartB_' + fi).setPosition(this.cartIm.x, this.cartIm.y);
     // ---- aiming and shooting
     let aim = null, fire = false;
-    if (!this.done && this.intro <= 0 && !C.gone && !C.loop) {
+    if (!this.done && this.intro <= 0 && !C.gone) {   // (v3.272: and round the loops too)
       if (this.ptr && this.ptr.isDown) { aim = { x: this.ptr.x / z + this.camX, y: this.ptr.y / z }; fire = true; }
       else if (this.input.activePointer && !this.ptr && this.input.activePointer.wasTouch === false && this.input.activePointer.isDown) { const m = this.input.activePointer; aim = { x: m.x / z + this.camX, y: m.y / z }; fire = true; }
       const k = this.keys, held = (k && (k.space.isDown || k.z.isDown || k.x.isDown)) || (Pad.state.connected && Pad.state.a);
@@ -467,8 +560,10 @@ class MineScene extends Phaser.Scene {
     const shoulder = loc(0, -58);
     if (aim) {
       const dx = aim.x - shoulder.x, dy = aim.y - shoulder.y;
-      P.facing = dx >= 0 ? 1 : -1;
-      P.aimA = Math.max(-1.3, Math.min(1.5, Math.atan2(-dy, Math.abs(dx)) + P.facing * C.ang));
+      // the shot's direction in Chris's own (tipped, maybe upside-down) frame: face whichever way that points
+      const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a)), loc_ = wrapA(Math.atan2(dy, dx) - C.ang);
+      P.facing = Math.cos(loc_) >= 0 ? 1 : -1;
+      P.aimA = Math.max(-1.3, Math.min(1.5, P.facing > 0 ? -loc_ : -wrapA(Math.PI - loc_)));
     } else if (!C.gone) { P.facing = 1; P.aimA += (0.12 - P.aimA) * Math.min(1, dt * 4); }
     this.fireCd -= dt; P.firing = Math.max(0, P.firing - dt);
     if (fire && this.fireCd <= 0 && this.muzzle) {
@@ -494,19 +589,23 @@ class MineScene extends Phaser.Scene {
     this.updateCorpses(dt);
     // ---- the scenery: chunks and the wall layers
     this.chunks.forEach((im, i) => { const x = i * MINE.CW, on = x + MINE.CW > this.camX - 4 && x < this.camX + this.VW + 4; im.setVisible(on); if (on) im.setPosition(Math.round(this.sx(x)), 0); });
-    this.deep.tilePositionX = this.camX * 0.25; this.wall.tilePositionX = this.camX * 0.5;
+    this.deep.tilePositionX = this.camX * 0.12; this.far.tilePositionX = this.camX * 0.28; this.wall.tilePositionX = this.camX * 0.5; this.fore.tilePositionX = this.camX * 1.4;
+    { const Pz = this.pal(this.camX + this.VW * 0.5); this.wall.setTint(Pz.tint); this.far.setTint(mineLerp(Pz.tint, 0x000000, 0.25)); this.deep.setTint(Pz.deep); }
+    this.updateLife(dt);
     const bx = this.endX, by = Math.round(this.ty(bx));
     this.buffer.setPosition(Math.round(this.sx(bx)), this.sy(by + 1));
     this.sign.setPosition(Math.round(this.sx(bx - 70)), this.sy(by - 110)); this.signTxt.setPosition(this.sign.x, this.sign.y - 17 * z);
     // ---- sparks off the wheels going fast downhill
-    if (!C.air && !C.gone && !C.loop && C.v > 195 && Math.random() < dt * 30) this.sparks(C.x - 25 + Math.random() * 50, (yL + yR) / 2, 1);
+    if (!C.air && !C.gone && !C.loop && C.v > 300 && Math.random() < dt * 30) this.sparks(C.x - 25 + Math.random() * 50, (yL + yR) / 2, 1);
     // ---- particles, the muzzle flash, the aim mark
     const g = this.fxG; g.clear();
     for (let i = this.fx.length - 1; i >= 0; i--) {
       const p = this.fx[i]; p.life -= dt; if (p.life <= 0) { this.fx.splice(i, 1); continue; }
-      p.x += p.vx * dt; p.y += p.vy * dt; if (p.rise) p.vy -= 20 * dt; else p.vy += 260 * dt;
-      const s = Math.max(1, Math.round(p.size * z * (p.rise ? 1 + (1 - p.life / p.max) : Math.max(0.4, p.life / p.max))));
-      g.fillStyle(p.col, p.rise ? 0.6 * p.life / p.max : 1).fillRect(Math.round(this.sx(p.x) - s / 2), Math.round(this.sy(p.y) - s / 2), s, s);
+      p.x += p.vx * dt; p.y += p.vy * dt; if (p.float) { p.vx += Math.sin(this.t * 3 + p.ph) * 20 * dt; } else if (p.rise) p.vy -= 20 * dt; else p.vy += (p.drip ? 520 : 260) * dt;
+      if (p.drip && (p.y > MINE.RH || (this.seg(p.x).kind !== 'gap' && Math.abs(p.y - (this.ty(p.x) - 4)) < 4 && p.vy > 0))) { this.fx.splice(i, 1); for (let k = 0; k < 3; k++) this.fx.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 40, life: 0.25, max: 0.25, col: p.col, size: 1 }); continue; }
+      if (p.star) { const k2 = p.life / p.max, u = Math.max(1, Math.round(z)), L2 = Math.round((1 + 3 * Math.sin(k2 * Math.PI)) * u), cx = Math.round(this.sx(p.x)), cy = Math.round(this.sy(p.y)); g.fillStyle(p.col, 1).fillRect(cx - L2, cy, L2 * 2 + u, u).fillRect(cx, cy - L2, u, L2 * 2 + u); continue; }
+      const s = Math.max(1, Math.round(p.size * z * (p.float ? 1 : p.rise ? 1 + (1 - p.life / p.max) : Math.max(0.4, p.life / p.max))));
+      g.fillStyle(p.col, p.float ? Math.min(1, p.life) * 0.8 : p.rise ? 0.6 * p.life / p.max : 1).fillRect(Math.round(this.sx(p.x) - s / 2), Math.round(this.sy(p.y) - s / 2), s, s);
     }
     this.flash = Math.max(0, this.flash - dt);
     if (this.flash > 0 && this.muzzle) { const s = Math.round(3 * z); g.fillStyle(0xffd23f, 1).fillRect(Math.round(this.muzzle.x - s), Math.round(this.muzzle.y - s), s * 2, s * 2); g.fillStyle(0xffffff, 1).fillRect(Math.round(this.muzzle.x - s / 2), Math.round(this.muzzle.y - s / 2), s, s); }
@@ -530,6 +629,29 @@ class MineScene extends Phaser.Scene {
     }
   }
 
+  // (v3.272) the cave's life: water dripping from the roof everywhere, and each zone's own - glints in the cheese and
+  // crystal, blue-mould spores drifting up, embers off the forge; ore trains trundling along the far wall; the zone's name
+  updateLife(dt) {
+    const z = this.z, cx = this.camX + this.VW * 0.5, Z = this.zoneOf(cx), Pz = this.pal(cx), R = (a, b) => a + Math.random() * (b - a);
+    const zi = this.zoneIdx(cx);
+    if (zi !== this.zoneI) { this.zoneI = zi; if (Z.name && !this.done) { this.zoneTxt.setText(Z.name).setColor('#' + Pz.acc.toString(16).padStart(6, '0')).setAlpha(1); this.tweens.killTweensOf(this.zoneTxt); this.tweens.add({ targets: this.zoneTxt, alpha: 0, delay: 1800, duration: 600 }); } }
+    if (Math.random() < dt * 5) { const x = this.camX + R(0, this.VW); this.fx.push({ x, y: this.ceil(x) + 3, vx: 0, vy: 0, life: 3, max: 3, col: Z.deco === 'magma' ? 0xffb040 : 0xa8d8ff, size: 1, drip: true }); }
+    if (Z.life === 'sparkle' && Math.random() < dt * 9) this.fx.push({ x: this.camX + R(0, this.VW), y: R(40, 260), vx: 0, vy: 0, life: 0.5, max: 0.5, col: mineLerp(Pz.acc, 0xffffff, 0.4), size: 1, star: true, rise: true });
+    if (Z.life === 'spore' && Math.random() < dt * 12) this.fx.push({ x: this.camX + R(0, this.VW + 100), y: R(150, 300), vx: R(-10, 10), vy: R(-24, -10), life: 3.5, max: 3.5, col: Math.random() < 0.5 ? Pz.acc : 0xd8ffc0, size: 1, float: true, ph: R(0, 6) });
+    if (Z.life === 'ember' && Math.random() < dt * 22) this.fx.push({ x: this.camX + R(0, this.VW + 100), y: R(220, 310), vx: R(-20, 10), vy: R(-90, -40), life: 2, max: 2, col: Math.random() < 0.5 ? 0xffa030 : 0xffe060, size: 1, float: true, ph: R(0, 6) });
+    // the ore trains (they live in the far wall's space: half the camera's speed)
+    this.trainT -= dt;
+    if (this.trainT <= 0 && this.trains.length < 2) {
+      this.trainT = R(3, 6); const right = Math.random() < 0.5, wx = this.camX * 0.5 + (right ? -70 : this.VW + 10);
+      this.trains.push({ x: wx, v: right ? R(50, 80) : -R(30, 50), im: this.add.image(0, 0, 'mc_train').setOrigin(0, 1).setScale(z).setDepth(-2.95).setFlipX(!right) });
+    }
+    for (let i = this.trains.length - 1; i >= 0; i--) {
+      const T = this.trains[i]; T.x += T.v * dt;
+      const sx = (T.x - this.camX * 0.5) * z; T.im.setPosition(Math.round(sx), Math.round(150 * z)).setTint(Pz.tint);
+      if (sx < -80 * z || sx > this.scale.width + 80 * z) { T.im.destroy(); this.trains.splice(i, 1); }
+    }
+  }
+
   // the nearest live thing to shoot at (keys / pad A): bombs first if they're close
   nearest() {
     const C = this.cart; let best = null, bd = 1e9;
@@ -549,7 +671,7 @@ class MineScene extends Phaser.Scene {
         if (r.t < 0) { r.spr.setVisible(false); continue; }
         r.spr.setVisible(true);
         if (r.st === 'out') { r.a = Math.min(1, r.t / 0.3); if (r.t > 0.3) r.st = 'run'; }
-        else if (r.st === 'run') { r.x += r.vx * dt; if (r.x <= r.p.x0 + 10) { r.st = 'in'; r.t = 0; } }
+        else if (r.st === 'run') { r.x += r.vx * dt; if (r.x >= r.p.x1 - 10) { r.st = 'in'; r.t = 0; } }
         if (r.roof) r.y = this.ceil(r.x) + 1;
         else if (r.st === 'in') { r.a = 1 - Math.min(1, r.t / 0.25); if (r.t > 0.25) gone = 'hole'; }
         r.spr.setTexture(r.frames[Math.floor(this.t * r.fps) % 2]).setAlpha(1).setScale(z / 1.1 * (r.st === 'run' ? 1 : 0.4 + 0.6 * (r.a || 0)));
