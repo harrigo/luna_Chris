@@ -37,6 +37,11 @@ function makeEndingPix(scene) {
   pixSprite(scene, 'ix_apron', 12, 12, p => { p.rrect(1, 1, 10, 11, 2, [0xffffff, 0xe8e8f0, 0xb8b8c8]); p.rect(3, 4, 8, 5, 0xe63946); });
   pixSprite(scene, 'ix_heart', 11, 10, p => { p.ell(3, 3, 2.5, 2.5, [0xff8aa8, 0xe8305a, 0x9a1030]); p.ell(7, 3, 2.5, 2.5, [0xff8aa8, 0xe8305a, 0x9a1030]); p.poly([[0.5, 4], [10.5, 4], [5.5, 9.5]], [0xff8aa8, 0xe8305a, 0x9a1030]); p.px(2, 2, 0xffffff); });
   pixSprite(scene, 'ix_flower', 10, 14, p => { p.line([[5, 13], [5, 6]], 0x3aa040, 1); p.px(4, 10, 0x6fd84a); for (const [x, y] of [[5, 2], [3, 4], [7, 4], [5, 6]]) p.ell(x, y, 1.6, 1.6, [0xffffff, 0xff9ad8, 0xc04a90]); p.px(5, 4, 0xffd23f); });
+  pixSprite(scene, 'ix_cheesemoon', 72, 72, p => {             // the golden ending: the rats' moon, now cheese
+    p.ell(36, 36, 34, 34, [0xfff6b8, 0xffd23f, 0xc8901c]);
+    for (const [x, y, r] of [[22, 24, 6], [44, 18, 4], [50, 40, 8], [26, 48, 5], [38, 56, 3], [14, 38, 3]]) p.ell(x, y, r, r, [0xe8b030, 0xc8901c, 0x9a6a14]);
+  });
+  pixSprite(scene, 'ix_plinth', 40, 16, p => { p.rect(0, 0, 39, 3, 0xd8d0c8); p.rect(0, 0, 39, 0, 0xffffff); p.rect(3, 4, 36, 15, 0xb8b0a8); p.rect(3, 4, 5, 15, 0xe8e0d8); p.rect(34, 4, 36, 15, 0x7a746c); p.rect(12, 8, 27, 10, 0xffd23f); });
   pixSprite(scene, 'ix_crown', 14, 9, p => p.poly([[1, 8], [1, 2], [4, 5], [7, 0], [10, 5], [13, 2], [13, 8]], [0xfff0a0, 0xffc83a, 0xb07a1a]));
   pixSprite(scene, 'ix_bunting', 300, 22, p => {
     const pts = []; for (let k = 0; k <= 20; k++) { const t = k / 20; pts.push([2 + t * 296, 3 + Math.sin(t * Math.PI) * 8]); }
@@ -49,10 +54,23 @@ function makeEndingPix(scene) {
 class EndingScene extends IntroScene {
   constructor() { super('ending'); }
   init(data) { this.runSum = data && data.runSum; }
+
+  // (v3.258) THREE ENDINGS, decided by the golden cheese wheels found (levels 1-9, 27 in all): Bessie makes the Mad
+  // Cheese that cures the rats out of them. BURNT TOAST (0-8): a crumb, only the King is cured. HOME COOKING (9-26):
+  // the planet is cured (the original ending). THE GOLDEN BESSIE (all 27): a golden wheel cures the whole empire.
+  // Deliberately no hints on screen. ?ending=burnt|home|gold forces one (testing).
+  endingTier() {
+    let n = 0; for (let i = 1; i <= 9; i++) n += Progress.wheelCount(i);
+    this.wheelsFound = n;
+    const m = /[?&]ending=(burnt|home|gold)/.exec(window.location.search);
+    if (m) return m[1];
+    return n >= 27 ? 'gold' : n >= 9 ? 'home' : 'burnt';
+  }
   preload() {}
 
   create() {
     buildAllTextures(this); makeEndingPix(this);
+    this.tier = this.endingTier(); window.LCEnding = this.tier;
     this.cameras.main.setBackgroundColor('#000000');
     this.phase = 'play'; this.leaving = false; this.rig = null; this.shot = null; this.acts = []; this.skipArmed = false;
     this.stage = this.add.container(0, 0).setDepth(1);
@@ -133,6 +151,7 @@ class EndingScene extends IntroScene {
     this.say('MEANWHILE, IN THE SMOKING WRECK OF THE ROYAL SAUCER...');
     this.at(2600, () => { this.say('...LUNA CHRIS FOUND HER.'); this.bubble(this.cx + 4, GY - 104, 'BESSIE!!!', 1600, '#d0302a'); });
     this.at(3600, () => { Sound.sfx('moo'); this.bubble(30, GY - 72, 'MOO?!', 1400); this.tweens.killTweensOf(this.bessie); });
+    if (this.tier === 'burnt') { this.rescueBotched(); return; }
     this.at(4800, () => {                                          // pew pew: smash the glass
       for (let i = 0; i < 5; i++) this.at(i * 110, () => {
         this.P.firing = 0.12; Sound.sfx('shoot');
@@ -140,17 +159,49 @@ class EndingScene extends IntroScene {
         this.tweens.add({ targets: b, x: -12, y: GY - 30 + i * 6, duration: 180, onComplete: () => { b.destroy(); this.dust(-14, GY - 30 + i * 6, 2, 'ix_dust', 4, 8); } });
       });
     });
-    this.at(5500, () => {
-      Sound.sfx('crash'); this.shake(300, 0.012); this.flash(0.7, 300);
-      this.tank.setVisible(false); this.bessieGlass.setVisible(false);
-      for (let i = 0; i < 14; i++) {
-        const s = this.img(10 + Phaser.Math.Between(-30, 30), GY - Phaser.Math.Between(10, 90), 'ix_shard', 0.5, 0.5);
-        this.tweens.add({ targets: s, x: s.x + Phaser.Math.Between(-90, 90), y: GY, angle: Phaser.Math.Between(-500, 500), duration: Phaser.Math.Between(500, 900), ease: 'Quad.easeIn', onComplete: () => this.tweens.add({ targets: s, alpha: 0, delay: 900, duration: 300 }) });
-      }
-      this.tweens.add({ targets: this.bessie, y: GY + 1, duration: 300, ease: 'Bounce.easeOut' });
-      this.say('THE GLASS NEVER STOOD A CHANCE.');
-    });
+    this.at(5500, () => { this.smashTank(); this.say('THE GLASS NEVER STOOD A CHANCE.'); });
     this.at(7600, () => this.cut(this.shotRun));
+  }
+
+  smashTank() {
+    Sound.sfx('crash'); this.shake(300, 0.012); this.flash(0.7, 300);
+    this.tank.setVisible(false); this.bessieGlass.setVisible(false);
+    for (let i = 0; i < 14; i++) {
+      const s = this.img(10 + Phaser.Math.Between(-30, 30), GY - Phaser.Math.Between(10, 90), 'ix_shard', 0.5, 0.5);
+      this.tweens.add({ targets: s, x: s.x + Phaser.Math.Between(-90, 90), y: GY, angle: Phaser.Math.Between(-500, 500), duration: Phaser.Math.Between(500, 900), ease: 'Quad.easeIn', onComplete: () => this.tweens.add({ targets: s, alpha: 0, delay: 900, duration: 300 }) });
+    }
+    this.tweens.add({ targets: this.bessie, y: GY + 1, duration: 300, ease: 'Bounce.easeOut' });
+  }
+
+  // BURNT TOAST: the shots bounce off the glass, one comes back and bonks Chris flat; Bessie lets herself out
+  rescueBotched() {
+    const ko = { a: 0 };
+    this.acts.push(() => { if (this.rig) this.rig.root.angle = ko.a; });
+    this.at(4800, () => {
+      for (let i = 0; i < 5; i++) this.at(i * 130, () => {
+        this.P.firing = 0.12; Sound.sfx('shoot');
+        const m = this.handPoint(58, 0), y = GY - 30 + i * 6, b = this.img(m.x, m.y, 'mac0', 0.5, 0.5);
+        const last = i === 4, hp = last ? this.headPoint() : null;
+        this.tweens.add({ targets: b, x: -12, y, duration: 180, onComplete: () => {
+          Sound.sfx('clunk'); this.dust(-14, y, 1, 'ix_dust', 4, 6);
+          this.tweens.add({ targets: b, x: last ? hp.x : -12 - Phaser.Math.Between(40, 90), y: last ? hp.y : y - Phaser.Math.Between(30, 80), angle: 540, duration: last ? 260 : 400, ease: 'Quad.easeOut', onComplete: () => b.destroy() });
+        } });
+      });
+    });
+    this.at(5700, () => {                                          // BONK
+      Sound.sfx('clunk'); this.shake(150, 0.006); this.P.firing = 0;
+      this.bubble(this.cx + 4, GY - 104, '*BONK*', 1000, '#d0302a');
+      this.tweens.add({ targets: ko, a: -84, duration: 420, ease: 'Bounce.easeOut' });
+      this.at(450, () => this.dust(this.cx - 30, GY, 5, 'ix_dust', 20, 8));
+      this.say('THE GLASS STOOD QUITE A GOOD CHANCE, ACTUALLY.');
+    });
+    this.at(7300, () => this.bubble(this.cx - 20, GY - 40, '...MUM?', 1200));
+    this.at(8400, () => {                                          // Bessie takes a run-up and headbutts her way out
+      Sound.sfx('moo'); this.bubble(30, GY - 72, 'MOO.', 900);
+      this.tweens.add({ targets: this.bessie, x: 22, duration: 300, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+    });
+    this.at(9700, () => { this.smashTank(); this.say('SO BESSIE LET HERSELF OUT.'); });
+    this.at(12000, () => this.cut(this.shotRun));
   }
 
   // ============================================================= 2: the slow-motion run (it is a very big field)
@@ -236,19 +287,23 @@ class EndingScene extends IntroScene {
     this.at(5400, () => { Sound.sfx('grind'); this.bubble(70, GY - 50, '*RUMBLE* ...WE ONLY WANTED SOME CHEESE.', 2400); });
     this.at(8000, () => { Sound.sfx('moo'); this.bubble(B.x + 10, GY - 66, 'MOO.', 1200); });
     this.at(8800, () => {                                            // Bessie produces a glowing wheel of Mad Cheese
-      Sound.sfx('reveal'); this.say('SO BESSIE MADE HIM A WHEEL OF MAD CHEESE.');
-      const W = this.img(-20, GY - 120, 'wheel', 0.5, 0.5).setScale(0.5).setTint(0xfff0a0);
-      const glow = this.img(-20, GY - 120, 'pxglow', 0.5, 0.5).setScale(2).setTint(0xffd23f).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD);
+      const T = this.tier, gold = T === 'gold', burnt = T === 'burnt';
+      Sound.sfx('reveal');
+      this.say(burnt ? 'BUT SHE ONLY HAD ENOUGH CHEESE FOR A CRUMB.' : gold ? 'BESSIE HAD EVERY GOLDEN WHEEL. SO SHE MADE HIM A GOLDEN ONE.' : 'SO BESSIE MADE HIM A WHEEL OF MAD CHEESE.');
+      const W = this.img(-20, GY - 120, 'wheel', 0.5, 0.5).setScale(burnt ? 0.16 : gold ? 0.9 : 0.5).setTint(gold ? 0xffd23f : 0xfff0a0);
+      const glow = this.img(-20, GY - 120, 'pxglow', 0.5, 0.5).setScale(burnt ? 0.6 : gold ? 3.4 : 2).setTint(0xffd23f).setAlpha(gold ? 0.7 : 0.5).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: [W, glow], x: 40, y: GY - 20, duration: 900, ease: 'Quad.easeIn', onComplete: () => { Sound.sfx('clunk'); this.dust(40, GY, 6, 'ix_dust', 16, 12); } });
       this.tweens.add({ targets: W, angle: 360, duration: 900 });
       this.at(1500, () => { Sound.sfx('flap'); this.bubble(70, GY - 50, '*NOM*', 900); });
+      if (burnt) { this.cureKingOnly(K, W, glow); return; }
       this.at(2400, () => {                                          // ...and the whole planet is CURED
         Sound.music('win'); this.flash(0.9, 800); this.shake(400, 0.006);
         this.tweens.add({ targets: cured, alpha: 1, duration: 1600 });
         hills.clearTint(); ground.clearTint(); smoke.stop();
         W.destroy(); glow.destroy();
         for (let i = 0; i < 26; i++) this.at(i * 40, () => { const f = this.img(Phaser.Math.Between(-300, 300), GY + 2, 'ix_flower').setScale(0); this.tweens.add({ targets: f, scale: Phaser.Math.FloatBetween(1, 1.6), duration: 300, ease: 'Back.easeOut' }); });
-        this.say('ONE BITE, AND THE WHOLE PLANET WAS CURED. TURNS OUT THEY JUST HAD TO ASK NICELY.');
+        this.say(gold ? 'ONE BITE, AND THE WHOLE RAT EMPIRE WAS CURED. EVERY LAST WHISKER.' : 'ONE BITE, AND THE WHOLE PLANET WAS CURED. TURNS OUT THEY JUST HAD TO ASK NICELY.');
+        if (gold) this.goldenCure(cured);
         for (let i = 0; i < 5; i++) {                               // the rats pop out and dance
           const r = this.img(140 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
           this.at(300 + i * 150, () => { Sound.sfx('squeak'); this.tweens.add({ targets: r, scale: 1, duration: 250, ease: 'Back.easeOut' }); this.tweens.add({ targets: r, y: GY - 10, yoyo: true, repeat: -1, duration: 220, delay: i * 60 }); });
@@ -257,8 +312,40 @@ class EndingScene extends IntroScene {
       });
       this.at(4600, () => this.bubble(70, GY - 50, '...IS THIS GOUDA?', 1600));
       this.at(6300, () => { Sound.sfx('moo'); this.bubble(B.x + 10, GY - 66, 'MOO!!', 1200); });   // (it is not gouda)
-      this.at(7600, () => this.cut(this.shotParty));
+      this.at(gold ? 9400 : 7600, () => this.cut(this.shotParty));
     });
+  }
+
+  // BURNT TOAST: the crumb cures the King and nobody else - the sky stays red and his rats are still cross
+  cureKingOnly(K, W, glow) {
+    this.at(2400, () => {
+      Sound.sfx('pickup'); this.flash(0.4, 400); W.destroy(); glow.destroy();
+      for (let i = 0; i < 3; i++) { const f = this.img(60 + i * 12, GY + 2, 'ix_flower').setScale(0); this.tweens.add({ targets: f, scale: 1, delay: i * 120, duration: 300, ease: 'Back.easeOut' }); }
+      this.say('ONE BITE, AND THE KING WAS CURED. JUST THE KING.');
+      this.tweens.add({ targets: K, y: GY - 12, yoyo: true, repeat: -1, duration: 200 });
+      for (let i = 0; i < 5; i++) {                                 // his rats turn up, and stay grumpy
+        const r = this.img(150 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
+        this.at(500 + i * 150, () => { Sound.sfx('squeak'); this.tweens.add({ targets: r, scale: 1, duration: 250, ease: 'Back.easeOut' }); this.tweens.add({ targets: r, angle: { from: -8, to: 8 }, yoyo: true, repeat: -1, duration: 110, delay: i * 40 }); });
+      }
+    });
+    this.at(4600, () => this.bubble(70, GY - 50, '...IS THIS GOUDA?', 1600));
+    this.at(6300, () => this.bubble(194, GY - 34, "OI! WHERE'S OURS?", 1800, '#d0302a'));
+    this.at(8300, () => this.cut(this.shotParty));
+  }
+
+  // THE GOLDEN BESSIE: gold rains down, the rats' moon rises made of cheese, and every kind of rat turns up dancing
+  goldenCure(cured) {
+    this.add2(this.add.particles(0, -300, 'spark', { x: { min: -360, max: 360 }, speedY: { min: 40, max: 90 }, lifespan: 5000, scale: { start: 0.9, end: 0.3 }, tint: [0xffd23f, 0xfff1a0, 0xffffff], frequency: 40, blendMode: 'ADD' }));
+    const moon = this.img(-250, GY - 40, 'ix_cheesemoon', 0.5, 0.5).setAlpha(0);
+    this.shot.moveAbove(moon, cured);                               // behind the hills, in front of the sky
+    this.tweens.add({ targets: moon, y: GY - 140, alpha: 1, duration: 3000, ease: 'Sine.easeOut' });
+    this.at(2600, () => this.say('EVEN THEIR MOON TURNED TO CHEESE.'));
+    const kinds = ['gnawer', 'rindtick', 'grub', 'paladin'].filter(k => this.textures.exists(k));
+    for (let i = 0; i < 7; i++) {
+      const k = kinds.length ? kinds[i % kinds.length] : 'mouse', x = i < 4 ? 260 + i * 24 : -330 + (i - 4) * 30;
+      const r = this.img(x, GY + 1, k).setFlipX(x > 0).setScale(0);
+      this.at(900 + i * 160, () => { Sound.sfx('squeak'); this.tweens.add({ targets: r, scale: 1, duration: 250, ease: 'Back.easeOut' }); this.tweens.add({ targets: r, y: GY - 12, yoyo: true, repeat: -1, duration: 240, delay: i * 50 }); });
+    }
   }
 
   // ============================================================= 4: the party back at the ranch
@@ -302,15 +389,24 @@ class EndingScene extends IntroScene {
       this.tweens.add({ targets: pc, x: stackX, y, angle: 360, duration: 420, ease: 'Quad.easeOut', onComplete: () => { stack.push(pc); Sound.sfx('flap'); } });
     } }));
     this.stack = stack;
-    // a rat conga line
-    for (let i = 0; i < 6; i++) {
-      const r = this.img(-260 - i * 22, GY + 1, 'mouse').setScale(0.85);
+    if (this.tier === 'gold') {                                       // a statue of Bessie, in gold, past the cabin
+      this.img(-258, GY + 2, 'ix_plinth');
+      this.img(-258, GY - 14, 'bessie').setTint(0xffd23f);
+      const gl = this.img(-258, GY - 34, 'pxglow', 0.5, 0.5).setScale(1.4).setTint(0xffd23f).setAlpha(0.25).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: gl, alpha: 0.1, yoyo: true, repeat: -1, duration: 900 });
+    }
+    // a rat conga line (none if they're still cross; the whole empire if it's the golden ending)
+    const conga = this.tier === 'burnt' ? 0 : this.tier === 'gold' ? 12 : 6;
+    const kinds = ['mouse'].concat(this.tier === 'gold' ? ['gnawer', 'rindtick', 'grub'].filter(k => this.textures.exists(k)) : []);
+    for (let i = 0; i < conga; i++) {
+      const r = this.img(-260 - i * 22, GY + 1, kinds[i % kinds.length]).setScale(0.85);
       this.tweens.add({ targets: r, x: 300, duration: 9000, delay: i * 120, ease: 'Linear' });
       this.tweens.add({ targets: r, y: GY - 8, yoyo: true, repeat: -1, duration: 200, delay: i * 70 });
     }
-    this.partyLoops.push(this.time.addEvent({ delay: 650, loop: true, callback: () => this.firework(Phaser.Math.Between(-260, 260), Phaser.Math.Between(-150, -70)) }));
-    this.say('BACK HOME, THERE WAS A PARTY. A BIG ONE.');
-    this.at(3000, () => this.say('EVEN THE RATS CAME. THEY BROUGHT CRACKERS.'));
+    this.partyLoops.push(this.time.addEvent({ delay: this.tier === 'burnt' ? 2600 : this.tier === 'gold' ? 420 : 650, loop: true, callback: () => this.firework(Phaser.Math.Between(-260, 260), Phaser.Math.Between(-150, -70)) }));
+    const T = this.tier;
+    this.say(T === 'burnt' ? 'BACK HOME, THERE WAS A PARTY. A SMALL ONE.' : T === 'gold' ? 'BACK HOME, THERE WAS A PARTY. THE BIGGEST ONE EVER.' : 'BACK HOME, THERE WAS A PARTY. A BIG ONE.');
+    this.at(3000, () => this.say(T === 'burnt' ? 'THE RATS DID NOT COME. THEY WERE STILL CROSS.' : T === 'gold' ? 'THE WHOLE RAT EMPIRE CAME. THEY BROUGHT A STATUE.' : 'EVEN THE RATS CAME. THEY BROUGHT CRACKERS.'));
     this.at(4200, () => this.bubble(-6, GY - 46, 'WHO WANTS A BURGER?', 1500));
     this.at(6200, () => this.say('AND SO LUNA CHRIS RETIRED. AGAIN. FOR GOOD THIS TIME. PROBABLY.'));
     this.at(9200, () => {                                            // ...until a tiny UFO nicks the pancakes
@@ -345,14 +441,14 @@ class EndingScene extends IntroScene {
     const q = this.add.text(78, -52, '?', { fontFamily: PIXEL, fontSize: '20px', color: '#ff6ad5', stroke: '#1a1020', strokeThickness: 5 }).setOrigin(0.5).setResolution(res).setScale(0);
     this.add2(end); this.add2(q);
     this.tweens.add({ targets: end, scale: 1, duration: 600, ease: 'Back.easeOut' });
-    this.at(1400, () => { Sound.sfx('pickup'); this.tweens.add({ targets: q, scale: 1, angle: 15, duration: 300, ease: 'Back.easeOut' }); this.tweens.add({ targets: q, y: -56, yoyo: true, repeat: -1, duration: 400 }); });
+    if (this.tier !== 'gold') this.at(1400, () => { Sound.sfx('pickup'); this.tweens.add({ targets: q, scale: 1, angle: 15, duration: 300, ease: 'Back.easeOut' }); this.tweens.add({ targets: q, y: -56, yoyo: true, repeat: -1, duration: 400 }); });
     this.say('THANKS FOR PLAYING LUNA CHRIS!');
     const lines = [
       ['STARRING', '#9fd8ff'], ['LUNA CHRIS', '#ffffff'], ['AND BESSIE THE COW', '#ffffff'], ['', ''],
       ['ALSO STARRING', '#9fd8ff'], ['THE GRAND RAT-KING (IN HIS PANTS)', '#ffffff'], ['THE DOG', '#ffffff'], ['THE CHICKENS', '#ffffff'], ['', ''],
       ['BURGER CONSULTANT', '#9fd8ff'], ['THE DOG AGAIN', '#ffffff'], ['', ''],
       ['ALL CHEESE SUPPLIED BY', '#9fd8ff'], ['BESSIE', '#ffffff'], ['', ''],
-      ['NO RATS WERE HARMED', '#9fd8ff'], ['MOST OF THEM WERE CURED', '#ffffff'], ['', ''],
+      ['NO RATS WERE HARMED', '#9fd8ff'], [this.tier === 'burnt' ? 'ONE OF THEM WAS CURED' : this.tier === 'gold' ? 'ALL OF THEM WERE CURED' : 'MOST OF THEM WERE CURED', '#ffffff'], ['', ''],
       ['MADE BY', '#9fd8ff'], ['HARRIGO', '#ffd23f'], ['', ''],
       ['CODE, ART AND CHEESE WRANGLING', '#9fd8ff'], ['CLAUDE', '#ffffff'], ['GEMINI', '#ffffff'], ['', ''], ['MOO.', '#ffd23f']
     ];
@@ -364,6 +460,7 @@ class EndingScene extends IntroScene {
     });
     // Bessie floats across waving goodbye in zero-g, as she does
     const B = this.img(-420, -10, 'bessie', 0.5, 0.5).setScale(0.8);
+    if (this.tier === 'gold') B.setTint(0xffd23f);
     this.tweens.add({ targets: B, x: 420, duration: 14000, delay: 3000 });
     this.tweens.add({ targets: B, angle: 360, duration: 6000, repeat: -1 });
     this.at(9000, () => { Sound.sfx('moo'); this.bubble(B.x, B.y - 40, 'MOO!', 1200); });

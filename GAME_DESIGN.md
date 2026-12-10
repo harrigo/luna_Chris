@@ -3921,8 +3921,21 @@ GRATER - MILK CHURN.
 - Where: a new route-map stop after Mount Mozzarella (opens once level 4 is beaten, rejoins at level 5), a pink DINER
   cabinet in the Moon Bar's bonus arcade (cabinets respaced 54 apart to fit it), and a fourth run-mode bonus stop.
 - Test bot (taps whatever the arrow points at): 10 served with 20 s to spare, 2 walked out.
+## v3.259 - Three endings, decided by the golden cheese wheels
+- The ending now has three versions. Bessie makes the Mad Cheese that cures the rats out of the golden cheese wheels
+  you've found (levels 1-9, 27 in all, counted across every game on the device), so the more you find, the more gets cured.
+- **BURNT TOAST (0-8 wheels):** Chris's shots bounce off the tank and one bonks him flat ("...MUM?"); Bessie headbutts
+  her own way out. Only a crumb of Mad Cheese: the King is cured and nobody else (the sky stays red, his rats stay cross:
+  "OI! WHERE'S OURS?"). The party is a small one, no rats, the odd firework. Credits: "ONE OF THEM WAS CURED".
+- **HOME COOKING (9-26 wheels):** the original ending, unchanged.
+- **THE GOLDEN BESSIE (all 27):** a golden wheel cures the whole rat empire: gold rains down, the rats' moon rises made of
+  cheese, every kind of rat turns up dancing. The party is the biggest ever (twice the fireworks, a 12-strong conga of
+  mixed rats) with a golden statue of Bessie past the cabin. THE END has no "?", Bessie floats by in gold, and the
+  credits say "ALL OF THEM WERE CURED".
+- Harri asked for it to stay a mystery: nothing on screen says how many endings there are or how to get the others.
+- Testing: `?ending=burnt|home|gold` forces one; `window.LCEnding` holds the one that played (src/ending.js endingTier).
 
-## v3.259 - Chef's Break moved into the level: a folding camp kitchen on the planet
+## v3.260 - Chef's Break moved into the level: a folding camp kitchen on the planet
 Harri didn't like the v3.256 overlay ("feels like a different game"): the break should happen in the level, with an
 animation of Chris unfolding a kitchen.
 - No dimming, no screen-space kitchen. The crate on Chris's back hops off in an arc and lands 70 units in front of him
