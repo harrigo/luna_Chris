@@ -6,6 +6,8 @@
 //      LEDGE RATS   - scurry along rock shelves on the back wall, heading for the hole at the far end
 //      MINER RATS   - pop up from behind crates by the track in hard hats and lob lit cheese bombs at the cart
 //      ROCKET RATS  - zoom in from ahead, low over the rails
+//      ROOF RATS    - (v3.266) run upside down along the cave roof to a hole in it
+//      DANGLERS     - (v3.266) drop down from the roof on strings of mozzarella, swing, and climb back up
 //  Shoot every rat you can: let more than 3 get away and the ride's over. Shoot the cheese bombs out of the air - three
 //  bombs on the cart and it comes off the rails. Reach the buffers at the end to win the bonus prize (the same prize
 //  rules as the other bonus rooms: Bonus.begin / Bonus.win, a gun, a life, or a run's legendary perk).
@@ -26,19 +28,34 @@ const MINE = {
 };
 
 function makeMineArt(scene) {
-  if (madeTex(scene, 'mc_cart')) return;
-  const INK = 0x1a1020, IRON = [0x8a90a0, 0x5a6070, 0x2e3240], WOOD = [0xc08850, 0x8a5a30, 0x5a3818], CHZ = [0xfff0a0, 0xf8c840, 0xc08a20];
-  // ---- the cart: oak planks in iron bands, rivets, a cheese-yellow number plate. Origin: bottom centre (80 x 38)
-  pixSprite(scene, 'mc_cart', 80, 38, a => {
-    a.poly([[0, 3], [79, 3], [73, 37], [6, 37]], WOOD);
-    for (const y of [11, 19, 27]) { a.line([[2, y], [77, y]], WOOD[2]); a.line([[2, y + 1], [77, y + 1]], WOOD[0]); }   // plank seams
-    for (const [x, y, w] of [[9, 7, 6], [44, 15, 9], [22, 23, 7], [58, 31, 6], [62, 7, 5]]) a.line([[x, y], [x + w, y]], WOOD[2]);   // grain
-    a.rrect(0, 0, 79, 4, 1, IRON); a.line([[1, 1], [78, 1]], 0xc8d0de);                                // the rim
-    for (const [xa, xb] of [[1, 7], [72, 78]]) a.poly([[xa, 4], [xb, 4], [xb + (xa < 40 ? 6 : -1), 37], [xa + (xa < 40 ? 6 : -1), 37]], IRON);   // corner bands
-    a.rect(6, 33, 73, 37, IRON[1]); a.line([[6, 33], [73, 33]], IRON[0]); a.line([[6, 37], [73, 37]], IRON[2]);   // the iron bottom
-    for (const [x, y] of [[4, 9], [5, 17], [6, 25], [75, 9], [74, 17], [73, 25], [14, 35], [30, 35], [49, 35], [65, 35]]) { a.px(x, y, 0xffffff); a.px(x, y + 1, IRON[2]); }   // rivets
-    a.rrect(30, 13, 49, 25, 2, [0xfff0a0, 0xf8c840, 0xc08a20]);                                            // a cheese plate with holes
-    for (const [x, y, r] of [[35, 18, 2], [43, 21, 1], [44, 16, 1], [37, 23, 1]]) a.ell(x, y, r, r, 0xc08a20);
+  if (madeTex(scene, 'mc_cartF')) return;
+  const CHZ = [0xfff0a0, 0xf8c840, 0xc08a20], INK = 0x1a1020, IRON = [0x8a90a0, 0x5a6070, 0x2e3240], WOOD = [0xc08850, 0x8a5a30, 0x5a3818];
+  // ---- the cart (v3.266: three-quarter view): the BACK layer (inside, the far rim, a pile of cheese, behind Chris)
+  // and the FRONT layer (the planked front, the right side going back, a headlamp). 88 x 50; the pivot is the bottom
+  // centre of the front face (40, 50). Both get pre-turned frames (cartFrames) so the pixels stay crisp at any tilt.
+  pixSprite(scene, 'mc_cartB', 88, 50, a => {
+    a.poly([[0, 12], [8, 4], [87, 4], [79, 12]], 0x2a1808);                                       // the inside
+    a.line([[9, 6], [86, 6]], 0x5a3818); a.line([[9, 7], [86, 7]], 0x3a2410);
+    for (const [x0, x1, top] of [[52, 66, 2], [62, 78, 0], [70, 84, 4]]) {                         // a pile of cheese wedges
+      a.poly([[x0, 12], [Math.round((x0 + x1) / 2), top], [x1, 12]], CHZ);
+      a.ell(Math.round((x0 + x1) / 2), top + 6, 1, 1, CHZ[2]); a.px(Math.round((x0 + x1) / 2) - 1, top + 2, CHZ[0]);
+    }
+    a.line([[8, 4], [87, 4]], IRON[0]); a.line([[8, 5], [87, 5]], IRON[1]); a.line([[0, 12], [8, 4]], IRON[1]);   // the far rim
+  });
+  pixSprite(scene, 'mc_cartF', 88, 50, a => {
+    a.poly([[79, 12], [87, 5], [87, 34], [73, 49]], [0x8a5a30, 0x6a4422, 0x4a2c14]);                // the right side, going back
+    for (const y of [20, 28]) a.line([[78, y], [86, y - 7]], 0x3a2410);
+    a.line([[79, 11], [87, 4]], IRON[0]); a.line([[87, 4], [87, 33]], IRON[1]);
+    a.poly([[0, 12], [79, 12], [73, 49], [6, 49]], WOOD);                                          // the front: oak planks
+    for (const y of [21, 30, 39]) { a.line([[2, y], [77, y]], WOOD[2]); a.line([[2, y + 1], [77, y + 1]], WOOD[0]); }
+    for (const [x, y, w] of [[9, 16, 6], [44, 25, 9], [22, 34, 7], [58, 43, 6], [62, 16, 5]]) a.line([[x, y], [x + w, y]], WOOD[2]);
+    a.rrect(0, 10, 79, 14, 1, IRON); a.line([[1, 11], [78, 11]], 0xc8d0de);                       // the near rim
+    for (const [xa, xb] of [[1, 7], [72, 78]]) a.poly([[xa, 14], [xb, 14], [xb + (xa < 40 ? 6 : -1), 49], [xa + (xa < 40 ? 6 : -1), 49]], IRON);   // corner bands
+    a.rect(6, 45, 73, 49, IRON[1]); a.line([[6, 45], [73, 45]], IRON[0]); a.line([[6, 49], [73, 49]], IRON[2]);
+    for (const [x, y] of [[4, 19], [5, 27], [6, 35], [75, 19], [74, 27], [73, 35], [14, 47], [30, 47], [49, 47], [65, 47]]) { a.px(x, y, 0xffffff); a.px(x, y + 1, IRON[2]); }
+    a.rrect(30, 22, 49, 35, 2, CHZ);                                                               // a holey cheese badge
+    for (const [x, y, r] of [[35, 27, 2], [43, 30, 1], [44, 25, 1], [37, 32, 1]]) a.ell(x, y, r, r, CHZ[2]);
+    a.ell(66, 20, 4, 4, [0xffffff, 0xc8d0de, 0x6a7488]); a.ell(66, 20, 2, 2, [0xffffff, 0xfff6a0, 0xffd23f]);   // a headlamp
   });
   pixSprite(scene, 'mc_wheel', 17, 17, a => {
     a.ell(8, 8, 8, 8, IRON); a.ell(8, 8, 6, 6, IRON[2]); a.ell(8, 8, 2, 2, IRON[0]);
@@ -104,11 +121,32 @@ function makeMineArt(scene) {
   pixSprite(scene, 'mc_sign', 64, 26, a => { a.rrect(0, 0, 63, 17, 2, WOOD); a.rect(3, 3, 60, 14, 0x2a6a2a); a.rect(12, 18, 14, 25, WOOD[2]); a.rect(49, 18, 51, 25, WOOD[2]); });
 }
 
+// turn a sprite to N angles, pixel by pixel (nearest), round a pivot: crisp turned art instead of a rotated sprite
+function mineTurnFrames(scene, src, pfx, px0, py0, N, S) {
+  if (scene.textures.exists(pfx + '0')) return;
+  const img = scene.textures.get(src).getSourceImage(), w = img.width, h = img.height;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  const sd = cx.getImageData(0, 0, w, h).data;
+  for (let i = 0; i < N; i++) {
+    const t = scene.textures.createCanvas(pfx + i, S, S), ctx = t.getContext(), out = ctx.createImageData(S, S), od = out.data;
+    const ang = i * Math.PI * 2 / N, ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = x + 0.5 - S / 2, dy = y + 0.5 - S / 2, ix = Math.floor(dx * ca + dy * sa + px0), iy = Math.floor(-dx * sa + dy * ca + py0);
+      if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+      const si = (iy * w + ix) * 4, oi = (y * S + x) * 4;
+      od[oi] = sd[si]; od[oi + 1] = sd[si + 1]; od[oi + 2] = sd[si + 2]; od[oi + 3] = sd[si + 3];
+    }
+    ctx.putImageData(out, 0, 0); t.refresh();
+  }
+}
+const MINE_TURNS = 72;   // cart frames: one every 5 degrees
+
 class MineScene extends Phaser.Scene {
   constructor() { super('minecart'); }
 
   create() {
     buildAllTextures(this); makeMineArt(this);
+    mineTurnFrames(this, 'mc_cartF', 'mc_cartF_', 40, 50, MINE_TURNS, 140); mineTurnFrames(this, 'mc_cartB', 'mc_cartB_', 40, 50, MINE_TURNS, 140);
     Sound.init(); Sound.music('minecart');
     this.cameras.main.setBackgroundColor('#0a0610').fadeIn(300, 0, 0, 0);
     this.t = 0; this.done = false; this.leaving = false; this.goalHud = null; this.intro = 2.4;
@@ -145,14 +183,20 @@ class MineScene extends Phaser.Scene {
   makeTrack() {
     const S = this.segs = [], L = MINE.len, R = (a, b) => a + Math.random() * (b - a);
     let x = 0, y = 225, last = 'rail';
-    const add = (len, y1, kind) => { S.push({ x0: x, x1: x + len, y0: y, y1, kind }); x += len; y = y1; last = kind; };
+    const add = (len, y1, kind) => { S.push({ x0: x, x1: x + len, y0: y, y1, kind }); x += len; y = y1; last = kind; return S[S.length - 1]; };
+    this.loops = [];
+    const loopAt = [0.27, 0.55, 0.8].map(f => f * L);
     add(520, 225, 'rail');
     while (x < L - 520) {
       const r = Math.random();
-      if (r < 0.2 && last !== 'gap' && x > 900) {                                     // a leap: a little ramp, the gap, a landing
+      if (loopAt.length && x >= loopAt[0]) {                                           // (v3.266) a LOOP-THE-LOOP
+        loopAt.shift(); const R0 = 84;
+        add(170, Math.min(250, Math.max(236, y)), 'rail');
+        const sg = add(2 * R0 + 150, y, 'rail'); this.loops.push({ xL: Math.round(sg.x0 + 70 + R0), yL: y, R: R0 });
+      } else if (r < 0.2 && last !== 'gap' && x > 900) {                                     // a leap: a little ramp, the gap, a landing
         add(120, Math.max(180, y - 16), 'rail'); add(R(100, 140), Math.min(250, Math.max(184, y + R(-8, 26))), 'gap'); add(170, y, 'rail');
-      } else if (r < 0.62) add(R(220, 360), Math.min(252, Math.max(178, y + R(-50, 50))), Math.random() < 0.4 && x > 600 ? 'bridge' : 'rail');
-      else add(R(120, 240), y, Math.random() < 0.25 ? 'bridge' : 'rail');
+      } else if (r < 0.75) add(R(160, 280), Math.min(255, Math.max(165, y + (Math.random() < 0.5 ? -1 : 1) * R(30, 64))), Math.random() < 0.5 && x > 600 ? 'bridge' : 'rail');   // swooping hills
+      else add(R(110, 200), y, Math.random() < 0.4 ? 'bridge' : 'rail');
     }
     add(L + 600 - x, y, 'rail');
     this.endX = L; this.endY = y;
@@ -182,26 +226,50 @@ class MineScene extends Phaser.Scene {
       for (let x = x0; x < x0 + CW + 2; x++) {
         const s = this.seg(x), y = Math.round(this.ty(x));
         if (s.kind === 'rail') {
-          for (let yy = y + 5; yy < RH; yy++) { const h = hash(x, yy), lump = Math.sin(x * 0.23 + yy * 0.11) * Math.sin(x * 0.07 - yy * 0.31); px(x, yy, 1, 1, yy < y + 8 ? 0x6a5070 : yy < y + 11 ? 0x4a3852 : h < 0.05 ? 0x2a1e30 : h > 0.996 ? 0xd8a830 : lump > 0.55 ? 0x43334b : lump < -0.6 ? 0x31253a : 0x3a2c42); }
+          const gy0 = y + 28;                                                       // (v3.266) the line stands up on stilts
+          for (let yy = gy0; yy < RH; yy++) { const h = hash(x, yy), lump = Math.sin(x * 0.23 + yy * 0.11) * Math.sin(x * 0.07 - yy * 0.31); px(x, yy, 1, 1, yy < gy0 + 2 ? 0x6a5070 : yy < gy0 + 4 ? 0x4a3852 : h < 0.05 ? 0x2a1e30 : h > 0.996 ? 0xd8a830 : lump > 0.55 ? 0x43334b : lump < -0.6 ? 0x31253a : 0x3a2c42); }
         }
-        if (s.kind === 'bridge') {                                                  // a timber trestle down into the dark
+        if (s.kind === 'bridge' || s.kind === 'rail') {                             // a timber trestle (down into the dark, or to the ground)
           const k = (x - s.x0) % 36;
-          if (k < 5) for (let yy = y + 4; yy < RH; yy++) px(x, yy, 1, 1, k === 0 ? 0xa87a48 : k === 4 ? 0x3a2410 : 0x7a4e28);
+          if (k < 5) for (let yy = y + 4; yy < (s.kind === 'rail' ? y + 28 : RH); yy++) px(x, yy, 1, 1, k === 0 ? 0xa87a48 : k === 4 ? 0x3a2410 : 0x7a4e28);
           const u = k / 36, d1 = Math.round(y + 8 + u * 34), d2 = Math.round(y + 42 - u * 34);
           px(x, d1, 1, 3, 0x5a3818); px(x, d2, 1, 3, 0x5a3818); px(x, y + 4, 1, 3, 0x6a4422);
         }
         if (s.kind !== 'gap') {
-          if (x % 11 < 7) px(x, y + 1, 1, 4, x % 11 === 0 ? 0x8a5a30 : x % 11 === 6 ? 0x3a2410 : 0x6a4422);     // sleepers
-          px(x, y - 2, 1, 1, 0xd0d8e4); px(x, y - 1, 1, 2, 0x7a8294); px(x, y + 1, 1, 1, 0x3a3e4c);   // the rail
-          const yn = Math.round(this.ty(x + 1)); if (Math.abs(yn - y) > 1) px(x, Math.min(y, yn), 1, Math.abs(yn - y) + 1, 0x7a8294);
+          // (v3.266: bolder, so the line reads at a glance) a gravel bed, chunky oak sleepers, a thick bright steel rail
+          const k = x % 13;
+          if (k < 9) px(x, y + 1, 1, 5, k === 0 ? 0x3a2410 : k === 8 ? 0x3a2410 : 0xa06a38);            // sleepers
+          if (k > 0 && k < 8) { px(x, y + 1, 1, 1, 0xd09a58); px(x, y + 5, 1, 1, 0x6a4422); }
+          const yn = Math.round(this.ty(x + 1)), top = Math.min(y, yn), drop = Math.abs(yn - y);
+          px(x, top - 5, 1, 1, 0x0a0610);                                                                  // a dark line over it
+          px(x, top - 4, 1, 1, 0xffffff); px(x, top - 3, 1, 1, 0xd8e0ec); px(x, top - 2, 1, 2 + drop, 0x9aa4b8); px(x, y, 1, 1, 0x5a6274); px(x, y + 1, 1, 1, 0x1e2230);   // the rail
         } else {
           const e0 = x - s.x0, e1 = s.x1 - x;                                       // broken rail ends
-          if (e0 < 4) px(x, y - 2 + e0, 1, 3, 0x7a8294); if (e1 < 4) px(x, y - 2 + e1, 1, 3, 0x7a8294);
+          if (e0 < 5) px(x, y - 4 + e0, 1, 4, 0x9aa4b8); if (e1 < 5) px(x, y - 4 + e1, 1, 4, 0x9aa4b8);
         }
+      }
+      // the loop-the-loops: a ring of rail on a timber frame
+      for (const Lp of this.loops) {
+        if (Lp.xL + Lp.R + 20 < x0 || Lp.xL - Lp.R - 20 > x0 + CW + 2) continue;
+        const ox = Lp.xL, oy = Lp.yL - Lp.R, R0 = Lp.R;
+        for (const sx of [-1, 1]) for (let yy = Math.round(oy); yy < Lp.yL + 28; yy++) { px(ox + sx * (R0 + 8) - 2, yy, 5, 1, 0x7a4e28); px(ox + sx * (R0 + 8) - 2, yy, 1, 1, 0xa87a48); }
+        for (let yy = Math.round(oy - R0 * 0.2); yy < Lp.yL + 28; yy++) { px(ox - 2, yy, 5, 1, 0x6a4422); }
+        for (let k = 0; k < 2400; k++) {
+          const th = k / 2400 * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th);
+          for (let r = R0 - 5; r <= R0 + 6; r++) {
+            const d = r - R0, arc = Math.round(th * R0) % 13;
+            const cc = d === -5 ? 0x0a0610 : d === -4 ? 0xffffff : d === -3 ? 0xd8e0ec : d < 0 ? 0x9aa4b8 : d === 0 ? 0x5a6274 : d === 1 ? 0x1e2230 : arc < 9 ? (arc === 0 || arc === 8 ? 0x3a2410 : 0xa06a38) : -1;
+            if (cc >= 0) px(Math.round(ox + sn * r), Math.round(oy + c * r), 1, 1, cc);
+          }
+        }
+      }
+      // under each crate: a solid stack of planks (the miner hides in there)
+      for (const p of this.props) if (p.kind === 'crate' && p.x1 > x0 - 20 && p.x0 < x0 + CW + 20) {
+        const gy = Math.round(this.ty(p.x)); px(p.x - 17, gy + 1, 34, 27, 0x3a2410); for (let yy = gy + 2; yy < gy + 28; yy += 5) px(p.x - 16, yy, 32, 4, 0x7a4e28);
       }
       // lanterns on posts, by the track
       for (let lx = Math.ceil(x0 / 290) * 290 + 80; lx < x0 + CW; lx += 290) {
-        if (this.seg(lx).kind !== 'rail' || this.props.some(p => Math.abs(p.x - lx) < 40)) continue;
+        if (this.seg(lx).kind !== 'rail' || this.props.some(p => Math.abs(p.x - lx) < 40) || this.loops.some(q => Math.abs(q.xL - lx) < q.R + 40)) continue;
         const gy = Math.round(this.ty(lx)), top = gy - 92;
         px(lx, top, 4, gy - top + 2, 0x7a4e28); px(lx, top, 1, gy - top + 2, 0xa87a48); px(lx + 3, top, 1, gy - top + 2, 0x3a2410);
         px(lx - 9, top, 13, 3, 0x5a3818); px(lx - 8, top + 3, 1, 4, 0x3a3e4c);
@@ -218,6 +286,11 @@ class MineScene extends Phaser.Scene {
           }
           for (const hx of [p.x0 + 10, p.x1 - 10]) for (let yy = -16; yy <= 0; yy++) for (let xx = -9; xx <= 9; xx++) {
             const d = (xx * xx) / 81 + ((yy + 8) * (yy + 8)) / 72; if (d <= 1) px(hx + xx, p.y + yy, 1, 1, d > 0.72 ? 0x2a1e30 : 0x0a0610);
+          }
+        } else if (p.kind === 'roof' || p.kind === 'dangle') {                     // a hole in the roof (the dangler's a small crack)
+          for (const hx of p.kind === 'roof' ? [p.x0 + 10, p.x1 - 10] : [p.x]) {
+            const hy = Math.round(this.ceil(hx)), rx = p.kind === 'roof' ? 10 : 6, ry = p.kind === 'roof' ? 6 : 4;
+            for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const d = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry); if (d <= 1) px(hx + xx, hy + yy, 1, 1, d > 0.7 ? 0x4a3a52 : 0x0a0610); }
           }
         } else if (p.kind === 'crate') {
           const gy = Math.round(this.ty(p.x)), cx = p.x - 17, cy = gy - 30;
@@ -239,7 +312,7 @@ class MineScene extends Phaser.Scene {
       tex.refresh(); this.chunkKeys.push(key);
     }
   }
-  noSpike(x) { return this.props && this.props.some(p => p.kind === 'ledge' && x > p.x0 - 20 && x < p.x1 + 20); }
+  noSpike(x) { return (this.loops || []).some(q => Math.abs(x - q.xL) < q.R + 50) || this.props && this.props.some(p => (p.kind === 'ledge' && x > p.x0 - 20 && x < p.x1 + 20) || (p.kind === 'roof' && x > p.x0 - 30 && x < p.x1 + 30) || (p.kind === 'dangle' && Math.abs(x - p.x) < 26)); }
   dropChunks() { for (const k of this.chunkKeys || []) if (this.textures.exists(k)) this.textures.remove(k); this.chunkKeys = []; }
 
   // ---- WHO'S WHERE: the rats' set pieces along the line, worked out before the chunks are drawn (they need the props)
@@ -248,8 +321,9 @@ class MineScene extends Phaser.Scene {
     let x = 700, n = 0;
     const flatAt = (a, b) => { for (let q = a; q <= b; q += 6) if (this.seg(q).kind !== 'rail') return false; return Math.abs(this.ty(a) - this.ty(b)) < 6; };
     while (x < MINE.len - 380) {
+      if (this.loops.some(q => x > q.xL - 480 && x < q.xL + q.R + 120)) { x += 60; continue; }
       const late = x / MINE.len, r = Math.random();
-      if (r < 0.38) {                                                              // a shelf on the back wall
+      if (r < 0.28) {                                                              // a shelf on the back wall
         const len = R(170, 260), x0 = x, x1 = x + len;
         let top = 1e9; for (let q = x0 - 40; q <= x1 + 40; q += 8) top = Math.min(top, this.ty(q));
         const y = Math.round(Math.max(88, Math.min(top - 96, 136)));
@@ -257,9 +331,19 @@ class MineScene extends Phaser.Scene {
         const k = late > 0.35 && Math.random() < 0.55 ? 2 : 1;
         for (let i = 0; i < k; i++) ev.push({ at: x0 - 80 + i * 30, kind: 'ledge', p: props[props.length - 1], i });
         n += k; x += len + R(90, 170);
-      } else if (r < 0.68 && flatAt(x - 20, x + 20)) {                             // a miner behind a crate
+      } else if (r < 0.5 && flatAt(x - 20, x + 20)) {                              // a miner behind a crate
         props.push({ kind: 'crate', x: Math.round(x), x0: x - 18, x1: x + 18 });
         ev.push({ at: x - 90, kind: 'miner', p: props[props.length - 1] }); n++; x += R(200, 300);
+      } else if (r < 0.66) {                                                       // rats running upside down along the roof
+        const len = R(200, 290), x0 = x, x1 = x + len;
+        props.push({ kind: 'roof', x0: Math.round(x0), x1: Math.round(x1) });
+        const k = late > 0.3 && Math.random() < 0.5 ? 2 : 1;
+        for (let i = 0; i < k; i++) ev.push({ at: x0 - 70 + i * 30, kind: 'ledge', p: props[props.length - 1], i });
+        n += k; x += len + R(80, 150);
+      } else if (r < 0.8) {                                                        // rats dangling down on strings of mozzarella
+        const k = late < 0.3 ? 1 : Math.random() < 0.5 ? 2 : 1;
+        for (let i = 0; i < k; i++) { const px = Math.round(x + i * 70); props.push({ kind: 'dangle', x: px, x0: px - 8, x1: px + 8 }); ev.push({ at: px - 40, kind: 'dangle', p: props[props.length - 1], i }); }
+        n += k; x += R(220, 300) + k * 60;
       } else {                                                                     // rocket rats
         const k = late < 0.25 ? 1 : late < 0.6 ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.6 ? 3 : 2);
         const y = R(70, 124);
@@ -284,9 +368,11 @@ class MineScene extends Phaser.Scene {
     // the cart and Chris in it
     this.rig = new ChrisRig(this); this.rig.root.setDepth(2);
     this.rig.setWeapon(WEAPONS[0]);
-    this.cartIm = this.add.image(0, 0, 'mc_cart').setOrigin(0.5, 1).setScale(z).setDepth(3);
+    this.cartIm = this.add.image(0, 0, 'mc_cartF_0').setScale(z).setDepth(3);
+    this.cartBack = this.add.image(0, 0, 'mc_cartB_0').setScale(z).setDepth(1.5);
     this.wheels = [0, 1].map(() => this.add.image(0, 0, 'mc_wheel').setScale(z).setDepth(3.1));
     this.fxG = this.add.graphics().setDepth(6);
+    this.threadG = this.add.graphics().setDepth(0.4);
     this.aimG = this.add.graphics().setDepth(7);
     // HUD
     const f = this.f;
@@ -306,8 +392,11 @@ class MineScene extends Phaser.Scene {
   spawn(e) {
     const z = this.z, R = (a, b) => a + Math.random() * (b - a);
     if (e.kind === 'ledge') {
-      const p = e.p, spr = this.add.image(0, 0, 'mouse').setOrigin(0.5, 1).setScale(z / 1.1).setDepth(0).setFlipX(true);
-      this.rats.push({ kind: 'ledge', spr, x: p.x1 - 10, y: p.y, p, vx: -R(44, 62), st: 'out', t: -e.i * 0.6, r: 19, cy: 15, frames: ['mouse', 'mouse_b'], fps: 9 });
+      const p = e.p, roof = p.kind === 'roof', spr = this.add.image(0, 0, 'mouse').setOrigin(0.5, roof ? 0 : 1).setScale(z / 1.1).setDepth(0).setFlipX(true).setFlipY(roof);
+      this.rats.push({ kind: 'ledge', roof, spr, x: p.x1 - 10, y: roof ? this.ceil(p.x1 - 10) : p.y, p, vx: -R(44, 62) * (roof ? 1.15 : 1), st: 'out', t: -e.i * 0.6, r: 19, cy: roof ? -15 : 15, frames: ['mouse', 'mouse_b'], fps: 9 });
+    } else if (e.kind === 'dangle') {
+      const p = e.p, spr = this.add.image(0, 0, 'mouse').setOrigin(0.12, 0.5).setScale(z / 1.1).setDepth(0.5);
+      this.rats.push({ kind: 'dangle', spr, ax: p.x, ay: this.ceil(p.x) + 2, x: p.x, y: this.ceil(p.x), len: 0, L: R(60, 110) + e.i * 25, st: 'down', t: -e.i * 0.3, sw: 0, ph: Math.random() * 6, r: 19, cy: 0, frames: ['mouse', 'mouse_b'], fps: 6, dropped: Math.random() < 0.5 ? 0 : 1 });
     } else if (e.kind === 'miner') {
       const p = e.p, gy = Math.round(this.ty(p.x)), spr = this.add.image(0, 0, 'mc_miner').setOrigin(0.5, 1).setScale(z).setDepth(-1.5);
       this.rats.push({ kind: 'miner', spr, x: p.x + 1, y: gy - 29, base: gy - 29, p, st: 'hide', t: -R(0, 0.4), up: 0, thrown: 0, r: 17, cy: 22 });
@@ -326,6 +415,10 @@ class MineScene extends Phaser.Scene {
     // ---- the cart rolls
     if (C.gone) {                                                                   // off the rails: tumbling into the dark
       C.gone.t += dt; C.gone.vy += MINE.g * dt; C.x += C.gone.vx * dt; C.gone.y += C.gone.vy * dt; C.ang += C.gone.spin * dt;
+    } else if (C.loop) {                                                            // round the loop-the-loop
+      const Lp = C.loop; Lp.ph += Math.max(C.v, 190) / Lp.R * dt;
+      if (Math.random() < dt * 40) { const q = Lp.ph; this.sparks(Lp.xL + Math.sin(q) * Lp.R, Lp.yL - Lp.R + Math.cos(q) * Lp.R, 1); }
+      if (Lp.ph >= Math.PI * 2) { C.loop = null; C.ang = 0; C.x = Lp.xL + 1; C.bump = 0.6; Sound.sfx('clang'); this.pop(this.sx(C.x), this.sy(Lp.yL - 140), 'LOOP!', '#ffd23f'); }
     } else if (!this.done || C.v > 0) {
       const slope = (this.ty(C.x + 6) - this.ty(C.x - 6)) / 12;
       let vt = this.intro > 0 ? 0 : Math.max(95, Math.min(250, MINE.speed * (1 + 1.6 * slope)));
@@ -337,6 +430,8 @@ class MineScene extends Phaser.Scene {
         C.air = { x0: C.x, x1: s.x1 + 40, y0: this.ty(C.x), y1: this.ty(s.x1 + 40), hgt: 40 + (s.x1 - s.x0) * 0.15 };
         C.v = Math.max(C.v, 170); Sound.sfx('jump'); Sound.sfx('whoo');
       }
+      const lp = this.loops.find(q => !q.used && C.x >= q.xL);
+      if (lp && !C.air) { lp.used = true; C.loop = { xL: lp.xL, yL: lp.yL, R: lp.R, ph: 0 }; C.x = lp.xL; C.v = Math.max(C.v, 190); Sound.sfx('whoo'); Sound.say && Sound.say('woohoo', { force: true }); }
       if (C.air && C.x >= C.air.x1) { C.air = null; C.bump = 1; Sound.sfx('clang'); this.cameras.main.shake(120, 0.006); buzz(30); this.sparks(C.x, this.ty(C.x), 18); }
       if (!this.done && C.x >= this.endX - 50 && C.v < 8) this.finish(true);
     }
@@ -344,23 +439,25 @@ class MineScene extends Phaser.Scene {
     this.camX = Math.round((C.x - this.VW * 0.26) * z) / z;
     if (C.gone) this.camX = this.camLock; else this.camLock = this.camX;
     // ---- where the cart is: the wheels on the rails (or in the air), the body on top, tipped to match
-    let yL, yR, ang;
-    if (C.gone) { yL = yR = C.gone.y; ang = C.ang; }
+    let yL, yR, ang, rbx = C.x;
+    if (C.loop) { const Lp = C.loop; rbx = Lp.xL + Math.sin(Lp.ph) * Lp.R; yL = yR = Lp.yL - Lp.R + Math.cos(Lp.ph) * Lp.R; ang = -Lp.ph; }
+    else if (C.gone) { yL = yR = C.gone.y; ang = C.ang; }
     else if (C.air) {
       const A = C.air, at = x => { const u = Math.max(0, Math.min(1, (x - A.x0) / (A.x1 - A.x0))); return A.y0 + (A.y1 - A.y0) * u - 4 * A.hgt * u * (1 - u); };
       yL = at(C.x - 25); yR = at(C.x + 25); ang = Math.atan2(yR - yL, 50) * 0.7;
     } else { yL = this.ty(C.x - 25); yR = this.ty(C.x + 25); ang = Math.atan2(yR - yL, 50); }
-    if (!C.gone) C.ang += (ang - C.ang) * Math.min(1, dt * 14);
+    if (C.loop) C.ang = ang; else if (!C.gone) C.ang += (ang - C.ang) * Math.min(1, dt * 14);
     C.bump = Math.max(0, C.bump - dt * 4);
-    const ca = Math.cos(C.ang), sa = Math.sin(C.ang), my = (yL + yR) / 2 - 10 + Math.sin(C.bump * 9) * C.bump * 3 + (C.v > 60 && !C.air ? (Math.floor(this.t * 14) % 2) * 0.5 : 0);
-    const loc = (lx, ly) => ({ x: C.x + lx * ca - ly * sa, y: my + lx * sa + ly * ca });   // a point on the cart (art px), +y = down
+    const ca = Math.cos(C.ang), sa = Math.sin(C.ang), my = (yL + yR) / 2 + Math.sin(C.bump * 9) * C.bump * 3 + (C.v > 60 && !C.air && !C.loop ? (Math.floor(this.t * 14) % 2) * 0.5 : 0);
+    const loc = (lx, ly) => ({ x: rbx + lx * ca - (ly - 12) * sa, y: my + lx * sa + (ly - 12) * ca });   // a point on the cart (art px), +y = down; (0, 12) = on the rail
     const wheelSpin = (C.v * dt) / 8;
     this.wheels.forEach((w, i) => { const p = loc(i ? 25 : -25, 1); w.setPosition(this.sx(p.x), this.sy(p.y)).setRotation(w.rotation + wheelSpin); });
-    const body = loc(0, 0);
-    this.cartIm.setPosition(this.sx(body.x), this.sy(body.y)).setRotation(C.ang);
+    const body = loc(0, 0), fi = ((Math.round(C.ang / (Math.PI * 2 / MINE_TURNS)) % MINE_TURNS) + MINE_TURNS) % MINE_TURNS;
+    this.cartIm.setTexture('mc_cartF_' + fi).setPosition(Math.round(this.sx(body.x)), Math.round(this.sy(body.y)));
+    this.cartBack.setTexture('mc_cartB_' + fi).setPosition(this.cartIm.x, this.cartIm.y);
     // ---- aiming and shooting
     let aim = null, fire = false;
-    if (!this.done && this.intro <= 0 && !C.gone) {
+    if (!this.done && this.intro <= 0 && !C.gone && !C.loop) {
       if (this.ptr && this.ptr.isDown) { aim = { x: this.ptr.x / z + this.camX, y: this.ptr.y / z }; fire = true; }
       else if (this.input.activePointer && !this.ptr && this.input.activePointer.wasTouch === false && this.input.activePointer.isDown) { const m = this.input.activePointer; aim = { x: m.x / z + this.camX, y: m.y / z }; fire = true; }
       const k = this.keys, held = (k && (k.space.isDown || k.z.isDown || k.x.isDown)) || (Pad.state.connected && Pad.state.a);
@@ -391,6 +488,7 @@ class MineScene extends Phaser.Scene {
     // ---- spawns
     if (!this.done) while (this.events2.length && this.camX + this.VW >= this.events2[0].at) this.spawn(this.events2.shift());
     this.updateRats(dt);
+    { const tg = this.threadG; tg.clear(); for (const r of this.rats) if (r.kind === 'dangle' && r.thread && r.t >= 0) { const w = Math.max(2, Math.round(z * 1.4)); tg.lineStyle(w, 0xf8eec0, 1).lineBetween(Math.round(this.sx(r.ax)), Math.round(this.sy(r.ay)), Math.round(this.sx(r.thread[0])), Math.round(this.sy(r.thread[1]))); } }
     this.updateShots(dt);
     this.updateBombs(dt);
     this.updateCorpses(dt);
@@ -401,7 +499,7 @@ class MineScene extends Phaser.Scene {
     this.buffer.setPosition(Math.round(this.sx(bx)), this.sy(by + 1));
     this.sign.setPosition(Math.round(this.sx(bx - 70)), this.sy(by - 110)); this.signTxt.setPosition(this.sign.x, this.sign.y - 17 * z);
     // ---- sparks off the wheels going fast downhill
-    if (!C.air && !C.gone && C.v > 195 && Math.random() < dt * 30) this.sparks(C.x - 25 + Math.random() * 50, (yL + yR) / 2, 1);
+    if (!C.air && !C.gone && !C.loop && C.v > 195 && Math.random() < dt * 30) this.sparks(C.x - 25 + Math.random() * 50, (yL + yR) / 2, 1);
     // ---- particles, the muzzle flash, the aim mark
     const g = this.fxG; g.clear();
     for (let i = this.fx.length - 1; i >= 0; i--) {
@@ -440,7 +538,7 @@ class MineScene extends Phaser.Scene {
     for (const r of this.rats) { if (r.dead || !this.shootable(r)) continue; const sx = r.x - this.camX; if (sx < 10 || sx > this.VW - 10) continue; const d = Math.abs(r.x - C.x) + (r.x < C.x ? 120 : 0); if (d < bd) { bd = d; best = { x: r.x, y: r.y - r.cy }; } }
     return best;
   }
-  shootable(r) { return r.kind !== 'miner' || r.up > 0.35; }
+  shootable(r) { return (r.kind !== 'miner' || r.up > 0.35) && (r.kind !== 'dangle' || r.len > 20); }
 
   updateRats(dt) {
     const z = this.z, C = this.cart;
@@ -452,9 +550,23 @@ class MineScene extends Phaser.Scene {
         r.spr.setVisible(true);
         if (r.st === 'out') { r.a = Math.min(1, r.t / 0.3); if (r.t > 0.3) r.st = 'run'; }
         else if (r.st === 'run') { r.x += r.vx * dt; if (r.x <= r.p.x0 + 10) { r.st = 'in'; r.t = 0; } }
+        if (r.roof) r.y = this.ceil(r.x) + 1;
         else if (r.st === 'in') { r.a = 1 - Math.min(1, r.t / 0.25); if (r.t > 0.25) gone = 'hole'; }
         r.spr.setTexture(r.frames[Math.floor(this.t * r.fps) % 2]).setAlpha(1).setScale(z / 1.1 * (r.st === 'run' ? 1 : 0.4 + 0.6 * (r.a || 0)));
         r.spr.setPosition(Math.round(this.sx(r.x)), Math.round(this.sy(r.y)));
+      } else if (r.kind === 'dangle') {
+        // down on a string of mozzarella, a swing about, back up into the roof once the cart's gone by
+        if (r.t < 0) { r.spr.setVisible(false); continue; }
+        r.spr.setVisible(true);
+        if (r.st === 'down') { r.len = r.L * Math.min(1, r.t / 0.9); if (r.t > 0.9) { r.st = 'hang'; r.t = 0; } }
+        else if (r.st === 'hang') { if (r.ax < C.x - 70 || r.t > 6) { r.st = 'up'; r.t = 0; } }
+        else if (r.st === 'up') { r.len = r.L * Math.max(0, 1 - r.t / 0.7); if (r.t > 0.7) gone = 'hole'; }
+        r.sw = Math.sin(this.t * 2.2 + r.ph) * (r.st === 'hang' ? 0.28 : 0.1);
+        const ex = r.ax + Math.sin(r.sw) * r.len, ey = r.ay + Math.cos(r.sw) * r.len;
+        r.x = ex + Math.sin(r.sw) * 22; r.y = ey + Math.cos(r.sw) * 22;
+        if (!r.dropped && r.st === 'hang' && r.ax - C.x < 200 && r.ax - C.x > 70 && !this.done) { r.dropped = 1; this.lob(r, true); }
+        r.spr.setTexture(r.frames[Math.floor(this.t * (r.st === 'hang' ? r.fps : 14)) % 2]).setPosition(Math.round(this.sx(ex)), Math.round(this.sy(ey))).setRotation(Math.PI / 2 - r.sw);
+        r.thread = [ex, ey];
       } else if (r.kind === 'miner') {
         // up from behind the crate, a look round, a bomb, back down; then again
         const cyc = r.t % 3.2, onScreen = r.x - this.camX < this.VW - 20;
@@ -476,7 +588,7 @@ class MineScene extends Phaser.Scene {
   }
   escaped(r) {
     this.esc++; Sound.sfx('cackle');
-    const x = Math.max(this.camX + 30, Math.min(this.camX + this.VW - 30, r.x)), y = r.y - 30;
+    const x = Math.max(this.camX + 30, Math.min(this.camX + this.VW - 30, r.x)), y = r.kind === 'dangle' || r.roof ? r.y + 50 : r.y - 30;
     this.pop(this.sx(x), this.sy(Math.max(40, y)), 'GOT AWAY!', '#ff9a5a');
     if (this.esc > MINE.escMax) this.time.delayedCall(400, () => this.finish(false, 'esc'));
   }
@@ -496,7 +608,7 @@ class MineScene extends Phaser.Scene {
       b.spr.setTexture(Math.floor(this.t * 16) % 2 ? 'mc_bomb' : 'mc_bomb_b').setPosition(Math.round(this.sx(b.x)), Math.round(this.sy(b.y))).setRotation(b.t * 5);
       const cy = this.ty(C.x) - 40;
       let boom = null;
-      if (!C.gone && !this.done && Math.abs(b.x - C.x) < 38 && Math.abs(b.y - cy) < 32) boom = 'cart';
+      if (!C.gone && !C.loop && !this.done && Math.abs(b.x - C.x) < 38 && Math.abs(b.y - cy) < 32) boom = 'cart';
       else if (b.y > this.ty(b.x) - 4 && this.seg(b.x).kind !== 'gap') boom = 'rail';
       else if (b.y > MINE.RH + 20 || b.t > 4) boom = 'lost';
       if (boom) { this.bombs.splice(i, 1); b.spr.destroy(); if (boom !== 'lost') this.blast(b.x, b.y, boom === 'cart'); }
@@ -526,7 +638,7 @@ class MineScene extends Phaser.Scene {
       const seg = (px, py, rr) => { const dx = s.x - ox, dy = s.y - oy, L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((px - ox) * dx + (py - oy) * dy) / L2)); return Math.hypot(ox + dx * u - px, oy + dy * u - py) < rr; };
       for (let j = this.bombs.length - 1; j >= 0 && !hit; j--) { const b = this.bombs[j]; if (seg(b.x, b.y, 14)) { hit = true; this.bombs.splice(j, 1); b.spr.destroy(); this.blast(b.x, b.y, false); this.pop(this.sx(b.x), this.sy(b.y - 12), 'POP!', '#ffd23f'); } }
       for (let j = this.rats.length - 1; j >= 0 && !hit; j--) {
-        const r = this.rats[j]; if ((r.kind === 'ledge' && r.t < 0) || !this.shootable(r)) continue;
+        const r = this.rats[j]; if (((r.kind === 'ledge' || r.kind === 'dangle') && r.t < 0) || !this.shootable(r)) continue;
         if (seg(r.x, r.y - r.cy, r.r)) { hit = true; this.kill(r, j, s); }
       }
       if (hit || s.life <= 0 || s.y > MINE.RH + 10 || s.y < -10) { this.shots.splice(i, 1); s.spr.destroy(); }
@@ -537,7 +649,7 @@ class MineScene extends Phaser.Scene {
     const x = r.x, y = r.y - r.cy;
     this.puff(x, y, 10, 0xc8c0d0, 120, 0.4, 2); this.puff(x, y, 6, 0xffd23f, 150, 0.5, 2);
     Sound.sfx(r.kind === 'flyer' ? 'splat' : 'squish'); Sound.sfx('kill');
-    const tex = r.spr.texture.key, im = this.add.image(r.spr.x, r.spr.y, tex).setOrigin(r.spr.originX, r.spr.originY).setScale(r.spr.scaleX, r.spr.scaleY).setFlipX(r.spr.flipX).setDepth(r.kind === 'miner' ? 4 : r.spr.depth);
+    const tex = r.spr.texture.key, im = this.add.image(r.spr.x, r.spr.y, tex).setOrigin(r.spr.originX, r.spr.originY).setScale(r.spr.scaleX, r.spr.scaleY).setFlipX(r.spr.flipX).setFlipY(r.spr.flipY).setRotation(r.spr.rotation).setDepth(r.kind === 'miner' ? 4 : r.spr.depth);
     r.spr.destroy();
     this.corpses.push({ im, x, y: r.kind === 'flyer' ? r.y : r.y, vx: s.vx * 0.12, vy: -110 - Math.random() * 60, spin: (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 4), t: 0, oy: r.kind === 'flyer' ? 0 : 1 });
     if (r.kind === 'flyer') { this.puff(x + 14, y, 8, 0xff7a2a, 100, 0.4, 3); Sound.sfx('boom'); }

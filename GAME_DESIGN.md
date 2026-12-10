@@ -4044,3 +4044,21 @@ bonus and you have to shoot all the enemies". A new bonus scene (`minecart`), an
   now 48 apart to fit it), and in RUN_BONUS.
 - New tune `minecart`: E minor, 160 bpm, a galloping clickety-clack (bass root/fifth/fifth/octave, drums k.hhs.hk),
   an 8-bar ride theme twice then an 8-bar "deep seam" section. Phone-speaker loudness -25 dB (level6 -26).
+
+## v3.266 - Mine Cart Mayhem: rats on the ceiling, a bolder, swoopier raised track, loop-the-loops, a new cart
+Harri: "Put enemies on the ceiling and make the track more visible", then "make the track look more swirly and raised
+with kool angled cart sprite".
+- ROOF RATS: the running rat, upside down (flipY), along stretches of the cave roof from one hole to another (no
+  stalactites there), a little faster than the shelf rats. DANGLERS: drop from a crack in the roof on a string of
+  mozzarella (60-110 px), swing, some drop a cheese bomb, and climb back up once the cart's 70 px past (that's an
+  escape). Mix now: shelves 28%, miners 22%, roof runs 16%, danglers 14%, rocket rats 20%.
+- The rail: a dark line over a white/steel head 5 px deep (was 3, grey), chunky oak sleepers every 13 px with lit tops.
+- The whole line stands up on timber stilts: on solid ground the rock starts 28 px below the rails with trestle posts
+  and braces between; bridges over the drop are half the pieces. Hills swoop harder (30-64 px up or down over 160-280).
+- LOOP-THE-LOOPS: three a ride (at 27%, 55%, 80%), radius 84, a ring of rail on a timber frame. The cart goes right
+  round (at least 190 px/s, sparks, "LOOP!"), Chris upside down at the top; no shooting and no bomb hits in the loop,
+  and no rats are planned within ~480 px before one. Rides have ~25-33 rats now.
+- The cart is redrawn in three-quarter view in two layers: the back (inside, far rim, a pile of cheese wedges) behind
+  Chris, the front (planks, the right side going back, a headlamp, a holey cheese badge) in front. Both are pre-turned
+  pixel by pixel into 72 frames (every 5 degrees, mineTurnFrames) so the tilted cart keeps crisp pixels instead of a
+  rotated sprite.
