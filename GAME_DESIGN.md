@@ -3869,3 +3869,20 @@ and a bash or a pounce landing just snapped the sprite upside down on the spot.
   Hops land with a squash (0.14 s, x1.18 wide / x0.85 tall). Dizzy stars sit above it (h 44, not 34).
 - Stun lengths unchanged (1.15 s torn free, 0.95 s after a pounce, 1.1 s bashed; +0.1 s to get up), still x2 damage while
   flipped, so the balance is essentially the same.
+
+## v3.256 - Chef's Break: Chris cooks between waves (chef.js)
+Harri asked for ideas to make the levels less of a run and gun all the way through, and picked Chef's Break.
+- Once a level, when wave 2 is cleared, the fight stops: the world dims and a little kitchen drops in (tiled wall,
+  utensils on a rail, worktop, cupboards, a camping hob). Chris stands behind the counter holding a frying pan.
+- CATCH (up to 12 s): bread, cheese, ham, tomato and gherkin fall; about 1 in 4 drops is rat junk (boot, sock, fish
+  skeleton). Walk to catch them in the pan; each one stacks as a layer. Junk knocks the top layer off ("YUCK!").
+  Six layers fills the pan and ends the catch early.
+- COOK: he takes the pan to the hob, the layers squash into a toastie and a gauge runs pale -> golden -> burnt
+  (about 2.8 s to burnt). Tap (fire / jump / bash) to flip: perfect in the middle of golden, golden either side. Two sides.
+- THE DISH (score = half the layers caught, half the flips): BURNT TOASTIE +300 points; CHEESE TOASTIE +1 heart, +500;
+  CROQUE MONSIEUR hearts full + Fondue Shield for the next wave, +1000; GOLDEN CROQUE hearts full + a Slow-Mo
+  Cheese in the pocket (or the shield if the pocket is full), +2000. Nothing is ever taken away.
+- The world is frozen throughout (Level1.update hands the frame to chefUpdate), so nothing can hurt him.
+- Not on: Cheddar Gorge (the chase), the Labyrinth cave, the ice bonus, Boss Rush, Moon Camp, training. On the
+  Gruyère Globe it waits until gravity is the right way up. A level can opt out with `chef: false`.
+- All of it sits at HUD depth (19.5-19.8), so it's crisp and unlit; art is drawn at one pixel = one world unit.

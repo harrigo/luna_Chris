@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.255';
+const BUILD = 'v3.256';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -659,6 +659,7 @@ class Level1 extends Phaser.Scene {
     this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
     if (this.dzArt) this.dzArt();                         // the gory bits (deaths.js)
     this.kegInit();                                       // things that go boom (kegs.js)
+    this.chefInit();                                      // Chef's Break between waves (chef.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
@@ -1536,6 +1537,7 @@ class Level1 extends Phaser.Scene {
     Tel.tick(this, rawDt);
     if (this.coarse && this.H > this.W) { this.render(inp); return; }   // paused while the "rotate your phone" prompt shows
     if (this.paused) { this.render(inp); return; }
+    if (this.state === 'chef') { this.fxTick(rawDt); this.chefUpdate(rawDt, inp); this.updateParticles(rawDt); this.render(inp); return; }   // Chef's Break: the world waits (chef.js)
     if (this.hitStop > 0) { this.hitStop -= rawDt; this.fxTick(rawDt); this.render(inp); return; }   // hit-stop: freeze for a few frames on big impacts
     this.slowT = Math.max(0, (this.slowT || 0) - rawDt);
     const dt = rawDt * (this.slowT > 0 ? 0.3 + 0.7 * Math.pow(Math.max(0, 1 - this.slowT / 1.4), 3) : 1);   // boss-kill slow motion, easing back
@@ -2768,7 +2770,7 @@ class Level1 extends Phaser.Scene {
       }
       // after the boss: his cheddar flies to Chris (bossDown, updatePickups) - wait for it all to land in your pocket (up to 5 s) before the rescue
       const loot = this.bossDown && this.waveIdx + 1 >= this.waves.length && this.pickups.some(p => p.kind === 'cheddar') && this.clearT < 5;
-      if (!loot && (this.fillDone === true || (this.fillDone === 'none' && this.clearT > 1.4) || this.clearT > 6)) { if (!(this.def.parm && this.parmGate())) this.nextWave(); }   // (v2.90: L9's crust may give way first)
+      if (!loot && (this.fillDone === true || (this.fillDone === 'none' && this.clearT > 1.4) || this.clearT > 6)) { if (!(this.def.parm && this.parmGate())) { if (this.chefWant()) this.chefStart(); else this.nextWave(); } }   // (v2.90: L9's crust may give way first)
     } else {
       this.clearT = 0;
     }
@@ -4913,7 +4915,7 @@ Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
-Object.assign(Level1.prototype, KegMixin);
+Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin);
 Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
 Object.assign(Level1.prototype, GFlipMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
