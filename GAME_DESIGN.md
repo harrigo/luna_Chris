@@ -4096,3 +4096,24 @@ underground and the Brie-muda's see-through ghosts would be unreadable in the bl
 - The lights are stepped rings with a dithered edge (`lolamp`), not a smooth gradient, to keep the pixel look.
 - New file `src/lightsout.js` (LightsOutMixin; hooks loInit / loWave in nextWave / loDraw after drawLights).
   Any wave of any level can be made dark with `dark: true`.
+
+## v3.269 - Planet Hop to Stilton Star
+Harri: "Add a planet hop to somewhere that sounds kool". Happens inside the level (no overlay, no new scene): `src/hop.js`
+(HopMixin), hooked into `updateWaves` beside Chef's Break, a `state === 'hop'` branch in `update`, `hopPose` in `render`
+(where the rig is drawn) and `updateCamera` (no full-cam slide while it's on).
+- Once a level at most, at one random wave clear (never the one before the boss): L1 always, other levels 60%. Not on
+  caves, the gorge, the ocean, Parmesan Prime, the saucer, ice, or while riding/stampeding. `?hop` forces it after wave 1.
+- A spring launch pad (cheese-wheel platter, coil, blue lights) drops onto the planet 95 units ahead with a bouncing
+  green arrow. Run onto it (after 3.2 s he trots there himself). Squash, BOING: the camera rises with him (camSlide
+  0 -> screen height over 1.45 s), the planet slides off the bottom and STILTON STAR comes down into view.
+- Stilton Star: a tiny blue-veined cheese moon, radius 110 world units (about 96 screen px at phone size), blue crystals,
+  a dithered blue glow, most of it on screen. It turns under his feet like the planet does (he stays on top). Floaty
+  gravity 1150 (planet 1500), jump 400 -> about 70 units high; run 230.
+- A treasure chest bursts open and flings the loot round the moon: 10 gold wedges (6 cheddar + 200 score each; every
+  third one floats at 52 up - jump) and 2 golden wheels at 72 up (30 cheddar + 1000). All 12 = JACKPOT +50 cheddar
+  +3000 and he heads home early. Max 170 cheddar a hop.
+- 20 s on a countdown (ticks in the last 5), then a spring pops up under his feet and fires him back onto the pad;
+  thud, dust, the next wave drops in. No rats, nothing can hurt him, no input needed apart from running and jumping.
+- Art at one art pixel = one world unit: hop_moon, hop_halo, hop_crys, hop_wedge, hop_wheel, hop_spark, hop_chest(_o),
+  hop_pad / hop_pad_c / hop_pad_u, hop_arrow. Gotcha: kegs, wheels and the 1-up only re-place themselves in the 'play'
+  update, so the hop branch calls kegUpdate(0) / updateWheels(0) / updateOneUp() or they hang in the sky mid-slide.

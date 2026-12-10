@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.268';
+const BUILD = 'v3.269';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -662,6 +662,7 @@ class Level1 extends Phaser.Scene {
     this.ruInit();                                        // Cow Round-Up at the end of L3 (roundup.js)
     this.bikeInit();                                      // the Cheddar Chopper (bike.js)
     this.chefInit();                                      // Chef's Break between waves (chef.js)
+    this.hopInit();                                       // Planet Hop to Stilton Star between waves (hop.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
     this.loInit();                                        // L5 lights-out wave (lightsout.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
@@ -1544,6 +1545,7 @@ class Level1 extends Phaser.Scene {
     if (this.coarse && this.H > this.W) { this.render(inp); return; }   // paused while the "rotate your phone" prompt shows
     if (this.paused) { this.render(inp); return; }
     if (this.state === 'chef') { this.fxTick(rawDt); this.t += rawDt; this.updateWorld(rawDt); this.chefUpdate(rawDt, inp); this.updatePickups(rawDt); this.updateFeel(rawDt); this.updateParticles(rawDt); this.render(inp); return; }   // Chef's Break: no rats, no hazards, just Chris and his kitchen (chef.js)
+    if (this.state === 'hop') { this.fxTick(rawDt); this.t += rawDt; this.updateWorld(rawDt); this.hopUpdate(rawDt, inp); this.kegUpdate(0); this.updateWheels(0); this.updateOneUp(); this.updateFeel(rawDt); this.updateParticles(rawDt); this.render(inp); return; }   // Planet Hop: off to the little moon (hop.js)
     if (this.hitStop > 0) { this.hitStop -= rawDt; this.fxTick(rawDt); this.render(inp); return; }   // hit-stop: freeze for a few frames on big impacts
     this.slowT = Math.max(0, (this.slowT || 0) - rawDt);
     const dt = rawDt * (this.slowT > 0 ? 0.3 + 0.7 * Math.pow(Math.max(0, 1 - this.slowT / 1.4), 3) : 1);   // boss-kill slow motion, easing back
@@ -2781,7 +2783,7 @@ class Level1 extends Phaser.Scene {
       }
       // after the boss: his cheddar flies to Chris (bossDown, updatePickups) - wait for it all to land in your pocket (up to 5 s) before the rescue
       const loot = this.bossDown && this.waveIdx + 1 >= this.waves.length && this.pickups.some(p => p.kind === 'cheddar') && this.clearT < 5;
-      if (!loot && (this.fillDone === true || (this.fillDone === 'none' && this.clearT > 1.4) || this.clearT > 6)) { if (!(this.def.parm && this.parmGate())) { if (this.chefWant()) this.chefStart(); else this.nextWave(); } }   // (v2.90: L9's crust may give way first)
+      if (!loot && (this.fillDone === true || (this.fillDone === 'none' && this.clearT > 1.4) || this.clearT > 6)) { if (!(this.def.parm && this.parmGate())) { if (this.chefWant()) this.chefStart(); else if (this.hopWant()) this.hopStart(); else this.nextWave(); } }   // (v2.90: L9's crust may give way first)
     } else {
       this.clearT = 0;
     }
@@ -4429,7 +4431,7 @@ class Level1 extends Phaser.Scene {
   // planet and be upside down at the bottom (left/right follow the screen: see updatePlayer).
   updateCamera() {
     const P = this.pl, dtc = this.lastDt || 0.016, mode = Settings.cam, Rz = R * this.zoom;
-    const full = mode === 'full' && this.def.fullCam && !this.def.cave && this.state !== 'gameover';
+    const full = mode === 'full' && this.def.fullCam && !this.def.cave && this.state !== 'gameover' && !this.hopS;
     if (full) { if (this.camT === undefined || !this.fullCam) this.camT = P.theta; }   // fixed: "up" is wherever he started
     else if (mode !== 'swing' || this.def.cave || this.camT === undefined) this.camT = P.theta;
     else {
@@ -4645,6 +4647,8 @@ class Level1 extends Phaser.Scene {
     this.augerPhase += (this.lastDt || 0.016) * (P.firing > 0 ? 40 : 5);
     this.giantK += ((this.buffOn('giant') ? 1.9 : 1) - this.giantK) * Math.min(1, (this.lastDt || 0.016) * 6);
     P.tipsy = typeof Tipsy !== 'undefined' && (this.camp || Tipsy.held()) ? Tipsy.level() : 0;   // the rig does the drunk: legs, sway, hiccups
+    const hopR = this.hopS ? this.hopPose(P) : null;                       // (hop.js: off on the little moon)
+    if (hopR) this.rig.update(hopR.P, this.lastDt || 0.016, hopR.x, hopR.y, this.zoom * this.warpK * this.giantK, 1, Math.floor(this.augerPhase) % 4); else
     this.rig.update(this.bk ? this.bikeRigP(P) : P, this.lastDt || 0.016, P.spr.x, P.spr.y + (P.sink || 0) * this.zoom, this.zoom * this.warpK * this.giantK, P.spr.alpha, Math.floor(this.augerPhase) % 4);
     if (this.koLie && this.state === 'gameover') this.rig.root.setRotation(this.rig.root.rotation - this.koLie * 1.45 * (this.pl.facing || 1));   // knocked flat, waiting for the rescue
     if (this.rig.hicFlag) { this.rig.hicFlag = false; Sound.sfx('squeak'); const sp = this.screenPos(P.theta, P.h + 62), hx = this.add.text(sp.x, sp.y, '*HIC*', { fontFamily: PIXEL, fontSize: '10px', color: '#ffd9a0', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(20); this.tweens.add({ targets: hx, y: hx.y - 18, alpha: 0, angle: (Math.random() - 0.5) * 30, duration: 1000, onComplete: () => hx.destroy() }); }
@@ -4656,7 +4660,7 @@ class Level1 extends Phaser.Scene {
       }
       this._wasAir = !g; if (dir) this._runDir = dir; else if (!g) this._runDir = 0;
     }
-    this.rig.root.setRotation(this.camLag || 0); if (this.bk || (this.herd && this.herd.length)) this.bikeRender();   // (bike.js: sat on a ride)   // (camera swing: he stands square to the planet, wherever it's turned)
+    this.rig.root.setRotation(hopR ? hopR.rot : (this.camLag || 0)); if (this.bk || (this.herd && this.herd.length)) this.bikeRender();   // (bike.js: sat on a ride)   // (camera swing: he stands square to the planet, wherever it's turned)
     if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // under water he leans into the stroke (armada.js)
     if (P.stunT > 0) {                                                       // DAZED after the fall: he rocks side to side on his heels, settling, with stars round his head
       // longer and bigger: he lands with a squash, then reels side to side on his heels (slow, big swings that
@@ -4930,7 +4934,7 @@ Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
-Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin, BikeMixin);
+Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin, BikeMixin, HopMixin);
 Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
 Object.assign(Level1.prototype, GFlipMixin, LightsOutMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
