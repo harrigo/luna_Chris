@@ -23,7 +23,7 @@ with sync_playwright() as p:
     S="game.scene.getScene('level1')"
     def chk(tag):
         if errs: print('  ERR', tag, errs[:3]); errs.clear()
-    for sc in ['menu','select','shop','weapons','fruity','barroom','tent','trophies','runpick','zerog','freefall','centrifuge','dv_whack','dv_punch','dv_claw']:
+    for sc in ['menu','select','shop','weapons','fruity','barroom','tent','trophies','runpick','zerog','freefall','centrifuge','diner','dv_whack','dv_punch','dv_claw']:
         try: pg.evaluate(G,[sc,{'level':1} if sc=='weapons' else {}]); pg.wait_for_timeout(2500); pg.screenshot(path=f'smoke/{sc}.png')
         except Exception as e: errs.append(str(e)[:200])
         chk(sc)

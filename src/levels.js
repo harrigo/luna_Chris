@@ -1250,12 +1250,13 @@ class SelectScene extends Phaser.Scene {
       { id: 7, x: 0.72, y: 0.6 }, { id: 8, x: 0.83, y: 0.47 }, { id: 9, x: 0.94, y: 0.62 }, { id: 10, x: 0.945, y: 0.2 },   // (10: the Royal Saucer - open for testing)
       { id: 'zerog', x: 0.3, y: 0.02, kind: 'bonus', name: 'BONUS: ZERO-G ROOM', blurb: bonus },
       { id: 6.6, x: 0.665, y: 0.86, kind: 'bonus', name: 'BONUS: FROZEN FETA FJORDS', blurb: 'BONUS: a slippery little moon of frozen feta.\nSnow gives you grip. Beat the Halloumi Yeti.' },
+      { id: 'diner', x: 0.425, y: 0.09, kind: 'bonus', name: 'BONUS: RAT DINER RUSH', blurb: 'BONUS: no gun, just a grill. Hungry rats at the hatches.\nToast it, cheese it, pour the milk: serve 10 before closing.' },
       { id: 'freefall', x: 0.655, y: 0.02, kind: 'bonus', name: 'BONUS: CERAMIC GRILL FREEFALL', blurb: 'BONUS: drop down a giant kamado grill to the coals.\nFind the gaps in the grates, dodge the flare-ups, hold JUMP to brake.' },
       { id: 5.5, x: 0.56, y: 0.97, kind: 'warp', name: 'WARP: FONDUE FOUNTAIN', blurb: 'WARP ZONE: a molten cheese moon, deep in a warp.\nReached through the Centrifuge. Comes out at level 7.' },
       { id: 'centrifuge', x: 0.4, y: 0.99, kind: 'bonus', name: 'WARP: CENTRIFUGE FERMENTER', blurb: 'The warp from the Triangle drops you in a spinning drum.\nSurvive 30s, grab every cheese wheel, then jump for the gun.' }
     ];
   }
-  mapLinks() { return [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [3, 'zerog'], ['zerog', 4], [6, 'freefall'], ['freefall', 7], [6, 6.6], [6.6, 7], [3, 'centrifuge'], ['centrifuge', 5.5], [5.5, 7]]; }
+  mapLinks() { return [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [3, 'zerog'], ['zerog', 4], [4, 'diner'], ['diner', 5], [6, 'freefall'], ['freefall', 7], [6, 6.6], [6.6, 7], [3, 'centrifuge'], ['centrifuge', 5.5], [5.5, 7]]; }
   // pick a stop: Chris boosts there along the route (straight across if they aren't joined)
   travel(id) {
     const from = this.sel; if (from === id) return;
@@ -1275,6 +1276,7 @@ class SelectScene extends Phaser.Scene {
     if (id === 10) return best >= 9;                               // the finale: straight on from Parmesan Prime
     if (id === 'zerog') return best >= 3;
     if (id === 'freefall') return best >= 6;
+    if (id === 'diner') return best >= 4;
     if (id === 'centrifuge') return Progress.found(5.5);          // the warp road: Triangle -> CENTRIFUGE -> Fondue Fountain -> level 7
     if (id === 5.5) return Progress.centBeat || (Progress.bonusLocked('centrifuge') && Progress.found(5.5));
     if (id === 7 && Progress.secretBeat(5.5)) return true;
@@ -1303,8 +1305,9 @@ class SelectScene extends Phaser.Scene {
   go(n) {
     if (this.going) return;
     if (!this.isOpen(n)) { Sound.sfx('clunk'); this.cameras.main.shake(80, 0.004); return; }
-    if ((n === 'centrifuge' || n === 'freefall' || n === 6.6 || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // out of tries
+    if ((n === 'centrifuge' || n === 'freefall' || n === 'diner' || n === 6.6 || /^zerog/.test(n)) && Progress.bonusLocked(n)) { Sound.sfx('clunk'); this.cameras.main.shake(120, 0.006); this.toastLocked && this.toastLocked(); return; }   // out of tries
     if (n === 'centrifuge') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('centrifuge')); return; }
+    if (n === 'diner') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('diner')); return; }
     if (n === 'freefall') { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('freefall')); return; }
     if (/^zerog/.test(n)) { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(230, () => this.scene.start('zerog', { room: n })); return; }
     if (!LEVELS[n]) return;
@@ -1393,6 +1396,15 @@ class SelectScene extends Phaser.Scene {
         for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.fillStyle(0x3a3e48, 1).fillCircle(p.x + Math.cos(a) * r * 0.86, p.y + Math.sin(a) * r * 0.86, 1.6); }
         g.fillStyle(0xa8b0c0, 1).fillCircle(p.x, p.y, r * 0.18); g.fillStyle(0xf0ecd0, 0.7).fillCircle(p.x - r * 0.4, p.y + r * 0.3, r * 0.12);
         this.ui.add(g);
+      } else if (n.id === 'diner') {                                     // the diner: a red-and-chrome burger-bar dome with a pink neon roof
+        g.fillStyle(0xff6ad0, 0.22).fillCircle(p.x, p.y, r + 6);
+        g.fillStyle(0x1a1020, 1).fillRect(p.x - r + 2, p.y - r * 0.35 + 2, r * 2, r * 1.2);
+        g.fillStyle(0xc8303a, 1).fillRect(p.x - r, p.y - r * 0.35, r * 2, r * 1.2);
+        g.fillStyle(0xe8ecf4, 1).fillRect(p.x - r, p.y - r * 0.35, r * 2, 3); g.fillStyle(0xe8ecf4, 1).fillRect(p.x - r, p.y + r * 0.85 - 3, r * 2, 3);
+        g.fillStyle(0x101438, 1).fillRect(p.x - r * 0.7, p.y - r * 0.1, r * 0.5, r * 0.5); g.fillStyle(0x101438, 1).fillRect(p.x + r * 0.2, p.y - r * 0.1, r * 0.5, r * 0.5);
+        g.fillStyle(0xff6ad0, 1).fillRect(p.x - r * 0.8, p.y - r * 0.75, r * 1.6, r * 0.32);                   // the neon sign
+        g.fillStyle(0xffd23f, 1).fillCircle(p.x, p.y - r * 0.6, 2);
+        this.ui.add(g);
       } else if (n.id === 'freefall') {                                  // the grill freefall: a little green kamado egg glowing inside
         g.fillStyle(0xff7a1a, 0.22).fillCircle(p.x, p.y, r + 6);
         g.fillStyle(0x1a1020, 1).fillEllipse(p.x + 2, p.y + 2, r * 1.7, r * 2); g.fillStyle(0x2f8a3c, 1).fillEllipse(p.x, p.y, r * 1.7, r * 2);
@@ -1447,7 +1459,7 @@ class SelectScene extends Phaser.Scene {
       // labels: "LV. 3" over the world's name (??? until it's open). Secret stops label to the side.
       const side = !!n.kind, lx = side ? p.x + r + 8 : p.x, ly = side ? p.y - 8 : p.y + r + 6, org = side ? 0 : 0.5;
       const top1 = n.kind === 'bonus' ? 'BONUS' : n.kind === 'warp' ? 'WARP' : 'LV. ' + n.id;
-      const name = n.kind === 'bonus' ? (n.id === 'centrifuge' ? 'CENTRIFUGE' : n.id === 'freefall' ? 'GRILL FREEFALL' : n.id === 6.6 ? 'FETA FJORDS' : 'ZERO-G ROOM') : n.kind === 'warp' ? 'FONDUE FOUNTAIN' : open ? L.short : '???';
+      const name = n.kind === 'bonus' ? (n.id === 'centrifuge' ? 'CENTRIFUGE' : n.id === 'freefall' ? 'GRILL FREEFALL' : n.id === 'diner' ? 'RAT DINER' : n.id === 6.6 ? 'FETA FJORDS' : 'ZERO-G ROOM') : n.kind === 'warp' ? 'FONDUE FOUNTAIN' : open ? L.short : '???';
       this.ui.add(this.add.text(lx, ly, top1, f(7, open ? '#ffd23f' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3 })).setOrigin(org, 0));
       this.ui.add(this.add.text(lx, ly + 11, name, f(6, open ? '#ffffff' : '#5a6488', { stroke: '#1a1020', strokeThickness: 3, align: side ? 'left' : 'center', lineSpacing: 3, wordWrap: { width: side ? 80 : Math.max(60, W * 0.1) } })).setOrigin(org, 0));
       if (n.kind === 'bonus' && open) {                                  // the bonus rooms' tries: dots, or CLEARED / LOCKED
@@ -1587,7 +1599,7 @@ class SelectScene extends Phaser.Scene {
     if (this.pos) for (const [a, b] of this.mapLinks()) {
       if (!this.ids.includes(a) || !this.ids.includes(b)) continue;          // a secret stop you haven't found: no route either
       const A = this.pos(a), B = this.pos(b), d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.floor(d / 10);
-      const shut = !this.isOpen(a) || !this.isOpen(b), bonus = [a, b].some(id => /^zerog/.test(id) || id === 'freefall' || id === 6.6 || id === 'centrifuge' || id === 5.5);
+      const shut = !this.isOpen(a) || !this.isOpen(b), bonus = [a, b].some(id => /^zerog/.test(id) || id === 'freefall' || id === 'diner' || id === 6.6 || id === 'centrifuge' || id === 5.5);
       const cx = (A.x + B.x) / 2 - (B.y - A.y) * 0.18, cy = (A.y + B.y) / 2 + (B.x - A.x) * 0.18;
       for (let k = 1; k < n; k++) {
         const u = k / n, iu = 1 - u, x = iu * iu * A.x + 2 * iu * u * cx + u * u * B.x, y = iu * iu * A.y + 2 * iu * u * cy + u * u * B.y;

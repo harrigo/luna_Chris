@@ -85,8 +85,8 @@ const STRENGTHS = [
   { name: 'EXTRA MATURE', col: 0xc8301a, hp: 0.6, more: 0.5,  crumbs: 1.75, noHeal: true, boss: 0.2, desc: '+60% tougher, bosses +20%, no cheese wedges between waves. Crumbs x1.75.' },
   { name: 'VINTAGE',      col: 0x8a1a3a, hp: 0.8, more: 0.65, crumbs: 2,    noHeal: true, boss: 0.4, heart: 1, desc: '+80% tougher, bosses +40%, no wedges, one heart fewer. Crumbs x2.' }
 ];
-const RUN_BONUS = ['zerog', 'freefall', 'centrifuge'];
-const RUN_BONUS_NAME = { zerog: 'ZERO-G ROOM', freefall: 'THE BIG DROP', centrifuge: 'THE CENTRIFUGE' };
+const RUN_BONUS = ['zerog', 'freefall', 'centrifuge', 'diner'];
+const RUN_BONUS_NAME = { zerog: 'ZERO-G ROOM', freefall: 'THE BIG DROP', centrifuge: 'THE CENTRIFUGE', diner: 'RAT DINER RUSH' };
 const Run = {
   on: false, idx: 0, done: [], perks: {}, score: 0, earned: 0, kills: 0, t0: 0, saved: null, picked: [],
   best() { try { return JSON.parse(localStorage.getItem('lc_run_best') || 'null'); } catch (e) { return null; } },

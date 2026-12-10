@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.257';
+const BUILD = 'v3.258';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -5037,7 +5037,7 @@ const startPhaser = () => { window.game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, width: fitSize().w, height: fitSize().h, zoom: fitSize().k, fullscreenTarget: document.documentElement },
   input: { activePointers: 4 },
   loader: { timeout: 15000 },   // a download that stalls gives up after 15s (the game carries on with drawn-in-code sprites) instead of hanging the loading screen
-  scene: [IntroScene, EndingScene, ArrivalScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, DiveWhackScene, DivePunchScene, DiveClawScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, RunScene, TrophyScene]
+  scene: [IntroScene, EndingScene, ArrivalScene, MenuScene, SelectScene, WeaponScene, ShopScene, FruityScene, TentScene, BarRoomScene, DiveWhackScene, DivePunchScene, DiveClawScene, Level1, ZeroGScene, FreefallScene, CentrifugeScene, DinerScene, RunScene, TrophyScene]
 });
   // Phones report the new size late when going fullscreen / rotating, so check a few times after each
   // event and also poll: whenever the window size and the game size disagree, refit.

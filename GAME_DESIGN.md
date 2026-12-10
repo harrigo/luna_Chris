@@ -3900,3 +3900,24 @@ Harri's idea: once the Phantom Milkmaid is beaten, round up her lost herd before
 - Rewards: +500 and 6 cheddar per cow; all five +3000 and 30 cheddar. Nothing lost if time runs out (the rest fade
   away), nothing can hurt Chris (the boss is down). Then the rescue plays as before (the churn warp still drops).
 - `roundup: true` on level 3. Hooks: win() starts it once instead of the rescue, updateWaves waits while it runs.
+
+## v3.258 - Bonus: Rat Diner Rush (src/diner.js)
+Harri asked for a bonus level that plays nothing like the run and gun (picked "Rat Diner Rush" from four ideas). A new
+bonus scene, `diner`: no gun at all. Chris (in his apron, carrying a tray) runs a little space diner. Rats pop up at
+three serving hatches with an order in a speech bubble: a TOASTIE, a CHEESY TOASTIE or a GLASS OF MILK (after the fifth
+rat, about half the orders are two things). Along the counter: BIN - BREAD BIN - GRILL (two hot plates) - CHEESE
+GRATER - MILK CHURN.
+- Bread on a hot plate: a ring fills; golden at 3 s (it chimes), flashes orange from 5.7 s, burnt at 7 s (picking it up
+  then bins it). Grate cheese on a toastie for the cheesy one (0.45 s). Milk takes 0.8 s to pour. One thing in his hands
+  at a time; the bin takes anything unwanted. Handing a rat the wrong thing costs it 2 s of patience.
+- Patience 26 s for the first rats, down to 16 s by the 12th (+7 s per extra item); the bar under each hatch goes green,
+  yellow, red and the rat's face goes from fine to fed up to cross; at zero it storms off ("HMPH!"). Served quickly =
+  3 stars, then 2, then 1.
+- Goal: serve 10 rats in 100 s. New rats every 3.5-5.5 s at the start, 2.2-3.6 s by the end.
+- Controls: TAP a station or hatch (Chris walks there and uses it) - the phone way. Keys / pad: walk left-right,
+  Space / Z / Up / A to use. A bouncing arrow shows the next step until 3 rats are served.
+- Prize rules exactly like the other bonus rooms (Bonus.begin/win/lose: 3 tries, the next gun / +1 life / a run's
+  legendary perk).
+- Where: a new route-map stop after Mount Mozzarella (opens once level 4 is beaten, rejoins at level 5), a pink DINER
+  cabinet in the Moon Bar's bonus arcade (cabinets respaced 54 apart to fit it), and a fourth run-mode bonus stop.
+- Test bot (taps whatever the arrow points at): 10 served with 20 s to spare, 2 walked out.
