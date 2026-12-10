@@ -7,12 +7,13 @@
 //   left / right (or tap the floor): walk   A / up / tap a machine: play it   B: out of the door
 const BAR = { RW: 1000, RH: 200, FL: 170 };   // (v3.247: +240 for the BACK ROOM, divebar.js)      // room width / height (art px), the floor line
 const BAR_GAMES = [   // the arcade cabinets: [id, art x, name, two-line marquee, colours [body, trim, screen]]
-  { id: 'zerog', x: 378, name: 'ZERO-G ROOM', mq: 'ZERO-G', col: [0x0e3a5a, 0x2ad8e8, 0x5ce1ff] },
-  { id: 'zerog2', x: 432, name: 'ZERO-G ROOM II', mq: 'ZERO-G 2', col: [0x3a0e4a, 0xc86aff, 0xff6ad0] },
-  { id: 'zerog3', x: 486, name: 'WARP BONUS ROOM', mq: 'WARP', col: [0x4a0e14, 0xff4a4a, 0xff9a2a] },
-  { id: 'freefall', x: 540, name: 'GRILL FREEFALL', mq: 'FREEFALL', col: [0x4a2a08, 0xff9a2a, 0xffe040] },
-  { id: 'centrifuge', x: 594, name: 'CENTRIFUGE', mq: 'SPIN DRUM', col: [0x0e3a1a, 0x7dff8a, 0xc8ff6a] },
-  { id: 'diner', x: 648, name: 'RAT DINER RUSH', mq: 'DINER', col: [0x5a0e1a, 0xff6ad0, 0xffe080] }
+  { id: 'zerog', x: 372, name: 'ZERO-G ROOM', mq: 'ZERO-G', col: [0x0e3a5a, 0x2ad8e8, 0x5ce1ff] },
+  { id: 'zerog2', x: 420, name: 'ZERO-G ROOM II', mq: 'ZERO-G 2', col: [0x3a0e4a, 0xc86aff, 0xff6ad0] },
+  { id: 'zerog3', x: 468, name: 'WARP BONUS ROOM', mq: 'WARP', col: [0x4a0e14, 0xff4a4a, 0xff9a2a] },
+  { id: 'freefall', x: 516, name: 'GRILL FREEFALL', mq: 'FREEFALL', col: [0x4a2a08, 0xff9a2a, 0xffe040] },
+  { id: 'centrifuge', x: 564, name: 'CENTRIFUGE', mq: 'SPIN DRUM', col: [0x0e3a1a, 0x7dff8a, 0xc8ff6a] },
+  { id: 'diner', x: 612, name: 'RAT DINER RUSH', mq: 'DINER', col: [0x5a0e1a, 0xff6ad0, 0xffe080] },
+  { id: 'minecart', x: 660, name: 'MINE CART MAYHEM', mq: 'MINE CART', col: [0x3a220e, 0xffd23f, 0xff9a2a] }
 ];
 const BarRoom = { back: false };
 const BAR_BEER = 15;   // a pint of moon ale, in golden crumbs   // set while a bonus level was started from the bar: its exit comes back here
@@ -207,7 +208,7 @@ class BarRoomScene extends Phaser.Scene {
     if (s.id === 'slot') { go(() => this.scene.start('fruity', { from: 'camp', back: 'bar' })); return; }
     if (s.dive) { if (Dive.open(s.dive.id)) go(() => this.scene.start(s.dive.scene)); else this.fixDive(s.dive); return; }
     if (s.game) { if (typeof Run !== 'undefined' && Run.on) return; BarRoom.back = true; const id = s.id;
-      go(() => { if (id === 'centrifuge') this.scene.start('centrifuge'); else if (id === 'diner') this.scene.start('diner'); else if (id === 'freefall') this.scene.start('freefall'); else this.scene.start('zerog', { room: id }); }); }
+      go(() => { if (id === 'centrifuge') this.scene.start('centrifuge'); else if (id === 'diner') this.scene.start('diner'); else if (id === 'minecart') this.scene.start('minecart'); else if (id === 'freefall') this.scene.start('freefall'); else this.scene.start('zerog', { room: id }); }); }
   }
   // ---- the BACK ROOM (divebar.js): grimy tiles, a dripping pipe, flies, and the three machines - under dust sheets
   // till Clank fixes them (for crumbs)

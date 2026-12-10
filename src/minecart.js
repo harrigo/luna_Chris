@@ -1,0 +1,597 @@
+// =====================================================================================================================
+//  minecart.js - BONUS: MINE CART MAYHEM (v3.265)
+//  ------------------------------------------------------------------------------------------------------------------
+//  Chris rides a mine cart down the rails of an old cheese mine. The cart rolls on by itself (faster downhill, slower
+//  up, and it LEAPS the broken bits of track); all you do is shoot. Rats are everywhere:
+//      LEDGE RATS   - scurry along rock shelves on the back wall, heading for the hole at the far end
+//      MINER RATS   - pop up from behind crates by the track in hard hats and lob lit cheese bombs at the cart
+//      ROCKET RATS  - zoom in from ahead, low over the rails
+//  Shoot every rat you can: let more than 3 get away and the ride's over. Shoot the cheese bombs out of the air - three
+//  bombs on the cart and it comes off the rails. Reach the buffers at the end to win the bonus prize (the same prize
+//  rules as the other bonus rooms: Bonus.begin / Bonus.win, a gun, a life, or a run's legendary perk).
+//  Controls: TOUCH / MOUSE - hold anywhere on the screen: Chris aims there and fires (a light-gun). Keys: hold Space /
+//  Z / X to fire at the nearest rat (or bomb). Pad: the aim stick aims and fires, A fires at the nearest.
+//  Side-on, one pixel grid: the view is MINE.RH art px tall, z screen px per art px. The near layer (rails, rock,
+//  ledges, crates, lanterns) is pre-drawn into 512-px-wide canvas chunks; two wall layers scroll behind it.
+// =====================================================================================================================
+const MINE = {
+  RH: 300,                    // the view's height (art px)
+  len: 9000,                  // where the buffers are (art px of track)
+  speed: 150,                 // the cart's speed on the flat (art px / s)
+  escMax: 3,                  // rats that may get away
+  hits: 3,                    // cheese bombs the cart can take
+  fire: 0.11, shot: 620,      // fire interval (s), pellet speed
+  g: 300,                     // gravity for bombs and leaps
+  CW: 512                     // the near layer's chunk width
+};
+
+function makeMineArt(scene) {
+  if (madeTex(scene, 'mc_cart')) return;
+  const INK = 0x1a1020, IRON = [0x8a90a0, 0x5a6070, 0x2e3240], WOOD = [0xc08850, 0x8a5a30, 0x5a3818], CHZ = [0xfff0a0, 0xf8c840, 0xc08a20];
+  // ---- the cart: oak planks in iron bands, rivets, a cheese-yellow number plate. Origin: bottom centre (80 x 38)
+  pixSprite(scene, 'mc_cart', 80, 38, a => {
+    a.poly([[0, 3], [79, 3], [73, 37], [6, 37]], WOOD);
+    for (const y of [11, 19, 27]) { a.line([[2, y], [77, y]], WOOD[2]); a.line([[2, y + 1], [77, y + 1]], WOOD[0]); }   // plank seams
+    for (const [x, y, w] of [[9, 7, 6], [44, 15, 9], [22, 23, 7], [58, 31, 6], [62, 7, 5]]) a.line([[x, y], [x + w, y]], WOOD[2]);   // grain
+    a.rrect(0, 0, 79, 4, 1, IRON); a.line([[1, 1], [78, 1]], 0xc8d0de);                                // the rim
+    for (const [xa, xb] of [[1, 7], [72, 78]]) a.poly([[xa, 4], [xb, 4], [xb + (xa < 40 ? 6 : -1), 37], [xa + (xa < 40 ? 6 : -1), 37]], IRON);   // corner bands
+    a.rect(6, 33, 73, 37, IRON[1]); a.line([[6, 33], [73, 33]], IRON[0]); a.line([[6, 37], [73, 37]], IRON[2]);   // the iron bottom
+    for (const [x, y] of [[4, 9], [5, 17], [6, 25], [75, 9], [74, 17], [73, 25], [14, 35], [30, 35], [49, 35], [65, 35]]) { a.px(x, y, 0xffffff); a.px(x, y + 1, IRON[2]); }   // rivets
+    a.rrect(30, 13, 49, 25, 2, [0xfff0a0, 0xf8c840, 0xc08a20]);                                            // a cheese plate with holes
+    for (const [x, y, r] of [[35, 18, 2], [43, 21, 1], [44, 16, 1], [37, 23, 1]]) a.ell(x, y, r, r, 0xc08a20);
+  });
+  pixSprite(scene, 'mc_wheel', 17, 17, a => {
+    a.ell(8, 8, 8, 8, IRON); a.ell(8, 8, 6, 6, IRON[2]); a.ell(8, 8, 2, 2, IRON[0]);
+    a.line([[8, 3], [8, 13]], IRON[1], 2); a.line([[3, 8], [13, 8]], IRON[1], 2); a.px(8, 8, 0xffffff);
+  });
+  // ---- a MINER RAT: a bust (he hides behind a crate), hard hat and lamp, two frames: ready / throwing
+  const F = [0xb8b0c0, 0x8a8296, 0x5a5266], PINK = [0xffc0d0, 0xf090a8, 0xb05a70], HAT = [0xffe060, 0xf0b020, 0xa06a10];
+  for (const [key, up] of [['mc_miner', 0], ['mc_miner_b', 1]]) pixSprite(scene, key, 34, 36, a => {
+    a.rrect(6, 24, 27, 35, 5, [0x6a8ac8, 0x3a5a98, 0x1e3460]);                             // dungarees
+    a.rect(10, 24, 11, 31, 0x2a3a6a); a.rect(22, 24, 23, 31, 0x2a3a6a);
+    a.ell(8, 9, 4, 4, F); a.ell(25, 9, 4, 4, F); a.ell(8, 9, 2, 2, PINK); a.ell(25, 9, 2, 2, PINK);   // ears
+    a.ell(17, 16, 9, 8, F);                                                                  // head
+    a.ell(17, 21, 5, 3, [0xffffff, F[0], F[1]]); a.ell(17, 19, 2, 1, PINK);
+    for (const s of [-1, 1]) a.line([[17 + s * 4, 21], [17 + s * 11, 20]], 0xe0e0f0);
+    for (const x of [13, 20]) { a.rect(x, 14, x + 1, 16, INK); a.px(x, 14, 0xffffff); }
+    a.line([[15, 24], [17, 25], [19, 24]], INK);
+    a.ell(17, 8, 10, 6, HAT); a.rect(5, 9, 29, 14, -1); a.rect(5, 10, 29, 11, HAT[1]); a.rect(6, 11, 28, 11, HAT[2]);   // the hard hat
+    a.rrect(14, 3, 20, 8, 1, [0xffffff, 0xd0d8e8, 0x8a90a0]); a.rect(15, 4, 19, 6, 0xfff6a0);   // its lamp
+    if (up) {                                                                                // arm up, a bomb in the paw
+      a.line([[27, 26], [30, 18], [31, 12]], F[1], 2); a.ell(31, 9, 4, 4, [0xfff0a0, 0xf8c840, 0xc08a20]); a.line([[32, 5], [34, 2]], 0x5a3818); a.px(33, 1, 0xff9a2a);
+    } else { a.line([[27, 28], [29, 24]], F[1], 2); a.ell(29, 22, 3, 3, F); }
+  });
+  // a lit cheese bomb: a little round of cheddar, a fuse, a spark (two frames)
+  for (const [key, s] of [['mc_bomb', 0], ['mc_bomb_b', 1]]) pixSprite(scene, key, 20, 22, a => {
+    a.ell(9, 13, 8, 8, CHZ); a.ell(6, 12, 2, 2, CHZ[2]); a.ell(12, 16, 1, 1, CHZ[2]); a.ell(13, 10, 1, 1, CHZ[2]); a.rect(5, 8, 6, 9, 0xffffff);
+    a.rect(8, 4, 11, 6, 0x5a6070); a.line([[10, 4], [13, 1]], 0x5a3818);
+    if (s) { a.rect(14, 0, 15, 1, 0xffffff); a.px(16, 0, 0xffd23f); a.px(13, 0, 0xff9a2a); a.px(16, 2, 0xff9a2a); } else { a.px(14, 0, 0xff9a2a); a.px(13, 1, 0xffd23f); a.px(15, 1, 0xffd23f); }
+  });
+  pixSprite(scene, 'mc_pellet', 6, 4, a => { a.rrect(0, 0, 5, 3, 1, [0xfff6c0, 0xffd23f, 0xc08a10]); });
+  // ---- the cave walls (scrolling layers behind the rails). Back: deep, dark, a few cheese crystals. Mid: the mine's
+  // timber arches, cheese seams in the rock, and the drop into the dark below.
+  const ROCK = [0x2a2032, 0x231a2a, 0x1c1422];
+  pixSprite(scene, 'mc_deep', 128, 300, a => {
+    a.rect(0, 0, 127, 299, ROCK[2]);
+    for (let i = 0; i < 240; i++) { const x = (i * 53) % 128, y = (i * 97) % 300; a.px(x, y, ROCK[1]); a.px((x + 1) % 128, y, ROCK[1]); }
+    for (const [x, y] of [[20, 90], [90, 160], [60, 45], [110, 60]]) { a.poly([[x, y + 4], [x + 2, y - 3], [x + 4, y + 4]], [0x8a7a3a, 0x6a5a2a, 0x4a3a1a]); a.poly([[x + 3, y + 4], [x + 6, y - 1], [x + 7, y + 4]], [0x8a7a3a, 0x6a5a2a, 0x4a3a1a]); }
+    for (let y = 220; y < 300; y++) for (let x = 0; x < 128; x++) if ((x + y * 3) % 4 < Math.min(4, (y - 220) / 14)) a.px(x, y, 0x0a0610);
+  }, 0);
+  pixSprite(scene, 'mc_wall', 192, 300, a => {
+    const h = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+    for (let y = 0; y < 300; y++) for (let x = 0; x < 192; x++) {                      // rock in strata, with little lumps
+      const band = Math.sin((y + Math.sin(x * 0.05) * 6) * 0.11), lump = Math.sin(x * 0.31 + y * 0.17) * Math.sin(x * 0.13 - y * 0.29);
+      a.px(x, y, band > 0.93 ? 0x372a40 : lump > 0.5 ? 0x33273c : lump < -0.55 ? 0x2a2032 : 0x2e2337);
+      if (h(x, y) < 0.012) a.px(x, y, 0x45364e);
+    }
+    for (const [x, y] of [[18, 100], [120, 64], [84, 180], [166, 140], [100, 250], [14, 210]]) {   // little clusters of cheese in the rock
+      for (const [dx, dy, r] of [[0, 0, 2], [4, 1, 1.5], [-3, 3, 1.5], [2, 4, 1]]) a.ell(x + dx, y + dy, r, r, [0xe8b840, 0xc89a30, 0x8a6a20]);
+    }
+    // a timber arch: two posts and a beam, iron brackets
+    for (const x of [44, 146]) { a.rect(x, 30, x + 7, 299, WOOD[1]); a.rect(x, 30, x + 1, 299, WOOD[0]); a.rect(x + 7, 30, x + 7, 299, WOOD[2]); for (let y = 60; y < 300; y += 47) a.rect(x + 2, y, x + 6, y, WOOD[2]); }
+    a.rect(36, 22, 161, 31, WOOD[1]); a.rect(36, 22, 161, 23, WOOD[0]); a.rect(36, 31, 161, 31, WOOD[2]);
+    for (let x = 50; x < 150; x += 22) a.rect(x, 26, x + 6, 26, WOOD[2]);
+    for (const x of [44, 146]) { a.rect(x - 2, 29, x + 9, 35, IRON[1]); a.px(x + 1, 32, IRON[0]); a.px(x + 6, 32, IRON[0]); }
+    for (let y = 210; y < 300; y++) for (let x = 0; x < 192; x++) if ((x * 7 + y * 3) % 5 < Math.min(5, (y - 210) / 13)) a.px(x, y, 0x120c18);   // falling away into the dark
+  }, 0);
+  // the end of the line: red-and-white buffers, a MINE EXIT sign
+  pixSprite(scene, 'mc_buffer', 36, 44, a => {
+    a.rect(8, 10, 13, 43, WOOD[1]); a.rect(8, 10, 8, 43, WOOD[0]); a.rect(22, 10, 27, 43, WOOD[1]); a.rect(22, 10, 22, 43, WOOD[0]);
+    a.line([[10, 40], [25, 18]], WOOD[2], 2);
+    a.rrect(0, 6, 35, 19, 2, [0xff7a6a, 0xd83a3a, 0x8a1a1a]); for (const x of [5, 15, 25]) a.rect(x, 7, x + 4, 18, 0xf4f0e4);
+    a.ell(1, 12, 3, 4, IRON); a.ell(34, 12, 3, 4, IRON);
+  });
+  pixSprite(scene, 'mc_sign', 64, 26, a => { a.rrect(0, 0, 63, 17, 2, WOOD); a.rect(3, 3, 60, 14, 0x2a6a2a); a.rect(12, 18, 14, 25, WOOD[2]); a.rect(49, 18, 51, 25, WOOD[2]); });
+}
+
+class MineScene extends Phaser.Scene {
+  constructor() { super('minecart'); }
+
+  create() {
+    buildAllTextures(this); makeMineArt(this);
+    Sound.init(); Sound.music('minecart');
+    this.cameras.main.setBackgroundColor('#0a0610').fadeIn(300, 0, 0, 0);
+    this.t = 0; this.done = false; this.leaving = false; this.goalHud = null; this.intro = 2.4;
+    this.shot = 0; this.esc = 0; this.hits = 0; this.total = 0; this.fireCd = 0; this.flash = 0; this.hurtT = 0;
+    this.fx = []; this.rats = []; this.bombs = []; this.shots = []; this.corpses = [];
+    this.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0.15, power: 0, duck: false, facing: 1 };
+    this.prize = ZeroGScene.prototype.pickPrize.call(this);
+    Bonus.begin(this, 'minecart');
+    this.f = (s, c) => ({ fontFamily: PIXEL, fontSize: s + 'px', color: c, stroke: '#1a1020', strokeThickness: 4 });
+    this.makeTrack();
+    this.build();
+    this.cart = { x: 40, v: 0, air: null, ang: 0, bump: 0, gone: null };
+    this.ptr = null;
+    this.keys = this.input.keyboard ? this.input.keyboard.addKeys({ space: 'SPACE', z: 'Z', x: 'X' }) : null;
+    const padOff = Pad.on(b => {
+      if (b === 'back') return this.leave();
+      if (this.done && this.t - this.doneT > 0.8) { if (b === 'x' || b === 'y') this.again(); else if (b === 'a' || b === 'b' || b === 'start') this.leave(); }
+    });
+    this.events.once('shutdown', padOff);
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown-ESC', () => this.leave());
+      this.input.keyboard.on('keydown', e => { if (this.done && this.t - this.doneT > 0.8) { if (e.key === 'r' || e.key === 'R') this.again(); else if (e.key === 'Enter') this.leave(); } });
+    }
+    // the light-gun: hold anywhere (not on the MAP button) and he shoots there
+    const onBtn = p => p.x < 96 && p.y < 44;
+    this.input.on('pointerdown', p => { if (!onBtn(p)) this.ptr = p; });
+    this.input.on('pointerup', p => { if (this.ptr === p) this.ptr = null; });
+    this.scale.on('resize', this.rebuild, this);
+    this.events.once('shutdown', () => { this.scale.off('resize', this.rebuild, this); this.dropChunks(); });
+  }
+  rebuild() { if (!this.done) this.scene.restart(); }
+
+  // ---- THE TRACK: a run of pieces - flat, hills, wooden trestle bridges over the drop, and gaps the cart leaps
+  makeTrack() {
+    const S = this.segs = [], L = MINE.len, R = (a, b) => a + Math.random() * (b - a);
+    let x = 0, y = 225, last = 'rail';
+    const add = (len, y1, kind) => { S.push({ x0: x, x1: x + len, y0: y, y1, kind }); x += len; y = y1; last = kind; };
+    add(520, 225, 'rail');
+    while (x < L - 520) {
+      const r = Math.random();
+      if (r < 0.2 && last !== 'gap' && x > 900) {                                     // a leap: a little ramp, the gap, a landing
+        add(120, Math.max(180, y - 16), 'rail'); add(R(100, 140), Math.min(250, Math.max(184, y + R(-8, 26))), 'gap'); add(170, y, 'rail');
+      } else if (r < 0.62) add(R(220, 360), Math.min(252, Math.max(178, y + R(-50, 50))), Math.random() < 0.4 && x > 600 ? 'bridge' : 'rail');
+      else add(R(120, 240), y, Math.random() < 0.25 ? 'bridge' : 'rail');
+    }
+    add(L + 600 - x, y, 'rail');
+    this.endX = L; this.endY = y;
+  }
+  seg(x) { const S = this.segs; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m].x0 <= x) lo = m; else hi = m - 1; } return S[lo]; }
+  ty(x) { const s = this.seg(x), u = Math.max(0, Math.min(1, (x - s.x0) / (s.x1 - s.x0))); return s.y0 + (s.y1 - s.y0) * (1 - Math.cos(Math.PI * u)) / 2; }
+  ceil(x) { return 24 + 9 * Math.sin(x * 0.009) + 6 * Math.sin(x * 0.031 + 1); }
+
+  // ---- the near layer, drawn once into canvas chunks: rock, rails, trestles, ledges, crates, lanterns
+  drawChunks() {
+    const CW = MINE.CW, RH = MINE.RH, n = Math.ceil((MINE.len + 700) / CW);
+    this.chunkKeys = [];
+    const hash = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+    const col = c => '#' + c.toString(16).padStart(6, '0');
+    for (let c = 0; c < n; c++) {
+      const key = 'mc_chunk' + c, x0 = c * CW;
+      if (this.textures.exists(key)) this.textures.remove(key);
+      const tex = this.textures.createCanvas(key, CW + 2, RH), ctx = tex.getContext();   // (2 px over into the next: no seams)
+      const px = (x, y, w, h, cc) => { ctx.fillStyle = col(cc); ctx.fillRect(Math.round(x - x0), Math.round(y), w, h); };
+      // the ceiling: rock and stalactites
+      for (let x = x0; x < x0 + CW + 2; x++) {
+        const cy = Math.round(this.ceil(x)), sp = (x % 47), spike = sp < 13 && !this.noSpike(x) ? Math.round((13 - Math.abs(sp - 6.5) * 2) * (0.8 + hash(Math.floor(x / 47), 3) * 1.5)) : 0;
+        for (let y = 0; y < cy + spike; y++) px(x, y, 1, 1, y > cy + spike - 2 ? 0x4a3a52 : hash(x, y) < 0.08 ? 0x3e3046 : 0x2e2236);
+        if (hash(x, 7) < 0.03) px(x, cy - 4, 3, 2, 0xd8a830);                     // cheese nuggets in the roof
+      }
+      // the ground / the drop, and the rails
+      for (let x = x0; x < x0 + CW + 2; x++) {
+        const s = this.seg(x), y = Math.round(this.ty(x));
+        if (s.kind === 'rail') {
+          for (let yy = y + 5; yy < RH; yy++) { const h = hash(x, yy), lump = Math.sin(x * 0.23 + yy * 0.11) * Math.sin(x * 0.07 - yy * 0.31); px(x, yy, 1, 1, yy < y + 8 ? 0x6a5070 : yy < y + 11 ? 0x4a3852 : h < 0.05 ? 0x2a1e30 : h > 0.996 ? 0xd8a830 : lump > 0.55 ? 0x43334b : lump < -0.6 ? 0x31253a : 0x3a2c42); }
+        }
+        if (s.kind === 'bridge') {                                                  // a timber trestle down into the dark
+          const k = (x - s.x0) % 36;
+          if (k < 5) for (let yy = y + 4; yy < RH; yy++) px(x, yy, 1, 1, k === 0 ? 0xa87a48 : k === 4 ? 0x3a2410 : 0x7a4e28);
+          const u = k / 36, d1 = Math.round(y + 8 + u * 34), d2 = Math.round(y + 42 - u * 34);
+          px(x, d1, 1, 3, 0x5a3818); px(x, d2, 1, 3, 0x5a3818); px(x, y + 4, 1, 3, 0x6a4422);
+        }
+        if (s.kind !== 'gap') {
+          if (x % 11 < 7) px(x, y + 1, 1, 4, x % 11 === 0 ? 0x8a5a30 : x % 11 === 6 ? 0x3a2410 : 0x6a4422);     // sleepers
+          px(x, y - 2, 1, 1, 0xd0d8e4); px(x, y - 1, 1, 2, 0x7a8294); px(x, y + 1, 1, 1, 0x3a3e4c);   // the rail
+          const yn = Math.round(this.ty(x + 1)); if (Math.abs(yn - y) > 1) px(x, Math.min(y, yn), 1, Math.abs(yn - y) + 1, 0x7a8294);
+        } else {
+          const e0 = x - s.x0, e1 = s.x1 - x;                                       // broken rail ends
+          if (e0 < 4) px(x, y - 2 + e0, 1, 3, 0x7a8294); if (e1 < 4) px(x, y - 2 + e1, 1, 3, 0x7a8294);
+        }
+      }
+      // lanterns on posts, by the track
+      for (let lx = Math.ceil(x0 / 290) * 290 + 80; lx < x0 + CW; lx += 290) {
+        if (this.seg(lx).kind !== 'rail' || this.props.some(p => Math.abs(p.x - lx) < 40)) continue;
+        const gy = Math.round(this.ty(lx)), top = gy - 92;
+        px(lx, top, 4, gy - top + 2, 0x7a4e28); px(lx, top, 1, gy - top + 2, 0xa87a48); px(lx + 3, top, 1, gy - top + 2, 0x3a2410);
+        px(lx - 9, top, 13, 3, 0x5a3818); px(lx - 8, top + 3, 1, 4, 0x3a3e4c);
+        px(lx - 13, top + 7, 11, 13, 0x3a3e4c); px(lx - 12, top + 8, 9, 11, 0xffd060); px(lx - 10, top + 10, 3, 5, 0xfff6c0); px(lx - 13, top + 13, 11, 1, 0x3a3e4c);
+        ctx.globalAlpha = 0.22; for (let yy = -22; yy <= 22; yy++) for (let xx = -22; xx <= 22; xx++) { const d = xx * xx + yy * yy; if (d > 64 && d < 484 && (xx + yy + 64) % 3 === 0 && hash(xx + lx, yy) < 0.9 - d / 600) px(lx - 8 + xx, top + 13 + yy, 1, 1, 0xffd060); } ctx.globalAlpha = 1;
+      }
+      // the props the rats use: rock shelves with a hole at each end, crates by the rails
+      for (const p of this.props) {
+        if (p.x1 < x0 - 20 || p.x0 > x0 + CW + 20) continue;
+        if (p.kind === 'ledge') {
+          for (let x = p.x0; x <= p.x1; x++) {
+            const e = Math.min(x - p.x0, p.x1 - x), under = Math.max(3, Math.min(16, e)) + Math.round(hash(x, 1) * 3);
+            px(x, p.y, 1, 1, 0x8a7090); px(x, p.y + 1, 1, 2, 0x6a5070); px(x, p.y + 3, 1, under, hash(x, 2) < 0.1 ? 0x3a2c42 : 0x4a3852); px(x, p.y + 3 + under, 1, 1, 0x2a1e30);
+          }
+          for (const hx of [p.x0 + 10, p.x1 - 10]) for (let yy = -16; yy <= 0; yy++) for (let xx = -9; xx <= 9; xx++) {
+            const d = (xx * xx) / 81 + ((yy + 8) * (yy + 8)) / 72; if (d <= 1) px(hx + xx, p.y + yy, 1, 1, d > 0.72 ? 0x2a1e30 : 0x0a0610);
+          }
+        } else if (p.kind === 'crate') {
+          const gy = Math.round(this.ty(p.x)), cx = p.x - 17, cy = gy - 30;
+          px(cx, cy, 34, 31, 0x3a2410); px(cx + 1, cy + 1, 32, 29, 0x9a6634); px(cx + 1, cy + 1, 32, 1, 0xc08850);
+          for (const yy of [10, 20]) { px(cx + 1, cy + yy, 32, 1, 0x5a3818); px(cx + 1, cy + yy + 1, 32, 1, 0xb07a40); }
+          px(cx + 1, cy + 1, 3, 29, 0x7a4e28); px(cx + 30, cy + 1, 3, 29, 0x7a4e28);
+          px(cx + 10, cy + 12, 14, 7, 0xd8a830); px(cx + 10, cy + 12, 14, 1, 0xf8d860); px(cx + 13, cy + 14, 2, 2, 0x8a6a20); px(cx + 19, cy + 15, 2, 2, 0x8a6a20);   // a cheese stencil
+        }
+      }
+      // the end of the line: a big MINE EXIT arch of daylight
+      if (this.endX + 60 > x0 && this.endX - 40 < x0 + CW) {
+        const ex = this.endX + 50, ey = this.endY;
+        for (let x = ex - 60; x < ex + 120; x++) for (let y = 40; y < ey - 2; y++) {
+          const dx = (x - ex - 30) / 70, dy = (y - ey) / 170; if (dx * dx + dy * dy > 1) continue;
+          const k = (y - 40) / (ey - 40); px(x, y, 1, 1, k < 0.3 ? 0x2a2a5a : k < 0.6 ? 0x3a3a7a : 0x5a4a8a);
+          if (hash(x, y) < 0.01) px(x, y, 1, 1, 0xffffff);
+        }
+      }
+      tex.refresh(); this.chunkKeys.push(key);
+    }
+  }
+  noSpike(x) { return this.props && this.props.some(p => p.kind === 'ledge' && x > p.x0 - 20 && x < p.x1 + 20); }
+  dropChunks() { for (const k of this.chunkKeys || []) if (this.textures.exists(k)) this.textures.remove(k); this.chunkKeys = []; }
+
+  // ---- WHO'S WHERE: the rats' set pieces along the line, worked out before the chunks are drawn (they need the props)
+  plan() {
+    const R = (a, b) => a + Math.random() * (b - a), ev = this.events2 = [], props = this.props = [];
+    let x = 700, n = 0;
+    const flatAt = (a, b) => { for (let q = a; q <= b; q += 6) if (this.seg(q).kind !== 'rail') return false; return Math.abs(this.ty(a) - this.ty(b)) < 6; };
+    while (x < MINE.len - 380) {
+      const late = x / MINE.len, r = Math.random();
+      if (r < 0.38) {                                                              // a shelf on the back wall
+        const len = R(170, 260), x0 = x, x1 = x + len;
+        let top = 1e9; for (let q = x0 - 40; q <= x1 + 40; q += 8) top = Math.min(top, this.ty(q));
+        const y = Math.round(Math.max(88, Math.min(top - 96, 136)));
+        props.push({ kind: 'ledge', x0: Math.round(x0), x1: Math.round(x1), y });
+        const k = late > 0.35 && Math.random() < 0.55 ? 2 : 1;
+        for (let i = 0; i < k; i++) ev.push({ at: x0 - 80 + i * 30, kind: 'ledge', p: props[props.length - 1], i });
+        n += k; x += len + R(90, 170);
+      } else if (r < 0.68 && flatAt(x - 20, x + 20)) {                             // a miner behind a crate
+        props.push({ kind: 'crate', x: Math.round(x), x0: x - 18, x1: x + 18 });
+        ev.push({ at: x - 90, kind: 'miner', p: props[props.length - 1] }); n++; x += R(200, 300);
+      } else {                                                                     // rocket rats
+        const k = late < 0.25 ? 1 : late < 0.6 ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.6 ? 3 : 2);
+        const y = R(70, 124);
+        for (let i = 0; i < k; i++) ev.push({ at: x + i * 44, kind: 'flyer', y: y + (i % 2) * 22, i });
+        n += k; x += R(250, 350) + k * 40;
+      }
+    }
+    ev.sort((a, b) => a.at - b.at);
+    this.total = n;
+  }
+
+  build() {
+    const W = this.scale.width, H = this.scale.height, RH = MINE.RH;
+    const z = this.z = H / RH; this.oy = 0; this.VW = W / z;
+    this.plan(); this.drawChunks();
+    this.deep = this.add.tileSprite(0, 0, W, H, 'mc_deep').setOrigin(0).setTileScale(z).setDepth(-4);
+    this.wall = this.add.tileSprite(0, 0, W, H, 'mc_wall').setOrigin(0).setTileScale(z).setDepth(-3);
+    this.chunks = this.chunkKeys.map((k, i) => this.add.image(0, 0, k).setOrigin(0).setScale(z).setDepth(-1).setVisible(false));
+    this.buffer = this.add.image(0, 0, 'mc_buffer').setOrigin(0.5, 1).setScale(z).setDepth(-0.9);
+    this.sign = this.add.image(0, 0, 'mc_sign').setOrigin(0.5, 1).setScale(z).setDepth(-0.95);
+    this.signTxt = this.add.text(0, 0, 'EXIT', { fontFamily: PIXEL, fontSize: Math.round(8 * z) + 'px', color: '#ffffff', stroke: '#0a2a0a', strokeThickness: 2 }).setOrigin(0.5).setDepth(-0.94);
+    // the cart and Chris in it
+    this.rig = new ChrisRig(this); this.rig.root.setDepth(2);
+    this.rig.setWeapon(WEAPONS[0]);
+    this.cartIm = this.add.image(0, 0, 'mc_cart').setOrigin(0.5, 1).setScale(z).setDepth(3);
+    this.wheels = [0, 1].map(() => this.add.image(0, 0, 'mc_wheel').setScale(z).setDepth(3.1));
+    this.fxG = this.add.graphics().setDepth(6);
+    this.aimG = this.add.graphics().setDepth(7);
+    // HUD
+    const f = this.f;
+    this.barG = this.add.graphics().setDepth(20);
+    this.msg = this.add.text(W / 2, H * 0.36, 'MINE CART MAYHEM!\nSHOOT EVERY RAT\nHOLD ON THE SCREEN TO FIRE', Object.assign(f(12, '#ffcf9a'), { align: 'center', lineSpacing: 8 })).setOrigin(0.5).setDepth(21);
+    Bonus.tag(this);
+    this.tweens.add({ targets: this.msg, alpha: 0, delay: 2600, duration: 500 });
+    this.exitBtn = this.add.text(10, 10, '< MAP', Object.assign(f(10, '#ffffff'), { backgroundColor: '#3a1a1a', padding: { x: 8, y: 7 } })).setDepth(25).setInteractive({ useHandCursor: true });
+    this.exitBtn.on('pointerdown', () => this.leave());
+  }
+
+  // world (art px) -> screen
+  sx(x) { return (x - this.camX) * this.z; }
+  sy(y) { return y * this.z; }
+
+  // ---- a rat arrives
+  spawn(e) {
+    const z = this.z, R = (a, b) => a + Math.random() * (b - a);
+    if (e.kind === 'ledge') {
+      const p = e.p, spr = this.add.image(0, 0, 'mouse').setOrigin(0.5, 1).setScale(z / 1.1).setDepth(0).setFlipX(true);
+      this.rats.push({ kind: 'ledge', spr, x: p.x1 - 10, y: p.y, p, vx: -R(44, 62), st: 'out', t: -e.i * 0.6, r: 19, cy: 15, frames: ['mouse', 'mouse_b'], fps: 9 });
+    } else if (e.kind === 'miner') {
+      const p = e.p, gy = Math.round(this.ty(p.x)), spr = this.add.image(0, 0, 'mc_miner').setOrigin(0.5, 1).setScale(z).setDepth(-1.5);
+      this.rats.push({ kind: 'miner', spr, x: p.x + 1, y: gy - 29, base: gy - 29, p, st: 'hide', t: -R(0, 0.4), up: 0, thrown: 0, r: 17, cy: 22 });
+    } else {
+      const spr = this.add.image(0, 0, 'rocketrat').setOrigin(0.5, 0.5).setScale(z / 1.22).setDepth(4).setFlipX(true);
+      const x = this.camX + this.VW + 40 + e.i * 30;
+      this.rats.push({ kind: 'flyer', spr, x, y: e.y, y0: e.y, vx: -R(40, 60), t: Math.random() * 6, st: 'fly', r: 21, cy: 0, frames: ['rocketrat', 'rocketrat_b', 'rocketrat_c', 'rocketrat_d'], fps: 12, dropped: Math.random() < 0.5 ? 0 : 1 });
+    }
+  }
+
+  // ---- the ride
+  update(time, dms) {
+    const dt = Math.min(0.05, dms / 1000); this.t += dt;
+    const z = this.z, C = this.cart, P = this.P;
+    if (this.intro > 0) this.intro -= dt;
+    // ---- the cart rolls
+    if (C.gone) {                                                                   // off the rails: tumbling into the dark
+      C.gone.t += dt; C.gone.vy += MINE.g * dt; C.x += C.gone.vx * dt; C.gone.y += C.gone.vy * dt; C.ang += C.gone.spin * dt;
+    } else if (!this.done || C.v > 0) {
+      const slope = (this.ty(C.x + 6) - this.ty(C.x - 6)) / 12;
+      let vt = this.intro > 0 ? 0 : Math.max(95, Math.min(250, MINE.speed * (1 + 1.6 * slope)));
+      if (C.x > this.endX - 200) vt = Math.max(0, Math.min(vt, (this.endX - 44 - C.x) * 1.2));   // braking into the buffers
+      C.v += (vt - C.v) * Math.min(1, dt * (vt < C.v ? 2.2 : 1.4));
+      C.x += C.v * dt;
+      const s = this.seg(C.x + 30);
+      if (!C.air && s.kind === 'gap' && C.x + 30 >= s.x0) {                          // LEAP!
+        C.air = { x0: C.x, x1: s.x1 + 40, y0: this.ty(C.x), y1: this.ty(s.x1 + 40), hgt: 40 + (s.x1 - s.x0) * 0.15 };
+        C.v = Math.max(C.v, 170); Sound.sfx('jump'); Sound.sfx('whoo');
+      }
+      if (C.air && C.x >= C.air.x1) { C.air = null; C.bump = 1; Sound.sfx('clang'); this.cameras.main.shake(120, 0.006); buzz(30); this.sparks(C.x, this.ty(C.x), 18); }
+      if (!this.done && C.x >= this.endX - 50 && C.v < 8) this.finish(true);
+    }
+    const W = this.scale.width, H = this.scale.height;
+    this.camX = Math.round((C.x - this.VW * 0.26) * z) / z;
+    if (C.gone) this.camX = this.camLock; else this.camLock = this.camX;
+    // ---- where the cart is: the wheels on the rails (or in the air), the body on top, tipped to match
+    let yL, yR, ang;
+    if (C.gone) { yL = yR = C.gone.y; ang = C.ang; }
+    else if (C.air) {
+      const A = C.air, at = x => { const u = Math.max(0, Math.min(1, (x - A.x0) / (A.x1 - A.x0))); return A.y0 + (A.y1 - A.y0) * u - 4 * A.hgt * u * (1 - u); };
+      yL = at(C.x - 25); yR = at(C.x + 25); ang = Math.atan2(yR - yL, 50) * 0.7;
+    } else { yL = this.ty(C.x - 25); yR = this.ty(C.x + 25); ang = Math.atan2(yR - yL, 50); }
+    if (!C.gone) C.ang += (ang - C.ang) * Math.min(1, dt * 14);
+    C.bump = Math.max(0, C.bump - dt * 4);
+    const ca = Math.cos(C.ang), sa = Math.sin(C.ang), my = (yL + yR) / 2 - 10 + Math.sin(C.bump * 9) * C.bump * 3 + (C.v > 60 && !C.air ? (Math.floor(this.t * 14) % 2) * 0.5 : 0);
+    const loc = (lx, ly) => ({ x: C.x + lx * ca - ly * sa, y: my + lx * sa + ly * ca });   // a point on the cart (art px), +y = down
+    const wheelSpin = (C.v * dt) / 8;
+    this.wheels.forEach((w, i) => { const p = loc(i ? 25 : -25, 1); w.setPosition(this.sx(p.x), this.sy(p.y)).setRotation(w.rotation + wheelSpin); });
+    const body = loc(0, 0);
+    this.cartIm.setPosition(this.sx(body.x), this.sy(body.y)).setRotation(C.ang);
+    // ---- aiming and shooting
+    let aim = null, fire = false;
+    if (!this.done && this.intro <= 0 && !C.gone) {
+      if (this.ptr && this.ptr.isDown) { aim = { x: this.ptr.x / z + this.camX, y: this.ptr.y / z }; fire = true; }
+      else if (this.input.activePointer && !this.ptr && this.input.activePointer.wasTouch === false && this.input.activePointer.isDown) { const m = this.input.activePointer; aim = { x: m.x / z + this.camX, y: m.y / z }; fire = true; }
+      const k = this.keys, held = (k && (k.space.isDown || k.z.isDown || k.x.isDown)) || (Pad.state.connected && Pad.state.a);
+      if (!aim && Pad.state.connected && Pad.state.aimOn) { const fp = loc(0, -56); aim = { x: fp.x + Pad.state.aimX * 160, y: fp.y + Pad.state.aimY * 160 }; fire = true; }
+      if (!aim && held) { const tg = this.nearest(); const fp = loc(0, -56); aim = tg || { x: fp.x + 160, y: fp.y - 10 }; fire = true; }
+    }
+    const shoulder = loc(0, -58);
+    if (aim) {
+      const dx = aim.x - shoulder.x, dy = aim.y - shoulder.y;
+      P.facing = dx >= 0 ? 1 : -1;
+      P.aimA = Math.max(-1.3, Math.min(1.5, Math.atan2(-dy, Math.abs(dx)) + P.facing * C.ang));
+    } else if (!C.gone) { P.facing = 1; P.aimA += (0.12 - P.aimA) * Math.min(1, dt * 4); }
+    this.fireCd -= dt; P.firing = Math.max(0, P.firing - dt);
+    if (fire && this.fireCd <= 0 && this.muzzle) {
+      this.fireCd = MINE.fire; P.firing = 0.14; this.flash = 0.05;
+      const m = this.muzzle, wx = m.x / z + this.camX, wy = m.y / z, dx = aim.x - wx, dy = aim.y - wy, d = Math.hypot(dx, dy) || 1;
+      const spr = this.add.image(0, 0, 'mc_pellet').setScale(z).setDepth(5).setRotation(Math.atan2(dy, dx));
+      this.shots.push({ x: wx, y: wy, vx: dx / d * MINE.shot + C.v * 0.3, vy: dy / d * MINE.shot, life: 0.7, spr });
+      if (Math.floor(this.t / MINE.fire) % 2 === 0) Sound.sfx('shoot');
+    }
+    // ---- Chris: stood in the cart, his legs hidden by it, tipping with it
+    P.vx = 0; P.h = 0; P.vh = C.air ? 80 : 0;
+    const feet = loc(-3, -7);
+    this.rig.update(P, dt, Math.round(this.sx(feet.x)), Math.round(this.sy(feet.y)), z, this.hurtT > 0 && Math.floor(this.t * 20) % 2 ? 0.4 : 1, Math.floor(this.t * (P.firing > 0 ? 40 : 4)) % 4);
+    this.rig.root.setRotation(C.ang);
+    this.hurtT = Math.max(0, this.hurtT - dt);
+    { const tip = this.rig.auger, mt = tip.getWorldTransformMatrix(), tp = mt.transformPoint(tip.width * (1 - tip.originX) - 1, 0); this.muzzle = { x: tp.x, y: tp.y }; }
+    // ---- spawns
+    if (!this.done) while (this.events2.length && this.camX + this.VW >= this.events2[0].at) this.spawn(this.events2.shift());
+    this.updateRats(dt);
+    this.updateShots(dt);
+    this.updateBombs(dt);
+    this.updateCorpses(dt);
+    // ---- the scenery: chunks and the wall layers
+    this.chunks.forEach((im, i) => { const x = i * MINE.CW, on = x + MINE.CW > this.camX - 4 && x < this.camX + this.VW + 4; im.setVisible(on); if (on) im.setPosition(Math.round(this.sx(x)), 0); });
+    this.deep.tilePositionX = this.camX * 0.25; this.wall.tilePositionX = this.camX * 0.5;
+    const bx = this.endX, by = Math.round(this.ty(bx));
+    this.buffer.setPosition(Math.round(this.sx(bx)), this.sy(by + 1));
+    this.sign.setPosition(Math.round(this.sx(bx - 70)), this.sy(by - 110)); this.signTxt.setPosition(this.sign.x, this.sign.y - 17 * z);
+    // ---- sparks off the wheels going fast downhill
+    if (!C.air && !C.gone && C.v > 195 && Math.random() < dt * 30) this.sparks(C.x - 25 + Math.random() * 50, (yL + yR) / 2, 1);
+    // ---- particles, the muzzle flash, the aim mark
+    const g = this.fxG; g.clear();
+    for (let i = this.fx.length - 1; i >= 0; i--) {
+      const p = this.fx[i]; p.life -= dt; if (p.life <= 0) { this.fx.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; if (p.rise) p.vy -= 20 * dt; else p.vy += 260 * dt;
+      const s = Math.max(1, Math.round(p.size * z * (p.rise ? 1 + (1 - p.life / p.max) : Math.max(0.4, p.life / p.max))));
+      g.fillStyle(p.col, p.rise ? 0.6 * p.life / p.max : 1).fillRect(Math.round(this.sx(p.x) - s / 2), Math.round(this.sy(p.y) - s / 2), s, s);
+    }
+    this.flash = Math.max(0, this.flash - dt);
+    if (this.flash > 0 && this.muzzle) { const s = Math.round(3 * z); g.fillStyle(0xffd23f, 1).fillRect(Math.round(this.muzzle.x - s), Math.round(this.muzzle.y - s), s * 2, s * 2); g.fillStyle(0xffffff, 1).fillRect(Math.round(this.muzzle.x - s / 2), Math.round(this.muzzle.y - s / 2), s, s); }
+    const ag = this.aimG; ag.clear();
+    if (aim && this.ptr) {                                                           // a little crosshair under the finger
+      const ax = Math.round(this.sx(aim.x)), ay = Math.round(this.sy(aim.y)), u = Math.round(z);
+      ag.fillStyle(0xffffff, 0.8); for (const [ox, oy, w, h] of [[-7, 0, 4, 1], [4, 0, 4, 1], [0, -7, 1, 4], [0, 4, 1, 4]]) ag.fillRect(ax + ox * u, ay + oy * u, w * u, h * u);
+    }
+    // ---- HUD: how far along the line, and the goals
+    const bg = this.barG; bg.clear();
+    if (!this.done) {
+      const bw = Math.min(260, W * 0.34), bx0 = W / 2 - bw / 2, by0 = 16, u = Math.max(0, Math.min(1, C.x / this.endX));
+      bg.fillStyle(0x0a0c14, 0.62).fillRoundedRect(bx0 - 8, by0 - 8, bw + 16, 16, 6);
+      bg.fillStyle(0x7a8294, 1).fillRect(bx0, by0, bw, 2); for (let k = 0; k <= bw; k += 8) bg.fillStyle(0x5a3818, 1).fillRect(bx0 + k, by0 + 2, 3, 2);
+      bg.fillStyle(0xd83a3a, 1).fillRect(bx0 + bw - 2, by0 - 5, 4, 7);
+      bg.fillStyle(0x9a6634, 1).fillRect(Math.round(bx0 + bw * u - 6), by0 - 7, 12, 6); bg.fillStyle(0x3a3e4c, 1).fillRect(Math.round(bx0 + bw * u - 5), by0 - 1, 3, 3).fillRect(Math.round(bx0 + bw * u + 2), by0 - 1, 3, 3);
+      (this.goalHud || (this.goalHud = new GoalHud(this))).update([
+        { label: 'SHOOT THE RATS', frac: this.shot / this.total, right: this.shot + '/' + this.total, done: this.shot >= this.total },
+        { label: 'GOT AWAY', frac: 1 - this.esc / (MINE.escMax + 1), right: this.esc + '/' + MINE.escMax, hot: this.esc >= MINE.escMax },
+        { label: 'CART', frac: (MINE.hits - this.hits) / MINE.hits, right: (MINE.hits - this.hits) + '/' + MINE.hits, hot: this.hits >= MINE.hits - 1 }], 10, 46);
+    }
+  }
+
+  // the nearest live thing to shoot at (keys / pad A): bombs first if they're close
+  nearest() {
+    const C = this.cart; let best = null, bd = 1e9;
+    for (const b of this.bombs) { const d = Math.hypot(b.x - C.x, b.y - this.ty(C.x)); if (d < 220 && d < bd) { bd = d; best = { x: b.x, y: b.y }; } }
+    if (best) return best;
+    for (const r of this.rats) { if (r.dead || !this.shootable(r)) continue; const sx = r.x - this.camX; if (sx < 10 || sx > this.VW - 10) continue; const d = Math.abs(r.x - C.x) + (r.x < C.x ? 120 : 0); if (d < bd) { bd = d; best = { x: r.x, y: r.y - r.cy }; } }
+    return best;
+  }
+  shootable(r) { return r.kind !== 'miner' || r.up > 0.35; }
+
+  updateRats(dt) {
+    const z = this.z, C = this.cart;
+    for (let i = this.rats.length - 1; i >= 0; i--) {
+      const r = this.rats[i]; r.t += dt;
+      let gone = false;
+      if (r.kind === 'ledge') {
+        if (r.t < 0) { r.spr.setVisible(false); continue; }
+        r.spr.setVisible(true);
+        if (r.st === 'out') { r.a = Math.min(1, r.t / 0.3); if (r.t > 0.3) r.st = 'run'; }
+        else if (r.st === 'run') { r.x += r.vx * dt; if (r.x <= r.p.x0 + 10) { r.st = 'in'; r.t = 0; } }
+        else if (r.st === 'in') { r.a = 1 - Math.min(1, r.t / 0.25); if (r.t > 0.25) gone = 'hole'; }
+        r.spr.setTexture(r.frames[Math.floor(this.t * r.fps) % 2]).setAlpha(1).setScale(z / 1.1 * (r.st === 'run' ? 1 : 0.4 + 0.6 * (r.a || 0)));
+        r.spr.setPosition(Math.round(this.sx(r.x)), Math.round(this.sy(r.y)));
+      } else if (r.kind === 'miner') {
+        // up from behind the crate, a look round, a bomb, back down; then again
+        const cyc = r.t % 3.2, onScreen = r.x - this.camX < this.VW - 20;
+        const want = r.t > 0 && onScreen && cyc < 2.0 ? 1 : 0;
+        r.up += (want - r.up) * Math.min(1, dt * 10);
+        if (want && cyc > 0.9 && cyc < 1.0 && r.thrown < Math.floor(r.t / 3.2) + 1 && r.x > C.x + 60 && !this.done) { r.thrown = Math.floor(r.t / 3.2) + 1; r.throwT = 0.35; this.lob(r); }
+        r.throwT = Math.max(0, (r.throwT || 0) - dt);
+        r.y = r.base + 34 * (1 - r.up);
+        r.spr.setTexture(cyc > 0.6 && cyc < 1.0 && r.x > C.x + 60 ? 'mc_miner_b' : 'mc_miner').setFlipX(r.x > C.x);
+        r.spr.setPosition(Math.round(this.sx(r.x)), Math.round(this.sy(r.y + 17)));
+      } else {
+        r.x += r.vx * dt; r.y = r.y0 + Math.sin(r.t * 2.4) * 10;
+        if (!r.dropped && r.x < C.x + 220 && r.x > C.x + 100 && !this.done) { r.dropped = 1; this.lob(r, true); }
+        r.spr.setTexture(r.frames[Math.floor(this.t * r.fps) % 4]).setPosition(Math.round(this.sx(r.x)), Math.round(this.sy(r.y))).setRotation(Math.sin(r.t * 2.4 + 1) * 0.12);
+      }
+      if (!gone && r.x < this.camX - 40) gone = 'edge';
+      if (gone) { this.rats.splice(i, 1); r.spr.destroy(); if (!this.done) this.escaped(r); }
+    }
+  }
+  escaped(r) {
+    this.esc++; Sound.sfx('cackle');
+    const x = Math.max(this.camX + 30, Math.min(this.camX + this.VW - 30, r.x)), y = r.y - 30;
+    this.pop(this.sx(x), this.sy(Math.max(40, y)), 'GOT AWAY!', '#ff9a5a');
+    if (this.esc > MINE.escMax) this.time.delayedCall(400, () => this.finish(false, 'esc'));
+  }
+  // a cheese bomb lobbed at where the cart will be
+  lob(r, drop) {
+    const C = this.cart, T = drop ? 1.0 : 1.3, tx = C.x + C.v * T + 6, ty = this.ty(tx) - 40, sx = r.x - (drop ? 0 : 4), sy = r.y - (drop ? -8 : 30);
+    const vx = (tx - sx) / T, vy = (ty - sy - 0.5 * MINE.g * T * T) / T;
+    const spr = this.add.image(0, 0, 'mc_bomb').setScale(this.z).setDepth(4.5);
+    this.bombs.push({ x: sx, y: sy, vx, vy, spr, t: 0 });
+    Sound.sfx('swish');
+  }
+  updateBombs(dt) {
+    const C = this.cart;
+    for (let i = this.bombs.length - 1; i >= 0; i--) {
+      const b = this.bombs[i]; b.t += dt;
+      b.vy += MINE.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      b.spr.setTexture(Math.floor(this.t * 16) % 2 ? 'mc_bomb' : 'mc_bomb_b').setPosition(Math.round(this.sx(b.x)), Math.round(this.sy(b.y))).setRotation(b.t * 5);
+      const cy = this.ty(C.x) - 40;
+      let boom = null;
+      if (!C.gone && !this.done && Math.abs(b.x - C.x) < 38 && Math.abs(b.y - cy) < 32) boom = 'cart';
+      else if (b.y > this.ty(b.x) - 4 && this.seg(b.x).kind !== 'gap') boom = 'rail';
+      else if (b.y > MINE.RH + 20 || b.t > 4) boom = 'lost';
+      if (boom) { this.bombs.splice(i, 1); b.spr.destroy(); if (boom !== 'lost') this.blast(b.x, b.y, boom === 'cart'); }
+    }
+  }
+  blast(x, y, onCart) {
+    this.puff(x, y, 14, 0xffd23f, 140, 0.45, 3); this.puff(x, y, 8, 0xff7a2a, 90, 0.35, 3); this.puff(x, y - 4, 6, 0x5a5060, 30, 0.9, 4, true);
+    Sound.sfx('boom');
+    if (!onCart) return;
+    this.hits++; this.hurtT = 0.8; this.cart.bump = 1; this.cameras.main.shake(200, 0.012); buzz(80);
+    Sound.sfx(['ouch1', 'ouch2', 'ouch3'][Math.floor(Math.random() * 3)]);
+    if (this.hits >= MINE.hits) this.derail();
+  }
+  derail() {
+    const C = this.cart; if (C.gone) return;
+    C.gone = { t: 0, vx: C.v * 0.6, vy: -200, y: this.ty(C.x) - 10, spin: 4 }; C.v = 0;
+    Sound.sfx('crash'); Sound.sfx('ouchBig');
+    this.time.delayedCall(1100, () => this.finish(false, 'cart'));
+  }
+
+  updateShots(dt) {
+    for (let i = this.shots.length - 1; i >= 0; i--) {
+      const s = this.shots[i], ox = s.x, oy = s.y; s.life -= dt;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      s.spr.setPosition(Math.round(this.sx(s.x)), Math.round(this.sy(s.y)));
+      let hit = false;
+      const seg = (px, py, rr) => { const dx = s.x - ox, dy = s.y - oy, L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((px - ox) * dx + (py - oy) * dy) / L2)); return Math.hypot(ox + dx * u - px, oy + dy * u - py) < rr; };
+      for (let j = this.bombs.length - 1; j >= 0 && !hit; j--) { const b = this.bombs[j]; if (seg(b.x, b.y, 14)) { hit = true; this.bombs.splice(j, 1); b.spr.destroy(); this.blast(b.x, b.y, false); this.pop(this.sx(b.x), this.sy(b.y - 12), 'POP!', '#ffd23f'); } }
+      for (let j = this.rats.length - 1; j >= 0 && !hit; j--) {
+        const r = this.rats[j]; if ((r.kind === 'ledge' && r.t < 0) || !this.shootable(r)) continue;
+        if (seg(r.x, r.y - r.cy, r.r)) { hit = true; this.kill(r, j, s); }
+      }
+      if (hit || s.life <= 0 || s.y > MINE.RH + 10 || s.y < -10) { this.shots.splice(i, 1); s.spr.destroy(); }
+    }
+  }
+  kill(r, j, s) {
+    this.rats.splice(j, 1); this.shot++;
+    const x = r.x, y = r.y - r.cy;
+    this.puff(x, y, 10, 0xc8c0d0, 120, 0.4, 2); this.puff(x, y, 6, 0xffd23f, 150, 0.5, 2);
+    Sound.sfx(r.kind === 'flyer' ? 'splat' : 'squish'); Sound.sfx('kill');
+    const tex = r.spr.texture.key, im = this.add.image(r.spr.x, r.spr.y, tex).setOrigin(r.spr.originX, r.spr.originY).setScale(r.spr.scaleX, r.spr.scaleY).setFlipX(r.spr.flipX).setDepth(r.kind === 'miner' ? 4 : r.spr.depth);
+    r.spr.destroy();
+    this.corpses.push({ im, x, y: r.kind === 'flyer' ? r.y : r.y, vx: s.vx * 0.12, vy: -110 - Math.random() * 60, spin: (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 4), t: 0, oy: r.kind === 'flyer' ? 0 : 1 });
+    if (r.kind === 'flyer') { this.puff(x + 14, y, 8, 0xff7a2a, 100, 0.4, 3); Sound.sfx('boom'); }
+    if (this.shot === this.total) this.pop(this.sx(x), this.sy(y - 20), 'EVERY LAST RAT!', '#7dff8a');
+  }
+  updateCorpses(dt) {
+    for (let i = this.corpses.length - 1; i >= 0; i--) {
+      const c = this.corpses[i]; c.t += dt; c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+      c.im.setPosition(Math.round(this.sx(c.x)), Math.round(this.sy(c.y))).setRotation(c.im.rotation + c.spin * dt).setAlpha(c.t > 0.7 ? Math.max(0, 1 - (c.t - 0.7) * 3) : 1);
+      if (c.t > 1.1) { c.im.destroy(); this.corpses.splice(i, 1); }
+    }
+  }
+
+  sparks(x, y, n) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: -60 - Math.random() * 80, vy: -40 - Math.random() * 60, life: 0.3, max: 0.3, col: Math.random() < 0.5 ? 0xffd23f : 0xff9a2a, size: 1 }); }
+  puff(x, y, n, col, spd, life, size, rise) {
+    for (let i = 0; i < n; i++) { const a = rise ? -Math.PI / 2 + (Math.random() - 0.5) * 0.8 : Math.random() * Math.PI * 2, s = spd * (0.4 + Math.random() * 0.6) / 2; this.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life, max: life, col, size, rise }); }
+  }
+  pop(x, y, txt, col) {
+    const t = this.add.text(Math.round(x), Math.round(y), txt, this.f(9, col)).setOrigin(0.5).setDepth(12);
+    this.tweens.add({ targets: t, y: y - 30, alpha: 0, delay: 350, duration: 700, ease: 'Cubic.out', onComplete: () => t.destroy() });
+  }
+
+  finish(won, why) {
+    if (this.done) return;
+    this.done = true; this.doneT = this.t; this.aimG.clear(); this.barG.clear();
+    for (const b of this.bombs) b.spr.destroy(); this.bombs = [];
+    let body;
+    const all = this.shot >= this.total;
+    if (won) {
+      Sound.sfx('power'); Sound.music('win'); Sound.say('woohoo', { force: true });
+      if (this.practice) body = 'PRACTICE RIDE DONE!';
+      else if (this.prize) { Progress.giveGun(this.prize.id); body = 'A CRATE AT THE BUFFERS!\n\nNEW GUN: ' + this.prize.name; }
+      else if (Run.on) { Run.freePerk = 'gold'; body = 'BONUS CLEAR!\n\nA LEGENDARY PERK!'; }
+      else { const lives = Math.min(CFG.maxLives, (this.registry.get('lives') || CFG.startLives) + 1); this.registry.set('lives', lives); body = 'END OF THE LINE!\n\n+1 LIFE'; }
+      body += '\n\n' + (all ? 'EVERY LAST RAT!' : 'RATS ' + this.shot + ' / ' + this.total) + Bonus.win(this);
+    } else {
+      Sound.music('lose');
+      body = (why === 'cart' ? 'OFF THE RAILS!' : 'TOO MANY GOT AWAY!') + '\n\nRATS ' + this.shot + ' / ' + this.total;
+    }
+    const W = this.scale.width, H = this.scale.height, D = 30;
+    this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(D);
+    this.add.text(W / 2, H * 0.2, won ? 'BONUS CLEAR!' : why === 'cart' ? 'DERAILED' : 'RIDE OVER', { fontFamily: PIXEL, fontSize: '22px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 6 }).setOrigin(0.5).setDepth(D + 1);
+    body += won ? '' : Bonus.lose(this);
+    this.add.text(W / 2, H * 0.32, body, { fontFamily: PIXEL, fontSize: '10px', color: '#ffffff', align: 'center', lineSpacing: 8 }).setOrigin(0.5, 0).setDepth(D + 1);
+    const pad = typeof inputDevice === 'function' && inputDevice() === 'pad';
+    const btn = (x, label, fn, col) => {
+      const b = this.add.text(x, H * 0.82, label, { fontFamily: PIXEL, fontSize: '11px', color: '#1a1020', backgroundColor: col, padding: { x: 12, y: 10 } }).setOrigin(0.5).setDepth(D + 2).setInteractive({ useHandCursor: true });
+      b.on('pointerup', () => { if (this.t - this.doneT > 0.5) fn(); });
+    };
+    const more = Bonus.canAgain(this);
+    btn(more ? W / 2 - 80 : W / 2, pad ? 'A: MAP' : 'MAP', () => this.leave(), '#ffd23f');
+    if (more) btn(W / 2 + 80, pad ? 'X: AGAIN' : 'AGAIN', () => this.again(), '#ffb07a');
+    this.exitBtn.setVisible(false);
+  }
+  again() { if (this.leaving || !Bonus.canAgain(this)) return; this.leaving = true; this.cameras.main.fadeOut(200, 0, 0, 0); this.time.delayedCall(220, () => this.scene.restart()); }
+  leave() { if (this.leaving) return; this.leaving = true; this.cameras.main.fadeOut(250, 0, 0, 0); this.time.delayedCall(280, () => { if (typeof BarRoom !== 'undefined' && BarRoom.back) { BarRoom.back = false; this.scene.start('barroom'); return; } this.scene.start(Run.on ? 'runpick' : 'select', Run.on ? { phase: Run.freePerk ? 'perk' : 'route' } : undefined); }); }
+}

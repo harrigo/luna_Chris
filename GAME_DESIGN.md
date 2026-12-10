@@ -4019,3 +4019,28 @@ Fountain, L5.5: circus tents, party lights, bunting).
   sprite) fly apart spinning ("SLICED!", "HALVED!", "ONE PIZZA, TWO SLICES!", a chip "shing"). Fondue pools only slow
   it to 0.75 (not 0.2). Squeaks instead of an engine.
 - All rides: hold DOWN to tilt (wheelie / nose up / lean back) for +100 a second; a hit is a WIPEOUT, not a heart.
+
+## v3.265 - Mine Cart Mayhem: a ride-and-shoot bonus level (src/minecart.js)
+Harri, after the rides: "any other ideas like a mine cart level where you are in a cart and shoot? Maybe this is a
+bonus and you have to shoot all the enemies". A new bonus scene (`minecart`), an on-rails light-gun ride.
+- Chris stands in a wooden mine cart down an old cheese mine. The cart rolls by itself (150 art px/s on the flat, up to
+  250 downhill, down to 95 uphill), sparks off the wheels when it's flying, and LEAPS the broken bits of track (an arc
+  over the gap, a clang and a shake on landing). About 60 s to the buffers at the end (9000 px of track).
+- Track is made fresh every go: flats, hills, timber trestle bridges over the drop, gaps to leap. The near layer
+  (rock, rails, sleepers, trestles, ledges, crates, lanterns, the MINE EXIT arch) is drawn once into 514-px canvas
+  chunks (2 px overlap, so no seams at phone zoom); two wall layers (timber arches, cheese clusters) scroll behind.
+  View = 300 art px tall (z = 1.37 on an 870x412 phone), same pixel size as Chris and the enemies.
+- Three kinds of rat (34-41 a ride): LEDGE RATS (the running sack rat) scurry along shelves on the back wall to a hole;
+  MINER RATS (new art: hard hat with lamp, dungarees) pop up from behind crates by the track and lob lit cheese bombs
+  at where the cart will be; ROCKET RATS fly in low from ahead, some dropping a bomb. Later in the ride: pairs on the
+  shelves and rocket rats in threes.
+- Controls: hold anywhere on the screen and he aims and fires there (a light-gun, with a small crosshair under the
+  finger). Keys: hold Space/Z/X to fire at the nearest rat; pad aim stick, or A for the nearest. Generous hit circles
+  (rats 17-21, bombs 14), swept shots.
+- Goals (GoalHud): SHOOT THE RATS n/total, GOT AWAY (a 4th escapee ends the ride: "RIDE OVER"), CART 3/3 (three bombs
+  on the cart and it's DERAILED: it tumbles off into the dark). Shoot every rat: "EVERY LAST RAT!".
+- Prize: the usual bonus-room rules (3 tries, a gun / +1 life, spare goes +50 cheddar; a run's bonus stop = legendary
+  perk). On the map between L5 and L6 (open once L5 is beaten), a cabinet in the Moon Bar's arcade (the cabinets are
+  now 48 apart to fit it), and in RUN_BONUS.
+- New tune `minecart`: E minor, 160 bpm, a galloping clickety-clack (bass root/fifth/fifth/octave, drums k.hhs.hk),
+  an 8-bar ride theme twice then an 8-bar "deep seam" section. Phone-speaker loudness -25 dB (level6 -26).

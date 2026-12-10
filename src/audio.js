@@ -772,6 +772,27 @@ const Sound = (() => {
       { drums: true, p: 'k.hsh.k.hkh.s.hh', vol: 1 }
     ] }),
 
+    // MINE CART MAYHEM (minecart.js): a galloping ride down the rails in E minor - the bass clatters like wheels over
+    // the joints (root, fifth-fifth, octave), the drums go clickety-clack. A: the ride (8 bars); B: down in the deep
+    // seam, darker, the lead dropping to a low square, then back out into the light.
+    minecart: song({ bpm: 160, order: 'AAB',
+      A: { hook: true, ch: [
+        { p: J('E5:2 G5:1 E5:1 B5:2 E5:2 G5:2 A5:2 B5:4', 'C6:2 B5:1 A5:1 G5:2 E5:2 G5:2 A5:2 G5:4', 'F#5:2 A5:1 F#5:1 D6:2 A5:2 F#5:2 G5:2 A5:4', 'B5:2 A5:2 G5:2 F#5:2 D#5:4 B4:4',
+                'E5:2 G5:1 E5:1 B5:2 E6:2 D6:2 B5:2 G5:4', 'C6:2 E6:1 C6:1 G5:2 C6:2 B5:2 A5:2 G5:4', 'A5:2 C6:2 E6:2 C6:2 B5:2 A5:2 G5:2 F#5:2', 'G5:2 F#5:2 D#5:2 F#5:2 E5:8'),
+          w: 'pulse', duty: 0.5, vol: 0.14, gate: 0.75 },
+        { p: J(arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([47, 51, 54]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([45, 48, 52]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.25, vol: 0.055, gate: 1 },
+        { p: J(...[40, 36, 38, 35, 40, 36, 45, 35].map(r => `${r}:2 ${r + 7}:1 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2 ${r}:2 ${r + 7}:1 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2`)), w: 'triangle', vol: 0.34, gate: 0.7 },
+        { drums: true, p: 'k.hhs.hkk.hhs.hh', vol: 1 }
+      ] },
+      B: { ch: [
+        { p: J('E5:4 D5:4 C5:4 G5:4', 'F#5:4 E5:4 D5:4 A5:4', 'G5:2 F#5:2 E5:2 B4:2 E5:2 G5:2 B5:4', 'D#6:4 B5:4 A5:2 F#5:2 D#5:4',
+                'E5:4 D5:4 C5:4 G5:4', 'F#5:4 E5:4 D5:4 A5:4', 'G5:2 A5:2 B5:2 E6:2 D6:2 B5:2 G5:4', 'F#5:2 G5:2 A5:2 B5:2 D#6:8'),
+          w: 'pulse', duty: 0.25, vol: 0.15, gate: 0.85 },
+        { p: J(arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([52, 55, 59]), arpBar([47, 51, 54]), arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([52, 55, 59]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.125, vol: 0.05, gate: 1 },
+        { p: J(...[36, 38, 40, 35, 36, 38, 40, 35].map(r => `${r}:2 ${r + 7}:1 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2 ${r}:2 ${r + 7}:1 ${r + 7}:1 ${r + 12}:2 ${r + 7}:2`)), w: 'triangle', vol: 0.34, gate: 0.7 },
+        { drums: true, p: 'k.h.s.h.k.hks.hh', vol: 0.95 }
+      ] } }),
+
     // The final boss: the Grand Rat-King. Fastest thing in the game.
     final: build({ bpm: 176, ch: [
       { p: J('D5:1 D5:1 D6:2 A5:2 F5:2 D5:1 D5:1 C6:2 A5:2 F5:2', 'A#4:1 A#4:1 A#5:2 F5:2 D5:2 C5:1 C5:1 C6:2 G5:2 E5:2',
