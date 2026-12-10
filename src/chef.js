@@ -1,29 +1,28 @@
 // =====================================================================================================================
 //  chef.js - CHEF'S BREAK : Chris cooks between waves
 //  ------------------------------------------------------------------------------------------------------------------
-//  Once a level, after a wave is cleared (wave 2 normally), the fight stops for a breather: the world dims, a little
-//  kitchen drops in front of it - a tiled wall, a worktop, a camping hob - and Chris stands behind the counter with a
-//  frying pan instead of his gun.
-//    1. CATCH (up to 12 s): ingredients tumble down - bread, cheese, ham, tomato, gherkin - and the odd bit of rat junk
-//       (an old boot, a sock, a fish skeleton). Walk left and right to catch them in the pan. Junk knocks the top layer
-//       off. Six layers fills the pan and ends the catch early.
-//    2. COOK: he takes the pan to the hob, the layers squash into a toastie, and a gauge fills from pale to golden to
-//       burnt. Tap (fire / jump / bash) to FLIP it when it's golden. Two sides.
-//    3. THE DISH: it's plated up and Chris eats it. A good dish heals and gives something for the fight ahead; a bad one
-//       just gives a few points - nothing is ever taken away (depth, not difficulty).
-//  The world is frozen the whole time (Level1.update hands the frame to chefUpdate), so nothing can hurt him.
-//  Everything here is HUD depth (19.5 - 19.8): crisp, unlit, under the hearts and score, under the steady gravity-flip
-//  camera's line. Mixed into Level1 (ChefMixin). Hooks in main.js: chefInit (level set-up), chefWant/chefStart
-//  (updateWaves, instead of nextWave once), chefUpdate (update, while state === 'chef').
+//  Once a level, after a wave is cleared (wave 2 normally), Chris takes a break - in the level itself. The crate on his
+//  back hops off and UNFOLDS on the planet beside him: a worktop on cross legs, a gas hob, a striped awning that pops
+//  up, a folding stool. He swaps his gun for a frying pan with a twirl.
+//    1. CATCH (up to 12 s): ingredients tumble out of the sky round the kitchen - bread, cheese, ham, tomato, gherkin -
+//       and the odd bit of rat junk (an old boot, a sock, a fish skeleton). He walks, jumps and jets as normal to catch
+//       them in the pan; they stack up in it. Junk knocks the top layer off. Six layers ends the catch early.
+//    2. COOK: walk to the hob (an arrow shows it; after 4 s he goes by himself). The layers squash into a toastie, a
+//       gauge over the hob runs pale -> golden -> burnt. Tap (fire / jump / bash) to FLIP it when it's golden. Two sides.
+//    3. EAT: he takes it to the stool, sits down and eats it off the worktop. A good dish heals and gives something for
+//       the fight ahead; a bad one just gives a few points - nothing is ever taken away (depth, not difficulty).
+//    4. The kitchen folds back up into the crate, which hops back onto his back, the gun comes back, next wave.
+//  No rats, no hazards, no shooting while it's on (Level1.update hands the frame to chefUpdate, which runs only Chris's
+//  own movement), and he can't be hurt. The kitchen parts are world props (this.actors), one art pixel = one unit.
+//  Mixed into Level1 (ChefMixin). Hooks in main.js: chefInit (level set-up), chefWant/chefStart (updateWaves, instead
+//  of nextWave once), chefUpdate (update, while state === 'chef').
 // =====================================================================================================================
 const CHEF = {
   catchT: 12, need: 6,                 // seconds of catching at most; layers that fill the pan
   every: [0.5, 0.78], fall: [105, 150],   // seconds between drops; fall speed (world units / s)
   junkK: 0.24,                         // how much of what falls is rat junk
-  speed: 310,                          // Chris's walking speed behind the counter (world units / s)
   cook: 0.36,                          // how fast a side cooks (gauge per second: burnt at 1 after ~2.8 s)
-  gold: [0.42, 0.74], perfect: [0.52, 0.66],   // the golden part of the gauge, and the perfect bit in its middle
-  D: 19.5                              // base depth (HUD: see pixellook PX_HUD_DEPTH 19, gflip GV.hudDepth 19.8)
+  gold: [0.42, 0.74], perfect: [0.52, 0.66]    // the golden part of the gauge, and the perfect bit in its middle
 };
 const CHEF_GOOD = ['bread', 'cheese', 'ham', 'tomato', 'pickle'];
 const CHEF_JUNK = ['boot', 'sock', 'bone'];
@@ -98,44 +97,47 @@ function makeChefArt(scene) {
   toast('ck_toast1', 0xffd870, 0xf0a838, 0xb86a1c);
   toast('ck_toast2', 0xd08a40, 0xa05a20, 0x6a3410);
   toast('ck_toast3', 0x5a4030, 0x3a2a20, 0x1a1410, true);
-  // the kitchen: wall tiles, worktop, cupboards, the hob and its flame
-  pixSprite(scene, 'ck_tile', 24, 24, a => {
-    a.rect(0, 0, 23, 23, 0x8a7a6a); a.rect(0, 0, 22, 22, 0xf0e6cc); a.rect(1, 1, 21, 21, 0xe4d8b8);
-    a.line([[1, 1], [21, 1]], 0xfff8e4); a.line([[1, 1], [1, 21]], 0xfff8e4); a.line([[2, 21], [21, 21]], 0xcabc98); a.line([[21, 2], [21, 21]], 0xcabc98);
-    a.px(17, 5, 0xfff8e4); a.px(18, 4, 0xfff8e4);
+  // THE FOLDING CAMP KITCHEN: a crate on his back that unfolds into a worktop on cross legs, a hob, a striped awning
+  // and a stool. All drawn at one art pixel = one world unit, standing on the planet like any other prop.
+  const CRATE = [0xd8a868, 0xa87438, 0x6a4420];
+  pixSprite(scene, 'kc_crate', 36, 26, a => {                                    // shut: a stencilled crate with a rope handle
+    a.rect(0, 4, 35, 25, CRATE[1]); a.rect(0, 4, 35, 5, CRATE[0]); a.rect(0, 24, 35, 25, CRATE[2]);
+    for (const y of [11, 18]) a.line([[1, y], [34, y]], CRATE[2]);
+    a.rect(2, 4, 4, 25, CRATE[2]); a.rect(31, 4, 33, 25, CRATE[2]);
+    a.line([[13, 4], [14, 0], [21, 0], [22, 4]], 0xe8d8a8);                     // the handle
+    a.ell(18, 15, 4, 4, [0xffffff, 0xe8e8f0, 0xb8b8c8]); a.rect(14, 11, 22, 13, 0xffffff); a.rect(15, 9, 21, 11, 0xffffff);   // a chef's hat stencil
   });
-  pixSprite(scene, 'ck_tile2', 24, 24, a => {                                    // every so often a blue tile with a cheese on it
-    a.rect(0, 0, 23, 23, 0x8a7a6a); a.rect(0, 0, 22, 22, 0x6a8ad8); a.rect(1, 1, 21, 21, 0x5a78c8);
-    a.line([[1, 1], [21, 1]], 0x9ab4f0); a.line([[1, 1], [1, 21]], 0x9ab4f0);
-    a.poly([[4, 17], [18, 17], [18, 8], [6, 12]], CHZ); a.px(9, 14, CHZ[2]); a.px(14, 12, CHZ[2]); a.px(12, 15, CHZ[2]);
+  pixSprite(scene, 'kc_crate_o', 36, 30, a => {                                  // the lid flipped up
+    a.rect(0, 8, 35, 29, CRATE[1]); a.rect(0, 28, 35, 29, CRATE[2]); a.rect(2, 8, 4, 29, CRATE[2]); a.rect(31, 8, 33, 29, CRATE[2]);
+    a.rect(4, 8, 31, 12, 0x3a2418);                                               // the dark inside
+    a.poly([[0, 8], [35, 8], [31, 0], [4, 0]], CRATE);
   });
-  pixSprite(scene, 'ck_wood', 32, 12, a => {
-    a.rect(0, 0, 31, 11, WOOD[1]); a.rect(0, 0, 31, 1, WOOD[0]); a.rect(0, 10, 31, 11, WOOD[2]);
-    a.line([[2, 4], [12, 4]], WOOD[2]); a.line([[16, 6], [29, 6]], WOOD[2]); a.line([[5, 8], [10, 8]], WOOD[0]);
+  pixSprite(scene, 'kc_bench', 100, 40, a => {                                   // the worktop on folding cross legs (top at y 4: 36 up)
+    a.rect(0, 4, 99, 9, CRATE[1]); a.line([[0, 4], [99, 4]], CRATE[0]); a.line([[0, 9], [99, 9]], CRATE[2]);
+    for (const x of [8, 60]) { a.line([[x, 10], [x + 30, 39]], 0x8a90a2, 2); a.line([[x + 30, 10], [x, 39]], 0x5a6072, 2); a.ell(x + 15, 24, 1, 1, 0xdfe6f0); }
+    a.rect(52, 2, 78, 3, 0xe8d0a0); a.rect(53, 1, 77, 1, 0xf4e0b8);              // a chopping board, a knife
+    a.poly([[58, 0], [70, 0], [70, 0], [58, 0]], 0xdfe6f0); a.line([[57, 0], [69, 0]], 0xdfe6f0); a.rect(70, 0, 75, 0, CRATE[2]);
   });
-  pixSprite(scene, 'ck_cab', 48, 40, a => {                                      // cupboard doors, a knob each
-    a.rect(0, 0, 47, 39, 0x5e3a1c); a.rrect(2, 2, 22, 37, 1, [0xb07a40, 0x8a5a2c, 0x5e3a1c]); a.rrect(25, 2, 45, 37, 1, [0xb07a40, 0x8a5a2c, 0x5e3a1c]);
-    a.rect(5, 5, 19, 34, 0x9a6634); a.rect(28, 5, 42, 34, 0x9a6634);
-    a.ell(19, 20, 1, 1, [0xffe080, 0xd0a030, 0x806010]); a.ell(28, 20, 1, 1, [0xffe080, 0xd0a030, 0x806010]);
+  pixSprite(scene, 'kc_hob', 32, 10, a => {                                      // a single gas ring with a knob
+    a.rrect(0, 3, 31, 9, 2, [0xd8dce8, 0x9aa0b4, 0x5a6074]); a.ell(16, 2, 9, 2, [0x8a90a2, 0x4a5062, 0x262a36]);
+    a.ell(4, 6, 2, 2, [0xff7060, 0xd03020, 0x801010]);
   });
-  pixSprite(scene, 'ck_hob', 64, 14, a => {                                      // a little camping hob
-    a.rrect(0, 4, 63, 13, 2, [0xd8dce8, 0x9aa0b4, 0x5a6074]); a.rect(2, 6, 61, 6, 0xf0f4ff);
-    a.ell(32, 3, 14, 2, IRON); a.line([[20, 3], [44, 3]], 0x3a3a48);
-    a.ell(8, 10, 2, 2, [0xff7060, 0xd03020, 0x801010]); a.ell(56, 10, 2, 2, [0xff7060, 0xd03020, 0x801010]);
+  for (let f = 0; f < 2; f++) pixSprite(scene, 'kc_flame' + f, 20, 12, a => {    // blue gas flames, two frames
+    for (let k = 0; k < 4; k++) { const x = 1 + k * 5, hgt = 5 + ((k + f) % 3) * 3; a.poly([[x, 11], [x + 2, 11 - hgt], [x + 4, 11]], [0xc8f0ff, 0x4aa8ff, 0x2050c0]); }
   });
-  for (let f = 0; f < 2; f++) pixSprite(scene, 'ck_flame' + f, 28, 14, a => {     // blue gas flames, two frames
-    for (let k = 0; k < 6; k++) { const x = 2 + k * 5, hgt = 6 + ((k + f) % 3) * 3; a.poly([[x, 13], [x + 2, 13 - hgt], [x + 4, 13]], [0xc8f0ff, 0x4aa8ff, 0x2050c0]); a.px(x + 2, 12, 0xffffff); }
+  pixSprite(scene, 'kc_awning', 112, 112, a => {                                 // a striped awning on two poles (pops up)
+    for (const x of [8, 103]) { a.rect(x - 1, 16, x + 1, 111, 0x8a90a2); a.line([[x - 1, 16], [x - 1, 111]], 0xc8cede); }
+    for (let x = 0; x < 112; x++) { const red = Math.floor(x / 14) % 2 === 0, c = red ? [0xff7a6a, 0xd83a2a, 0x8a1a14] : [0xfff6e0, 0xe8dcc0, 0xb0a080];
+      a.line([[x, 4], [x, 15]], x % 14 < 2 ? c[2] : c[1]); a.px(x, 4, c[0]);
+      const sc = 7 - Math.abs(x % 14 - 7); if (sc > 2) a.line([[x, 16], [x, 16 + Math.min(4, sc - 2)]], c[1]); }
+    a.poly([[0, 4], [111, 4], [104, 0], [7, 0]], [0xff9a8a, 0xd83a2a, 0x8a1a14]);
+    a.line([[100, 22], [100, 34]], 0x3a3a48); a.rrect(96, 34, 104, 43, 1, [0xfff6c0, 0xffd860, 0xb08020]); a.rect(99, 37, 101, 40, 0xffffff);   // a lantern on a hook
   });
-  // things hanging off the rail along the top of the wall
-  pixSprite(scene, 'ck_ladle', 14, 34, a => { a.line([[7, 0], [7, 2]], 0x5a5a6a); a.rect(6, 3, 8, 24, 0xa8aebe); a.line([[6, 3], [6, 24]], 0xdfe6f0); a.ell(7, 28, 6, 4, [0xdfe6f0, 0x9aa4b4, 0x5a6272]); a.ell(7, 27, 4, 2, 0x5a6272); });
-  pixSprite(scene, 'ck_whisk', 12, 34, a => { a.line([[6, 0], [6, 2]], 0x5a5a6a); a.rect(5, 3, 7, 14, WOOD[1]); a.line([[5, 3], [5, 14]], WOOD[0]);
-    for (const dx of [-5, -2, 2, 5]) a.line([[6, 15], [6 + dx, 23], [6 + Math.round(dx * 0.8), 30], [6, 33]], 0xc8cede); });
-  pixSprite(scene, 'ck_spat', 14, 34, a => { a.line([[7, 0], [7, 2]], 0x5a5a6a); a.rect(6, 3, 8, 18, WOOD[1]); a.line([[6, 3], [6, 18]], WOOD[0]); a.rrect(2, 19, 12, 33, 1, [0xdfe6f0, 0x9aa4b4, 0x5a6272]);
-    for (const x of [5, 7, 9]) a.line([[x, 22], [x, 30]], 0x5a6272); });
-  pixSprite(scene, 'ck_pot', 26, 24, a => { a.line([[13, 0], [13, 3]], 0x5a5a6a); a.line([[7, 6], [13, 3], [19, 6]], 0x5a5a6a); a.rrect(3, 7, 22, 22, 2, [0xff9a5a, 0xd8602a, 0x8a3414]);
-    a.rect(1, 7, 24, 8, 0xffb080); a.rect(0, 11, 2, 13, 0x8a3414); a.rect(23, 11, 25, 13, 0x8a3414); a.line([[6, 10], [6, 19]], 0xffc0a0); });
-  pixSprite(scene, 'ck_garlic', 14, 38, a => { a.line([[7, 0], [7, 36]], 0xc8a868);
-    for (let k = 0; k < 4; k++) { const y = 6 + k * 8, x = 7 + (k % 2 ? 2 : -2); a.ell(x, y, 4, 4, [0xffffff, 0xece4d8, 0xb8ac98]); a.line([[x, y - 4], [x, y + 3]], 0xd8ccb8); } });
+  pixSprite(scene, 'kc_stool', 22, 18, a => {                                    // a folding stool, canvas seat
+    a.rect(0, 0, 21, 3, 0x4a7ad0); a.line([[0, 0], [21, 0]], 0x8ab4ff);
+    a.line([[2, 4], [19, 17]], 0x8a90a2, 2); a.line([[19, 4], [2, 17]], 0x5a6072, 2);
+  });
+  pixSprite(scene, 'kc_arrow', 14, 16, a => { a.poly([[4, 0], [9, 0], [9, 7], [13, 7], [6, 15], [0, 7], [4, 7]], [0xfff6a0, 0xffd23f, 0xc08a10]); });
   // the doneness gauge: pale, golden (the perfect bit brightest), dark, burnt
   pixSprite(scene, 'ck_gauge', 100, 10, a => {
     a.rect(0, 0, 99, 9, INK);
@@ -158,242 +160,280 @@ const ChefMixin = {
 
   // is now the moment? once a level, after wave 2 (or the first clear after that, if the moon is mid-flip)
   chefWant() {
-    if (this.chefDone || this.ck || this.camp || this.training || !this.def || this.def.cave || this.def.gorge || this.def.chef === false || this.ic) return false;
+    const d = this.def;
+    if (this.chefDone || this.ck || this.camp || this.training || !d || d.cave || d.gorge || d.ocean || d.parm || d.saucer || d.chef === false || this.ic) return false;
     if (typeof Rush !== 'undefined' && Rush.on) return false;
     if (!this.waves || this.waves.length < 4 || this.waveIdx < 1 || this.waveIdx + 1 >= this.waves.length) return false;
     if (this.gv && this.gv.st !== 'idle') return false;
-    return this.state === 'play' && this.pl && this.pl.hp > 0;
+    const P = this.pl;
+    return this.state === 'play' && P && P.hp > 0 && !P.pit && !P.ob && !P.swim;
   },
+
+  // a world prop of the kitchen: placed on the planet every frame like Bessie and the rat-ship (this.actors)
+  chefProp(key, theta, h, depth, ox, oy) {
+    const spr = this.add.image(0, 0, key).setOrigin(ox === undefined ? 0.5 : ox, oy === undefined ? 1 : oy).setDepth(depth);
+    spr.bsx = 1; spr.bsy = 1;
+    const a = { spr, theta, h, rot: 0 }; this.actors.push(a); this.ck.props.push(a); return a;
+  },
+  chefAt(u) { return wrap(this.ck.K + u / R); },                          // a spot so many world units along from the kitchen
 
   chefStart() {
     makeChefArt(this);
     this.chefDone = true; this.state = 'chef';
-    const W = this.W, H = this.H, z = this.zoom, D = CHEF.D;
-    const half = Math.min(W * 0.28, 250), kx0 = Math.round(W / 2 - half), kx1 = Math.round(W / 2 + half);
-    const ky0 = Math.round(Math.max(84, H * 0.29)), cy = Math.round(H * 0.75);
-    const objs = [], add = o => { objs.push(o); return o; };
-    const C = this.ck = { st: 'in', t: 0, kx0, kx1, ky0, cy, objs, items: [], layers: [], good: 0, flips: [], side: 0, done: 0, spawnT: 0.8, catchT: CHEF.catchT,
-      x: W / 2, vx: 0, fireWas: true, puffT: 0, hissT: 0, panX: W / 2, panY: cy - 30 };
-    C.dim = add(this.add.rectangle(0, 0, W, H, 0x0a0614, 1).setOrigin(0).setDepth(D).setAlpha(0));
-    // the kitchen: tiled wall, a shelf along the top, the worktop and the cupboards under it
-    C.wall = add(this.add.tileSprite(kx0, ky0, kx1 - kx0, cy - ky0, 'ck_tile').setOrigin(0).setTileScale(z).setDepth(D + 0.01));
-    for (let i = 0; i < 5; i++) {                                               // a few blue cheese tiles, scattered
-      const ts = 24 * z, cols = Math.floor((kx1 - kx0) / ts), rows = Math.floor((cy - ky0) / ts);
-      const gx = (i * 7 + 3) % Math.max(1, cols), gy = (i * 3 + 1) % Math.max(1, rows);
-      add(this.add.image(kx0 + gx * ts, ky0 + gy * ts, 'ck_tile2').setOrigin(0).setScale(z).setDepth(D + 0.015));
-    }
-    add(this.add.tileSprite(kx0 - 8, ky0 - 8 * z, kx1 - kx0 + 16, 12 * z, 'ck_wood').setOrigin(0).setTileScale(z).setDepth(D + 0.02));
-    { const hang = ['ck_ladle', 'ck_whisk', 'ck_spat', 'ck_pot', 'ck_garlic'], n = Math.max(3, Math.floor((kx1 - kx0) / (70 * z)));
-      for (let i = 0; i < n; i++) { if (i === Math.floor(n / 2)) continue;                 // (the middle stays clear for the words)
-        add(this.add.image(Math.round(kx0 + (i + 0.5) * (kx1 - kx0) / n), ky0 + 3 * z, hang[i % hang.length]).setOrigin(0.5, 0).setScale(z).setDepth(D + 0.03)); } }
-    C.counter = add(this.add.tileSprite(kx0 - 14, cy, kx1 - kx0 + 28, 12 * z, 'ck_wood').setOrigin(0).setTileScale(z).setDepth(D + 0.2));
-    add(this.add.tileSprite(kx0 - 8, cy + 12 * z, kx1 - kx0 + 16, H - cy, 'ck_cab').setOrigin(0).setTileScale(z).setDepth(D + 0.2));
-    C.hob = add(this.add.image(W / 2, cy + 1, 'ck_hob').setOrigin(0.5, 1).setScale(z).setDepth(D + 0.21));
-    C.flame = add(this.add.image(W / 2, cy - 2 * z, 'ck_flame0').setOrigin(0.5, 1).setScale(z).setDepth(D + 0.205).setVisible(false));
-    // Chris, behind the counter, with the pan
-    C.rig = new ChrisRig(this); C.rig.root.setDepth(D + 0.1);
-    C.rig.setWeapon({ gunTex: 'ck_pan', tipTex: 'ck_none' }); C.rig.gun.setScale(1);
-    C.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0, power: 0, duck: false, facing: 1 };
-    C.toast = add(this.add.image(0, 0, 'ck_toast0').setOrigin(0.5, 1).setScale(z).setDepth(D + 0.15).setVisible(false));
-    // the gauge (cooking only) and the words
-    C.gauge = add(this.add.image(W / 2, ky0 + 30 * z, 'ck_gauge').setScale(z).setDepth(D + 0.25).setVisible(false));
-    C.tick = add(this.add.image(0, C.gauge.y - 4 * z, 'ck_tick').setOrigin(0.5, 1).setScale(z).setDepth(D + 0.26).setVisible(false));
-    const txt = (y, s, size, col) => add(this.add.text(W / 2, y, s, { fontFamily: PIXEL, fontSize: size + 'px', color: col, stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(D + 0.28));
-    C.title = txt(ky0 - 22, "CHEF'S BREAK!", 16, '#ffd23f').setAlpha(0);
-    C.hint = txt(ky0 + 14, 'CATCH!', 9, '#ffffff').setAlpha(0);
-    C.pips = [];                                                                // six little pips: how full the pan is
-    for (let i = 0; i < CHEF.need; i++) C.pips.push(add(this.add.image(W / 2 + (i - (CHEF.need - 1) / 2) * 15 * z, ky0 + 30 * z, 'ck_star0').setScale(z * 0.8).setDepth(D + 0.27).setAlpha(0)));
-    C.timer = add(this.add.rectangle(W / 2, ky0 + 2, kx1 - kx0 - 20, 3, 0xffd23f, 1).setOrigin(0.5, 0).setDepth(D + 0.27).setAlpha(0));
-    if (this.rig && this.rig.root) { C.hidRig = this.rig.root.visible; this.rig.root.setVisible(false); }
-    this.tweens.add({ targets: C.dim, alpha: 0.72, duration: 400 });
-    for (const o of objs) if (o !== C.dim && o !== C.title && o !== C.hint && !C.pips.includes(o) && o !== C.timer && o.visible) { const y = o.y; o.y -= H; this.tweens.add({ targets: o, y, duration: 520, ease: 'Back.easeOut' }); }
-    this.tweens.add({ targets: [C.title, C.hint, C.timer, ...C.pips], alpha: 1, duration: 300, delay: 350 });
-    Sound.sfx('whoosh'); Sound.sfx('ding');
+    const P = this.pl, f = P.facing || 1, K = wrap(P.theta + f * 70 / R);
+    const C = this.ck = { st: 'unpack', t: 0, K, f, props: [], items: [], layers: [], hud: [], good: 0, flips: [], done: 0, spawnT: 0.6, catchT: CHEF.catchT,
+      fireWas: true, puffT: 0, hissT: 0 };
+    P.vx = 0;                                                          // (hurt() ignores him while state isn't 'play')
+    // the crate comes off his back in a little arc and lands where the kitchen will be
+    C.crate = this.chefProp('kc_crate', wrap(P.theta), P.h + 40, 2.9); C.crateFrom = P.theta;
+    C.bench = this.chefProp('kc_bench', K, 0, 2.8); C.bench.spr.bsy = 0.02; C.bench.spr.setVisible(false);
+    C.awn = this.chefProp('kc_awning', K, 0, 2.6); C.awn.spr.bsy = 0.02;
+    C.hob = this.chefProp('kc_hob', this.chefAt(34), 36, 2.85); C.hob.spr.bsx = C.hob.spr.bsy = 0.02;
+    C.flame = this.chefProp('kc_flame0', this.chefAt(34), 43, 2.86); C.flame.spr.setAlpha(0);
+    C.stool = this.chefProp('kc_stool', this.chefAt(-72), 0, 2.82); C.stool.spr.bsx = C.stool.spr.bsy = 0.02;
+    for (const a of [C.bench, C.awn, C.hob, C.stool]) a.spr.setAlpha(0);
+    // HUD: the title, six pips (how full the pan is), the time bar
+    const W = this.W, tx = (y, str, size, col) => { const o = this.add.text(W / 2, y, str, { fontFamily: PIXEL, fontSize: size + 'px', color: col, stroke: '#1a1020', strokeThickness: 5 }).setOrigin(0.5).setDepth(20); C.hud.push(o); return o; };
+    C.title = tx(Math.max(90, this.H * 0.26), "CHEF'S BREAK!", 14, '#ffd23f');
+    C.gift = tx(Math.max(108, this.H * 0.26 + 20), '', 9, '#9fffb0').setAlpha(0);
+    C.pips = [];
+    for (let i = 0; i < CHEF.need; i++) { const o = this.add.image(W / 2 + (i - (CHEF.need - 1) / 2) * 16, 60, 'ck_star0').setDepth(20).setAlpha(0); C.pips.push(o); C.hud.push(o); }
+    C.bar = this.add.rectangle(W / 2, 72, CHEF.need * 16, 3, 0xffd23f, 1).setDepth(20).setAlpha(0); C.hud.push(C.bar);
+    Sound.sfx('whoosh');
   },
 
-  // where the middle of the pan is on screen (the food sits on it)
+  // where the middle of his pan is on screen (the food sits on it)
   chefPanPt() {
-    const C = this.ck, g = C.rig.gun;
-    const m = g.getWorldTransformMatrix(), p = m.transformPoint(29 - g.displayOriginX, 8 - g.displayOriginY);
-    C.panX = p.x; C.panY = p.y; return p;
-  },
-
-  chefPop(x, y, s, col) {
-    const t = this.add.text(x, y, s, { fontFamily: PIXEL, fontSize: '9px', color: col, stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(CHEF.D + 0.29);
-    this.tweens.add({ targets: t, y: y - 26, alpha: 0, duration: 800, delay: 250, onComplete: () => t.destroy() });
+    const g = this.rig.gun, m = g.getWorldTransformMatrix();
+    return m.transformPoint(29 - g.displayOriginX, 8 - g.displayOriginY);
   },
 
   chefPuff(x, y) {
-    const C = this.ck, z = this.zoom, p = this.add.image(x + rnd(-8, 8) * z, y, 'ck_puff').setScale(z).setDepth(CHEF.D + 0.16).setAlpha(0.85);
-    C.objs.push(p);
+    const C = this.ck, z = this.zoom, p = this.add.image(x + rnd(-8, 8) * z, y, 'ck_puff').setScale(z).setDepth(7.1).setAlpha(0.85);
+    C.hud.push(p);
     this.tweens.add({ targets: p, y: y - rnd(30, 50) * z, x: p.x + rnd(-10, 10) * z, alpha: 0, duration: rnd(600, 900), onComplete: () => p.setVisible(false) });
   },
+  chefPop(x, y, s, col) {
+    const t = this.add.text(x, y, s, { fontFamily: PIXEL, fontSize: '9px', color: col, stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(20);
+    this.tweens.add({ targets: t, y: y - 26, alpha: 0, duration: 800, delay: 250, onComplete: () => t.destroy() });
+  },
+  // pop a prop up out of nothing (squash and stretch) / fold it away again
+  chefPopUp(a, delay, dur) { this.tweens.add({ targets: a.spr, bsx: 1, bsy: 1, alpha: 1, duration: dur || 380, delay: delay || 0, ease: 'Back.easeOut' }); },
+  chefFold(a, delay) { this.tweens.add({ targets: a.spr, bsy: 0.02, alpha: 0, duration: 260, delay: delay || 0, ease: 'Back.easeIn' }); },
 
-  chefUpdate(dt, inp) {
+  // walk him towards a spot (for the bits he does by himself); true when he's there
+  chefSteer(th, inp) {
+    const d = angDiff(th, this.pl.theta) * R;
+    if (Math.abs(d) < 5) return true;
+    if (d > 0) inp.right = true; else inp.left = true;
+    return false;
+  },
+
+  chefUpdate(dt, raw) {
     const C = this.ck; if (!C) return;
-    const z = this.zoom, W = this.W, P = C.P;
+    const P = this.pl, z = this.zoom;
     C.t += dt;
-    const press = !!(inp.fire || inp.jump || inp.melee), tap = press && !C.fireWas; C.fireWas = press;
-    // ---- Chris walks behind the counter (or is walked to the hob)
-    let want = 0;
-    if (C.st === 'catch') want = (inp.left ? -1 : 0) + (inp.right ? 1 : 0);
-    if (C.st === 'catch' && inp.mvx !== undefined && Math.abs(inp.mvx) > 0.15) want = Math.max(-1, Math.min(1, inp.mvx * 1.4));
-    if (C.st === 'walk') { const dx = C.hobX - C.x; want = Math.abs(dx) < 3 ? 0 : Math.sign(dx) * Math.min(1, Math.abs(dx) / 30); if (!want) { C.x = C.hobX; P.facing = 1; } }
-    const tgt = want * CHEF.speed * z;
-    C.vx += (tgt - C.vx) * Math.min(1, dt * (want ? 14 : 18));
-    C.x = Math.max(C.kx0 + 26 * z, Math.min(C.kx1 - 56 * z, C.x + C.vx * dt));
-    if (Math.abs(C.vx) > 20 * z && C.st === 'catch') P.facing = C.vx > 0 ? 1 : -1;
-    P.vx = C.vx / z;
-    P.aimA += ((C.flipT > 0 ? 0.75 : 0) - P.aimA) * Math.min(1, dt * 18); if (C.flipT > 0) C.flipT -= dt;
-    C.rig.update(P, dt, C.x, C.cy + 30 * z, z, 1, 0);
-    const pt = this.chefPanPt();
-    // ---- the stack of layers in the pan follows it
-    let sy = pt.y;
-    for (const L of C.layers) { L.setPosition(Math.round(pt.x), Math.round(sy)); sy -= (L.height - 1) * z; }
+    const press = !!(raw.fire || raw.jump || raw.melee), tap = press && !C.fireWas; C.fireWas = press;
+    // what Chris is allowed to do: walk, jump and jet while he catches; nothing else (no gun!)
+    const inp = { left: false, right: false, jump: false, fire: false, down: false };
+    if (C.st === 'catch' || C.st === 'tohob') { inp.left = raw.left; inp.right = raw.right; inp.jump = raw.jump; inp.down = raw.down; inp.jetNow = raw.jetNow; inp.mvx = raw.mvx; inp.mvy = raw.mvy; }
     // ---- the phases
-    if (C.st === 'in' && C.t > 0.9) { C.st = 'catch'; C.t = 0; }
+    if (C.st === 'unpack') {
+      // the crate: off his back in a hop, lands, the lid flips, it unfolds
+      const k = Math.min(1, C.t / 0.55);
+      C.crate.theta = wrap(C.crateFrom + angDiff(C.K, C.crateFrom) * k); C.crate.h = Math.max(0, (P.h + 40) * (1 - k) + Math.sin(k * Math.PI) * 50);
+      C.crate.rot = (1 - k) * 2.4 * C.f;
+      if (!C.landed && k >= 1) { C.landed = true; C.crate.rot = 0; Sound.sfx('clunk'); this.burst(C.K, 4, 'crumb', 8, 0.7); this.cameras.main.shake(90, 0.004); }
+      if (!C.opened && C.t > 0.85) { C.opened = true; C.crate.spr.setTexture('kc_crate_o'); Sound.sfx('swish'); }
+      if (!C.unfold && C.t > 1.15) {
+        C.unfold = true; Sound.sfx('stretch');
+        this.tweens.add({ targets: C.crate.spr, bsx: 0.3, bsy: 0.3, alpha: 0, duration: 200 });
+        C.bench.spr.setVisible(true); this.chefPopUp(C.bench, 60, 420);
+        this.chefPopUp(C.awn, 420, 520); this.time.delayedCall(420, () => Sound.sfx('boing'));
+        this.chefPopUp(C.hob, 850); this.chefPopUp(C.stool, 950);
+        this.time.delayedCall(900, () => Sound.sfx('ding'));
+      }
+      if (!C.panned && C.t > 2.1) {                                   // swaps the gun for the pan, with a twirl
+        C.panned = true; this.rig.setWeapon({ gunTex: 'ck_pan', tipTex: 'ck_none' }); C.twirl = 0.5; Sound.sfx('tink');
+        this.tweens.add({ targets: [...C.pips, C.bar], alpha: 1, duration: 300 });
+        this.tweens.add({ targets: C.title, alpha: 0, delay: 600, duration: 400 });
+      }
+      if (C.t > 2.5) { C.st = 'catch'; C.t = 0; }
+    }
     else if (C.st === 'catch') {
-      C.catchT -= dt; C.timer.width = Math.max(0, (C.kx1 - C.kx0 - 20) * C.catchT / CHEF.catchT);
+      C.catchT -= dt; C.bar.width = Math.max(0, CHEF.need * 16 * C.catchT / CHEF.catchT);
       C.spawnT -= dt;
-      if (C.spawnT <= 0 && C.catchT > 1.2) {
+      if (C.spawnT <= 0 && C.catchT > 1.5) {
         C.spawnT = rnd(CHEF.every[0], CHEF.every[1]);
         const junk = C.items.length > 2 && Math.random() < CHEF.junkK, kind = junk ? CHEF_JUNK[Math.floor(Math.random() * CHEF_JUNK.length)] : CHEF_GOOD[Math.floor(Math.random() * CHEF_GOOD.length)];
-        // drop it somewhere he can reach, more often near him so there's always something to go for
-        const near = Math.random() < 0.45, x = near ? C.x + rnd(-150, 150) * z : rnd(C.kx0 + 30 * z, C.kx1 - 30 * z);
-        const it = { kind, junk, x: Math.max(C.kx0 + 30 * z, Math.min(C.kx1 - 30 * z, x)), y: C.ky0, v: rnd(CHEF.fall[0], CHEF.fall[1]) * z, ph: Math.random() * 6, st: 'fall' };
-        it.spr = this.add.image(it.x, it.y, 'ck_' + kind).setScale(z).setDepth(CHEF.D + 0.18); C.objs.push(it.spr);
-        C.items.push(it);
+        // round the kitchen, more often near him so there's always something to go for
+        const u = Math.random() < 0.45 ? angDiff(P.theta, C.K) * R + rnd(-140, 140) : rnd(-230, 230);
+        const spr = this.add.image(0, 0, 'ck_' + kind).setDepth(6.2); spr.bsx = spr.bsy = 1;
+        const it = { kind, junk, spr, theta: this.chefAt(Math.max(-260, Math.min(260, u))), h: rnd(380, 440), v: rnd(CHEF.fall[0], CHEF.fall[1]), ph: Math.random() * 6, rot: 0, st: 'fall' };
+        C.items.push(it); this.actors.push(it);
       }
+      const pt = this.chefPanPt();
+      let topY = pt.y; for (const L of C.layers) topY -= (L.height - 1) * z;
       for (const it of C.items) {
+        if (it.landT > 0) { it.landT -= dt; if (it.landT <= 0) { it.spr.setVisible(false); it.spr.hidden = true; } }
         if (it.st !== 'fall') continue;
-        it.y += it.v * dt; it.ph += dt * 5;
-        it.spr.setPosition(Math.round(it.x + Math.sin(it.ph) * 3 * z), Math.round(it.y)).setFlipX(Math.sin(it.ph * 0.5) < 0);
-        const topY = sy;                                                         // the top of the stack
-        if (Math.abs(it.y - topY) < 12 * z && Math.abs(it.x - pt.x) < 26 * z) {
-          it.st = 'gone'; it.spr.setVisible(false);
+        it.h -= it.v * dt; it.ph += dt * 5; it.rot = Math.sin(it.ph) * 0.25;
+        const sx = it.spr.x, sy = it.spr.y + 6 * z;                     // (last frame's spot on screen)
+        if (it.spr.visible && Math.abs(sy - topY) < 14 * z && Math.abs(sx - pt.x) < 26 * z) {
+          it.st = 'gone'; it.spr.setVisible(false); it.spr.hidden = true;
           if (it.junk) {
-            Sound.sfx('bonk'); C.rig.ouch(false); this.chefPop(pt.x, topY - 14 * z, 'YUCK!', '#9aff6a');
-            const L = C.layers.pop(); if (L) { L.setVisible(false); C.good--; }
+            Sound.sfx('bonk'); this.rig.ouch(false); this.chefPop(pt.x, topY - 16 * z, 'YUCK!', '#9aff6a');
+            const L = C.layers.pop(); if (L) { L.destroy(); C.good--; }
           } else if (C.layers.length < CHEF.need) {
             Sound.sfx('pickup'); C.good++;
-            const L = this.add.image(pt.x, topY, 'ck_l_' + it.kind).setOrigin(0.5, 1).setScale(z).setDepth(CHEF.D + 0.15); C.objs.push(L); C.layers.push(L);
-            if (C.layers.length >= CHEF.need) { this.chefPop(pt.x, topY - 22 * z, 'FULL!', '#ffd23f'); Sound.sfx('shine'); C.catchT = Math.min(C.catchT, 0.6); }
+            const L = this.add.image(pt.x, topY, 'ck_l_' + it.kind).setOrigin(0.5, 1).setScale(z).setDepth(7.05); C.layers.push(L);
+            if (C.layers.length >= CHEF.need) { this.chefPop(pt.x, topY - 24 * z, 'FULL!', '#ffd23f'); Sound.sfx('shine'); C.catchT = Math.min(C.catchT, 0.6); }
           }
-        } else if (it.y > C.cy + 4 * z) {                                       // missed: it lands on the worktop and fades
-          it.st = 'gone'; it.spr.setY(C.cy + 2 * z).setOrigin(0.5, 1); Sound.sfx('squish');
-          this.tweens.add({ targets: it.spr, alpha: 0, duration: 500, delay: 150 });
+        } else if (it.h <= 0) {                                         // missed: a splat on the ground, then gone
+          it.st = 'gone'; it.h = 0; it.rot = 0; it.landT = 0.7; Sound.sfx('squish');
         }
       }
       C.pips.forEach((p, i) => p.setTexture(i < C.layers.length ? 'ck_star' : 'ck_star0'));
       if (C.catchT <= 0) {
-        for (const it of C.items) if (it.st === 'fall') { it.st = 'gone'; this.tweens.add({ targets: it.spr, alpha: 0, duration: 250 }); }
-        this.tweens.add({ targets: [C.timer, ...C.pips], alpha: 0, duration: 250 });
-        if (!C.layers.length) { C.st = 'plate'; C.t = 0; this.chefPlate(); }
-        else { C.st = 'walk'; C.t = 0; C.hobX = Math.round(W / 2 - 29 * z); C.hint.setText('GET IT ON THE HOB...'); }
+        for (const it of C.items) { it.st = 'gone'; it.landT = 0; it.spr.setVisible(false); it.spr.hidden = true; }
+        this.tweens.add({ targets: [C.bar, ...C.pips], alpha: 0, duration: 250 });
+        if (!C.layers.length) { C.st = 'eat'; C.t = 0; this.chefDish(); }
+        else {
+          C.st = 'tohob'; C.t = 0;
+          C.arrow = this.chefProp('kc_arrow', this.chefAt(34), 70, 7.6);
+        }
       }
     }
-    else if (C.st === 'walk') {
-      if (C.x === C.hobX || C.t > 2) {
-        C.x = C.hobX; P.facing = 1;
-        for (const L of C.layers) L.setVisible(false);                         // the layers squash into a toastie
-        C.toast.setTexture('ck_toast0').setVisible(true); Sound.sfx('squelch');
-        C.flame.setVisible(true); C.gauge.setVisible(true); C.tick.setVisible(true);
-        C.hint.setText(inputDevice() === 'touch' ? 'TAP TO FLIP!' : 'FIRE TO FLIP!');
-        C.st = 'cook'; C.t = 0; C.done = 0; C.side = 0;
+    else if (C.st === 'tohob') {
+      // walk to the hob (after a few seconds he goes by himself)
+      const spot = this.chefAt(4);
+      if (C.t > 4) { inp.left = inp.right = inp.jump = false; this.chefSteer(spot, inp); }
+      if (C.arrow) C.arrow.h = 70 + Math.abs(Math.sin(C.t * 6)) * 8;
+      if (Math.abs(angDiff(spot, P.theta)) * R < 10 && P.h <= (P.floor || 0) + 1) {
+        P.theta = spot; P.vx = 0; P.facing = 1;
+        if (C.arrow) { C.arrow.spr.setVisible(false); C.arrow.spr.hidden = true; }
+        for (const L of C.layers) L.setVisible(false);
+        C.toast = this.add.image(0, 0, 'ck_toast0').setOrigin(0.5, 1).setScale(z).setDepth(7.05);
+        Sound.sfx('squelch'); C.flame.spr.setAlpha(1);
+        C.gauge = this.chefProp('ck_gauge', this.chefAt(20), 142, 7.6); C.tick = this.chefProp('ck_tick', this.chefAt(20), 150, 7.61);
+        C.title.setText(inputDevice() === 'touch' ? 'TAP TO FLIP!' : 'FIRE TO FLIP!').setColor('#ffffff').setFontSize(10).setAlpha(1);
+        C.st = 'cook'; C.t = 0; C.done = 0;
       }
     }
     else if (C.st === 'cook' || C.st === 'toss') {
-      C.flame.setTexture('ck_flame' + (Math.floor(C.t * 10) % 2)).setX(Math.round(pt.x));
-      const gw = C.gauge.displayWidth, gx = C.gauge.x - gw / 2;
+      P.facing = 1;
+      C.flame.spr.setTexture('kc_flame' + (Math.floor(C.t * 10) % 2));
       if (C.st === 'cook') {
         C.done = Math.min(1, C.done + CHEF.cook * dt);
         C.toast.setTexture(C.done < CHEF.gold[0] ? 'ck_toast0' : C.done < CHEF.gold[1] ? 'ck_toast1' : C.done < 0.9 ? 'ck_toast2' : 'ck_toast3');
-        C.toast.setPosition(Math.round(pt.x), Math.round(pt.y));
         C.hissT -= dt; if (C.hissT <= 0) { C.hissT = 0.5; Sound.sfx('hiss'); }
-        if (C.done > CHEF.gold[1]) { C.puffT -= dt; if (C.puffT <= 0) { C.puffT = C.done > 0.9 ? 0.08 : 0.2; this.chefPuff(pt.x, pt.y - 10 * z); } }
-        if ((tap && C.t > 0.25) || C.done >= 1) {                             // FLIP!
-          const d = C.done, q = d >= CHEF.perfect[0] && d <= CHEF.perfect[1] ? 2 : d >= CHEF.gold[0] && d <= CHEF.gold[1] ? 1 : 0;
-          C.flips.push(q); C.flipT = 0.2; C.st = 'toss'; C.tossT = 0;
-          this.chefPop(pt.x, pt.y - 40 * z, q === 2 ? 'PERFECT!' : q === 1 ? 'GOLDEN!' : d < CHEF.gold[0] ? 'TOO SOON!' : 'BURNT!', q === 2 ? '#ffd23f' : q === 1 ? '#ffb04a' : '#c8c0d0');
+        if (C.done > CHEF.gold[1]) { C.puffT -= dt; if (C.puffT <= 0) { const pt = this.chefPanPt(); C.puffT = C.done > 0.9 ? 0.08 : 0.2; this.chefPuff(pt.x, pt.y - 10 * z); } }
+        if ((tap && C.t > 0.25) || C.done >= 1) {                       // FLIP!
+          const d = C.done, q = d >= CHEF.perfect[0] && d <= CHEF.perfect[1] ? 2 : d >= CHEF.gold[0] && d <= CHEF.gold[1] ? 1 : 0, pt = this.chefPanPt();
+          C.flips.push(q); C.st = 'toss'; C.tossT = 0; C.lastTex = C.toast.texture.key;
+          this.chefPop(pt.x, pt.y - 44 * z, q === 2 ? 'PERFECT!' : q === 1 ? 'GOLDEN!' : d < CHEF.gold[0] ? 'TOO SOON!' : 'BURNT!', q === 2 ? '#ffd23f' : q === 1 ? '#ffb04a' : '#c8c0d0');
           Sound.sfx(q === 2 ? 'chime' : q ? 'ding' : 'flap'); Sound.sfx('whoosh');
         }
-      } else {                                                                  // the toastie in the air, spinning over
-        C.tossT += dt; const k = Math.min(1, C.tossT / 0.55);
-        C.toast.setPosition(Math.round(pt.x), Math.round(pt.y - Math.sin(k * Math.PI) * 60 * z)).setAngle(Math.round(k * 2) * 180 % 360);
-        if (k >= 1) {
-          C.toast.setAngle(0); Sound.sfx('squish');
-          if (C.flips.length >= 2) { C.st = 'plate'; C.t = 0; this.chefPlate(); }
-          else { C.st = 'cook'; C.t = 0; C.done = 0; C.side = 1; }
+      } else {
+        C.tossT += dt;
+        if (C.tossT >= 0.55) {
+          Sound.sfx('squish');
+          if (C.flips.length >= 2) { C.st = 'tostool'; C.t = 0; C.flame.spr.setAlpha(0); C.title.setAlpha(0); for (const a of [C.gauge, C.tick]) { a.spr.setVisible(false); a.spr.hidden = true; } }
+          else { C.st = 'cook'; C.t = 0; C.done = 0; }
         }
       }
-      C.tick.setX(Math.round(gx + C.done * gw));
+      const gw = 100 * 0.96; C.tick.theta = this.chefAt(20 + (C.done - 0.5) * gw);
     }
-    else if (C.st === 'plate') {
-      if (C.dish) C.dish.setPosition(Math.round(C.plateX), Math.round(C.plateY - 6 * z));
-      if (C.t > 3.2) {
-        C.st = 'out'; C.t = 0;
-        this.tweens.add({ targets: C.objs.filter(o => o.active), alpha: 0, duration: 400 });
-        this.tweens.add({ targets: C.rig.root, alpha: 0, duration: 400 });
+    else if (C.st === 'tostool') {                                      // carries it to the stool and sits down
+      if (this.chefSteer(this.chefAt(-72), inp) || C.t > 3) { P.theta = this.chefAt(-72); P.vx = 0; this.chefDish(); C.st = 'eat'; C.t = 0; }
+    }
+    else if (C.st === 'eat') {
+      P.facing = 1; inp.down = true;                                    // (crouched on the stool)
+      if (C.t > 3.4) { C.st = 'pack'; C.t = 0; this.chefPack(); }
+    }
+    else if (C.st === 'pack') {
+      C.crate.h = C.t < 0.7 ? 0 : (C.t - 0.7) * 260; C.crate.theta = wrap(C.K + angDiff(P.theta, C.K) * Math.min(1, Math.max(0, (C.t - 0.7) / 0.5)));
+      if (C.t > 0.7) C.crate.spr.setAlpha(Math.max(0, 1 - (C.t - 0.9) * 3));
+      if (C.t > 1.3) this.chefEnd();
+    }
+    if (!this.ck) return;
+    // ---- Chris himself: the real one, on the planet (no gun, nothing can hurt him)
+    this.updatePlayer(dt, inp);
+    if (C.st === 'eat') P.theta = this.chefAt(-72);
+    if (C.twirl > 0) { C.twirl -= dt; P.aimA = Math.sin((0.5 - C.twirl) * 25) * 0.6; }
+    if (C.st === 'toss') P.aimA = Math.sin(Math.min(1, C.tossT / 0.2) * Math.PI) * 0.7;
+    // ---- the food in the pan follows it (stack while catching, the toastie while cooking)
+    if (C.layers.length || C.toast) {
+      const pt = this.chefPanPt();
+      let sy = pt.y; for (const L of C.layers) { L.setPosition(Math.round(pt.x), Math.round(sy)); sy -= (L.height - 1) * z; }
+      if (C.toast && C.st !== 'eat') {
+        const k = C.st === 'toss' ? Math.min(1, C.tossT / 0.55) : 0;
+        C.toast.setPosition(Math.round(pt.x), Math.round(pt.y - Math.sin(k * Math.PI) * 60 * z)).setAngle(Math.round(k * 2) * 180 % 360);
       }
     }
-    else if (C.st === 'out' && C.t > 0.45) this.chefEnd();
   },
 
-  // the dish: plated, rated, eaten - and what it does for him
-  chefPlate() {
-    const C = this.ck, z = this.zoom, W = this.W;
-    C.flame.setVisible(false); C.gauge.setVisible(false); C.tick.setVisible(false); C.hint.setVisible(false);
+  // the dish: on a plate on the worktop by the stool, rated, and what it does for him (never a penalty)
+  chefDish() {
+    const C = this.ck, z = this.zoom, P = this.pl;
     const caught = Math.min(CHEF.need, C.good), q = C.flips.reduce((a, b) => a + b, 0);
     const s = caught ? caught / CHEF.need * 0.5 + q / 4 * 0.5 : 0;
     const tier = s >= 0.88 ? 3 : s >= 0.62 ? 2 : s >= 0.3 ? 1 : 0;
-    const [name] = CHEF_DISH[tier], nm = !caught ? 'AN EMPTY PLATE' : tier === 0 && !C.flips.some(f => f === 0) ? 'SAD TOASTIE' : name;
-    C.plateX = Math.round(W / 2 + 84 * z); C.plateY = C.cy - 3 * z;
-    const plate = this.add.image(C.plateX, C.plateY, 'ck_plate').setOrigin(0.5, 1).setScale(z).setDepth(CHEF.D + 0.22); C.objs.push(plate);
-    C.toast.setVisible(false);
-    if (caught) { C.dish = this.add.image(C.plateX, C.plateY - 6 * z, C.toast.texture.key).setOrigin(0.5, 1).setScale(plate.scaleX).setDepth(CHEF.D + 0.23); C.objs.push(C.dish); }
-    C.title.setText(nm).setColor(tier >= 2 ? '#ffd23f' : tier ? '#ffffff' : '#c8c0d0');
+    const nm = !caught ? 'AN EMPTY PLATE' : tier === 0 && !C.flips.some(f => f === 0) ? 'SAD TOASTIE' : CHEF_DISH[tier][0];
+    C.plate = this.chefProp('ck_plate', this.chefAt(-36), 36, 2.95);
+    if (C.toast) { C.toast.destroy(); C.toast = null; }
+    if (caught) C.dish = this.chefProp(C.lastTex || 'ck_toast0', this.chefAt(-36), 42, 2.96);
+    C.title.setText(nm).setFontSize(14).setColor(tier >= 2 ? '#ffd23f' : tier ? '#ffffff' : '#c8c0d0').setAlpha(1);
+    C.stars = [];
     for (let i = 0; i < 3; i++) {
-      const st = this.add.image(W / 2 + (i - 1) * 22, C.ky0 + 18, i < CHEF_DISH[tier][1] && caught ? 'ck_star' : 'ck_star0').setScale(1.5).setDepth(CHEF.D + 0.27).setAlpha(0); C.objs.push(st);
-      this.tweens.add({ targets: st, alpha: 1, duration: 200, delay: 300 + i * 220, onStart: () => { if (i < CHEF_DISH[tier][1] && caught) Sound.sfx('coin'); } });
+      const lit = caught && i < CHEF_DISH[tier][1], st = this.add.image(this.W / 2 + (i - 1) * 22, 62, lit ? 'ck_star' : 'ck_star0').setDepth(20).setAlpha(0); C.hud.push(st);
+      this.tweens.add({ targets: st, alpha: 1, duration: 200, delay: 300 + i * 220, onStart: () => { if (lit) Sound.sfx('coin'); } });
     }
-    // what it does: never a penalty
-    const P = this.pl, noHeal = typeof Run !== 'undefined' && Run.on && Run.str && Run.str().noHeal;
+    const noHeal = typeof Run !== 'undefined' && Run.on && Run.str && Run.str().noHeal;
     const pts = [300, 500, 1000, 2000][caught ? tier : 0];
     this.addScore(pts);
     let gift = '+' + pts;
     if (caught && tier >= 1 && !noHeal) {
       const was = P.hp; P.hp = tier >= 2 ? this.maxHp : Math.min(this.maxHp, P.hp + 1);
-      if (P.hp > was) { this.updateHearts(); gift = (tier >= 2 ? 'HEARTS FULL' : '+1 HEART'); }
+      if (P.hp > was) { this.updateHearts(); gift = tier >= 2 ? 'HEARTS FULL' : '+1 HEART'; }
     }
     if (caught && tier === 3 && this.ctOn && this.ctOn() && this.ctCount() < CT.max) { this.ctPocketAdd(); gift += '  SLOW-MO CHEESE'; }
     else if (caught && tier >= 2) { C.shield = true; gift += '  FONDUE SHIELD'; }
-    C.gift = this.add.text(W / 2, C.ky0 + 40, gift, { fontFamily: PIXEL, fontSize: '9px', color: '#9fffb0', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(CHEF.D + 0.28).setAlpha(0);
-    C.objs.push(C.gift); this.tweens.add({ targets: C.gift, alpha: 1, duration: 250, delay: 1000 });
-    // ...and he eats it
-    this.time.delayedCall(1700, () => {
-      if (!this.ck || this.ck !== C) return;
-      if (C.dish) this.tweens.add({ targets: C.dish, scaleX: 0, scaleY: 0, duration: 450, ease: 'Back.easeIn' });
-      Sound.sfx(tier ? 'squish' : 'sigh'); if (tier) C.rig.grin(); else C.rig.ouch(false);
+    C.gift.setText(gift); this.tweens.add({ targets: C.gift, alpha: 1, duration: 250, delay: 900 });
+    this.time.delayedCall(1500, () => {                                   // ...and he tucks in
+      if (this.ck !== C) return;
+      if (C.dish) this.tweens.add({ targets: C.dish.spr, bsx: 0.05, bsy: 0.05, duration: 700, ease: 'Sine.easeIn' });
+      Sound.sfx(tier ? 'squish' : 'sigh'); if (tier) this.rig.grin(); else this.rig.ouch(false);
+      if (tier) this.time.delayedCall(400, () => { if (this.ck === C) Sound.sfx('squish'); });
     });
     Sound.sfx(tier >= 2 ? 'achieve' : 'blip');
   },
 
+  // folds it all back up into the crate, which hops back onto his back
+  chefPack() {
+    const C = this.ck;
+    this.tweens.add({ targets: [C.title, C.gift, ...(C.hud.filter(o => o.texture && (o.texture.key === 'ck_star' || o.texture.key === 'ck_star0')))], alpha: 0, duration: 300 });
+    for (const a of [C.plate, C.dish].filter(Boolean)) this.chefFold(a, 0);
+    this.chefFold(C.stool, 0); this.chefFold(C.hob, 60); this.chefFold(C.awn, 140); this.chefFold(C.bench, 320);
+    C.crate.spr.setTexture('kc_crate'); C.crate.theta = C.K; C.crate.h = 0; C.crate.rot = 0;
+    this.tweens.add({ targets: C.crate.spr, bsx: 1, bsy: 1, alpha: 1, duration: 250, delay: 450, ease: 'Back.easeOut' });
+    this.rig.setWeapon(this.weapon); C.twirl = 0.5;
+    Sound.sfx('swish'); this.time.delayedCall(500, () => Sound.sfx('clunk')); this.time.delayedCall(800, () => Sound.sfx('whoosh'));
+  },
+
+  chefClean(C) {
+    for (const a of [...C.props, ...C.items]) { const i = this.actors.indexOf(a); if (i >= 0) this.actors.splice(i, 1); if (a.spr) a.spr.destroy(); }
+    for (const o of [...C.hud, ...C.layers]) if (o && o.destroy) o.destroy();
+    if (C.toast) C.toast.destroy();
+  },
+
   chefEnd() {
     const C = this.ck; if (!C) return;
-    for (const o of C.objs) if (o && o.destroy) o.destroy();
-    C.rig.root.destroy();
-    this.ck = null;
-    if (this.rig && this.rig.root) this.rig.root.setVisible(C.hidRig !== false);
+    this.chefClean(C); this.ck = null;
+    if (this.rig) this.rig.setWeapon(this.weapon);
+    this.pl.invuln = Math.max(this.pl.invuln || 0, 1);               // a moment's grace as the next wave drops in
     this.state = 'play';
     this.nextWave();
     if (C.shield) this.startBuff('shield');
-  },
-
-  // leaving the level mid-break (quit, restart): tidy up without starting the wave
-  chefAbort() {
-    const C = this.ck; if (!C) return;
-    for (const o of C.objs) if (o && o.destroy) o.destroy();
-    if (C.rig && C.rig.root) C.rig.root.destroy();
-    this.ck = null;
   }
 };

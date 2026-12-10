@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.258';
+const BUILD = 'v3.259';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1538,7 +1538,7 @@ class Level1 extends Phaser.Scene {
     Tel.tick(this, rawDt);
     if (this.coarse && this.H > this.W) { this.render(inp); return; }   // paused while the "rotate your phone" prompt shows
     if (this.paused) { this.render(inp); return; }
-    if (this.state === 'chef') { this.fxTick(rawDt); this.chefUpdate(rawDt, inp); this.updateParticles(rawDt); this.render(inp); return; }   // Chef's Break: the world waits (chef.js)
+    if (this.state === 'chef') { this.fxTick(rawDt); this.t += rawDt; this.updateWorld(rawDt); this.chefUpdate(rawDt, inp); this.updatePickups(rawDt); this.updateFeel(rawDt); this.updateParticles(rawDt); this.render(inp); return; }   // Chef's Break: no rats, no hazards, just Chris and his kitchen (chef.js)
     if (this.hitStop > 0) { this.hitStop -= rawDt; this.fxTick(rawDt); this.render(inp); return; }   // hit-stop: freeze for a few frames on big impacts
     this.slowT = Math.max(0, (this.slowT || 0) - rawDt);
     const dt = rawDt * (this.slowT > 0 ? 0.3 + 0.7 * Math.pow(Math.max(0, 1 - this.slowT / 1.4), 3) : 1);   // boss-kill slow motion, easing back

@@ -3921,3 +3921,22 @@ GRATER - MILK CHURN.
 - Where: a new route-map stop after Mount Mozzarella (opens once level 4 is beaten, rejoins at level 5), a pink DINER
   cabinet in the Moon Bar's bonus arcade (cabinets respaced 54 apart to fit it), and a fourth run-mode bonus stop.
 - Test bot (taps whatever the arrow points at): 10 served with 20 s to spare, 2 walked out.
+
+## v3.259 - Chef's Break moved into the level: a folding camp kitchen on the planet
+Harri didn't like the v3.256 overlay ("feels like a different game"): the break should happen in the level, with an
+animation of Chris unfolding a kitchen.
+- No dimming, no screen-space kitchen. The crate on Chris's back hops off in an arc and lands 70 units in front of him
+  (thump, dust), the lid flips open, and it UNFOLDS on the planet: a worktop on cross legs (with a chopping board and
+  knife), a striped red-and-cream awning on two poles that pops up (with a lantern), a gas hob, a folding stool. Every
+  part is a world prop (this.actors), one art pixel = one world unit, squash-and-stretch pop-ups. He swaps his gun for
+  the frying pan with a twirl.
+- CATCH: the real Chris on the real planet - walk, jump and jet as normal (no shooting). Ingredients and junk fall out
+  of the sky within about 230 units of the kitchen; they stack in his pan. Six pips and a time bar sit under the score.
+- COOK: an arrow bounces over the hob; walk there (after 4 s he goes by himself). The gauge hangs in the world above
+  the kitchen; the flames flicker on the hob; tap to flip, as before.
+- EAT: he carries it to the stool and crouches there while the dish sits on the worktop, then tucks in.
+- PACK: everything folds back down into the crate, which hops onto his back, the gun comes back, the next wave drops.
+- Rats, hazards, gravity flips and the rest stay paused (Level1.update runs only the world, Chris's own movement and
+  the pickups while state is 'chef'); hurt() already ignores him outside 'play'. Also now off on the Armada (ocean),
+  Parmesan Prime and the Royal Saucer, as well as Cheddar Gorge, the Labyrinth cave and the ice bonus.
+- Same rewards as v3.256.
