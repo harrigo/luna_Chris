@@ -4117,3 +4117,18 @@ Harri: "Add a planet hop to somewhere that sounds kool". Happens inside the leve
 - Art at one art pixel = one world unit: hop_moon, hop_halo, hop_crys, hop_wedge, hop_wheel, hop_spark, hop_chest(_o),
   hop_pad / hop_pad_c / hop_pad_u, hop_arrow. Gotcha: kegs, wheels and the 1-up only re-place themselves in the 'play'
   update, so the hop branch calls kegUpdate(0) / updateWheels(0) / updateOneUp() or they hang in the sky mid-slide.
+## v3.270 - Biscuit the space dog: a sidekick power-up
+Harri picked "the dog sidekick" from the fun-ideas list. Biscuit (the camp's golden space dog in the bubble helmet,
+also the ending's "WHO WANTS A BURGER?" party dog) is now a timed power-up: BUFFS.dog, `BISCUIT!`, 15 s, from level 2,
+not on the sea planet, the caves or the Parmesan planet. New file `src/dog.js` (DogMixin, art + behaviour + 3 SFX).
+- Pick up the helmet icon and he drops out of the sky beside Chris (howl, dust, WOOF!).
+- Priorities each frame: a rat within 150 px of Chris -> run it down and BITE its ankles (2 damage a chomp every
+  0.42 s, a small knockback; a mouse goes in two bites, he leaps at low flyers) > bring back what's in his mouth >
+  FETCH cheddar / wedges / Parmesan lying more than 80 px from Chris (up to 6 in one mouthful, within 520 px) and drop
+  them at Chris's feet before they fade > chase rats up to 430 px from Chris > trot at heel (sits when Chris stops).
+- Bosses are left alone; shielded rats just get shoved. He can't be hurt; the rats ignore him.
+- When the time runs out he sits, waves a paw, WOOF!, and leaps back off into space. The level ending or Chris dying
+  sends him home at once.
+- Art at one art pixel = one world unit: 52x38 frames - 4-frame gallop, bite (jaw open), leap, sit, sit + wave; and
+  the `pu_dog` helmet icon for the pick-up and HUD chip. Sounds: chip-tune `bark`, `chomp`, `howl`.
+- Hooks in main.js: dogInit (create), startBuff/endBuff, update (every state), render.

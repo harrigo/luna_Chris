@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.269';
+const BUILD = 'v3.270';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -661,6 +661,7 @@ class Level1 extends Phaser.Scene {
     this.kegInit();                                       // things that go boom (kegs.js)
     this.ruInit();                                        // Cow Round-Up at the end of L3 (roundup.js)
     this.bikeInit();                                      // the Cheddar Chopper (bike.js)
+    this.dogInit();                                       // Biscuit the space dog (dog.js)
     this.chefInit();                                      // Chef's Break between waves (chef.js)
     this.hopInit();                                       // Planet Hop to Stilton Star between waves (hop.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
@@ -1592,6 +1593,7 @@ class Level1 extends Phaser.Scene {
       if (this.ppEsc) this.parmEscapeUpdate(dt); else this.updateRescue(dt);
     }
     if (this.gv) this.gvUpdate(dt);                       // L1 gravity flips (gflip.js)
+    if (this.dg) this.dogUpdate(dt);                      // Biscuit the space dog (dog.js)
     if (this.nap) this.updateNap(dt);
     if (this.warp) this.updateWarp(dt);
     this.updateFeel(rawDt);
@@ -2104,6 +2106,7 @@ class Level1 extends Phaser.Scene {
     if (k === 'moo') { this.mooBomb(); return; }
     P.buff = { kind: k, t: B.t, max: B.t, charges: k === 'shield' ? 3 : 0 };
     if (RIDE[k]) this.bikeMount(k);                          // the Cheddar Chopper (bike.js)
+    if (k === 'dog') this.dogArrive();                       // Biscuit (dog.js)
     if (k === 'giant') this.cameras.main.shake(300, 0.01);
   }
 
@@ -2111,6 +2114,7 @@ class Level1 extends Phaser.Scene {
     const P = this.pl; if (!P.buff) return;
     const k = P.buff.kind; P.buff = null;
     if (RIDE[k]) this.bikeEnd(quiet);
+    if (k === 'dog') this.dogLeave(quiet);
     if (!quiet && BUFFS[k] && BUFFS[k].t) this.banner(BUFFS[k].name.replace('!', '') + ' WORN OFF');
     if (this.buffFx) { this.buffFx.forEach(o => o.destroy()); this.buffFx = null; }
     if (this.slowRect) this.slowRect.setVisible(false);
@@ -4771,6 +4775,7 @@ class Level1 extends Phaser.Scene {
     for (const b of this.eBullets) this.place(b.spr, b.theta, b.h, b.face ? Math.atan2(-b.vh, b.vt) : b.spin);
     this.bulletFx();
     for (const p of this.pickups) this.place(p.spr, p.theta, p.h + (p.kind === "cheddar" ? 6 : 0), 0);
+    if (this.dg) this.dogRender();                       // Biscuit (dog.js)
     if (this.chaser) {                                   // spinning rind, upright furious face (dizzy wobble when stunned)
       const C = this.chaser; this.place(C.spr, C.theta, C.r, C.roll);
       this.place(C.face, C.theta, C.r + 4, C.stun > 0 ? Math.sin(this.t * 20) * 0.3 : 0); C.face.setScale(C.face.scaleX * 1.25, C.face.scaleY * 1.25);
@@ -4935,6 +4940,7 @@ Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
 Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin, BikeMixin, HopMixin);
+Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin, BikeMixin, DogMixin);
 Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
 Object.assign(Level1.prototype, GFlipMixin, LightsOutMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
