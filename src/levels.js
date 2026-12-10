@@ -2225,6 +2225,7 @@ const BUFFS = {
   giant:   { name: 'GOUDA GIGANTISM!',  tex: 'pu_giant',  t: 6,  from: 2, col: 0xff3a3a },
   bike:    { name: 'CHEDDAR CHOPPER!',  tex: 'pu_bike',   t: 10, from: 5, col: 0xff9a3a, where: d => !d.ocean && !d.cave && !d.fondue },   // (v3.263) a chef's motorbike: run rats over, wheelies (bike.js)
   jetski:  { name: 'FONDUE JET-SKI!',   tex: 'pu_jetski', t: 12, from: 7, col: 0x6ad0ff, where: d => !!d.ocean },   // (v3.264) the sea planet: ride the waves (bike.js)
+  bessie:  { name: 'BESSIE STAMPEDE!',  tex: 'pu_bessie', t: 10, from: 1, col: 0xffffff, off: true, where: d => !d.ocean && !d.cave },   // (v3.267) RARE: ride Bessie at the head of a thundering herd (bike.js; rolled separately, BESSIE_RARE)
   uni:     { name: 'PIZZA-CUTTER UNICYCLE!', tex: 'pu_uni', t: 10, from: 5, col: 0xff7ad8, where: d => !!d.fondue },   // (v3.264) the Fondue Fountain: slices rats in half (bike.js)
   moo:     { name: 'MOO BOMB!',         tex: 'pu_moo',    t: 0,  from: 4, col: 0xffffff },
   disguise:{ name: 'RAT DISGUISE!',     tex: 'pu_ears',   t: 7, from: 3, col: 0xff9db8, off: true }   // (v3.50: retired - never drops)

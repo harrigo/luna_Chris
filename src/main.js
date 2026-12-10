@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.266';
+const BUILD = 'v3.267';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -1559,7 +1559,7 @@ class Level1 extends Phaser.Scene {
       this.updateWorld(dt);
       if (this.def.parm && this.pp && ((this.pp.drop && this.pp.drop.st !== 'land') || this.pl.stunT > 0)) this.parmDropPlayer(dt * pk); else this.updatePlayer(dt * pk, inp);   // (v3.209: held still from the first rumble, and dazed a moment after he lands)   // (v2.90: L9 falling through to the next layer)
       if (this.pl.pit) this.pitUpdate(dt * pk);
-      if (this.bk) this.bikeUpdate(dt * pk);                                    // the Cheddar Chopper (bike.js)
+      if (this.bk || (this.herd && this.herd.length)) this.bikeUpdate(dt * pk);   // rides and the stampeding herd (bike.js)
       if (this.pl.ob) this.saucerOB(dt * pk);
       this.styleUpdate(dt); if (this.camp) this.campUpdate(dt, inp); else if (this.training) this.trainingUpdate(dt, inp); else if (this.def.cave) { this.updateCave(dt); if (this.def.cavern) this.cavernUpdate(dt); } else this.updateWaves(dt);
       this.updateEnemies(dt * ek * (Settings.dk.spd || 1));                  // the difficulty sets how lively the rats are too
@@ -3465,7 +3465,9 @@ class Level1 extends Phaser.Scene {
         this.pickups.push({ kind: 'power', theta: e.theta, h: e.h + e.ch, vh: 220, life: 14, spr: (() => { const im = this.add.image(0, 0, 'power').setDepth(6); bakedGlow(im, 0xfff3a0, 3, 8); return im; })() });
       } else if (midSize && ((firstOfWave && this.waveBuffRoll) || Math.random() < (this.levelId === 1 ? 0.15 : 0.07)) && !this.pickups.some(p => p.kind === 'buff') && !this.pl.buff && pool.length) {   // (v3.70: level 1 is generous - a taste of the power)   // (v3.69: 4% -> 7% after the wave's first)   // (v2.41: 1 in 12 after the first, and never while one's running)
         // every wave's first medium/big kill drops a timed power-up, then 1 in 4 after that; ones not yet had this level come first
-        const from = fresh.length ? fresh : pool, bk = from[Math.floor(Math.random() * from.length)], B = BUFFS[bk];
+        const from = fresh.length ? fresh : pool; let bk = from[Math.floor(Math.random() * from.length)];
+        if (!this.bessieHad && BUFFS.bessie.where(this.def) && Math.random() < BESSIE_RARE) { bk = 'bessie'; this.bessieHad = true; }   // (v3.267) now and then, rarely: the BESSIE STAMPEDE (bike.js)
+        const B = BUFFS[bk];
         (this.buffsSeen = this.buffsSeen || []).push(bk);
         this.pickups.push({ kind: 'buff', bk, theta: e.theta, h: e.h + e.ch, vh: 240, life: 14, spr: (() => { const im = this.add.image(0, 0, B.tex).setDepth(6); bakedGlow(im, B.col, 3, 8); return im; })() });
       } else if (e.big && Math.random() < 0.05) {        // later big ones: now and then another Parmesan (v2.45: 1 in 8, was 3 in 10; v3.02: 1 in 20)
@@ -4652,7 +4654,7 @@ class Level1 extends Phaser.Scene {
       }
       this._wasAir = !g; if (dir) this._runDir = dir; else if (!g) this._runDir = 0;
     }
-    this.rig.root.setRotation(this.camLag || 0); if (this.bk) this.bikeRender();   // (bike.js: sat on the Cheddar Chopper)   // (camera swing: he stands square to the planet, wherever it's turned)
+    this.rig.root.setRotation(this.camLag || 0); if (this.bk || (this.herd && this.herd.length)) this.bikeRender();   // (bike.js: sat on a ride)   // (camera swing: he stands square to the planet, wherever it's turned)
     if (this.def.ocean && this.rigSwim) this.rigSwim(P);                     // under water he leans into the stroke (armada.js)
     if (P.stunT > 0) {                                                       // DAZED after the fall: he rocks side to side on his heels, settling, with stars round his head
       // longer and bigger: he lands with a squash, then reels side to side on his heels (slow, big swings that

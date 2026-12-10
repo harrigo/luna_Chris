@@ -4062,3 +4062,19 @@ with kool angled cart sprite".
   Chris, the front (planks, the right side going back, a headlamp, a holey cheese badge) in front. Both are pre-turned
   pixel by pixel into 72 frames (every 5 degrees, mineTurnFrames) so the tilted cart keeps crisp pixels instead of a
   rotated sprite.
+
+## v3.267 - The Bessie Stampede (a rare ride)
+Harri picked it from the ideas list: "Bessie stampede power up make it hectic and rare".
+- New ride in bike.js (`RIDE.bessie`, BUFFS.bessie): 10 s riding Bessie, redrawn bigger for it (92x40 body in her
+  portrait's look - cream, black patches, pink nose and udder, little horns - with her see-through space bubble as its
+  own alpha texture) on four separate legs that gallop (front and back pairs out of step, far legs darker; she bounds
+  up and down 4 px). x2.05 speed. Hold DOWN: she rears up ("YEE-HAW!", +100 a second).
+- HECTIC: a herd of cows (brown, black-and-white, dun; same rig) thunders up from behind and charges past him - 4 at
+  once, then one every 0.35-0.7 s (up to 9 on screen), now and then one bounds into the air; they keep running off
+  screen after the ride ends. Anything with base hp 12 or less in the herd's path (or Bessie's) is TRAMPLED (knocked
+  flying: "TRAMPLED!", "MOO-VE!", "UDDERLY FLATTENED!"); bigger ones take 6. Every 1.7 s Bessie MOOs: a shockwave
+  ring (120) that tramples small foes, 8 damage to big ones and bosses. The ground shakes, hooves drum (chip thumps),
+  dust everywhere. A hit = WIPEOUT, no heart lost.
+- RARE: never in the normal power-up pool (`off`). Each time a timed power-up drops there's an 8% chance
+  (BESSIE_RARE) it's the Stampede instead, at most once a level; not on the sea planet or in caves. Roughly one
+  level in three or four sees one.
