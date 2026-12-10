@@ -6,15 +6,27 @@
 const SwampMixin = {
   // Chris tears free: the tongue snaps back and yanks the rat clean off its feet: it's flung up, somersaults, and
   // lands flat on its back with its legs kicking in the air, dizzy, before it rolls back over (1.7 s: free hits)
+  // v3.255: the somersault turns in crisp quarter-turn steps (a tucked frame, not a stiff standing rat spun smoothly),
+  // the rat lands on its back in its own drawn frames (frog_back0-3: belly up, legs bicycling, tongue lolling out,
+  // a dizzy spiral eye), bounces once, and at the end rolls onto its side and hops back onto its feet.
   frogFlip(e) {
     if (this.pl.grabbed === e) this.releaseGrab(false);
-    e.state = 'stun'; e.stunT = 1.15; e.tongue = 0; e.flip = { t: 0, dir: -(e.lashDir || 1), landed: false };
-    e.vh = 300; e.leapV = -(e.lashDir || 1) * 70; e.spr.setOrigin(0.5, 0.5); e.lift = 23 * (e.spr.bsy || 1.22);
+    e.state = 'stun'; e.stunT = 1.15; e.tongue = 0; e.flip = { t: 0, dir: -(e.lashDir || 1), landed: false, big: true };
+    e.vh = 300; e.leapV = -(e.lashDir || 1) * 70; this.frogPivot(e, 0);
     Sound.sfx('squeak'); Sound.sfx('bonk'); this.burst(e.theta, 20, 'spark', 8, 0.8); this.hitStop = Math.max(this.hitStop || 0, 0.05);
   },
+  // flopped over by a bash or its own belly-flop landing: a little hop and a half-turn onto its back (no more snapping
+  // upside down on the spot)
   frogStun(e, t) {
     if (this.pl.grabbed === e) this.releaseGrab(false);
-    e.state = 'stun'; e.stunT = t; e.tongue = 0; e.leapV = 0; e.spr.setFlipY(true);
+    e.state = 'stun'; e.stunT = t; e.tongue = 0; e.leapV = 0; e.spr.setFlipY(false);
+    e.flip = { t: 0, dir: -(e.dir || 1), landed: false, big: false }; e.vh = Math.max(e.vh || 0, 190); this.frogPivot(e, 0);
+  },
+  // spin it about its middle (n = 0: upright, 1: on its side) or stand it back on its feet (n < 0)
+  frogPivot(e, n) {
+    const k = e.spr.bsy || 1.22;
+    if (n < 0) { e.spr.setOrigin(0.5, ENEMY.frog.oy); e.lift = 0; }
+    else { e.spr.setOrigin(0.5, 0.5); e.lift = (n % 2 ? 30 : 23) * k; }
   },
   releaseGrab(chomped) {
     const P = this.pl, e = P.grabbed; if (!e) return;
@@ -42,7 +54,9 @@ const SwampMixin = {
     const want = wrap(P.theta + side * (170 + slot * 55) / R), off = angDiff(want, e.theta) * R;
     if (e.state !== 'stun') e.spr.setFlipY(false);
     if (e.state !== 'tell') { e.sacK = 0; }
-    e.dir = (e.state === 'approach' && Math.abs(off) > 30) ? Math.sign(off) : dirP;
+    const face = (e.state === 'approach' && Math.abs(off) > 30) ? Math.sign(off) : dirP;
+    if (face !== e.dir && (grounded || e.state !== 'approach')) { if (e.dir) e.turnT = 0.12; e.dir = face; }   // turns round on the ground, not in mid-air
+    e.turnT = Math.max(0, (e.turnT || 0) - dt);
 
     if (e.state === 'approach') {
       if (grounded) {
@@ -98,17 +112,28 @@ const SwampMixin = {
         if (distP < 400) for (const sd of [-1, 1]) this.addEBullet('spore', wrap(e.theta + sd * 20 / R), 8, sd * 180, 0, 9, 1.1);
         this.frogStun(e, 0.95);
       }
-    } else if (e.state === 'stun' && e.flip) {                     // the somersault (frogFlip)
+    } else if (e.state === 'stun' && e.flip) {                     // the somersault (frogFlip) / the flop (frogStun)
       const Fp = e.flip; Fp.t += dt; e.stunT -= dt;
       if (!Fp.landed) {
-        e.roll = Fp.dir * Math.PI * 3 * Math.min(1, Fp.t / 0.5);    // one and a half turns, ending on its back
-        if (e.h <= 0 && Fp.t > 0.15) { Fp.landed = true; e.roll = Math.PI; e.leapV = 0; Sound.sfx('squelch'); this.burst(e.theta, 4, 'crumb', 8, 0.8); this.cameras.main.shake(80, 0.004); e.spr.hsq = 1; }
-      } else {
-        e.leapV = 0; e.roll = Math.PI + Math.sin(Fp.t * 14) * 0.08;  // rocking on its back
-        if (Math.random() < dt * 5) this.burst(e.theta, 34, 'spark', 1, 0.4);   // dizzy stars
-      }
-      if (e.stunT <= 0) {                                         // rolls back onto its feet with a hop
-        e.flip = null; e.roll = 0; e.lift = 0; e.spr.setOrigin(0.5, ENEMY.frog.oy); e.state = 'sit'; e.vh = 220; e.lashCd = Math.max(e.lashCd, 0.8); Sound.sfx('squeak');
+        // tumbling: quarter-turn steps of the tucked frame (a 1.5 turn somersault, or a half-turn flop)
+        const q = Fp.big ? Math.floor(Math.max(0, Fp.t - 0.05) / 0.075) + (Fp.t > 0.05 ? 1 : 0) : Math.min(2, Math.floor(Fp.t / 0.09) + 1);
+        Fp.fr = Fp.big && Fp.t < 0.05 ? 'frog_leap' : 'frog_fall'; e.roll = Fp.dir * q * Math.PI / 2; this.frogPivot(e, q);
+        if (e.h <= 0 && Fp.t > 0.12) {                             // THUD: flat on its back
+          Fp.landed = true; Fp.lt = 0; e.roll = 0; e.leapV = 0; this.frogPivot(e, -1); e.vh = Fp.big ? 150 : 100; e.spr.hsq = 1;
+          Sound.sfx('squelch'); this.burst(e.theta, 4, 'crumb', 8, 0.8); this.cameras.main.shake(80, 0.004);
+        }
+      } else if (Fp.up === undefined) {
+        e.leapV = 0; e.roll = 0; Fp.lt += dt;
+        Fp.fr = 'frog_back' + (Math.floor(Fp.lt * 11) % 4);        // legs bicycling in the air
+        if (e.h <= 0 && e.vh <= 0 && !Fp.settled) { Fp.settled = true; e.spr.hsq = 0.7; }   // the little bounce settles
+        if (Math.random() < dt * 4) this.burst(e.theta, 44, 'spark', 1, 0.4);   // dizzy stars, above it
+        if (e.stunT <= 0) { Fp.up = 0; Sound.sfx('squeak'); }
+      } else {                                                    // rolls onto its side, then springs back onto its feet
+        Fp.up += dt; e.leapV = 0;
+        Fp.fr = 'frog_crouch'; e.roll = -e.dir * Math.PI / 2; this.frogPivot(e, 1);
+        if (Fp.up > 0.1) {
+          e.flip = null; e.roll = 0; this.frogPivot(e, -1); e.state = 'sit'; e.vh = 220; e.lashCd = Math.max(e.lashCd, 0.8);
+        }
       }
     } else if (e.state === 'stun') {
       e.stunT -= dt; e.leapV = 0;
@@ -131,10 +156,12 @@ const SwampMixin = {
     e.theta = wrap(e.theta + ((e.leapV || 0) / R) * dt);
     e.vh -= this.gAt(e.theta) * dt;
     e.h += e.vh * dt;
-    if (e.h <= 0) { e.h = 0; if (e.vh < 0) e.vh = 0; if (e.state === 'approach') e.leapV *= 0.5; }
+    e.landT = Math.max(0, (e.landT || 0) - dt);
+    if (e.h <= 0) { if (e.vh < -120) e.landT = 0.14; e.h = 0; if (e.vh < 0) e.vh = 0; if (e.state === 'approach') e.leapV *= 0.5; }
     // which frame: leaping in the air, crouched just before a hop, mouth open for the tongue, blinking now and then
     let fr = 'frog';
-    if (e.state === 'tell' || e.state === 'lash' || e.state === 'grab') { const tw = e.state === 'grab' && Math.floor(this.t * 14 + e.seed) % 3 === 0; fr = e.low ? (tw ? 'frog_open_ct' : 'frog_open_c') : (tw ? 'frog_open_t' : 'frog_open'); }   // (the pupil twitches while it reels you in)
+    if (e.state === 'stun' && e.flip) fr = e.flip.fr || 'frog_blink';
+    else if (e.state === 'tell' || e.state === 'lash' || e.state === 'grab') { const tw = e.state === 'grab' && Math.floor(this.t * 14 + e.seed) % 3 === 0; fr = e.low ? (tw ? 'frog_open_ct' : 'frog_open_c') : (tw ? 'frog_open_t' : 'frog_open'); }   // (the pupil twitches while it reels you in)
     else if (e.h > 2 || e.state === 'pounce') fr = e.vh < -60 && e.h > 2 ? 'frog_fall' : 'frog_leap';   // rising: stretched out; falling: legs swung forward
     else if (e.state === 'approach' && (e.hopT || 0) < 0.08) fr = 'frog_crouch';
     else if (e.state === 'stun' || e.state === 'goop') fr = 'frog_blink';
@@ -143,9 +170,12 @@ const SwampMixin = {
     // body language: low tell = squat flat, high tell = rear up tall
     if (e.state === 'tell') { const k = e.sacK; e.spr.sqx = e.low ? 1 + 0.22 * k : 1 - 0.1 * k; e.spr.sqy = e.low ? 1 - 0.3 * k : 1 + 0.28 * k; }
     else if (e.state === 'lash' || e.state === 'grab') { const strain = e.state === 'grab' ? Math.sin(this.t * 42) * 0.04 : 0; e.spr.sqx = (e.low ? 1.3 : 1.08) + strain; e.spr.sqy = (e.low ? 0.7 : 1.2) - strain; }   // hunched and straining
-    else if (e.state === 'stun' && e.flip && e.flip.landed) { e.spr.sqx = 1 + 0.07 * Math.sin(e.t * 32); e.spr.sqy = 1 - 0.05 * Math.sin(e.t * 32 + 1); }   // legs kicking in the air
+    else if (e.state === 'stun' && e.flip) { const w = e.flip.landed && e.flip.up === undefined ? 0.03 : 0; e.spr.sqx = 1 + w * Math.sin(e.t * 22); e.spr.sqy = 1 - w * Math.sin(e.t * 22 + 1); }   // squirming on its back
     else if (e.state === 'goop') { e.spr.sqx = 1.15 + 0.06 * Math.sin(e.t * 18); e.spr.sqy = 0.62 + 0.06 * Math.sin(e.t * 18 + 1); }   // sunk to the armpits, struggling
-    else { e.spr.sqx = 1; e.spr.sqy = 1 + Math.max(0, Math.min(0.15, e.vh / 3500)); }
+    else {
+      const lk = Math.max(0, e.landT || 0) / 0.14, tk = (e.turnT || 0) / 0.12;   // landing squash; turning round (squeezed thin as it swaps sides)
+      e.spr.sqx = (1 + 0.18 * lk) * (1 - 0.35 * Math.sin(Math.PI * tk)); e.spr.sqy = (1 + Math.max(0, Math.min(0.15, e.vh / 3500))) * (1 - 0.15 * lk);
+    }
   },
   // BARON VON BLUE: fast, in your face, with a spiked flail on a chain and an evil animated mouth.
   //  * the flail swings under him (don't camp below him)

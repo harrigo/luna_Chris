@@ -3852,3 +3852,20 @@ Harri: the flashes over the hold-and-spin respins were weird and did nothing. Re
 - the second white flash on each new cheese after the peeks finished (the cheese had already flashed as it landed).
 Kept: the spinning coins, the slow 50/50 peek (drop in, hang, land with a bounce or spring back up), the single
 flash + sparkle + ding the moment a cheese actually lands, and the tick as each reel stops. No payout change.
+
+## v3.255 - Rat-frog flips, redone
+Harri: the level 2 rat-frogs' flips "look extremely poor". They did: the somersault spun a stiff standing rat round
+smoothly (jaggy at every odd angle), it then lay "on its back" as the same standing picture turned upside down and rocked,
+and a bash or a pounce landing just snapped the sprite upside down on the spot.
+- New frames `frog_back0-3` (levels.js `drawFrogBack`, drawn in the grey palette of the frog PNGs): belly up, both hind
+  legs and the arms bicycling in the air (4-frame cycle at 11 fps), the tail flicking, the tongue flopped out onto the
+  turf, a dizzy spiral spinning in the big eye.
+- Torn free (frogFlip): yanked up in the leap frame, then a somersault in crisp quarter-turn steps of the tucked
+  (`frog_fall`) frame every 0.075 s, a THUD onto its back with a squash and one small bounce (vh 150), legs kicking.
+- Bashed / landing a pounce (frogStun): a little hop (vh 190) and a half-turn flop onto its back - no instant flip.
+- Getting up: it rolls onto its side (the crouch frame turned 90 degrees, 0.1 s) then springs onto its feet (vh 220).
+- `frogPivot(e, n)` swaps the sprite origin for spinning about its middle and back to its feet.
+- Turning round: it only turns on the ground (no mid-air about-turns), squeezed thin for 0.12 s as it swaps sides.
+  Hops land with a squash (0.14 s, x1.18 wide / x0.85 tall). Dizzy stars sit above it (h 44, not 34).
+- Stun lengths unchanged (1.15 s torn free, 0.95 s after a pounce, 1.1 s bashed; +0.1 s to get up), still x2 damage while
+  flipped, so the balance is essentially the same.

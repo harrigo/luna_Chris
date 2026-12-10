@@ -688,6 +688,55 @@ function makeLevelTextures(scene) {
   pixSprite(scene, 'frog_open_c', 60, 46, a => drawFrog(a, { open: true, crouch: true }));
   pixSprite(scene, 'frog_open_t', 60, 46, a => drawFrog(a, { open: true, twitch: true }));          // grab: the pupil twitches about
   pixSprite(scene, 'frog_open_ct', 60, 46, a => drawFrog(a, { open: true, crouch: true, twitch: true }));
+  // the rat-frog flat on its BACK (after a flip / a pounce / a bash): belly up, legs bicycling in the air, tail
+  // slapping the turf, head lolled back with a spiralling dizzy eye and its tongue flopped out on the ground.
+  // Drawn in the grey palette of the frog*.png files so it matches them. f: the kick frame, 0-3.
+  const drawFrogBack = (a, f) => {
+    const FUR = [0x9aa4b8, 0x6a7088, 0x2a2a40], DK = [0x6a7088, 0x2a2a40, 0x1a1020], BELLY = [0xb8a890, 0x8a7a6a, 0x5e5048];
+    const PINK = [0xff9ed0, 0xe866b0, 0x8e4a3a], NEON = 0xc0f080, NEON2 = 0x78cc4a, VEIN = 0xa878e4, CLAW = 0xfff6c0;
+    const K = [[0, 0], [2, -2], [0, -3], [-2, -1]][f & 3], K2 = [[-2, -1], [0, 0], [2, -2], [0, -3]][f & 3];   // the two hind feet, half a cycle apart
+    const leg = (pts, w, c) => a.line(pts, c, w);
+    const toes = (x, y, up) => { for (const k of [-1, 0, 1]) { a.line([[x, y], [x + k * 2, y - 3 * up]], PINK[1]); a.px(x + k * 2, y - 4 * up, CLAW); } };
+    // tail lying along the ground behind, its tip flicking
+    const tw = [0, 1, 2, 1][f & 3];
+    a.line([[14, 40], [8, 42], [3, 41], [1, 37 - tw], [3, 34 - tw * 2]], PINK[1], 3); a.line([[14, 39], [8, 41], [3, 40], [2, 37 - tw]], PINK[0]);
+    // far hind leg (in shadow) kicking up behind the body
+    leg([[22, 30], [20 + K2[0], 21 + K2[1]], [17 + K2[0], 14 + K2[1]]], 3, DK[1]); toes(17 + K2[0], 13 + K2[1], 1);
+    // far arm, pawing at the air
+    leg([[37, 30], [39 + K[0] * 0.5, 22 + K[1]]], 3, DK[1]); toes(39 + Math.round(K[0] * 0.5), 21 + K[1], 1);
+    // the body, belly up, the back (with its neon rim) on the turf
+    a.ell(25, 35, 15, 8, FUR);
+    for (let x = 12; x <= 38; x++) { const u = (x - 25) / 15, y = Math.round(35 + 8 * Math.sqrt(Math.max(0, 1 - u * u))); if (u * u < 0.85) { a.px(x, y - 1, NEON2); } }
+    a.ell(26, 30, 10, 6, BELLY);                                                                    // the scrawny belly, up
+    a.ell(20, 37, 3, 2, PINK[1]); a.ell(20, 37, 1.5, 1, PINK[0]); a.px(21, 36, NEON); a.px(33, 39, NEON);   // a bald patch, pustules
+    a.line([[24, 38], [30, 36], [36, 38]], VEIN);
+    // near hind leg: big thigh, shin up in the air, the foot kicking
+    a.ell(18, 31, 6, 5, FUR);
+    leg([[17, 28], [14 + K[0], 20 + K[1]]], 4, FUR[1]); leg([[14 + K[0], 20 + K[1]], [12 + K[0] * 1.5, 13 + K[1]]], 3, FUR[1]); a.line([[16, 28], [14 + K[0], 22 + K[1]]], FUR[0]);
+    toes(Math.round(12 + K[0] * 1.5), 12 + K[1], 1);
+    // near arm, flailing
+    leg([[33, 30], [34 + K2[0] * 0.5, 23 + K2[1]]], 3, FUR[1]); toes(34 + Math.round(K2[0] * 0.5), 22 + K2[1], 1);
+    // the head, lolled back at the right; ear squashed on the ground
+    const hx = 44, hy = 36;
+    a.ell(hx - 3, hy + 6, 3, 3, PINK); a.ell(hx - 3, hy + 6, 1.5, 1.5, PINK[2]);
+    a.ell(hx, hy, 9, 8, FUR);
+    a.poly([[hx + 3, hy - 4], [hx + 13, hy - 4], [hx + 15, hy], [hx + 12, hy + 5], [hx + 3, hy + 5]], FUR);   // snout, chin up
+    a.ell(hx + 14, hy + 1, 1.8, 1.8, PINK);                                                               // nose
+    a.line([[hx + 4, hy - 3], [hx + 12, hy - 3]], 0x1a1020);                                              // mouth (on top now)
+    a.rect(hx + 8, hy - 7, hx + 10, hy - 3, CLAW); a.line([[hx + 9, hy - 6], [hx + 9, hy - 3]], 0xb0bc6a);  // buck teeth, pointing up
+    // the tongue, flopped out of the corner of its mouth and lolling down onto the turf
+    const tg = [0, 1, 0, -1][f & 3];
+    a.line([[hx + 11, hy - 4], [hx + 14, hy - 5 + tg], [hx + 16, hy - 2], [hx + 15, hy + 4], [hx + 13, hy + 8]], PINK[1], 3);
+    a.line([[hx + 12, hy - 5 + tg], [hx + 15, hy - 3], [hx + 14, hy + 3]], PINK[0]); a.line([[hx + 15, hy - 2], [hx + 15, hy + 3]], PINK[2]);
+    // the huge eye, rolled up, a dizzy spiral spinning in it
+    const ex = hx - 1, ey = hy - 7;
+    a.ell(ex, ey, 7.5, 7.5, 0xd0561e); a.ell(ex, ey, 6.5, 6.5, [0xfff6c0, 0xffe070, 0xc08a18]);
+    for (const pts of [[[ex - 6, ey - 1], [ex - 4, ey]], [[ex + 5, ey + 2], [ex + 4, ey + 1]], [[ex + 1, ey - 6], [ex + 1, ey - 5]]]) a.line(pts, 0xe0342e);
+    const ph = (f & 3) * Math.PI / 2;
+    for (let t = 0; t < 4.2 * Math.PI; t += 0.18) { const r = 0.42 * t; a.px(Math.round(ex + Math.cos(t + ph) * r), Math.round(ey + Math.sin(t + ph) * r), 0x1a1020); }
+    a.px(ex - 3, ey - 4, 0xffffff); a.px(ex - 2, ey - 4, 0xffffff);
+  };
+  for (let f = 0; f < 4; f++) pixSprite(scene, 'frog_back' + f, 60, 46, a => drawFrogBack(a, f));   // v3.255: flipped over (swamp.js)
 
   // cheese-slicing drone: steel disc, rotor, blade underneath, angry red eye
   pixSprite(scene, 'drone', 50, 38, a => {
