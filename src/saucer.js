@@ -477,6 +477,26 @@ function makeKingTextures(scene) {
       L.rrect(x + dx - 7, 112 - lift, x + dx + 7, 128 - lift, 3, MANGE); for (const t2 of [-5, 0, 5]) L.ell(x + dx + t2, 128 - lift, 2, 1.6, PINK);
     });
     const aF = o.aF || [2.5, 34], aN = o.aN || [0.9, 34];
+    if (o.pants) {                                                        // (v3.262) THE ENDING: beaten, robe gone, knots untangled - just him, in his pants
+      const arm = (x0, ang, near) => {                                    // a stubby mangy arm and a pink paw
+        const x1 = x0 + Math.cos(ang) * 26, y1 = 66 + Math.sin(ang) * 26;
+        a.line([[x0, 66], [x1, y1]], near ? FUR[1] : FUR[2], 8); a.line([[x0, 64], [x1, y1 - 2]], near ? FUR[0] : FUR[1], 2);
+        a.ell(x1, y1, 5, 4.5, PINK); a.px(Math.round(x1) - 2, Math.round(y1) - 2, 0xffd0d8);
+      };
+      const armL = o.arms === 'up' ? -2.2 : o.arms === 'fist' ? -1.9 : 2.0, armR = o.arms === 'up' ? -0.9 : o.arms === 'fist' ? 1.2 : 1.1;
+      arm(42, armL, false);
+      a.ell(70, 88 + sq * 0.5, 36 + sq * 0.4, 30 - sq * 0.3, FUR);                                              // the bare body
+      a.ell(70, 94 + sq * 0.5, 26 + sq * 0.4, 22 - sq * 0.3, MANGE); a.ell(66, 88 + sq * 0.5, 16, 11, FUR);     // the sagging belly
+      a.ell(70, 92 + sq * 0.5, 2.4, 2, PINK[2]);
+      for (const [x, y] of [[48, 76], [92, 80], [56, 70], [88, 66]]) { a.px(x, y, MANGE[2]); a.px(x + 1, y, PINK[1]); }
+      // the famous pants: white, red polka dots, a saggy waistband
+      a.poly([[38, 102], [102, 102], [106, 116], [84, 120], [70, 112], [56, 120], [34, 116]], [0xffffff, 0xf0f0f0, 0xc8c8c8]);
+      a.line([[38, 102], [70, 105], [102, 102]], 0xc8c8d0, 2);
+      for (const [x, y] of [[46, 108], [58, 112], [74, 108], [88, 112], [96, 106], [64, 104], [50, 114], [82, 104], [100, 112]]) { a.rect(x, y, x + 2, y + 1, 0xe63946); a.px(x + 1, y + 2, 0xa01a28); }
+      if (o.apron) { a.rrect(48, 74, 92, 116, 3, [0xffffff, 0xe8e8f0, 0xb8b8c8]); a.rect(52, 84, 88, 86, 0xe63946); a.line([[50, 74], [56, 52]], 0xb8b8c8); a.line([[90, 74], [84, 52]], 0xb8b8c8); }
+      a.ell(70, 58 + sq, 22, 6, FUR);                                                                           // a neck, of sorts
+      arm(98, armR, true);
+    } else {
     knotP(a, 46, 70 + sq, aF[0], aF[1], ph + 1.3, o.glowF);              // the far knot, behind him
     // robe, tattered at the hem; the sagging belly
     a.poly([[30, 72 + sq], [46, 52 + sq], [94, 52 + sq], [110, 72 + sq], [112 + sq, 118 - by], [100, 124 - by], [92, 116 - by], [82, 126 - by], [70, 118 - by], [58, 126 - by], [48, 116 - by], [36, 124 - by], [28 - sq, 118 - by]], ROBE);
@@ -484,6 +504,7 @@ function makeKingTextures(scene) {
     a.ell(70, 96 + sq * 0.5, 26 + sq * 0.4, 22 - sq * 0.3, MANGE); a.ell(66, 92 + sq * 0.5, 16, 12, FUR); a.ell(70, 98 + sq * 0.5, 2.4, 2, PINK[2]);
     for (const [x, y] of [[54, 104], [84, 88], [76, 110], [60, 86]]) { a.px(x, y + sq * 0.5, MANGE[2]); a.px(x + 1, y + sq * 0.5, PINK[1]); }
     a.ell(70, 52 + sq, 42, 8, ERM); for (let x = 34; x < 108; x += 8) { a.px(x, 51 + sq, INK); a.px(x + 1, 52 + sq, INK); }
+    }
     // the head
     const hy = 34 + sq, tl = o.tilt || 0, H = shift(a0, 10 + tl, 10 + by);
     H.ell(40, hy - 14, 10, 13, PINK); H.ell(100, hy - 14 + (o.mad ? 3 : 0), 10, 13, PINK); H.ell(40, hy - 13, 5, 8, PINK[2]); H.ell(100, hy - 13 + (o.mad ? 3 : 0), 5, 8, PINK[2]); H.poly([[104, hy - 24], [110, hy - 20], [105, hy - 17]], INK);
@@ -519,7 +540,8 @@ function makeKingTextures(scene) {
     H.line([[57 + cx, cy2 + 7 + ct], [83 + cx, cy2 + 7]], GOLD[1], 3);
     H.px(70 + cx, cy2 - 4 + ct * 0.5, 0xff3a2a); H.px(63 + cx, cy2 + 6 + ct * 0.7, 0x5ce1ff); H.px(77 + cx, cy2 + 6 + ct * 0.3, 0x7dff8a);
     // the near knot, in front
-    knotP(a, 96, 70 + sq, aN[0], aN[1], ph, o.glowN);
+    if (!o.pants) knotP(a, 96, 70 + sq, aN[0], aN[1], ph, o.glowN);
+    if (o.chefHat) { H.ell(70, hy - 40, 16, 10, [0xffffff, 0xeef0f8, 0xc8ccd8]); H.ell(60, hy - 44, 8, 7, [0xffffff, 0xeef0f8, 0xc8ccd8]); H.ell(80, hy - 44, 8, 7, [0xffffff, 0xeef0f8, 0xc8ccd8]); H.rect(56, hy - 34, 84, hy - 26, 0xeef0f8); H.line([[56, hy - 27], [84, hy - 27]], 0xc8ccd8); }
   });
   const W = (st, ph, by, mad) => ({ legs: st, ph, by, mad, aN: [0.9 + Math.sin(ph) * 0.25, 34], aF: [2.5 - Math.sin(ph) * 0.25, 34], mouth: mad ? 'grin' : 'shut', look: 1 });
   [['stepL', 0, -2], ['stand', 1.6, 1], ['stepR', 3.1, -2], ['stand', 4.7, 1]].forEach(([st, ph, by], i) => { king('k_w' + i, W(st, ph, by, false)); king('k_mw' + i, W(st, ph, by, true)); });
@@ -537,6 +559,11 @@ function makeKingTextures(scene) {
   king('k_roar', { mouth: 'roar', aN: [-0.6, 40], aF: [-2.5, 40], by: -4, mad: true, eye: 'glow', ph: 3 });
   king('k_eye', { eye: 'glow', mouth: 'grin', tilt: 3, aN: [1.2, 32], aF: [2.3, 32], ph: 1 });                                // the eye charging
   king('k_swat', { aN: [-1.2, 58], aF: [-1.95, 58], mouth: 'roar', by: -5, glowN: true, glowF: true, ph: 2.5 });            // both knots straight up: GET OFF
+  // the ending (ending.js): beaten, in his pants. Defiant, fist shaking, cured and happy, and on the grill in an apron
+  king('kp_0', { pants: true, mouth: 'shut', eye: 'squint', ph: 0 });
+  king('kp_1', { pants: true, mouth: 'roar', arms: 'fist', mad: true, by: -2 });
+  king('kp_2', { pants: true, mouth: 'grin', arms: 'up', look: -1 });
+  king('kp_chef', { pants: true, apron: true, chefHat: true, mouth: 'grin', look: -2 });
   // the old three keys, for anything else that shows him (the slot machine's symbol)
   king('kingboss', { ph: 0.4 }); king('kingboss_b', { aN: [-1.0, 40], aF: [-2.2, 40], mouth: 'open' }); king('kingboss_c', { sq: 6, aN: [0.3, 34], mouth: 'open' });
   pixSprite(scene, 'sdome_broken', 180, 124, a => {                         // what's left: a jagged ring of glass teeth, a buckled rib, scorching, a wrecked console

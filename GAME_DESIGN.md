@@ -3967,3 +3967,13 @@ chance and it's more of an animation where he makes a burger like you have and e
   the stool and eats it in three bites: +1 heart per bite, the last bite fills him up, +500 points.
 - Then it folds away as before. About 11 seconds.
 - Gone: the catching, the flip gauge, the dish ratings, the shield / slow-mo rewards and their art.
+## v3.262 - The ending's Rat King matches the boss fight
+- The ending still used two old drawings: a tiny 30x34 grey blob for "the King in his pants" (ix_king) and the old
+  Level 9 brown mech (ratking) as the smoking wreck. Neither matched the Grand Rat-King you actually fight.
+- New: the fight's own posable King drawing (saucer.js `king()`) gets a `pants` option - robe and ermine gone, the rat
+  knots untangled into two stubby mangy arms, a bare saggy belly and white polka-dot pants; `apron` and `chefHat` for
+  the party. Four poses: kp_0 (grumpy), kp_1 (furious, fist up: "CURSE YOU"), kp_2 (cured, arms up), kp_chef (on the grill).
+  Drawn at 1 art pixel = 1 world unit, so he's now properly big next to Chris (about 140 tall).
+- The wreck is now the smashed Royal Saucer dome (sdome_broken) from the fight.
+- Layout moved round him: speech bubbles higher, the dancing rats further right, at the party Bessie moves right and
+  the bunting and WELCOME HOME sign go up over his chef's hat.

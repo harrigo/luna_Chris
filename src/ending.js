@@ -125,7 +125,7 @@ class EndingScene extends IntroScene {
     this.img(0, GY + 2, 'ix_hills_far').setTint(0x803030);
     this.img(0, GY + 4, 'ix_hills_mid').setTint(0x9a6a4a);
     this.add2(this.add.particles(0, -120, 'spark', { x: { min: -360, max: 360 }, speedY: { min: 20, max: 60 }, lifespan: 4000, scale: { start: 0.6, end: 0.2 }, tint: 0xff8a3a, frequency: 120, blendMode: 'ADD' }));   // ash
-    const wreck = this.img(150, GY + 8, 'ratking', 0.5, 1).setAngle(-12).setTint(0x8a7a7a);
+    const wreck = this.img(150, GY + 8, 'sdome_broken', 0.5, 1).setAngle(-6);          // what's left of the Royal Saucer's dome
     this.add2(this.add.particles(150, GY - 70, '__puffs', ixSmoke(this, { lifespan: 2400, speedY: { min: -24, max: -10 }, speedX: { min: -6, max: 10 }, scale: { start: 0.7, end: 1.8 }, alpha: { start: 0.8, end: 0 }, frequency: 160 })));
     this.img(0, GY - 1, 'ix_ground', 0.5, 0).setTint(0xd8c8a0);
     for (const [x, k] of [[-240, 'p_skull'], [-150, 'db_bolt'], [230, 'p_skull'], [-60, 'db_bolt']]) this.img(x, GY + 2, k).setTint(0xd8c0b0);
@@ -272,19 +272,20 @@ class EndingScene extends IntroScene {
     const cured = this.img(0, GY + 12, 'ix_sky_cured').setAlpha(0);
     const hills = this.img(0, GY + 4, 'ix_hills_mid').setTint(0x9a6a4a);
     const ground = this.img(0, GY - 1, 'ix_ground', 0.5, 0).setTint(0xd8c8a0);
-    this.img(110, GY + 8, 'ratking', 0.5, 1).setAngle(-12).setTint(0x8a7a7a);
+    this.img(150, GY + 8, 'sdome_broken', 0.5, 1).setAngle(-6);
     const smoke = this.add2(this.add.particles(110, GY - 70, '__puffs', ixSmoke(this, { lifespan: 2000, speedY: { min: -20, max: -10 }, scale: { start: 0.6, end: 1.6 }, alpha: { start: 0.8, end: 0 }, frequency: 200 })));
     this.makeChris(-120, 1, 'gun');
     const B = this.bessie = this.img(-60, GY + 1, 'bessie');
-    const K = this.img(110, GY - 20, 'ix_king').setAlpha(0);
+    const K = this.img(130, GY - 30, 'kp_0').setAlpha(0);         // (v3.262) the fight's King, in his pants (saucer.js kp_*)
     this.say('BUT THE GRAND RAT-KING WAS NOT FINISHED. NOT QUITE.');
     this.at(900, () => {
       K.setAlpha(1); Sound.sfx('squeak');
-      this.tweens.add({ targets: K, x: 70, y: GY + 1, duration: 600, ease: 'Bounce.easeOut' });
+      this.tweens.add({ targets: K, x: 100, y: GY + 1, duration: 600, ease: 'Bounce.easeOut' });
     });
-    this.at(1700, () => this.bubble(70, GY - 50, 'CURSE YOU, LUNA CHRIS!', 1800, '#d0302a'));
+    this.at(1700, () => { K.setTexture('kp_1'); this.bubble(100, GY - 140, 'CURSE YOU, LUNA CHRIS!', 1800, '#d0302a'); });
+    this.at(3500, () => K.setTexture('kp_0'));
     this.at(3700, () => { this.say('HE WAS WEARING HIS PANTS. ONLY HIS PANTS.'); this.tweens.add({ targets: K, angle: { from: -6, to: 6 }, yoyo: true, repeat: 3, duration: 90 }); });
-    this.at(5400, () => { Sound.sfx('grind'); this.bubble(70, GY - 50, '*RUMBLE* ...WE ONLY WANTED SOME CHEESE.', 2400); });
+    this.at(5400, () => { Sound.sfx('grind'); this.bubble(100, GY - 140, '*RUMBLE* ...WE ONLY WANTED SOME CHEESE.', 2400); });
     this.at(8000, () => { Sound.sfx('moo'); this.bubble(B.x + 10, GY - 66, 'MOO.', 1200); });
     this.at(8800, () => {                                            // Bessie produces a glowing wheel of Mad Cheese
       const T = this.tier, gold = T === 'gold', burnt = T === 'burnt';
@@ -292,9 +293,9 @@ class EndingScene extends IntroScene {
       this.say(burnt ? 'BUT SHE ONLY HAD ENOUGH CHEESE FOR A CRUMB.' : gold ? 'BESSIE HAD EVERY GOLDEN WHEEL. SO SHE MADE HIM A GOLDEN ONE.' : 'SO BESSIE MADE HIM A WHEEL OF MAD CHEESE.');
       const W = this.img(-20, GY - 120, 'wheel', 0.5, 0.5).setScale(burnt ? 0.16 : gold ? 0.9 : 0.5).setTint(gold ? 0xffd23f : 0xfff0a0);
       const glow = this.img(-20, GY - 120, 'pxglow', 0.5, 0.5).setScale(burnt ? 0.6 : gold ? 3.4 : 2).setTint(0xffd23f).setAlpha(gold ? 0.7 : 0.5).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: [W, glow], x: 40, y: GY - 20, duration: 900, ease: 'Quad.easeIn', onComplete: () => { Sound.sfx('clunk'); this.dust(40, GY, 6, 'ix_dust', 16, 12); } });
+      this.tweens.add({ targets: [W, glow], x: 64, y: GY - 20, duration: 900, ease: 'Quad.easeIn', onComplete: () => { Sound.sfx('clunk'); this.dust(64, GY, 6, 'ix_dust', 16, 12); } });
       this.tweens.add({ targets: W, angle: 360, duration: 900 });
-      this.at(1500, () => { Sound.sfx('flap'); this.bubble(70, GY - 50, '*NOM*', 900); });
+      this.at(1500, () => { Sound.sfx('flap'); this.bubble(100, GY - 140, '*NOM*', 900); });
       if (burnt) { this.cureKingOnly(K, W, glow); return; }
       this.at(2400, () => {                                          // ...and the whole planet is CURED
         Sound.music('win'); this.flash(0.9, 800); this.shake(400, 0.006);
@@ -305,12 +306,12 @@ class EndingScene extends IntroScene {
         this.say(gold ? 'ONE BITE, AND THE WHOLE RAT EMPIRE WAS CURED. EVERY LAST WHISKER.' : 'ONE BITE, AND THE WHOLE PLANET WAS CURED. TURNS OUT THEY JUST HAD TO ASK NICELY.');
         if (gold) this.goldenCure(cured);
         for (let i = 0; i < 5; i++) {                               // the rats pop out and dance
-          const r = this.img(140 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
+          const r = this.img(196 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
           this.at(300 + i * 150, () => { Sound.sfx('squeak'); this.tweens.add({ targets: r, scale: 1, duration: 250, ease: 'Back.easeOut' }); this.tweens.add({ targets: r, y: GY - 10, yoyo: true, repeat: -1, duration: 220, delay: i * 60 }); });
         }
-        this.tweens.add({ targets: K, y: GY - 12, yoyo: true, repeat: -1, duration: 200 });
+        K.setTexture('kp_2'); this.tweens.add({ targets: K, y: GY - 12, yoyo: true, repeat: -1, duration: 200 });
       });
-      this.at(4600, () => this.bubble(70, GY - 50, '...IS THIS GOUDA?', 1600));
+      this.at(4600, () => this.bubble(100, GY - 140, '...IS THIS GOUDA?', 1600));
       this.at(6300, () => { Sound.sfx('moo'); this.bubble(B.x + 10, GY - 66, 'MOO!!', 1200); });   // (it is not gouda)
       this.at(gold ? 9400 : 7600, () => this.cut(this.shotParty));
     });
@@ -322,14 +323,14 @@ class EndingScene extends IntroScene {
       Sound.sfx('pickup'); this.flash(0.4, 400); W.destroy(); glow.destroy();
       for (let i = 0; i < 3; i++) { const f = this.img(60 + i * 12, GY + 2, 'ix_flower').setScale(0); this.tweens.add({ targets: f, scale: 1, delay: i * 120, duration: 300, ease: 'Back.easeOut' }); }
       this.say('ONE BITE, AND THE KING WAS CURED. JUST THE KING.');
-      this.tweens.add({ targets: K, y: GY - 12, yoyo: true, repeat: -1, duration: 200 });
+      K.setTexture('kp_2'); this.tweens.add({ targets: K, y: GY - 12, yoyo: true, repeat: -1, duration: 200 });
       for (let i = 0; i < 5; i++) {                                 // his rats turn up, and stay grumpy
-        const r = this.img(150 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
+        const r = this.img(196 + i * 22, GY + 1, 'mouse').setFlipX(true).setScale(0);
         this.at(500 + i * 150, () => { Sound.sfx('squeak'); this.tweens.add({ targets: r, scale: 1, duration: 250, ease: 'Back.easeOut' }); this.tweens.add({ targets: r, angle: { from: -8, to: 8 }, yoyo: true, repeat: -1, duration: 110, delay: i * 40 }); });
       }
     });
-    this.at(4600, () => this.bubble(70, GY - 50, '...IS THIS GOUDA?', 1600));
-    this.at(6300, () => this.bubble(194, GY - 34, "OI! WHERE'S OURS?", 1800, '#d0302a'));
+    this.at(4600, () => this.bubble(100, GY - 140, '...IS THIS GOUDA?', 1600));
+    this.at(6300, () => this.bubble(240, GY - 34, "OI! WHERE'S OURS?", 1800, '#d0302a'));
     this.at(8300, () => this.cut(this.shotParty));
   }
 
@@ -360,18 +361,18 @@ class EndingScene extends IntroScene {
     this.buildStockpile();
     this.img(112, GY + 2, 'ix_fence');
     this.img(0, GY - 1, 'ix_ground', 0.5, 0);
-    this.img(0, -60, 'ix_bunting', 0.5, 0);
-    const sign = this.add.text(0, -40, 'WELCOME HOME BESSIE!', { fontFamily: PIXEL, fontSize: '9px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setResolution(Math.max(2, Math.ceil(this.s)));
+    this.img(0, -104, 'ix_bunting', 0.5, 0);                         // strung high, over the King's chef hat
+    const sign = this.add.text(0, -90, 'WELCOME HOME BESSIE!', { fontFamily: PIXEL, fontSize: '9px', color: '#ffd23f', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setResolution(Math.max(2, Math.ceil(this.s)));
     this.add2(sign);
-    this.tweens.add({ targets: sign, y: -36, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: sign, y: -87, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.easeInOut' });
     this.buildRanchFolk();
     // Bessie, in a crown
-    const B = this.bessie = this.img(30, GY + 1, 'bessie').setFlipX(true);
-    const crown = this.img(14, GY - 44, 'ix_crown');
+    const B = this.bessie = this.img(96, GY + 1, 'bessie').setFlipX(true);
+    const crown = this.img(80, GY - 44, 'ix_crown');
     this.acts.push(() => { const k = Math.abs(Math.sin(this.time.now / 300)) * 4; B.y = GY + 1 - k; crown.y = GY - 44 - k; });
     // the Rat-King, in an apron, on the grill
+    const K = this.img(10, GY + 1, 'kp_chef'); this.shot.bringToTop(sign);
     this.img(-30, GY + 1, 'ix_grill');
-    const K = this.img(-6, GY + 1, 'ix_king').setFlipX(true); this.img(-6, GY - 12, 'ix_apron');
     this.acts.push(() => { K.angle = Math.sin(this.time.now / 150) * 5; });
     this.partyLoops = [];
     this.partyLoops.push(this.time.addEvent({ delay: 900, loop: true, callback: () => {
@@ -407,7 +408,7 @@ class EndingScene extends IntroScene {
     const T = this.tier;
     this.say(T === 'burnt' ? 'BACK HOME, THERE WAS A PARTY. A SMALL ONE.' : T === 'gold' ? 'BACK HOME, THERE WAS A PARTY. THE BIGGEST ONE EVER.' : 'BACK HOME, THERE WAS A PARTY. A BIG ONE.');
     this.at(3000, () => this.say(T === 'burnt' ? 'THE RATS DID NOT COME. THEY WERE STILL CROSS.' : T === 'gold' ? 'THE WHOLE RAT EMPIRE CAME. THEY BROUGHT A STATUE.' : 'EVEN THE RATS CAME. THEY BROUGHT CRACKERS.'));
-    this.at(4200, () => this.bubble(-6, GY - 46, 'WHO WANTS A BURGER?', 1500));
+    this.at(4200, () => this.bubble(10, GY - 150, 'WHO WANTS A BURGER?', 1500));
     this.at(6200, () => this.say('AND SO LUNA CHRIS RETIRED. AGAIN. FOR GOOD THIS TIME. PROBABLY.'));
     this.at(9200, () => {                                            // ...until a tiny UFO nicks the pancakes
       Sound.sfx('ufoFly');
