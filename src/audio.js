@@ -331,6 +331,13 @@ const Sound = (() => {
     honk:    () => { const t = ctx.currentTime; tone({ type: 'square', f: 330, dur: 0.35, vol: 0.12, t, sustain: true }); tone({ type: 'square', f: 415, dur: 0.35, vol: 0.1, t, sustain: true }); },
     splash:  () => { noise({ f1: 2400, f2: 500, dur: 0.6, vol: 0.32, q: 1.2 }); tone({ type: 'sine', f: 300, f2: 60, dur: 0.4, vol: 0.35 }); },
     clunk:   () => { tone({ type: 'triangle', f: 95, f2: 45, dur: 0.28, vol: 0.5 }); noise({ f1: 600, dur: 0.08, vol: 0.3 }); },
+    powercut: () => { const t = ctx.currentTime;   // lights out: a buzzing hum winds down, a relay clacks, then the big breaker THUNK
+      tone({ type: 'sawtooth', f: 120, f2: 30, dur: 0.9, vol: 0.12, t }); tone({ type: 'square', f: 240, f2: 50, dur: 0.8, vol: 0.06, t });
+      noise({ f1: 2400, dur: 0.04, vol: 0.25, t: t + 0.2 }); noise({ f1: 2000, dur: 0.04, vol: 0.2, t: t + 0.45 });
+      tone({ type: 'triangle', f: 80, f2: 32, dur: 0.4, vol: 0.55, t: t + 0.85 }); noise({ f1: 500, dur: 0.12, vol: 0.35, t: t + 0.85 }); },
+    powerup:  () => { const t = ctx.currentTime;   // lights back on: a clack and a rising generator hum
+      noise({ f1: 2200, dur: 0.05, vol: 0.25, t }); tone({ type: 'sawtooth', f: 40, f2: 140, dur: 0.7, vol: 0.1, t: t + 0.05 });
+      arp([392, 523, 659, 784], 0.07, { type: 'square', vol: 0.08 }); },
     reveal:  () => {
       arp([392, 494, 587, 784, 988], 0.09, { type: 'square', vol: 0.14 });
       [523, 659, 784].forEach(f => tone({ type: 'pulse', duty: 0.25, f, dur: 0.9, vol: 0.09, t: ctx.currentTime + 0.45, sustain: true }));

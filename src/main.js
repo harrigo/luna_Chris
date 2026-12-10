@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.267';
+const BUILD = 'v3.268';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -663,6 +663,7 @@ class Level1 extends Phaser.Scene {
     this.bikeInit();                                      // the Cheddar Chopper (bike.js)
     this.chefInit();                                      // Chef's Break between waves (chef.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
+    this.loInit();                                        // L5 lights-out wave (lightsout.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
     for (const pr of (this.def.props || [])) {
       for (let i = 0; i < (pr.at ? pr.at.length : pr.n); i++) {
@@ -1184,6 +1185,7 @@ class Level1 extends Phaser.Scene {
       if (k > 0 && !this.training) for (const s of this.queue) if (s.type !== 'boss' && Math.random() < k) add.push(Object.assign({}, s, { t: s.t + 0.5 + Math.random() * 1.4 }));
       if (add.length) this.queue = this.queue.concat(add).sort((a, b) => a.t - b.t); }
     this.waveTotal = Math.max(1, this.queue.length);
+    this.loWave(w);                                                           // a dark wave cuts the power (lightsout.js)
     if (this.waveIdx > 0 && !this.resumed) this.addScore(1000);                // wave-clear bonus
     this.waveT = 0;
     this.clearT = 0; this.fillAsked = false; this.fillDone = false;
@@ -4754,6 +4756,7 @@ class Level1 extends Phaser.Scene {
     for (const b of this.pBullets) this.place(b.spr, b.theta, b.h, b.blast ? b.rot : Math.atan2(-b.vh, b.vt));   // (the Swiss ball spins)
     this.drawBeam();
     this.drawLights();
+    this.loDraw();                                       // the lights-out wave's dark (lightsout.js)
     if (HITBOX_DEBUG) this.drawHitboxes();
     this.drawWarns();
     this.perfTick();
@@ -4929,7 +4932,7 @@ Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
 Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin, BikeMixin);
 Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
-Object.assign(Level1.prototype, GFlipMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
+Object.assign(Level1.prototype, GFlipMixin, LightsOutMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
 Object.assign(Level1.prototype, ParmMixin);          // L9's Parmesan Prime (src/parmesan.js)           // L8's Lactose Labyrinth (src/labyrinth.js)         // L7's ocean world (src/armada.js)         // L10's Royal Saucer (src/saucer.js)          // L6's Cheddar Gorge (src/gorge.js)
 Object.assign(Level1.prototype, FondueMixin);        // L5.5's Fondue Fountain and Le Grand Fromage (src/fondue.js)

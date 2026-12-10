@@ -253,7 +253,7 @@ const LEVELS = {
       { tex: 'p_cone', n: 7, sc: [0.8, 1.1], fg: true }],
     waves: [
       { name: 'WAVE 1', spawns: [S('gogglerat', 0), S('drone', 0.4), S('drone', 1.2), S('drone', 1.6), S('gogglerat', 2), S('gogglerat', 2.6), S('slicer', 3.2), S('gogglerat', 3.8), S('drone', 4.4), S('gogglerat', 5.2), S('gogglerat', 5.8), S('drone', 6.4), S('gogglerat', 7.2)] },
-      { name: 'WAVE 2', spawns: [S('slicer', 0), S('slicer', 0.4), S('gogglerat', 0.4), S('gogglerat', 0.8), S('drone', 1.2), S('drone', 1.6), S('drone', 2.1), S('drone', 2.6), S('gogglerat', 3.4), S('slicer', 3.8), S('slicer', 4.2), S('drone', 5), S('gogglerat', 5.8), S('drone', 6.6), S('gogglerat', 7.1), S('slicer', 7.6), S('gogglerat', 8.2)] },
+      { name: 'WAVE 2', dark: true /* LIGHTS OUT: a power cut, see by muzzle flash and glowing eyes (lightsout.js) */, spawns: [S('slicer', 0), S('slicer', 0.4), S('gogglerat', 0.4), S('gogglerat', 0.8), S('drone', 1.2), S('drone', 1.6), S('drone', 2.1), S('drone', 2.6), S('gogglerat', 3.4), S('slicer', 3.8), S('slicer', 4.2), S('drone', 5), S('gogglerat', 5.8), S('drone', 6.6), S('gogglerat', 7.1), S('slicer', 7.6), S('gogglerat', 8.2)] },
       { name: 'WAVE 3', spawns: [S('slicer', 0), S('slicer', 0.4), S('slicer', 0.4), S('drone', 0.4), S('gogglerat', 0.4), S('drone', 0.8), S('gogglerat', 1.4), S('drone', 2), S('gogglerat', 2.5), S('slicer', 3), S('gogglerat', 3.6), S('drone', 4.2), S('drone', 5), S('gogglerat', 5.6), S('drone', 6), S('slicer', 6.4), S('drone', 7), S('gogglerat', 7.6), S('drone', 8.2), S('gogglerat', 8.8), S('slicer', 9.4)] },
     ],
     boss: { tex: 'md_c0', hp: 300, ai: 'mandoline' },

@@ -4078,3 +4078,21 @@ Harri picked it from the ideas list: "Bessie stampede power up make it hectic an
 - RARE: never in the normal power-up pool (`off`). Each time a timed power-up drops there's an 8% chance
   (BESSIE_RARE) it's the Stampede instead, at most once a level; not on the sea planet or in caves. Roughly one
   level in three or four sees one.
+## v3.268 - Lights-out wave (The Great Grater, wave 2)
+Harri picked the "lights-out wave" from the fun-ideas list and left the level to us. It went on **The Great Grater**
+(L5): an industrial asteroid with its own power plant, so a power cut is the natural fault - and its goggle rats and
+laser drones already have lamps and lenses that look right glowing in the dark. (The Lactose Labyrinth is already dark
+underground and the Brie-muda's see-through ghosts would be unreadable in the black.)
+- Wave 2 is marked `dark: true` in LEVELS. As it starts the factory hum winds down (new `powercut` SFX), the lights
+  stutter in a fixed on/off pattern for 1.5 s, then "LIGHTS OUT!" and it goes dark (84% black, cold blue-black).
+- You see by: Chris's own soft glow (135 px), the **muzzle flash** (250 px patch on every shot), a glow on every shot
+  (his and theirs), every bang/spark light, steam vents warning and erupting, the red/blue emergency beacons still
+  flashing on the deck, pickups glinting, and the welder rats' blowtorches.
+- **Glowing eyes**: every rat shows a pair of eyes over the dark, looking the way it faces (green goggles on the goggle
+  rats, hungry yellow on the rest) and a single red lamp on each drone; they blink now and then.
+- Not harder, just different: drone laser sights and falling-block targets are drawn above the dark (factory.js
+  `facG` moves over it), enemy shots glow, the radar still works, and the wave's rats arrive 1.6 s later so nothing
+  jumps you during the flicker. When the last rat falls the power clunks back on (`powerup` SFX, a short flicker).
+- The lights are stepped rings with a dithered edge (`lolamp`), not a smooth gradient, to keep the pixel look.
+- New file `src/lightsout.js` (LightsOutMixin; hooks loInit / loWave in nextWave / loDraw after drawLights).
+  Any wave of any level can be made dark with `dark: true`.
