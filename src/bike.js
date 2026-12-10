@@ -1,34 +1,39 @@
 // =====================================================================================================================
-//  bike.js - THE CHEDDAR CHOPPER : a chef's motorbike power-up (v3.263)
+//  bike.js - RIDES: power-ups Chris climbs onto (v3.263 / v3.264)
 //  ------------------------------------------------------------------------------------------------------------------
-//  A timed power-up (BUFFS.bike, levels.js). Chris jumps on a chopper: a red frame, a cheese-wedge petrol tank full of
-//  holes, chrome ape-hanger bars, a spatula for a sissy bar and two cheese-wheel tyres. While he's on it:
-//    - he goes ~1.8x as fast, with a bit of weight to it (it takes a moment to get going and to stop);
-//    - small rats in his path get RUN OVER: flattened into pancakes, or - if the front wheel is up - BONKED into
-//      the sky, spinning. Big ones get rammed (a chunk of damage) and the bike bounces back;
-//    - hold DOWN for a WHEELIE (points every second you keep it up; the rear fender scrapes sparks off the deck).
-//      It also pops a wheelie by itself when he pulls away, on every jump, and bumps up over every rat;
-//    - a hit doesn't cost a heart: he WIPES OUT instead - the bike cartwheels off and blows up, he flies off it;
-//    - the gun and the jetpack still work (yes, he can fly the bike).
-//  Drops like any power-up from the Great Grater (L5) on; on L5 one always drops in at the start and for the boss.
-//  The bike is drawn round Chris in screen space each frame (bikeRender), pivoting on the back tyre for wheelies; the
-//  rig is posed sitting (legs bent to the footpegs) and rides on it. One art pixel = one world unit, like everything.
-//  Hooks in main.js: bikeInit (create), startBuff / endBuff, hurt (bikeCrash), updatePlayer (speed, DOWN = wheelie),
-//  update (bikeUpdate after updatePlayer), render (bikeRigP + bikeRender), reapEnemies (e.bikeKill: own corpse).
+//  Timed power-ups (BUFFS.bike / jetski / uni in levels.js). Each one is a vehicle drawn round Chris in screen space
+//  every frame, pivoting on its contact point (back tyre / stern / the wheel) for wheelies and wobbles. Chris's rig is
+//  fed a "standing still" copy of the player so his body sits still, then his legs are bent to the footrests (or
+//  pumped round with the pedals). One art pixel = one world unit, like everything.
+//    THE CHEDDAR CHOPPER (bike, the Great Grater and on) - a red chopper, cheese-wedge tank, spatula sissy bar,
+//      cheese-wheel tyres. x1.8 speed. Small rats under the wheels are FLATTENED (front down) or BONKED (front up).
+//    THE FONDUE JET-SKI (jetski, the sea planet only) - a red hull with a bubbling fondue-pot cowl and a fondue-fork
+//      for handlebars. It rides the surface of the sea (the waves are its floor), launches off the storm swell, jumps
+//      clean over ironclads, throws a rooster tail of spray, and a big landing is a BELLY-FLOP that blasts what's near.
+//      Anything near the surface it hits is knocked flying.
+//    THE PIZZA-CUTTER UNICYCLE (uni, the Fondue Fountain only) - one huge chrome pizza-cutter wheel with Chris on a
+//      tall red handle, pedalling, wobbling to keep his balance. It SLICES rats clean in half (bigger ones too).
+//  Hold DOWN: wheelie / nose up / lean back (points every second). A hit costs no heart: he WIPES OUT and the ride
+//  blows up. Gun and jetpack still work. On each ride's home level one always drops in at the start and for the boss.
+//  Hooks in main.js: bikeInit (create), startBuff / endBuff, hurt (bikeCrash), updatePlayer (speed, DOWN, no swimming
+//  on the jet-ski), floorAt (the sea is the jet-ski's floor), update (bikeUpdate), render (bikeRigP + bikeRender),
+//  reapEnemies (e.bikeKill: its own corpse).
 // =====================================================================================================================
-const BIKE = {
-  speed: 1.8,      // top speed x
-  grip: 0.38,      // how quickly the speed changes (x the normal rate): a bit of weight
-  wheelie: 0.5,    // radians, the held wheelie
-  k: 1.7,          // the frame is laid out at a base size and drawn this much bigger
-  rearX: -25,       // the back tyre's contact point, along from Chris (world units, + = the way he faces)
-  base: 71,        // wheelbase (42 x k)
-  axle: 18,        // wheel radius
-  seat: 17,        // how far his feet line sits up off the ground (he's on the seat)
-  ram: 70,         // speed needed to run something over
-  texW: 118, texH: 74, texRX: 23   // the frame texture, and where the back axle is in it
+const BIKE = {        // (the chopper's frame layout, used by its art)
+  k: 1.7, base: 71, axle: 18, texW: 118, texH: 74, texRX: 23
 };
-
+// per ride: speed/grip multipliers, the held tilt, where the pivot is (along from Chris), the art and its pivot pixel,
+// wheels [along from Chris, height of the axle, radius, texture], how high his feet line sits, the footrests, what he
+// can run over (base hp), and how they die
+const RIDE = {
+  bike:   { speed: 1.8, grip: 0.38, tilt: 0.5, pivX: -25, tex: 'bk_frame', ox: 23.5, oy: 74, wheels: [[-25, 18, 18, 'bk_wheel'], [46, 18, 18, 'bk_wheel']],
+            seat: 17, feet: [[13, -6], [9, -7]], ramHp: 8, kill: 'run', ram: 70, maxA: 0.7, name: 'CHOPPER' },
+  jetski: { speed: 1.9, grip: 0.6, tilt: 0.35, pivX: -34, tex: 'js_back', front: 'js_hull', ox: 3.5, oy: 24, wheels: [],
+            seat: -6, feet: [[12, -12], [8, -12]], ramHp: 8, kill: 'splash', ram: 60, maxA: 0.6, name: 'JET-SKI' },
+  uni:    { speed: 1.5, grip: 0.5, tilt: 0.25, pivX: 0, tex: 'uc_frame', ox: 15.5, oy: 58, wheels: [[0, 20, 20, 'uc_wheel']],
+            seat: 33, pedals: 40, crank: 5, ramHp: 12, kill: 'slice', ram: 50, maxA: 0.4, name: 'UNICYCLE' }
+};
+const RIDE_HOME = { 5: 'bike', 7: 'jetski', 5.5: 'uni' };   // where one always drops in
 function makeBikeArt(scene) {
   if (madeTex(scene, 'bk_frame')) return;
   const RED = [0xff6a5a, 0xd8302a, 0x8a1a18], CHROME = [0xffffff, 0xc8d0de, 0x6a7488], IRON = [0x6a7080, 0x3a3e4c, 0x1e2028];
@@ -90,53 +95,121 @@ function makeBikeArt(scene) {
   });
 }
 
+
+function makeRideArt(scene) {
+  if (madeTex(scene, 'js_hull')) return;
+  const RED = [0xff6a5a, 0xd8302a, 0x8a1a18], CHROME = [0xffffff, 0xc8d0de, 0x6a7488], CHEESE = [0xfff0a0, 0xffd23f, 0xd09a10];
+  const POT = [0xb87a4a, 0x8a5030, 0x4e2a18], LEATHER = [0x5a4038, 0x3a2620, 0x1e1210], WL0 = 24;
+  // THE FONDUE JET-SKI (faces right; its waterline is row 24): BACK layer = the seat, the fondue-pot cowl, the fork
+  pixSprite(scene, 'js_back', 96, 40, a => {
+    a.rrect(14, 6, 44, 12, 3, LEATHER); a.line([[16, 6], [42, 6]], LEATHER[0]);                       // the saddle
+    a.ell(62, 10, 11, 6, POT); a.ell(62, 6, 10, 3, CHEESE);                                             // the fondue pot cowl, full and bubbling
+    for (const [x, y] of [[57, 5], [63, 4], [67, 6]]) a.px(x, y, 0xfff8d0);
+    a.line([[60, 6], [57, 0], [55, 0]], CHROME[1], 2); a.line([[62, 6], [62, 0]], CHROME[1]);           // the fondue fork: its prongs are the handlebars
+    a.rect(52, 0, 56, 1, 0x1e1210);
+  });
+  // ...FRONT layer: the hull's side (in front of his legs), red with a cheese-yellow stripe, a rubber bumper, a jet
+  pixSprite(scene, 'js_hull', 96, 40, a => {
+    a.poly([[2, 12], [70, 12], [94, 18], [86, 27], [60, 32], [8, 32], [2, 26]], RED);
+    a.line([[4, 12], [70, 12], [92, 18]], RED[0]);
+    a.poly([[6, 17], [74, 17], [88, 21], [74, 22], [6, 22]], CHEESE);                                  // the cheese stripe
+    for (const x of [20, 34, 48, 62]) a.ell(x, 19.5, 1.3, 1.3, CHEESE[2]);
+    a.rect(2, 24, 66, 26, 0x2a2a34); a.line([[66, 25], [84, 26]], 0x2a2a34, 2);                          // the rubber rub-strake
+    a.rrect(0, 26, 6, 30, 1, CHROME);                                                                   // the jet nozzle
+    a.ell(84, 16, 2.5, 2, [0xffffff, 0xfff6a0, 0xffd23f]);                                              // a little headlight
+  });
+  // THE PIZZA-CUTTER UNICYCLE: a chrome cutter wheel (bevelled edge, red hub, bolts so you see it spin)...
+  pixSprite(scene, 'uc_wheel', 42, 42, a => {
+    a.ell(21, 21, 20, 20, [0xffffff, 0xd8e0ec, 0x7a8498]);
+    a.ell(21, 21, 16, 16, [0xe8eef8, 0xaab4c4, 0x5a6478]);
+    a.line([[8, 12], [12, 7]], 0xffffff); a.line([[29, 35], [34, 30]], 0x5a6478);                     // glints on the blade
+    a.ell(21, 21, 5, 5, RED); a.ell(21, 21, 2, 2, CHROME);
+    for (let q = 0; q < 4; q++) { const an = q / 4 * TAU + 0.4; a.ell(Math.round(21 + Math.cos(an) * 10), Math.round(21 + Math.sin(an) * 10), 1.2, 1.2, 0x4a5262); }
+    a.ell(31, 13, 2, 1.5, 0xffd23f); a.px(12, 29, 0xffd23f); a.px(13, 30, 0xffd23f);                  // cheese stuck to it
+  });
+  // ...its fork and tall red handle with a saddle on top (the ground is the bottom row, the hub 20 up)
+  pixSprite(scene, 'uc_frame', 32, 58, a => {
+    const hub = 57 - 20;
+    a.line([[12, hub], [12, 14]], CHROME[1], 2); a.line([[19, hub], [19, 14]], CHROME[1], 2);          // the fork's two prongs
+    a.line([[11, hub], [11, 15]], CHROME[0]);
+    a.rrect(10, 12, 21, 16, 1, CHROME);                                                                 // the crown
+    a.rrect(12, 4, 19, 13, 2, RED); a.line([[13, 5], [13, 12]], RED[0]);                                // the handle (the post)
+    a.rrect(5, 0, 26, 4, 2, LEATHER); a.line([[7, 0], [24, 0]], LEATHER[0]);                            // the saddle
+    a.ell(15.5, 17, 2.5, 2.5, CHROME);                                                                  // the crank's axle
+  });
+  pixSprite(scene, 'uc_pedal', 8, 4, a => { a.rect(0, 0, 7, 3, 0x2a2a34); a.line([[1, 0], [6, 0]], 0x6a6a7a); });
+  pixSprite(scene, 'pu_jetski', 26, 16, a => {
+    a.poly([[1, 6], [18, 6], [25, 9], [21, 13], [3, 13]], RED); a.rect(3, 8, 20, 9, CHEESE[1]); a.rrect(5, 3, 13, 6, 1, LEATHER); a.ell(17, 5, 3, 2, POT); a.line([[16, 4], [15, 0]], CHROME[1]);
+    for (const x of [2, 7, 12]) a.px(x, 15, 0x9fe8ff);
+  });
+  pixSprite(scene, 'pu_uni', 18, 24, a => {
+    a.ell(9, 16, 7, 7, [0xffffff, 0xd8e0ec, 0x7a8498]); a.ell(9, 16, 2, 2, RED);
+    a.line([[6, 16], [6, 5]], CHROME[1]); a.line([[12, 16], [12, 5]], CHROME[1]); a.rect(7, 2, 11, 5, RED[1]); a.rrect(4, 0, 14, 2, 1, LEATHER);
+  });
+}
+
 if (typeof Sound !== 'undefined' && Sound.addSfx) Sound.addSfx({
-  bkput: A => { const k = Math.min(1, (window.bikeRpm || 0) / 500); A.tone({ type: 'square', f: 52 + 70 * k, f2: 40 + 50 * k, dur: 0.05, vol: 0.07 }); A.tone({ type: 'pulse', duty: 0.125, f: 104 + 140 * k, dur: 0.03, vol: 0.03 }); },
+  bkput: A => { const k = Math.min(1, (window.bikeRpm || 0) / 500), j = window.bikeKind === 'jetski' ? 1.6 : window.bikeKind === 'uni' ? 0 : 1; if (!j) return;
+    A.tone({ type: 'square', f: (52 + 70 * k) * j, f2: (40 + 50 * k) * j, dur: 0.05, vol: 0.07 }); A.tone({ type: 'pulse', duty: 0.125, f: (104 + 140 * k) * j, dur: 0.03, vol: 0.03 }); },
   bkrev: A => { const t = A.now(); A.tone({ type: 'square', f: 60, f2: 220, dur: 0.32, vol: 0.12, t }); A.tone({ type: 'sawtooth', f: 62, f2: 230, dur: 0.32, vol: 0.06, t }); A.tone({ type: 'square', f: 220, f2: 140, dur: 0.3, vol: 0.09, t: t + 0.32 }); A.noise({ f1: 300, f2: 900, dur: 0.5, vol: 0.12 }); },
   bkpop: A => { const t = A.now(); A.tone({ type: 'square', f: 90, f2: 260, dur: 0.18, vol: 0.12, t }); A.noise({ f1: 400, f2: 1400, dur: 0.2, vol: 0.1 }); },
   bksplat: A => { const t = A.now(); A.noise({ f1: 1800, f2: 200, dur: 0.22, vol: 0.4, q: 1.5 }); A.tone({ type: 'triangle', f: 160, f2: 50, dur: 0.18, vol: 0.4, t }); A.tone({ type: 'square', f: 900, f2: 300, dur: 0.06, vol: 0.06, t }); },
-  bkbonk: A => { const t = A.now(); A.tone({ type: 'square', f: 300, f2: 1200, dur: 0.16, vol: 0.12, t }); A.tone({ type: 'triangle', f: 140, f2: 60, dur: 0.15, vol: 0.4, t }); A.noise({ ft: 'highpass', f1: 3000, dur: 0.05, vol: 0.1 }); }
+  bkbonk: A => { const t = A.now(); A.tone({ type: 'square', f: 300, f2: 1200, dur: 0.16, vol: 0.12, t }); A.tone({ type: 'triangle', f: 140, f2: 60, dur: 0.15, vol: 0.4, t }); A.noise({ ft: 'highpass', f1: 3000, dur: 0.05, vol: 0.1 }); },
+  bkslice: A => { const t = A.now(); A.tone({ type: 'square', f: 2400, f2: 900, dur: 0.12, vol: 0.08, t }); A.tone({ type: 'pulse', duty: 0.125, f: 3200, f2: 3600, dur: 0.18, vol: 0.05, t: t + 0.03 }); A.noise({ ft: 'highpass', f1: 5000, dur: 0.12, vol: 0.12 }); A.tone({ type: 'triangle', f: 180, f2: 70, dur: 0.12, vol: 0.3, t }); },
+  bksqueak: A => { const t = A.now(); A.tone({ type: 'pulse', duty: 0.25, f: 1400, f2: 1700, dur: 0.05, vol: 0.035, t }); A.tone({ type: 'pulse', duty: 0.25, f: 1700, f2: 1300, dur: 0.05, vol: 0.03, t: t + 0.06 }); },
+  bkspray: A => A.noise({ ft: 'highpass', f1: 2000, f2: 3500, dur: 0.09, vol: 0.05 })
 });
 
 const BikeMixin = {
   bikeInit() {
     this.bk = null; window.bikeRpm = 0;
-    if (this.levelId === 5 && !this.training && !this.camp) this.time.delayedCall(4500, () => this.bikeDrop());   // the Great Grater: a bike falls in to start with
+    const k = RIDE_HOME[this.levelId];
+    if (k && !this.training && !this.camp) this.time.delayedCall(4500, () => this.bikeDrop(0, k));   // a ride falls in to start with on its home planet
   },
+  rideK() { return this.bk ? RIDE[this.bk.kind] : null; },
 
-  // a bike pick-up falls in, just ahead of Chris
-  bikeDrop(tries) {
-    const P = this.pl;
+  // a ride pick-up falls in, just ahead of Chris (on the sea it bobs on the surface)
+  bikeDrop(tries, kind) {
+    const P = this.pl; kind = kind || RIDE_HOME[this.levelId] || 'bike';
+    if (this.pickups.some(p => p.bk === kind)) return;
     if (this.state !== 'play' || P.buff || this.pickups.some(p => p.kind === 'buff' && !p.hover)) {     // busy (the hovering CHEESE TIME brie doesn't count): try again in a bit
-      if ((tries || 0) < 6 && this.state !== 'rescue' && this.state !== 'gameover') this.time.delayedCall(3000, () => this.bikeDrop((tries || 0) + 1));
+      if ((tries || 0) < 6 && this.state !== 'rescue' && this.state !== 'gameover') this.time.delayedCall(3000, () => this.bikeDrop((tries || 0) + 1, kind));
       return;
     }
-    const B = BUFFS.bike, im = this.add.image(0, 0, B.tex).setDepth(6); bakedGlow(im, B.col, 3, 8);
-    this.pickups.push({ kind: 'buff', bk: 'bike', theta: wrap(P.theta + (P.facing || 1) * 70 / R), h: 260, vh: 0, life: 16, spr: im });
+    const B = BUFFS[kind], im = this.add.image(0, 0, B.tex).setDepth(6); bakedGlow(im, B.col, 3, 8);
+    const pk = { kind: 'buff', bk: kind, theta: wrap(P.theta + (P.facing || 1) * 70 / R), h: 260, vh: 0, life: 16, spr: im };
+    if (kind === 'jetski') { pk.hover = WL + 26; pk.life = 30; }
+    this.pickups.push(pk);
   },
 
-  bikeMount() {
-    makeBikeArt(this);
+  bikeMount(kind) {
+    makeBikeArt(this); makeRideArt(this);
     if (this.bk) this.bikeParts(false);
-    const P = this.pl;
-    this.bk = { a: 0, av: 6, wa: 0, air: false, land: 0, wt: 0, put: 0, smoke: 0, spark: 0, prevSpd: Math.abs(P.vx || 0), ramCd: 0, hold: false,
-      frame: this.add.image(0, 0, 'bk_frame').setDepth(6.95), wr: this.add.image(0, 0, 'bk_wheel').setDepth(6.94), wf: this.add.image(0, 0, 'bk_wheel').setDepth(7.05) };
-    P.vh = Math.max(P.vh, 160);                                   // a hop up onto it
-    Sound.sfx('bkrev'); this.bikeSmoke(6, 1.3);
+    const P = this.pl, V = RIDE[kind];
+    this.bk = { kind, a: 0, av: 6, wa: 0, air: false, land: 0, wt: 0, put: 0, smoke: 0, spark: 0, prevSpd: Math.abs(P.vx || 0), prevVx: P.vx || 0, ramCd: 0, hold: false, wob: Math.random() * 6, airT: 0,
+      frame: this.add.image(0, 0, V.tex).setDepth(6.95), front: V.front ? this.add.image(0, 0, V.front).setDepth(7.06) : null,
+      wheels: V.wheels.map((w, i) => this.add.image(0, 0, w[3]).setDepth(i ? 7.05 : 6.94)),
+      pedals: V.pedals ? [this.add.image(0, 0, 'uc_pedal').setDepth(6.93), this.add.image(0, 0, 'uc_pedal').setDepth(7.07)] : [] };
+    window.bikeKind = kind;
+    if (kind === 'jetski') {                                     // from under the sea: he rockets up out of it on the thing
+      const surf = WL + this.waveAt(P.theta);
+      if (P.h < surf) { P.h = surf; P.vh = 520; if (this.bigSplash) this.bigSplash(P.theta, 1, false, P.vx); } else P.vh = Math.max(P.vh, 200);
+      P.swim = false; P.swimLean = 0; P.air = 1;
+    } else P.vh = Math.max(P.vh, 160);                           // a hop up onto it
+    Sound.sfx(kind === 'uni' ? 'bksqueak' : 'bkrev'); this.bikeSmoke(6, 1.3);
   },
 
-  // the bike leaves: crash = cartwheels off and blows up; otherwise it rolls on by itself and falls over
+  bikeSprites(B) { return [B.frame, B.front, ...B.wheels, ...B.pedals].filter(Boolean); },
+
+  // the ride leaves: crash = cartwheels off and blows up; otherwise it rolls on by itself and falls over
   bikeParts(crash) {
     const B = this.bk; if (!B) return; this.bk = null; window.bikeRpm = 0;
-    const P = this.pl, f = P.facing < 0 ? -1 : 1, dir = Math.sign(P.vx || 0) || f;
-    const fling = (spr, h, vt, vh, rv, life, end) => { spr.setOrigin(0.5, 0.5); spr.bsx = spr.bsy = 1; this.parts.push({ theta: P.theta, h, vt, vh, life, fade: 0.3, rot: spr.rotation - angDiff(P.theta, this.viewT()), rv, spr, end }); };
-    if (crash) {
-      fling(B.frame, 20, dir * rnd(160, 220), rnd(380, 460), dir * rnd(9, 13), 1.0, function (p) { this.bang(p.theta, 20, 22); this.burst(p.theta, 16, 'spark', 14, 1.2); this.bikeSmoke(8, 1.6, p.theta, 16); Sound.sfx('boom'); this.cameras.main.shake(160, 0.008); });
-      fling(B.wr, 11, dir * rnd(60, 120), rnd(300, 420), dir * 16, 1.4); fling(B.wf, 11, dir * rnd(240, 320), rnd(260, 360), dir * 18, 1.4);
-    } else {
-      fling(B.frame, 18, dir * 150, 120, dir * 2.5, 0.9); fling(B.wr, 11, dir * 130, 160, dir * 12, 0.9); fling(B.wf, 11, dir * 170, 140, dir * 12, 0.9);
-      this.bikeSmoke(5, 1.2);
-    }
+    const P = this.pl, f = P.facing < 0 ? -1 : 1, dir = Math.sign(P.vx || 0) || f, d = angDiff(P.theta, this.viewT());
+    const fling = (spr, h, vt, vh, rv, life, end) => { spr.setOrigin(0.5, 0.5); spr.bsx = spr.bsy = 1; this.parts.push({ theta: P.theta, h, vt, vh, life, fade: 0.3, rot: spr.rotation - d, rv, spr, end }); };
+    const boom = function (p) { this.bang(p.theta, p.h, 22); this.burst(p.theta, p.h, 'spark', 14, 1.2); this.bikeSmoke(8, 1.6, p.theta, p.h); Sound.sfx('boom'); this.cameras.main.shake(160, 0.008); if (B.kind === 'jetski' && this.waterSplash) this.waterSplash(p.theta, 14); };
+    const sp = this.bikeSprites(B), y0 = P.h + 16;
+    if (crash) sp.forEach((s, i) => fling(s, y0 + (i ? -5 : 4), dir * rnd(60, 320), rnd(300, 460), dir * rnd(9, 18), i ? 1.4 : 1.0, i ? undefined : boom));
+    else { sp.forEach((s, i) => fling(s, y0, dir * rnd(130, 170), rnd(120, 160), dir * (i ? 12 : 2.5), 0.9)); this.bikeSmoke(5, 1.2); }
   },
 
   bikeEnd(quiet) {
@@ -155,17 +228,21 @@ const BikeMixin = {
     this.camPunch(0.04); this.camKick(-dir * 10, -6); this.cameras.main.shake(200, 0.009);
   },
 
-  // the rig, seated: he's always "standing still on the ground" as far as his body goes; the bike does the moving
+  // the rig, seated: he's always "standing still on the ground" as far as his body goes; the ride does the moving
   bikeRigP(P) {
     const q = Object.create(P);
-    q.vx = 0; q.h = P.floor || 0; q.vh = 0; q.thrusting = false; q.duck = false; q.diving = false;
+    q.vx = 0; q.h = P.floor || 0; q.vh = 0; q.thrusting = false; q.duck = false; q.diving = false; q.swim = false;
     return q;
   },
 
+  // the sea is the jet-ski's floor (floorAt)
+  bikeFloor(theta) { return this.bk && this.bk.kind === 'jetski' ? WL + this.waveAt(theta) - 1 : -1e9; },
+
   bikeSmoke(n, sc, theta, h) {
     const P = this.pl, B = this.bk, f = P.facing < 0 ? -1 : 1;
+    if (B && B.kind === 'uni' && theta === undefined) return;                     // (no engine)
     let th = theta, hh = h;
-    if (th === undefined) { const e = this.bikePt(BIKE.rearX - BIKE.texRX, BIKE.axle + 2); th = wrap(P.theta + e.u / (R + P.h)); hh = P.h + e.v; }
+    if (th === undefined) { const e = B && B.kind === 'jetski' ? this.bikePt(RIDE.jetski.pivX - 2, 6) : this.bikePt(RIDE.bike.pivX - BIKE.texRX, BIKE.axle + 2); th = wrap(P.theta + e.u / (R + P.h)); hh = P.h + e.v; }
     for (let k = 0; k < n; k++) {
       const im = this.add.image(0, 0, 'puff').setDepth(6.8).setTint(Math.random() < 0.5 ? 0x6a6a7a : 0x4a4a58).setAlpha(0.6);
       im.bsx = im.bsy = rnd(0.1, 0.16) * (sc || 1);
@@ -173,59 +250,87 @@ const BikeMixin = {
     }
   },
 
-  // a point on the bike (forward from Chris, up from the ground) -> along (u) and up (v), with the wheelie turned in
+  // a point on the ride (forward from Chris, up from the ground) -> along (u) and up (v), with the tilt turned in
   bikePt(lx, ly) {
-    const B = this.bk, P = this.pl, f = P.facing < 0 ? -1 : 1, a = B ? B.a : 0, rx = BIKE.rearX, dx = lx - rx;
+    const B = this.bk, P = this.pl, f = P.facing < 0 ? -1 : 1, a = B ? B.a : 0, rx = B ? RIDE[B.kind].pivX : 0, dx = lx - rx;
     const px = dx * Math.cos(a) - ly * Math.sin(a), py = dx * Math.sin(a) + ly * Math.cos(a), u = f * (rx + px);
     return { u, v: py - u * u / (2 * (R + P.h)) };   // (the planet curves away under the front wheel)
   },
 
   bikeUpdate(dt) {
     const P = this.pl, B = this.bk; if (!B) return;
+    const V = RIDE[B.kind], ski = B.kind === 'jetski', uni = B.kind === 'uni';
     const f = P.facing < 0 ? -1 : 1, spd = Math.abs(P.vx || 0), dir = Math.sign(P.vx || 0) || f;
     const grounded = P.h <= (P.floor || 0) + 0.5 && P.vh <= 0;
-    // ---- the wheelie spring
-    if (grounded && B.prevSpd < 45 && spd >= 45) { B.av += 5; Sound.sfx('bkrev'); this.bikeSmoke(4, 1.2); this.dustPuff(P.theta, P.floor || 0, 5, -dir); }   // pulling away: the front comes up
-    if (!grounded && !B.air && P.vh > 150) { B.av += 4; Sound.sfx('bkpop'); }                                              // jump: pop a wheelie
-    if (grounded && B.air) {                                                                                              // landing: the forks dip, sparks fly
-      B.land = 1; this.rig.squash = 1; this.burst(P.theta, P.floor || 0, 'spark', 8, 0.9); this.dustPuff(P.theta, P.floor || 0, 6, 0);
-      this.camKick(0, 4); Sound.sfx('clunk'); buzz(25);
+    if (ski) P.air = 1;
+    if (ski) {                                                   // riding the swell: the rising sea throws him up, and off the crests
+      const sv = (this.waveAt(P.theta, this.t + 0.05) - this.waveAt(P.theta)) / 0.05;
+      if (grounded && sv > 30) P.vh = Math.max(P.vh, sv * 1.6);
+      for (const e of this.enemies) if (e.ship && grounded && B.ramCd <= 0) {      // an ironclad ahead: up and over it
+        const rel = angDiff(e.theta, P.theta) * R * dir, hw = e.ship.big ? 120 : 75;
+        if (rel > 0 && rel < hw * 0.5 + 40 && spd > 60) { P.vh = e.ship.big ? 700 : 560; B.av += 6; B.ramCd = 0.6; this.popup(P.theta, P.h + 90, 'AIRTIME!', '#7dff8a', true); Sound.sfx('bkrev'); this.waterSplash(P.theta, 10); break; }
+      }
     }
+    // ---- the tilt spring (wheelie / nose up / the unicycle's lean)
+    if (grounded && B.prevSpd < 45 && spd >= 45 && !uni) { B.av += 5; Sound.sfx('bkrev'); this.bikeSmoke(4, 1.2); if (!ski) this.dustPuff(P.theta, P.floor || 0, 5, -dir); }   // pulling away: the front comes up
+    if (!grounded && !B.air && P.vh > 150) { B.av += uni ? 2 : 4; Sound.sfx(uni ? 'bksqueak' : 'bkpop'); }                    // jump: pop a wheelie
+    if (!grounded) B.airT += dt;
+    if (grounded && B.air) {                                                                                              // landing
+      B.land = 1; this.rig.squash = 1; this.camKick(0, 4); buzz(25);
+      if (ski) {                                                 // a BELLY-FLOP: the bigger the air, the bigger the blast
+        const k = Math.min(1, B.airT / 1.2); this.bigSplash(P.theta, 0.4 + 0.6 * k, false, P.vx);
+        if (k > 0.35) { const rad = 50 + 60 * k; for (const e of this.enemies) if (e.type !== 'boss' && e.hp > 0 && !e.ship && dist2(e.theta, e.h, P.theta, P.h) < rad * rad) { e.hp -= 4 + 6 * k; e.hitT = 0.15; }
+          this.popup(P.theta, P.h + 70, 'BELLY-FLOP!', '#9fe8ff', true); this.cameras.main.shake(160, 0.008); this.reapEnemies(); }
+      } else { this.burst(P.theta, P.floor || 0, 'spark', 8, 0.9); this.dustPuff(P.theta, P.floor || 0, 6, 0); Sound.sfx('clunk'); }
+    }
+    if (grounded) B.airT = 0;
     B.air = !grounded;
-    const tgt = grounded ? (B.hold ? BIKE.wheelie : 0) : Math.max(-0.2, Math.min(0.45, 0.12 + P.vh / 1400));
+    let slope = 0;
+    if (ski && grounded) { const s = 26 / R, wf = this.waveAt(wrap(P.theta + f * s)), wb = this.waveAt(wrap(P.theta - f * s)); slope = Math.atan2(wf - wb, 52); }   // nose follows the swell
+    const acc = ((P.vx || 0) - B.prevVx) / Math.max(dt, 0.001) * f;
+    B.wob += dt * (2.2 + spd / 120);
+    let tgt = grounded ? (B.hold ? V.tilt : 0) + slope : Math.max(-0.2, Math.min(0.45, 0.12 + P.vh / 1400));
+    if (uni) tgt = (B.hold ? V.tilt : 0) - Math.max(-0.25, Math.min(0.25, acc / 1400)) + Math.sin(B.wob) * 0.07 + Math.sin(B.wob * 2.3) * 0.03;   // the unicycle: always wobbling, leaning into the pedalling
     B.av += ((tgt - B.a) * 70 - B.av * 9) * dt; B.a += B.av * dt;
-    if (grounded && B.a < 0) { B.a = 0; B.av = Math.max(0, B.av); }
-    B.a = Math.max(-0.3, Math.min(0.7, B.a));
+    if (grounded && !uni && !ski && B.a < 0) { B.a = 0; B.av = Math.max(0, B.av); }
+    B.a = Math.max(-0.3, Math.min(V.maxA, B.a));
     B.land = Math.max(0, B.land - dt * 5);
-    B.wa += (P.vx || 0) * dt / BIKE.axle;
-    B.prevSpd = spd;
-    // ---- WHEELIE points, and the fender scraping the deck
-    if (grounded && B.a > 0.3) {
-      B.wt += dt; if (B.wt >= 1) { B.wt -= 1; this.addScore(100); this.popup(P.theta, P.h + 90, 'WHEELIE!', '#ffd23f'); }
-      if (B.a > 0.42 && spd > 40 && (B.spark -= dt) <= 0) { B.spark = 0.05; const e = this.bikePt(BIKE.rearX - 5, 1); this.burst(wrap(P.theta + e.u / R), P.h + 2, 'spark', 2, 0.6); }
+    B.wa += (P.vx || 0) * dt / (V.wheels.length ? V.wheels[0][2] : 10);
+    B.prevSpd = spd; B.prevVx = P.vx || 0;
+    // ---- tilt points, and sparks / spray
+    if (grounded && B.hold && B.a > V.tilt * 0.6) {
+      B.wt += dt; if (B.wt >= 1) { B.wt -= 1; this.addScore(100); this.popup(P.theta, P.h + 90, ski ? 'NOSE UP!' : uni ? 'SHOWING OFF!' : 'WHEELIE!', '#ffd23f'); }
+      if (!ski && !uni && B.a > 0.42 && spd > 40 && (B.spark -= dt) <= 0) { B.spark = 0.05; const e = this.bikePt(V.pivX - 5, 1); this.burst(wrap(P.theta + e.u / R), P.h + 2, 'spark', 2, 0.6); }
     } else B.wt = 0;
+    if (ski && grounded && spd > 40 && (B.spark -= dt) <= 0) {   // the rooster tail
+      B.spark = 0.03; const e = this.bikePt(V.pivX - 1, 2), th = wrap(P.theta + e.u / R);
+      for (let q = 0; q < 2; q++) { const im = this.add.image(0, 0, 'wdrop').setDepth(7.7); im.bsx = im.bsy = rnd(0.7, 1.4); this.parts.push({ theta: th, h: P.h + 4, vt: -dir * rnd(60, 160), vh: rnd(160, 300) * (0.6 + spd / 600), life: rnd(0.4, 0.7), spr: im }); }
+      if (Math.random() < dt * 8) Sound.sfx('bkspray');
+    }
+    if (uni && spd > 30 && Math.floor(B.wa / Math.PI) !== Math.floor((B.wa - (P.vx || 0) * dt / 20) / Math.PI)) Sound.sfx('bksqueak');   // squeak, squeak
     // ---- engine and exhaust
     window.bikeRpm = spd + (B.hold ? 160 : 0) + (grounded ? 0 : 120);
-    if ((B.put -= dt) <= 0) { B.put = 1 / (7 + window.bikeRpm / 30); Sound.sfx('bkput'); }
-    if ((B.smoke -= dt) <= 0) { B.smoke = spd > 60 ? 0.1 : 0.25; this.bikeSmoke(1, spd > 60 ? 1 : 0.7); }
+    if (!uni && (B.put -= dt) <= 0) { B.put = 1 / (7 + window.bikeRpm / 30); Sound.sfx('bkput'); }
+    if (!uni && !ski && (B.smoke -= dt) <= 0) { B.smoke = spd > 60 ? 0.1 : 0.25; this.bikeSmoke(1, spd > 60 ? 1 : 0.7); }
     // ---- RUN 'EM OVER
     B.ramCd = Math.max(0, B.ramCd - dt);
+    const lo = ski ? -50 : 0, front = V.wheels.length > 1 ? V.wheels[1][0] : V.pivX + 90, back = V.pivX;
     let hit = false;
     for (const e of this.enemies) {
-      if (e.hp <= 0 || e.type === 'boss' || e.phased || e.noTouch) continue;
-      if (e.h > P.h + 26 || e.h + e.ch + e.r < P.h) continue;                          // above or below the bike
-      const rel = angDiff(e.theta, P.theta) * R * f;
-      if (rel < BIKE.rearX - 8 - e.r * 0.5 || rel > BIKE.rearX + BIKE.base + 8 + e.r * 0.5) continue;
-      if (spd < BIKE.ram && !(B.air || P.vh < -150)) continue;                           // too slow: they can still get him
-      if (Math.sign(angDiff(e.theta, P.theta)) !== dir && Math.abs(rel) > 12) continue;   // it's behind him as he drives away
+      if (e.hp <= 0 || e.type === 'boss' || e.phased || e.noTouch || e.ship) continue;
+      if (e.h > P.h + 26 || e.h + e.ch + e.r < P.h + lo) continue;                    // above or below the ride
+      const rel = angDiff(e.theta, P.theta) * R * f, r0 = uni ? -22 : back - 8, r1 = uni ? 22 : front + 8;
+      if (rel < r0 - e.r * 0.5 || rel > r1 + e.r * 0.5) continue;
+      if (spd < V.ram && !(B.air || P.vh < -150) && !uni) continue;                    // too slow: they can still get him (the cutter always cuts)
+      if (Math.sign(angDiff(e.theta, P.theta)) !== dir && Math.abs(rel) > 12) continue;   // it's behind him as he goes away
       this.bikeRam(e, dir); hit = true;
     }
     if (hit) this.reapEnemies();
   },
 
   bikeRam(e, dir) {
-    const P = this.pl, B = this.bk, z = this.zoom;
-    const big = ((ENEMY[e.type] && ENEMY[e.type].hp) || e.hpMax || e.hp) > 8;     // (slicers and smaller go under the wheels)
+    const P = this.pl, B = this.bk, V = RIDE[B.kind];
+    const big = ((ENEMY[e.type] && ENEMY[e.type].hp) || e.hpMax || e.hp) > V.ramHp;
     if (big) {                                                   // a big one: ram it, bounce back off it
       if (B.ramCd > 0) return;
       B.ramCd = 0.5; e.hp -= 6; e.hitT = 0.15;
@@ -234,20 +339,31 @@ const BikeMixin = {
       this.burst(e.theta, e.h + e.ch, 'spark', 10, 1); this.camKick(-dir * 8, 3); this.camPunch(0.03);
       return;
     }
-    const launch = B.a > 0.22 || P.h > (P.floor || 0) + 4;       // front wheel up (or landing on them): BONK into the sky; otherwise SPLAT flat
-    e.hp = 0; e.bikeKill = launch ? 'launch' : 'flat';
+    const style = V.kill === 'slice' ? 'slice' : V.kill === 'splash' ? 'launch' : (B.a > 0.22 || P.h > (P.floor || 0) + 4 ? 'launch' : 'flat');   // the chopper: front wheel up (or landing on them) = BONK into the sky, otherwise SPLAT flat
+    e.hp = 0; e.bikeKill = style;
     const s = e.spr, fr = s.frame && s.frame.name;
+    const pick = a => a[Math.floor(Math.random() * a.length)];
     if (s && s.texture) {
-      const c = this.add.image(0, 0, s.texture.key, fr).setOrigin(s.originX, s.originY).setDepth(launch ? s.depth : 5.4).setFlipX(s.flipX);
-      if (launch) {
-        c.setTintFill(0xffffff); c.bsx = s.bsx || 1; c.bsy = s.bsy || 1;
+      const copy = () => { const c = this.add.image(0, 0, s.texture.key, fr).setOrigin(s.originX, s.originY).setDepth(s.depth).setFlipX(s.flipX); c.bsx = s.bsx || 1; c.bsy = s.bsy || 1; return c; };
+      if (style === 'slice') {                                   // clean in half: the two halves fly apart, spinning
+        const W = s.frame.cutWidth, H = s.frame.cutHeight, ang = rnd(-0.4, 0.4);
+        for (const side of [-1, 1]) {
+          const c = copy(); c.setCrop(side < 0 ? 0 : Math.floor(W / 2), 0, Math.ceil(W / 2), H);
+          this.parts.push({ theta: e.theta, h: e.h, vt: dir * rnd(60, 140) + side * (s.flipX ? -1 : 1) * rnd(90, 160), vh: rnd(300, 460), life: 1.1, fade: 0.3, spr: c, rot: ang, rv: side * rnd(5, 9), stay: true });
+        }
+        this.popup(e.theta, e.h + e.ch + 16, pick(['SLICED!', 'HALVED!', 'ONE PIZZA, TWO SLICES!', 'SHING!']), '#ff7ad8', true); Sound.sfx('bkslice');
+        this.burst(e.theta, e.h + e.ch, 'spark', 8, 1); if (this.dzGoo) this.dzGoo(e.theta, e.h + e.ch, 3, typeof DZ_RED !== 'undefined' ? DZ_RED : 0xd8283a, 0.7, 0.8);
+        B.av -= 1.5;
+      } else if (style === 'launch') {
+        const c = copy(); c.setTintFill(0xffffff);
         this.parts.push({ theta: e.theta, h: e.h, vt: dir * rnd(260, 400), vh: rnd(560, 720), life: 1.3, spr: c, rot: 0, rv: dir * rnd(16, 24), corpse: true, flashT: 0.07 });
-        this.popup(e.theta, e.h + e.ch + 16, ['BONK!', 'YEEHAW!', 'BOING!'][Math.floor(Math.random() * 3)], '#7dff8a', true); Sound.sfx('bkbonk');
+        this.popup(e.theta, e.h + e.ch + 16, B.kind === 'jetski' ? pick(['WIPED OUT!', 'SPLOOSH!', 'MAN OVERBOARD!']) : pick(['BONK!', 'YEEHAW!', 'BOING!']), '#7dff8a', true); Sound.sfx('bkbonk');
+        if (B.kind === 'jetski' && this.waterSplash) this.waterSplash(e.theta, 8);
         B.av += 2;
       } else {
-        c.bsx = (s.bsx || 1) * 1.5; c.bsy = (s.bsy || 1) * 0.2; c.setOrigin(s.originX, 1);
+        const c = copy(); c.setDepth(5.4); c.bsx *= 1.5; c.bsy *= 0.2; c.setOrigin(s.originX, 1);
         this.parts.push({ theta: e.theta, h: e.h, vt: 0, vh: 0, life: 1.8, fade: 0.5, noGrav: true, spr: c, fn: (p) => { p.h = e.h; p.vh = 0; } });
-        this.popup(e.theta, e.h + 24, ['SPLAT!', 'SQUISH!', 'FLATTENED!'][Math.floor(Math.random() * 3)], '#ff9d3a', true); Sound.sfx('bksplat');
+        this.popup(e.theta, e.h + 24, pick(['SPLAT!', 'SQUISH!', 'FLATTENED!']), '#ff9d3a', true); Sound.sfx('bksplat');
         if (this.dzGoo) this.dzGoo(e.theta, e.h + 4, 4, typeof DZ_RED !== 'undefined' ? DZ_RED : 0xd8283a, 0.6, 0.6);
         B.av += 3.5;                                             // the front wheel bumps up over it
         this.burst(e.theta, e.h + 4, 'crumb', 5, 0.8);
@@ -256,30 +372,34 @@ const BikeMixin = {
     this.camKick(dir * 4, 2); buzz(30); this.hitStop = Math.max(this.hitStop || 0, 0.04);
   },
 
-  // draw the bike round Chris, and sit him on it (after rig.update)
+  // draw the ride round Chris, and sit him on it (after rig.update)
   bikeRender() {
-    const P = this.pl, B = this.bk;
+    const P = this.pl, B = this.bk, V = RIDE[B.kind];
     if (this.state === 'chef' || this.state === 'gameover') { this.endBuff(true); return; }
     const z = this.zoom, f = P.facing < 0 ? -1 : 1, d = angDiff(P.theta, this.viewT());
     const s = this.screenPos(P.theta, P.h), tx = Math.cos(d), ty = Math.sin(d), nx = Math.sin(d), ny = -Math.cos(d);
     const at = (lx, ly) => { const p = this.bikePt(lx, ly); return { x: s.x + z * (p.u * tx + p.v * nx), y: s.y + z * (p.u * ty + p.v * ny) }; };
-    const rot = d - f * B.a, sq = 1 - 0.08 * Math.sin(B.land * Math.PI);
+    const rot = d - f * B.a, sq = 1 - 0.08 * Math.sin(B.land * Math.PI), al = P.spr.alpha;
     const vis = s.vis && P.spr.visible !== false;
-    const fr = at(BIKE.rearX, 0);
-    B.frame.setVisible(vis).setFlipX(f < 0).setOrigin(f > 0 ? (BIKE.texRX + 0.5) / BIKE.texW : 1 - (BIKE.texRX + 0.5) / BIKE.texW, 1)
-      .setPosition(fr.x, fr.y).setRotation(rot).setScale(z, z * sq).setAlpha(P.spr.alpha);
-    const wr = at(BIKE.rearX, BIKE.axle), wf = at(BIKE.rearX + BIKE.base, BIKE.axle);
-    B.wr.setVisible(vis).setPosition(wr.x, wr.y).setRotation(B.wa).setScale(z).setAlpha(P.spr.alpha);
-    B.wf.setVisible(vis).setPosition(wf.x, wf.y).setRotation(B.wa).setScale(z).setAlpha(P.spr.alpha);
-    // Chris on the seat: the whole rig tips back with the wheelie
-    const r = this.rig, seat = at(0, BIKE.seat + 2 * (1 - sq) * -1);
+    const fr = at(V.pivX, 0), W = B.frame.width, H = B.frame.height;
+    for (const im of [B.frame, B.front]) if (im) im.setVisible(vis).setFlipX(f < 0).setOrigin(f > 0 ? V.ox / W : 1 - V.ox / W, V.oy / H)
+      .setPosition(fr.x, fr.y).setRotation(rot).setScale(z, z * sq).setAlpha(al);
+    V.wheels.forEach((w, i) => { const p = at(w[0], w[1]); B.wheels[i].setVisible(vis).setPosition(p.x, p.y).setRotation(B.wa).setScale(z).setAlpha(al); });
+    // Chris on the seat: the whole rig tips with the ride
+    const r = this.rig, seat = at(0, V.seat - 2 * (1 - sq));
     r.root.setPosition(seat.x, seat.y).setRotation(rot);
     const T = r.torso, AH = LIMB.ankH;
-    for (const [leg, boot, hx, bx, by] of [[r.legF, r.bootF, 5, 13, -6], [r.legB, r.bootB, -5, 9, -7]]) {   // feet up on the pegs, knees up
-      boot.setPosition(bx, by).setRotation(-0.15);
+    let feet = V.feet;
+    if (V.pedals) {                                              // pedalling: the boots go round with the cranks
+      const pa = B.wa, lift = V.seat;
+      feet = [0, Math.PI].map(o => [Math.cos(pa + o) * V.crank * 1.4 + 3, -(V.pedals - lift) + Math.sin(pa + o) * V.crank]);
+      feet.forEach((ft, i) => { const p = at(ft[0] * 1, V.seat - ft[1]); B.pedals[i].setVisible(vis).setPosition(p.x, p.y).setRotation(rot).setScale(z).setAlpha(al); });
+    }
+    [[r.legF, r.bootF, 5, feet[0]], [r.legB, r.bootB, -5, feet[1]]].forEach(([leg, boot, hx, ft]) => {   // feet up on the rests, knees up
+      const bx = ft[0], by = ft[1]; boot.setPosition(bx, by).setRotation(-0.15);
       const hip = [T.x + hx, T.y + 1], ank = [bx + Math.sin(-0.15) * AH, by - Math.cos(-0.15) * AH];
       r.bendLimb(leg, hip, r.limbJoint(hip, ank, 6.6, 6.6, -1), ank, 0, LIMB.legIK);
       leg.setVisible(true);
-    }
+    });
   }
 };

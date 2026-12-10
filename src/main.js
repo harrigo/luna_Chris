@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.263';
+const BUILD = 'v3.264';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -636,7 +636,7 @@ class Level1 extends Phaser.Scene {
     }
     this.goopTip = false; this.blocks = []; this.dynLedges = []; this.strG = null; this.bgUfo = null; this.embers = null; this.clawT = undefined; this.mando = null; this.potTip = false; this.mm = null; this.mz = null; this.fd = null; this.stickyTip = false; this.eruptTip = false; this.crownTip = false; this.baronDazeTip = false; this.facG = null; this.slimeTip = false; this.frogNextLash = 0; this.frogLow = false; this.tongueG = null;
     this.ledgeSprs = [];
-    makePlatformTextures(this); makeRoadmapTextures(this); makePowerupTextures(this); makeBikeArt(this);
+    makePlatformTextures(this); makeRoadmapTextures(this); makePowerupTextures(this); makeBikeArt(this); makeRideArt(this);
     (this.def.ledges || []).forEach((L, i) => {
       const types = this.def.ledgeTypes, type = L.type || (types ? types[i % types.length] : null), T = type && PLATFORMS[type];
       if (!T) {                                                      // old-style slab (fallback)
@@ -1439,7 +1439,7 @@ class Level1 extends Phaser.Scene {
     if (this.training) return;                                // the training ground can't hurt you
     this.styleHit();
     if (this.buffOn('giant')) return;                        // too big to hurt
-    if (this.buffOn('bike') && this.bk) { this.bikeCrash(); return; }   // on the bike: he wipes out instead (bike.js)
+    if (this.bk && P.buff && RIDE[P.buff.kind]) { this.bikeCrash(); return; }   // on the bike: he wipes out instead (bike.js)
     if (this.buffOn('shield') && P.buff.charges > 0) {       // the Fondue Shield soaks it
       P.buff.charges--; P.invuln = 0.8; this.shieldHit();
       Sound.sfx('clang'); buzz(30); this.burst(P.theta, P.h + 30, 'fondue', 10, 1); this.bang(P.theta, P.h + 30, 16);
@@ -1513,6 +1513,7 @@ class Level1 extends Phaser.Scene {
     if (this.pl && this.pl.dropT > 0) return 0;          // dropping through a ledge
     for (const L of (this.def.ledges || [])) if (L.h > f && L.h <= h + 4 && Math.abs(angDiff(theta, L.theta)) < L.half) f = L.h;
     for (const L of (this.dynLedges || [])) if (L.h > f && L.h <= h + 4 && Math.abs(angDiff(theta, L.theta)) < L.half) f = L.h;   // claw-dropped cheese blocks
+    if (this.bk) f = Math.max(f, this.bikeFloor(theta));   // the jet-ski rides the sea (bike.js)
     return f;
   }
 
@@ -1824,7 +1825,7 @@ class Level1 extends Phaser.Scene {
     if (P.duck && ax) P.facing = ax;
 
     const squishy = this.def.squish && P.h <= (P.floor || 0) + 0.5 && !(P.floor > 0);         // the brie rind: soft, slidey, sluggish (jet boots don't care)
-    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.bk ? BIKE.speed : 1) * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? 0.2 : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * (this.bk ? BIKE.grip : 1) * ((this.ic && this.iceGrip(P, ax)) || (P.h > 0 ? 6 : (squishy ? 2.4 : 12))));
+    if (!(this.def.ocean && P.swim)) P.vx += (ax * CFG.runSpeed * (this.bk ? RIDE[this.bk.kind].speed : 1) * (this.def.runK || 1) * (1 + 0.05 * this.bootLv) * (P.duck && onGround ? 0.38 : 1) * (squishy ? 0.82 : 1) * (1 - 0.3 * (P.charge || 0)) * (P.goop ? (this.bk ? 0.75 : 0.2) : (P.suck ? 0.4 : (P.bump ? 0.45 : 1))) * (P.grabbed || P.cheese || P.pitFall > 0 ? 0 : 1) - P.vx) * Math.min(1, dt * (this.bk ? RIDE[this.bk.kind].grip : 1) * ((this.ic && this.iceGrip(P, ax)) || (P.h > 0 ? 6 : (squishy ? 2.4 : 12))));
     if (P.tripT > 0) { P.tripT -= dt; P.vx = Math.max(-110, Math.min(110, P.vx)); }   // (stumbling)
     if (!(this.def.ocean && P.swim)) this.dashUpdate(dt, inp);   // double-tap a direction: DODGE (style.js); not under water
     P.theta = wrap(P.theta + (P.vx / R) * dt);
@@ -1959,7 +1960,7 @@ class Level1 extends Phaser.Scene {
     }
     if (P.thrusting) P.airRegenT = 0;
 
-    if (this.def.ocean) this.oceanSwim(P, inp, dt);      // L7: under the water, swim (armada.js)
+    if (this.def.ocean && !(this.bk && this.bk.kind === 'jetski')) this.oceanSwim(P, inp, dt);      // L7: under the water, swim (armada.js)
     P.vh -= this.gAt(P.theta) * dt * (P.diving ? 3.2 : 1) * (P.swim ? 0.2 : 1);
     if (P.diving && P.vh > -220) P.vh = -220;                // kill the upward float straight away
     if (P.diving) P.vh = Math.max(P.vh, -900);
@@ -2098,14 +2099,14 @@ class Level1 extends Phaser.Scene {
     this.addLight(P.theta, P.h + 30, 140, B.col, 1, 0.5);
     if (k === 'moo') { this.mooBomb(); return; }
     P.buff = { kind: k, t: B.t, max: B.t, charges: k === 'shield' ? 3 : 0 };
-    if (k === 'bike') this.bikeMount();                          // the Cheddar Chopper (bike.js)
+    if (RIDE[k]) this.bikeMount(k);                          // the Cheddar Chopper (bike.js)
     if (k === 'giant') this.cameras.main.shake(300, 0.01);
   }
 
   endBuff(quiet) {
     const P = this.pl; if (!P.buff) return;
     const k = P.buff.kind; P.buff = null;
-    if (k === 'bike') this.bikeEnd(quiet);
+    if (RIDE[k]) this.bikeEnd(quiet);
     if (!quiet && BUFFS[k] && BUFFS[k].t) this.banner(BUFFS[k].name.replace('!', '') + ' WORN OFF');
     if (this.buffFx) { this.buffFx.forEach(o => o.destroy()); this.buffFx = null; }
     if (this.slowRect) this.slowRect.setVisible(false);
@@ -2799,7 +2800,7 @@ class Level1 extends Phaser.Scene {
     this.enemies.push(e);
     if (type === 'anchovy') this.anchovySwarm(e);      // they come in shoals of five
     if (type === 'boss') { Sound.sfx('bossIn'); Sound.music(this.def.bossMusic || 'boss'); buzz(150); this.showBossCard();
-      if (this.levelId === 5 && !this.rushOn) this.time.delayedCall(2200, () => this.bikeDrop());   // the Great Grater: a bike for the boss fight (bike.js)
+      if (RIDE_HOME[this.levelId] && !this.rushOn) this.time.delayedCall(2200, () => this.bikeDrop(0, RIDE_HOME[this.levelId]));   // a ride's home planet: one for the boss fight (bike.js)
       if (this.levelId === 1 && !this.rushOn && !this.pl.buff) this.time.delayedCall(1800, () => {   // level 1: a power-up falls in for the boss fight
         if (this.state !== 'play' || this.pl.buff || this.pickups.some(p => p.kind === 'buff')) return;
         const pool = Object.keys(BUFFS).filter(k => BUFFS[k].from <= 1 && !BUFFS[k].off), bk = pool[Math.floor(Math.random() * pool.length)], B = BUFFS[bk];
@@ -3456,7 +3457,7 @@ class Level1 extends Phaser.Scene {
         for (const sd of [-1, 1]) { const c = this.makeEnemy('minigerm', wrap(e.theta + sd * 0.03), sd); c.h = e.h + e.ch * 0.5; c.vh = 260; this.enemies.push(c); }
       }
       const midSize = e.type !== 'boss' && ((ENEMY[e.type] && ENEMY[e.type].hp) || 0) >= 3;   // medium and big enemies can drop a timed power-up
-      const pool = Object.keys(BUFFS).filter(k => BUFFS[k].from <= Math.floor(this.levelId) && !BUFFS[k].off && !(k === 'bike' && (this.def.ocean || this.def.cave || this.def.fondue)));   // (v3.50: 'off' = retired)
+      const pool = Object.keys(BUFFS).filter(k => BUFFS[k].from <= Math.floor(this.levelId) && !BUFFS[k].off && (!BUFFS[k].where || BUFFS[k].where(this.def)));   // (v3.50: 'off' = retired)
       const fresh = pool.filter(k => !(this.buffsSeen || []).includes(k));
       const firstOfWave = midSize && this.waveBuff !== this.waveIdx; if (firstOfWave) { this.waveBuff = this.waveIdx; this.waveBuffRoll = this.levelId === 1 || Math.random() < 0.7; }   // the wave's power-up: only half the time (v3.69: 7 times in 10)
       if (e.big && !this.gotPower) {                     // the first big enemy always drops the Parmesan Power-Up

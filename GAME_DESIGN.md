@@ -3998,3 +3998,24 @@ Harri: "a chef bike power-up on the Great Grater... wheelie, runs stuff over, ma
   bonk.
 - Where: drops like any power-up from L5 on (not L5.5 fondue, L7 under the sea or caves). On the Great Grater one always
   drops in ~4.5 s after the start and again when the Mega-Mandoline arrives (it waits if another power-up is about).
+
+## v3.264 - Two more rides: the Fondue Jet-Ski (sea planet) and the Pizza-Cutter Unicycle (Fondue Fountain)
+Harri, after the Cheddar Chopper: "get the jet ski sorted and the unicycle on the festival looking level" (the Fondue
+Fountain, L5.5: circus tents, party lights, bunting).
+- bike.js is now a general RIDES system: `RIDE` holds each ride's speed/grip, held tilt, pivot, art, wheels, seat,
+  footrests, what it can run over and how they die; `RIDE_HOME` = where one always drops in (L5 bike, L7 jet-ski,
+  L5.5 unicycle - at the start and when the boss arrives). BUFFS entries get `where: def => bool` so each ride only
+  drops on its kind of level (bike: not the sea / caves / fondue; jet-ski: sea only; unicycle: the Fondue Fountain only).
+- FONDUE JET-SKI (12 s, x1.9 speed): a red hull with a cheese stripe, a bubbling fondue-pot cowl and a fondue fork for
+  handlebars; the hull's side is drawn in front of Chris's legs. It rides ON the sea (floorAt returns the wave surface,
+  no swimming, air stays full); grabbing it under water rockets him up out of the sea. The rising swell throws it up
+  (launches off storm crests), it jumps clean over ironclads ("AIRTIME!"), throws a rooster tail of spray, and noses up
+  with the waves. A landing after 0.4 s+ of air is a BELLY-FLOP: a big splash that hits everything within 50-110 for
+  4-10 damage. Fish and rats near the surface (up to 50 below it) are knocked flying ("WIPED OUT!", "SPLOOSH!"). Its
+  pick-up bobs on the surface (hover) instead of sinking. Engine putt pitched up x1.6 (a whine).
+- PIZZA-CUTTER UNICYCLE (10 s, x1.5 speed): one chrome pizza-cutter wheel (r 20) with a red handle for a post and a
+  saddle on top; Chris sits high, his boots going round on the cranks, always wobbling and leaning into the pedalling.
+  It SLICES anything with base hp 12 or less in half, even standing still: the two halves (cropped copies of the
+  sprite) fly apart spinning ("SLICED!", "HALVED!", "ONE PIZZA, TWO SLICES!", a chip "shing"). Fondue pools only slow
+  it to 0.75 (not 0.2). Squeaks instead of an engine.
+- All rides: hold DOWN to tilt (wheelie / nose up / lean back) for +100 a second; a hit is a WIPEOUT, not a heart.
