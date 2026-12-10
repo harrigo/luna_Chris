@@ -38,6 +38,141 @@ const MINE_ZONES = [
 ];
 const mineLerp = (a, b, k) => { const r = (a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * k, g = (a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * k, bl = (a & 255) + ((b & 255) - (a & 255)) * k; return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl); };
 
+// (v3.273) SET PIECES: big scenery between the timber wall and the track (parallax 0.75), so the cave changes as you
+// go - waterfalls (water / green slime / lava), clusters of diamonds, boulder heaps with a pickaxe, a rat fossil, a
+// winding tower with a turning wheel, cheese geodes, giant glowing mushrooms, a heap of broken carts, rock pillars.
+// Each stands on its own rock shelf (y 236 down) and is drawn in its own colours, lit only lightly by the zone.
+const MINE_SP = {
+  par: 0.75, gap: [230, 380],
+  // which pieces each zone likes (repeats = more likely)
+  pick: [
+    ['rocks', 'water', 'tower', 'gems', 'carts', 'pillar', 'fossil'],
+    ['geode', 'rocks', 'tower', 'geode', 'water', 'gems', 'carts'],
+    ['gems', 'gems', 'water', 'pillar', 'gemsB', 'rocks', 'fossil'],
+    ['shrooms', 'slime', 'shrooms', 'rocks', 'pillar', 'fossil'],
+    ['lava', 'rocks', 'lava', 'tower', 'pillar', 'gemsR']
+  ]
+};
+function makeMineSetPieces(scene) {
+  if (madeTex(scene, 'mc_sp_rocks')) return;
+  const ROCK = [0x6a6470, 0x4a4652, 0x34303c], DK = 0x1e1c24, WOOD = [0xc08850, 0x8a5a30, 0x5a3818], IRON = [0x8a90a0, 0x5a6070, 0x2e3240];
+  const h = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+  // the rock shelf every piece stands on: a lumpy ledge from y 236 down to the bottom of the view
+  const shelf = (a, W, H, x0, x1) => {
+    const top = H - 64;
+    for (let x = x0; x <= x1; x++) {
+      const t = top + Math.round(Math.sin(x * 0.21) * 2 + Math.sin(x * 0.07) * 3 + 4 * Math.pow(Math.abs((x - (x0 + x1) / 2) / ((x1 - x0) / 2)), 4));
+      for (let y = t; y < H; y++) { if ((x * 7 + y * 3) % 5 < (y - t - 8) / 7) continue; a.px(x, y, y === t ? ROCK[0] : y < t + 3 ? ROCK[1] : (h(x, y) < 0.05 ? ROCK[2] : 0x2a2632)); }   // fading off into the dark below
+    }
+  };
+  // ---- a waterfall: a lip of rock at the top, the fall, a churning pool on the shelf. 3 frames (streaks move down)
+  const fall = (key, C, foam) => { for (let f = 0; f < 3; f++) pixSprite(scene, key + f, 64, 300, a => {
+    shelf(a, 64, 300, 0, 63);
+    a.poly([[0, 0], [63, 0], [58, 18], [44, 26], [22, 26], [6, 18]], ROCK); a.line([[10, 22], [24, 27], [42, 27], [54, 21]], DK);
+    for (let y = 26; y < 240; y++) {
+      const w = 11 + Math.round(y / 60), cx = 32 + Math.round(Math.sin(y * 0.03) * 1.5);
+      for (let x = cx - w; x <= cx + w; x++) {
+        const s = (x * 5 + Math.floor((y - f * 7) / 3) * 3) % 11, edge = Math.abs(x - cx) >= w - 1;
+        a.px(x, y, edge ? C[2] : s === 0 ? C[3] : s < 4 ? C[0] : s < 7 ? C[1] : C[2]);
+      }
+    }
+    for (let i = 0; i < 26; i++) { const x = 32 + Math.round(Math.sin(i * 2.3 + f * 1.7) * 22), y = 236 + Math.round(Math.cos(i * 1.9 + f) * 5) - (i % 3); a.ell(x, y, 3, 2, i % 2 ? foam : C[3]); }
+    a.rect(6, 240, 57, 244, C[1]); a.rect(10, 240, 53, 241, foam);
+  }, 0); };
+  fall('mc_sp_water', [0x6ac8ff, 0x3a90e0, 0x2a60b0, 0xe8f8ff], 0xffffff);
+  fall('mc_sp_slime', [0x9aff6a, 0x5ac84a, 0x2a8a3a, 0xe8ffd0], 0xd8ffb0);
+  fall('mc_sp_lava', [0xffc040, 0xff8020, 0xc83a10, 0xfff0a0], 0xffe080);
+  // ---- diamonds (or rubies / amethysts): a cluster of big cut crystals on the shelf, 2 frames (a glint moves)
+  const gems = (key, G) => { for (let f = 0; f < 2; f++) pixSprite(scene, key + f, 96, 300, a => {
+    shelf(a, 96, 300, 4, 91);
+    for (const [x, w, ht, lean] of [[24, 9, 60, -10], [44, 13, 92, -2], [62, 10, 70, 8], [76, 7, 44, 14], [32, 7, 36, -16], [54, 6, 30, 4]]) {
+      const b = 240, tx = x + lean, ty = b - ht;
+      a.poly([[x - w, b], [tx - Math.round(w * 0.7), ty + 8], [tx, ty], [x, b]], G[1]);                     // the lit face
+      a.poly([[x, b], [tx, ty], [tx + Math.round(w * 0.7), ty + 8], [x + w, b]], G[2]);                     // the shaded face
+      a.line([[x, b], [tx, ty]], G[0]); a.line([[tx - Math.round(w * 0.7), ty + 8], [tx, ty], [tx + Math.round(w * 0.7), ty + 8]], G[0]);
+      a.line([[x - w, b], [tx - Math.round(w * 0.7), ty + 8]], G[3]);
+    }
+    for (const [x, y] of f ? [[46, 156], [26, 186], [78, 200]] : [[64, 176], [36, 210], [43, 150]]) { a.rect(x - 3, y, x + 3, y, 0xffffff); a.rect(x, y - 3, x, y + 3, 0xffffff); a.px(x, y, G[0]); }
+  }, 0); };
+  gems('mc_sp_gems', [0xffffff, 0xb8f0ff, 0x6ab0e0, 0x3a6aa0]);
+  gems('mc_sp_gemsB', [0xf0e0ff, 0xc89aff, 0x8a5ad0, 0x5a3a90]);
+  gems('mc_sp_gemsR', [0xffe0d8, 0xff6a6a, 0xc02a3a, 0x7a1a2a]);
+  // ---- a heap of boulders with a pickaxe stuck in it and a lantern
+  pixSprite(scene, 'mc_sp_rocks', 120, 300, a => {
+    shelf(a, 120, 300, 2, 117);
+    for (const [x, y, rx, ry] of [[30, 228, 22, 16], [84, 226, 26, 18], [58, 214, 24, 20], [42, 196, 15, 12], [74, 192, 16, 13], [58, 178, 12, 10], [100, 234, 12, 8], [14, 234, 10, 7]]) {
+      a.ell(x, y, rx, ry, [0x8a8490, 0x5a5662, 0x3a3644]); a.ell(x - Math.round(rx / 3), y - Math.round(ry / 2), Math.round(rx / 3), 2, 0x9a94a0);
+      a.line([[x - Math.round(rx / 2), y + 2], [x, y + Math.round(ry / 2)]], DK);
+    }
+    a.line([[70, 186], [88, 150]], WOOD[2], 4); a.line([[70, 186], [88, 150]], WOOD[0], 2);                       // the pickaxe
+    a.line([[76, 146], [88, 150], [100, 160]], IRON[1], 4); a.line([[77, 145], [88, 149], [99, 158]], IRON[0], 1);
+    a.rect(24, 168, 25, 180, IRON[2]); a.rrect(20, 180, 29, 192, 2, [0xfff0a0, 0xffc040, 0xc08a20]); a.rect(19, 179, 30, 180, IRON[1]); a.rect(19, 193, 30, 194, IRON[1]);   // the lantern
+  }, 0);
+  // ---- a rat skeleton set in a slab of rock (a fossil)
+  pixSprite(scene, 'mc_sp_fossil', 120, 300, a => {
+    shelf(a, 120, 300, 2, 117);
+    a.poly([[8, 238], [14, 150], [40, 128], [92, 132], [112, 160], [114, 238]], ROCK);
+    for (let i = 0; i < 260; i++) { const x = 12 + (i * 37) % 100, y = 136 + (i * 53) % 100; a.px(x, y, ROCK[2]); }
+    const B = 0xe8e0c8, B2 = 0xb8ae98;
+    a.ell(36, 170, 11, 9, B); a.ell(33, 172, 3, 3, DK); a.poly([[44, 166], [56, 172], [44, 176]], B); a.ell(30, 160, 5, 5, B); a.ell(30, 160, 2, 2, B2);   // skull, ear
+    for (let i = 0; i < 6; i++) { const x = 50 + i * 8; a.rect(x, 168, x + 5, 171, B); a.line([[x + 2, 172], [x + 1, 186 - Math.abs(i - 2.5) * 2]], B2, 2); }   // spine + ribs
+    a.line([[98, 170], [104, 190], [100, 212], [92, 224]], B, 2);                                                    // the tail
+    a.line([[58, 186], [56, 204]], B2, 2); a.line([[88, 186], [90, 204]], B2, 2);
+  }, 0);
+  // ---- a winding tower: timber legs, cross-braces, a wheel on top (the wheel is its own sprite, it turns)
+  pixSprite(scene, 'mc_sp_tower', 80, 300, a => {
+    shelf(a, 80, 300, 0, 79);
+    a.line([[10, 240], [34, 96]], WOOD[1], 5); a.line([[70, 240], [46, 96]], WOOD[1], 5);
+    a.line([[10, 240], [34, 96]], WOOD[0], 1); a.line([[70, 240], [46, 96]], WOOD[2], 1);
+    for (const y of [130, 170, 210]) { const k = (240 - y) / 144, l = Math.round(10 + 24 * k), r = Math.round(70 - 24 * k); a.rect(l, y, r, y + 3, WOOD[1]); a.rect(l, y, r, y, WOOD[0]); }
+    a.line([[16, 206], [60, 132]], WOOD[2], 2); a.line([[64, 206], [20, 132]], WOOD[2], 2);
+    a.rect(28, 92, 52, 98, IRON[1]); a.rect(28, 92, 52, 92, IRON[0]);
+    a.line([[48, 92], [62, 240]], 0x2a2a30); a.rect(58, 226, 66, 236, IRON[1]); a.rect(58, 226, 66, 228, 0xf8c840);   // the cable and a cheese bucket
+  }, 0);
+  pixSprite(scene, 'mc_sp_wheel', 36, 36, a => {
+    a.ell(18, 18, 17, 17, IRON[2]); a.ell(18, 18, 15, 15, IRON[1]); a.ell(18, 18, 13, 13, -1);
+    for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3; a.line([[18, 18], [18 + Math.round(Math.cos(an) * 13), 18 + Math.round(Math.sin(an) * 13)]], IRON[0], 2); }
+    a.ell(18, 18, 3, 3, IRON[0]);
+  }, true);
+  // ---- a cheese geode: a cracked rock egg, the inside lined with crystals of cheddar
+  pixSprite(scene, 'mc_sp_geode', 100, 300, a => {
+    shelf(a, 100, 300, 2, 97);
+    a.ell(50, 194, 40, 46, [0x7a7480, 0x5a5662, 0x3a3644]);
+    a.ell(50, 196, 28, 34, [0xfff0a0, 0xf8c840, 0xc08a20]);
+    for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2, x = 50 + Math.round(Math.cos(an) * 22), y = 196 + Math.round(Math.sin(an) * 28); a.poly([[x - 3, y], [50 + Math.round(Math.cos(an) * 12), 196 + Math.round(Math.sin(an) * 16)], [x + 3, y]], i % 2 ? 0xffd23f : 0xfff6c0); }
+    a.ell(50, 196, 9, 12, [0xffe070, 0xe8a020, 0xa86a10]); a.ell(46, 190, 2, 3, 0xffffff);
+    for (const [x, y] of [[36, 174], [62, 214], [58, 180]]) a.ell(x, y, 2, 2, 0xb87a18);
+  }, 0);
+  // ---- giant blue-mould mushrooms: tall stalks, glowing spotted caps
+  pixSprite(scene, 'mc_sp_shrooms', 110, 300, a => {
+    shelf(a, 110, 300, 2, 107);
+    for (const [x, ht, r] of [[30, 110, 22], [72, 150, 28], [96, 70, 14], [52, 60, 12]]) {
+      const top = 240 - ht;
+      a.rect(x - 3, top, x + 3, 240, [0xe8f0e0, 0xb8c8b0, 0x8a9a84]); a.rect(x - 3, top, x - 2, 240, 0xf8fff0);
+      a.ell(x, top, r, Math.round(r * 0.5), [0xb8ffb0, 0x5ad07a, 0x2a8a4a]); a.rect(x - r, top, x + r, top + 2, 0x2a6a3a);
+      for (let i = 0; i < 4; i++) a.ell(x - r + 5 + i * Math.round((2 * r - 10) / 3), top - 3 + (i % 2) * 2, 2, 1, 0xe8ffe0);
+    }
+  }, 0);
+  // ---- a heap of broken old carts
+  pixSprite(scene, 'mc_sp_carts', 110, 300, a => {
+    shelf(a, 110, 300, 2, 107);
+    a.poly([[8, 238], [12, 208], [52, 206], [50, 238]], [0x8a6a50, 0x6a4a34, 0x4a3020]); a.rect(10, 207, 52, 209, IRON[1]);
+    a.ell(18, 238, 5, 5, IRON[2]); a.ell(44, 238, 5, 5, IRON[2]);
+    a.poly([[52, 240], [60, 200], [96, 186], [102, 222]], [0x8a6a50, 0x6a4a34, 0x4a3020]); a.line([[60, 200], [96, 186]], IRON[1], 2);
+    a.ell(90, 232, 6, 6, IRON[1]); a.ell(90, 232, 3, 3, IRON[2]);
+    a.poly([[28, 206], [36, 186], [74, 180], [70, 198]], [0x9a7a5a, 0x7a5a40, 0x5a3a24]); a.line([[36, 186], [74, 180]], IRON[0], 2);   // one on top, tipped
+    for (const [x, y] of [[40, 196], [60, 190], [66, 230]]) a.poly([[x, y], [x + 4, y - 5], [x + 8, y]], [0xfff0a0, 0xf8c840, 0xc08a20]);
+  }, 0);
+  // ---- a rock pillar from floor to roof, worn in the middle
+  pixSprite(scene, 'mc_sp_pillar', 64, 300, a => {
+    shelf(a, 64, 300, 0, 63);
+    for (let y = 0; y < 242; y++) {
+      const w = Math.round(12 + 14 * Math.pow(Math.abs(y - 120) / 120, 1.6) + Math.sin(y * 0.15) * 1.5);
+      for (let x = 32 - w; x <= 32 + w; x++) a.px(x, y, x < 32 - w + 3 ? ROCK[0] : x > 32 + w - 4 ? ROCK[2] : (Math.sin(y * 0.4 + x * 0.1) > 0.85 ? ROCK[0] : ROCK[1]));
+    }
+  }, 0);
+}
+
 function makeMineArt(scene) {
   if (madeTex(scene, 'mc_cartF')) return;
   const CHZ = [0xfff0a0, 0xf8c840, 0xc08a20], INK = 0x1a1020, IRON = [0x8a90a0, 0x5a6070, 0x2e3240], WOOD = [0xc08850, 0x8a5a30, 0x5a3818];
@@ -191,13 +326,13 @@ class MineScene extends Phaser.Scene {
   constructor() { super('minecart'); }
 
   create() {
-    buildAllTextures(this); makeMineArt(this);
+    buildAllTextures(this); makeMineArt(this); makeMineSetPieces(this);
     mineTurnFrames(this, 'mc_cartF', 'mc_cartF_', 40, 50, MINE_TURNS, 140); mineTurnFrames(this, 'mc_cartB', 'mc_cartB_', 40, 50, MINE_TURNS, 140);
     Sound.init(); Sound.music('minecart');
     this.cameras.main.setBackgroundColor('#0a0610').fadeIn(300, 0, 0, 0);
     this.t = 0; this.done = false; this.leaving = false; this.goalHud = null; this.intro = 2.4;
     this.shot = 0; this.esc = 0; this.hits = 0; this.total = 0; this.fireCd = 0; this.flash = 0; this.hurtT = 0;
-    this.fx = []; this.rats = []; this.bombs = []; this.shots = []; this.corpses = [];
+    this.fx = []; this.rats = []; this.bombs = []; this.shots = []; this.corpses = []; this.goo = [];
     this.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0.15, power: 0, duck: false, facing: 1 };
     this.prize = ZeroGScene.prototype.pickPrize.call(this);
     Bonus.begin(this, 'minecart');
@@ -452,6 +587,20 @@ class MineScene extends Phaser.Scene {
     this.wall = this.add.tileSprite(0, 0, W, H, 'mc_wall').setOrigin(0).setTileScale(z).setDepth(-3);
     this.fore = this.add.tileSprite(0, 0, W, H, 'mc_fore').setOrigin(0).setTileScale(z).setDepth(9);
     this.trains = []; this.trainT = 1; this.zoneI = 0;
+    // (v3.273) the set pieces along the cave (see MINE_SP): laid out once, each picked by the zone it shows up in
+    this.sps = [];
+    { let sx = 160, last = '';
+      const end = (MINE.len + 200) * MINE_SP.par + this.VW;
+      while (sx < end) {
+        const wx = (sx - this.VW / 2) / MINE_SP.par + this.VW / 2, zi = this.zoneIdx(Math.max(0, wx)), L = MINE_SP.pick[zi];
+        let k = L[Math.floor(Math.random() * L.length)]; if (k === last) k = L[(L.indexOf(k) + 1) % L.length]; last = k;
+        const fr = ['water', 'slime', 'lava'].includes(k) ? 3 : k.startsWith('gems') ? 2 : 0;
+        const key = 'mc_sp_' + k + (fr ? '0' : ''), im = this.add.image(0, 0, key).setOrigin(0.5, 1).setScale(z).setDepth(-2.5).setVisible(false).setFlipX(k !== 'tower' && Math.random() < 0.5);
+        const wheel = k === 'tower' ? this.add.image(0, 0, 'mc_sp_wheel').setScale(z).setDepth(-2.49).setVisible(false) : null;
+        this.sps.push({ x: sx, k, fr, im, wheel, ph: Math.random() * 3, w: this.textures.get(key).getSourceImage().width, glow: ['slime', 'lava', 'shrooms'].includes(k) });
+        sx += MINE_SP.gap[0] + Math.random() * (MINE_SP.gap[1] - MINE_SP.gap[0]);
+      }
+    }
     this.zoneTxt = this.add.text(W / 2, 36, '', Object.assign(this.f(9, '#ffffff'), { align: 'center' })).setOrigin(0.5, 0).setDepth(21).setAlpha(0);
     this.chunks = this.chunkKeys.map((k, i) => this.add.image(0, 0, k).setOrigin(0).setScale(z).setDepth(-1).setVisible(false));
     this.buffer = this.add.image(0, 0, 'mc_buffer').setOrigin(0.5, 1).setScale(z).setDepth(-0.9);
@@ -465,6 +614,7 @@ class MineScene extends Phaser.Scene {
     this.wheels = [0, 1].map(() => this.add.image(0, 0, 'mc_wheel').setScale(z).setDepth(3.1));
     this.fxG = this.add.graphics().setDepth(6);
     this.threadG = this.add.graphics().setDepth(0.4);
+    this.macG = dglow(this.add.graphics().setDepth(4.95).setBlendMode(Phaser.BlendModes.ADD));   // (v3.273) the Mac-Grinder's ribbon of sauce, as in the levels
     this.aimG = this.add.graphics().setDepth(7);
     // HUD
     const f = this.f;
@@ -569,8 +719,10 @@ class MineScene extends Phaser.Scene {
     if (fire && this.fireCd <= 0 && this.muzzle) {
       this.fireCd = MINE.fire; P.firing = 0.14; this.flash = 0.05;
       const m = this.muzzle, wx = m.x / z + this.camX, wy = m.y / z, dx = aim.x - wx, dy = aim.y - wy, d = Math.hypot(dx, dy) || 1;
-      const spr = this.add.image(0, 0, 'mc_pellet').setScale(z).setDepth(5).setRotation(Math.atan2(dy, dx));
-      this.shots.push({ x: wx, y: wy, vx: dx / d * MINE.shot + C.v * 0.3, vy: dy / d * MINE.shot, life: 0.7, spr });
+      // (v3.273) the real Mac-Grinder shot: a tumbling elbow of macaroni in molten cheese, a ribbon of sauce, drips
+      const spr = this.add.image(0, 0, 'mac0').setScale(z * 1.15).setDepth(5);
+      this.shots.push({ x: wx, y: wy, vx: dx / d * MINE.shot + C.v * 0.3, vy: dy / d * MINE.shot, life: 0.7, spr, age: 0, ph: Math.floor(Math.random() * 3), tr: [], dripT: 0.05 + Math.random() * 0.06 });
+      if (Math.random() < 0.5) this.drip(wx, wy, dx / d * (60 + Math.random() * 100) + C.v * 0.5, dy / d * (60 + Math.random() * 100) - 20 - Math.random() * 70);
       if (Math.floor(this.t / MINE.fire) % 2 === 0) Sound.sfx('shoot');
     }
     // ---- Chris: stood in the cart, his legs hidden by it, tipping with it
@@ -591,7 +743,7 @@ class MineScene extends Phaser.Scene {
     this.chunks.forEach((im, i) => { const x = i * MINE.CW, on = x + MINE.CW > this.camX - 4 && x < this.camX + this.VW + 4; im.setVisible(on); if (on) im.setPosition(Math.round(this.sx(x)), 0); });
     this.deep.tilePositionX = this.camX * 0.12; this.far.tilePositionX = this.camX * 0.28; this.wall.tilePositionX = this.camX * 0.5; this.fore.tilePositionX = this.camX * 1.4;
     { const Pz = this.pal(this.camX + this.VW * 0.5); this.wall.setTint(Pz.tint); this.far.setTint(mineLerp(Pz.tint, 0x000000, 0.25)); this.deep.setTint(Pz.deep); }
-    this.updateLife(dt);
+    this.updateLife(dt); this.updateSetPieces(dt);
     const bx = this.endX, by = Math.round(this.ty(bx));
     this.buffer.setPosition(Math.round(this.sx(bx)), this.sy(by + 1));
     this.sign.setPosition(Math.round(this.sx(bx - 70)), this.sy(by - 110)); this.signTxt.setPosition(this.sign.x, this.sign.y - 17 * z);
@@ -631,6 +783,17 @@ class MineScene extends Phaser.Scene {
 
   // (v3.272) the cave's life: water dripping from the roof everywhere, and each zone's own - glints in the cheese and
   // crystal, blue-mould spores drifting up, embers off the forge; ore trains trundling along the far wall; the zone's name
+  updateSetPieces(dt) {
+    const z = this.z, cam = this.camX * MINE_SP.par, Pz = this.pal(this.camX + this.VW * 0.5), lit = mineLerp(0xd0d0d0, Pz.tint, 0.4), glo = mineLerp(0xffffff, Pz.tint, 0.12);
+    for (const p of this.sps) {
+      const sx = (p.x - cam) * z, on = sx > -p.w * z && sx < this.scale.width + p.w * z;
+      p.im.setVisible(on); if (p.wheel) p.wheel.setVisible(on);
+      if (!on) continue;
+      p.im.setPosition(Math.round(sx), Math.round(MINE.RH * z)).setTint(p.glow ? glo : lit);
+      if (p.fr) p.im.setTexture('mc_sp_' + p.k + (Math.floor(this.t * (p.fr === 3 ? 12 : 1.5) + p.ph) % p.fr));
+      if (p.wheel) p.wheel.setPosition(Math.round(sx), Math.round(92 * z)).setRotation(this.t * 1.6).setTint(lit);
+    }
+  }
   updateLife(dt) {
     const z = this.z, cx = this.camX + this.VW * 0.5, Z = this.zoneOf(cx), Pz = this.pal(cx), R = (a, b) => a + Math.random() * (b - a);
     const zi = this.zoneIdx(cx);
@@ -754,8 +917,10 @@ class MineScene extends Phaser.Scene {
   updateShots(dt) {
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i], ox = s.x, oy = s.y; s.life -= dt;
-      s.x += s.vx * dt; s.y += s.vy * dt;
-      s.spr.setPosition(Math.round(this.sx(s.x)), Math.round(this.sy(s.y)));
+      s.x += s.vx * dt; s.y += s.vy * dt; s.age += dt;
+      s.spr.setPosition(Math.round(this.sx(s.x)), Math.round(this.sy(s.y))).setTexture('mac' + (Math.floor(s.age * 20 + s.ph) % 3)).setFlipX(s.vx < 0);
+      s.tr.unshift(s.x, s.y); if (s.tr.length > 14) s.tr.length = 14;
+      if ((s.dripT -= dt) <= 0) { s.dripT = 0.07 + Math.random() * 0.09; this.drip(s.x, s.y, s.vx * 0.12, s.vy * 0.12 + Math.random() * 40); }
       let hit = false;
       const seg = (px, py, rr) => { const dx = s.x - ox, dy = s.y - oy, L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((px - ox) * dx + (py - oy) * dy) / L2)); return Math.hypot(ox + dx * u - px, oy + dy * u - py) < rr; };
       for (let j = this.bombs.length - 1; j >= 0 && !hit; j--) { const b = this.bombs[j]; if (seg(b.x, b.y, 14)) { hit = true; this.bombs.splice(j, 1); b.spr.destroy(); this.blast(b.x, b.y, false); this.pop(this.sx(b.x), this.sy(b.y - 12), 'POP!', '#ffd23f'); } }
@@ -763,8 +928,40 @@ class MineScene extends Phaser.Scene {
         const r = this.rats[j]; if (((r.kind === 'ledge' || r.kind === 'dangle') && r.t < 0) || !this.shootable(r)) continue;
         if (seg(r.x, r.y - r.cy, r.r)) { hit = true; this.kill(r, j, s); }
       }
-      if (hit || s.life <= 0 || s.y > MINE.RH + 10 || s.y < -10) { this.shots.splice(i, 1); s.spr.destroy(); }
+      if (hit || s.life <= 0 || s.y > MINE.RH + 10 || s.y < -10) { this.shots.splice(i, 1); s.spr.destroy(); this.splat(s, hit); }
     }
+    // the ribbon: thick and bright at the shot, thinning to a thread (the same as drawMacTrails in the levels)
+    const g = this.macG, z = this.z; g.clear();
+    for (const s of this.shots) {
+      const t = s.tr; if (t.length < 4) continue;
+      const n = t.length / 2, fo = Math.min(1, s.life * 6);
+      let x0 = this.sx(t[0]), y0 = this.sy(t[1]);
+      g.fillStyle(0xff8a1a, 0.16 * fo).fillCircle(x0, y0, 11 * z); g.fillStyle(0xffd060, 0.2 * fo).fillCircle(x0, y0, 6 * z);
+      for (let k = 1; k < n; k++) {
+        const x1 = this.sx(t[k * 2]), y1 = this.sy(t[k * 2 + 1]), q = 1 - k / n;
+        g.lineStyle(Math.max(1.5, 10 * q * z), 0xff6a08, 0.42 * q * fo).lineBetween(x0, y0, x1, y1);
+        g.lineStyle(Math.max(1, 4.5 * q * z), 0xffc840, 0.55 * q * fo).lineBetween(x0, y0, x1, y1);
+        x0 = x1; y0 = y1;
+      }
+    }
+    // drips of cheese and splats
+    for (let i = this.goo.length - 1; i >= 0; i--) {
+      const q = this.goo[i]; q.t += dt;
+      if (!q.splat) { q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+      const k = q.t / q.life;
+      q.im.setPosition(Math.round(this.sx(q.x)), Math.round(this.sy(q.y)));
+      if (q.splat) q.im.setScale(z * q.s * (1 + q.grow * k)).setAlpha(1 - k * k);
+      else q.im.setAlpha(Math.min(1, (q.life - q.t) / 0.25));
+      if (q.t >= q.life || (!q.splat && q.y > this.ty(q.x) - 2 && q.vy > 0 && Math.abs(q.y - this.ty(q.x)) < 6)) { q.im.destroy(); this.goo.splice(i, 1); }
+    }
+  }
+  drip(x, y, vx, vy) {
+    if (this.goo.length > 60) return;
+    this.goo.push({ x, y, vx, vy, t: 0, life: 0.35 + Math.random() * 0.25, im: this.add.image(0, 0, 'macdrip').setScale(this.z * (0.7 + Math.random() * 0.45)).setDepth(4.9) });
+  }
+  splat(s, hit) {   // hit something: a star of cheese and flung drips; ran out of puff: a little fizzle
+    this.goo.push({ x: s.x, y: s.y, vx: 0, vy: 0, t: 0, life: hit ? 0.2 : 0.13, splat: true, s: hit ? 0.55 : 0.3, grow: hit ? 5 : 2.5, im: this.add.image(0, 0, 'macsplat').setDepth(5.1).setRotation(Math.random() * 6.3) });
+    if (hit) for (let k = 0; k < 3; k++) this.drip(s.x, s.y, -Math.sign(s.vx || 1) * (20 + Math.random() * 170), -(40 + Math.random() * 220));
   }
   kill(r, j, s) {
     this.rats.splice(j, 1); this.shot++;

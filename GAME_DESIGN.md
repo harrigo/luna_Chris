@@ -4174,3 +4174,16 @@ that changes colour and moves.
 - **Balance**: escapes allowed 3 -> 5; rat hit radii 19/19/17 -> 23/23/21 (flyers 25). Roof rats now run the way the
   cart goes (they used to run left off screen under the goals panel - every escape in tests was one of them). A
   perfect mouse bot clears 48/48 with 0 escapes.
+
+## v3.273 - Mine Cart Mayhem: the real Mac-Grinder shots, and set pieces along the cave
+Harri: "The bullets look poor and nothing like on the game can that be fixed. Also I think some differing backgrounds
+like waterfalls or diamonds or rock piles etc should be littered across it."
+- **Shots**: the little yellow pellet is gone. The cart now fires the same Mac-Grinder shot as the levels: the tumbling
+  macaroni elbow (`mac0-2`, x1.15), the additive ribbon of sauce behind it (same colours/widths as `drawMacTrails`),
+  drips off the muzzle and in flight (`macdrip`, gravity 700), and a `macsplat` star + 3 flung drips on a hit.
+- **Set pieces** (MINE_SP, `makeMineSetPieces`): a new layer between the timber wall and the track (parallax 0.75,
+  depth -2.5), one every 230-380 px. Waterfalls (water / green slime / lava, 3 frames), diamond clusters (white,
+  amethyst, ruby; 2 frames of glints), boulder heap with pickaxe + lantern, rat fossil in a slab, winding tower with a
+  turning wheel and cheese bucket, cheese geode, giant mushrooms, broken carts, rock pillars. Each zone has its own mix
+  (cheddar seam: geodes; crystal cavern: gems; grotto: mushrooms + slime; forge: lava falls + rubies). Each stands on a
+  rock shelf that dithers away into the dark. Lit 40% by the zone tint (glowing ones 12%).
