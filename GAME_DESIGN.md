@@ -3953,3 +3953,17 @@ animation of Chris unfolding a kitchen.
   the pickups while state is 'chef'); hurt() already ignores him outside 'play'. Also now off on the Armada (ocean),
   Parmesan Prime and the Royal Saucer, as well as Cheddar Gorge, the Labyrinth cave and the ice bonus.
 - Same rewards as v3.256.
+
+## v3.261 - Chef's Break becomes a chance burger break when you're low on hearts
+Harri wasn't sure about Chef's Break as a mini-game: "maybe just sometimes if you are low on health it happens by
+chance and it's more of an animation where he makes a burger like you have and eats it."
+- When: at a wave clear (after any wave but the last), if Chris is at half his hearts or
+  less (rounded down, at least 1), a 50% roll, once per wave clear, at most once a level. Never in a run strain with
+  no healing. Same planets as before (not ocean, Parmesan Prime, the saucer, Cheddar Gorge, the cave, ice, Boss Rush).
+- What: no input needed (tap to speed it up 2.2x). The crate unfolds into the camp kitchen as in v3.260; he twirls the
+  gun into a pan, walks to the hob and fries a patty (sizzle, steam, a flip from raw pink to browned). The burger
+  builds on a plate on the worktop: bottom bun, the patty, cheese and lettuce, the sesame lid with a ding, then it
+  turns into the game's own cheeseburger ('burger', the end-of-level one) with a sparkle. He picks it up, sits on
+  the stool and eats it in three bites: +1 heart per bite, the last bite fills him up, +500 points.
+- Then it folds away as before. About 11 seconds.
+- Gone: the catching, the flip gauge, the dish ratings, the shield / slow-mo rewards and their art.
