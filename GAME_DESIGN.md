@@ -3886,3 +3886,17 @@ Harri asked for ideas to make the levels less of a run and gun all the way throu
 - Not on: Cheddar Gorge (the chase), the Labyrinth cave, the ice bonus, Boss Rush, Moon Camp, training. On the
   Gruyère Globe it waits until gravity is the right way up. A level can opt out with `chef: false`.
 - All of it sits at HUD depth (19.5-19.8), so it's crisp and unlit; art is drawn at one pixel = one world unit.
+
+## v3.257 - Cow Round-Up at the end of the Brie-muda Triangle (roundup.js)
+Harri's idea: once the Phantom Milkmaid is beaten, round up her lost herd before Bessie drops in.
+- The boss goes down, and instead of the rescue starting straight away, five of her skeletal ghost cows (the ones she
+  throws in the fight) are loose round the brie. A column of moonlight comes down on an old cattle gate, 1.1 radians
+  round from Chris. A cow that reaches the light is lifted up it and fades away, at rest at last.
+- Ghost cows are skittish: get within 120 units and they trot away from Chris, up to 250 units/s up close (faster than
+  he runs, 230, so you drive them rather than overtake them). Get round the far side of one (jet over it) and walk it
+  into the light. Shots pass through them. Each one has a pale ring under it so it shows up on the white brie.
+- HUD: five little cow skulls under the score (lit as each gets home), a bar for the 45 seconds, and an arrow at the
+  screen edge pointing to the light when it's off screen. The wave label reads ROUND-UP.
+- Rewards: +500 and 6 cheddar per cow; all five +3000 and 30 cheddar. Nothing lost if time runs out (the rest fade
+  away), nothing can hurt Chris (the boss is down). Then the rescue plays as before (the churn warp still drops).
+- `roundup: true` on level 3. Hooks: win() starts it once instead of the rescue, updateWaves waits while it runs.

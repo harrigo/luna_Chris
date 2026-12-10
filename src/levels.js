@@ -133,7 +133,7 @@ const LEVELS = {
 
   3: {
     id: 3, hpMul: 1.3, name: 'The Brie-muda Triangle', short: 'BRIE-MUDA TRIANGLE', blurb: 'A graveyard of lost ships and cows in a wheel of brie.\nPhantom pirates and poltergeist wedges.',
-    music: 'level5', bossName: 'THE PHANTOM MILKMAID', tip: 'WEDGES ARE ONLY SOLID SOMETIMES - TIME YOUR SHOTS!',
+    roundup: true, music: 'level5', bossName: 'THE PHANTOM MILKMAID', tip: 'WEDGES ARE ONLY SOLID SOMETIMES - TIME YOUR SHOTS!',
     bloom: 0.28, radius: 500, sky: [0x0c0618, 0x3a2058], bg: '#0c0618', starTint: 0xd8c8ff, dustAlpha: 0.9, bgDecor: 'haze', skyCols: [0x0c0618, 0x150b25, 0x1e1032, 0x28163e, 0x311b4b, 0x3a2058],   // the same two-colour sky, as bands (the day and night needs them)
     // DAY AND NIGHT: the graveyard in daylight: a pale lavender fog; sickly pink sunsets; night is the ghostly violet dark
     dn: { skies: { day: [0x221a3e, 0x2e264e, 0x3c3462, 0x4c4474, 0x5e5886, 0x746c98], dusk: [0x1a0a2a, 0x3a1640, 0x6a2a5a, 0x9a4a72, 0xc87a8a, 0xe8b0a0],

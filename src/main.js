@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.256';
+const BUILD = 'v3.257';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -659,6 +659,7 @@ class Level1 extends Phaser.Scene {
     this.ic = null; if (this.def.ice && this.iceInit) this.iceInit();   // the Frozen Feta Fjords (ice.js)
     if (this.dzArt) this.dzArt();                         // the gory bits (deaths.js)
     this.kegInit();                                       // things that go boom (kegs.js)
+    this.ruInit();                                        // Cow Round-Up at the end of L3 (roundup.js)
     this.chefInit();                                      // Chef's Break between waves (chef.js)
     this.gvInit();                                        // L1 gravity flips (gflip.js)
     this.props = []; if (this.propLifeReset) this.propLifeReset();
@@ -1200,7 +1201,7 @@ class Level1 extends Phaser.Scene {
     this.waveText.setText(this.waveIdx < this.waves.length - 1 ? 'WAVE ' + (this.waveIdx + 1) + '/' + (this.waves.length - 1) : 'BOSS');
   }
 
-  win() { if (this.def.parm) { this.parmEscape(); return; } this.startRescue(); }   // (L9: the planet splits - run for the Royal Saucer)
+  win() { if (this.def.parm) { this.parmEscape(); return; } if (this.def.roundup && !this.ruDone) { this.ruStart(); return; } this.startRescue(); }   // (L9: the planet splits - run for the Royal Saucer)
   // which arrangement of the level tune a wave gets: 0 the first wave, 2 the last before the boss, 1 the ones between
   musicTier(i) { const n = this.waves.length - 1; return i <= 0 ? 0 : i >= n - 1 ? 2 : 1; }
 
@@ -1571,6 +1572,7 @@ class Level1 extends Phaser.Scene {
       if (this.def.mozz) this.mozzUpdate(dt);                                         // L4: volcano, boulders, golem puddles (mozz.js)
       if (this.def.parm) this.parmUpdate(dt, this.enemies.some(e => e.type === 'boss'));   // L9 (parmesan.js)
       if (this.ic) this.iceUpdate(dt);                                                      // ice.js
+      if (this.ru) this.ruUpdate(dt);                                                       // Cow Round-Up (roundup.js)
       this.kegUpdate(dt);                                                                   // explosive props (kegs.js)
       if (this.def.fondue) this.fondueUpdate(dt, inp);                                     // L5.5: cheese curtains, soggy croutons, waves (fondue.js)
     }
@@ -2758,6 +2760,7 @@ class Level1 extends Phaser.Scene {
   }
 
   updateWaves(dt) {
+    if (this.ru) return;                                  // the Cow Round-Up is on (roundup.js)
     this.waveT += dt;
     while (this.queue.length && this.queue[0].t <= this.waveT) this.spawnEnemy(this.queue.shift().type);
     if (!this.queue.length && this.enemies.length === 0) {
@@ -4915,7 +4918,7 @@ Object.assign(Level1.prototype, BlimpMixin);
 Object.assign(Level1.prototype, PropLifeMixin);
 Object.assign(Level1.prototype, EnemyAnimMixin);
 Object.assign(Level1.prototype, SaucerFlyMixin);     // the Royal Saucer flying (src/saucer.js)     // the stiff enemies animated (src/enemyanim.js)      // the scenery's sway, breath, smoke, wisps, bubbles... (src/proplife.js)         // the Imperial bombers (src/blimp.js)
-Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin);
+Object.assign(Level1.prototype, KegMixin); Object.assign(Level1.prototype, ChefMixin, RoundupMixin);
 Object.assign(Level1.prototype, DeathMixin);       // gory, funny deaths (src/deaths.js)
 Object.assign(Level1.prototype, GFlipMixin);       // gravity flips (src/gflip.js)         // explosive props (src/kegs.js)
 Object.assign(Level1.prototype, CrawlerMixin);       // roof-crawlers (src/crawler.js)
