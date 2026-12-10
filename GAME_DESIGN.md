@@ -3977,3 +3977,24 @@ chance and it's more of an animation where he makes a burger like you have and e
 - The wreck is now the smashed Royal Saucer dome (sdome_broken) from the fight.
 - Layout moved round him: speech bubbles higher, the dancing rats further right, at the party Bessie moves right and
   the bunting and WELCOME HOME sign go up over his chef's hat.
+
+## v3.263 - The Cheddar Chopper (a chef's motorbike power-up)
+Harri: "a chef bike power-up on the Great Grater... wheelie, runs stuff over, make it super fun".
+- New timed power-up `bike` (BUFFS, levels.js; code in `src/bike.js`): 10 seconds on a chopper - red frame, a cheese-wedge
+  petrol tank with holes, chrome ape-hanger bars, a spatula sissy bar, two cheese-wheel tyres (red wax rind, chrome rim)
+  that spin with the speed. Drawn at one art pixel = one world unit (frame 118x74, wheels 38 px across).
+- Riding: top speed x1.8, speed changes at 0.38x the normal rate (it has weight). Chris sits on the seat (the rig is fed a
+  "standing still" copy of the player so the body doesn't run, then the legs are bent up to the footboard); the whole
+  bike + rider pivot on the back tyre for wheelies. Gun and jetpack still work.
+- Wheelies: hold DOWN (the crouch button) for a held wheelie (0.5 rad), +100 and "WHEELIE!" every second, sparks off the
+  rear fender. It also pops up by itself pulling away, on every jump, and bumps over every rat; tilts with the jump arc.
+- Running over: any ground enemy whose base hp is 8 or less (rats, welders, slicers) under the bike at speed 70+ (or when
+  landing on it) is killed: front wheel down = FLATTENED (a squashed copy lies on the deck 1.8 s, a little goo), front
+  wheel up = BONKED into the sky spinning. Normal kill points, combos and multi-kills. Bigger ones are rammed (6 damage,
+  CLONK, the bike bounces back with 0.5 s grace). Bosses are not run over.
+- A hit while riding costs no heart: WIPEOUT - the bike cartwheels off and blows up, Chris is thrown off (1.6 s grace).
+  When the time runs out he hops off and the bike rolls on and topples.
+- Chip sounds (no samples): a putt-putt engine whose rate and pitch follow the speed, a rev on mount/pull-away, splat,
+  bonk.
+- Where: drops like any power-up from L5 on (not L5.5 fondue, L7 under the sea or caves). On the Great Grater one always
+  drops in ~4.5 s after the start and again when the Mega-Mandoline arrives (it waits if another power-up is about).

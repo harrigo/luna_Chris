@@ -2210,6 +2210,7 @@ const BUFFS = {
   shield:  { name: 'FONDUE SHIELD!',    tex: 'pu_shield', t: 10, from: 2, col: 0xffd23f },
   slowmo:  { name: 'SLOW-MO BRIE!',     tex: 'pu_slowmo', t: 5,  from: 1, col: 0xb8a8ff },   // (v3.24: from L1 - it goes in your pocket as CHEESE TIME)
   giant:   { name: 'GOUDA GIGANTISM!',  tex: 'pu_giant',  t: 6,  from: 2, col: 0xff3a3a },
+  bike:    { name: 'CHEDDAR CHOPPER!',  tex: 'pu_bike',   t: 10, from: 5, col: 0xff9a3a },   // (v3.263) a chef's motorbike: run rats over, wheelies (bike.js)
   moo:     { name: 'MOO BOMB!',         tex: 'pu_moo',    t: 0,  from: 4, col: 0xffffff },
   disguise:{ name: 'RAT DISGUISE!',     tex: 'pu_ears',   t: 7, from: 3, col: 0xff9db8, off: true }   // (v3.50: retired - never drops)
 };
