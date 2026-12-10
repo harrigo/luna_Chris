@@ -6,7 +6,7 @@
 // what makes the planet feel spherical. Arcade physics is NOT used.
 
 const CHEDDAR_K = 0.8;                                                   // every cheddar drop is scaled by this
-const BUILD = 'v3.270';
+const BUILD = 'v3.271';
 const verEl = document.getElementById('ver');
 if (verEl) verEl.textContent = BUILD;
 
@@ -406,7 +406,7 @@ class Level1 extends Phaser.Scene {
     this.bashTipShown = false; this.chargeSpr = null; this.chargeG = null; this.macG = null; this.magG = null; this.bashTrail = null; this.blastFx = []; this.puddles = []; this.blastG = null; this.puddleG = null;
     this.pmN = 0;                                        // (pixmatch.js: a fresh look round on every start)
     softFlash(this);                                     // (glow.js: the full-screen flashes, turned down)
-    this.popups = []; this.popPool = []; this.combo = 0; this.comboT = 0; this.maxCombo = 0; this.comboText = null; this.vign = null; this.beatT = 0;
+    this.popups = []; this.popPool = []; this.combo = 0; this.comboT = 0; this.maxCombo = 0; this.pfCard = null; this.pfStart(); this.comboText = null; this.vign = null; this.beatT = 0;
     this.hurtCount = 0; this.wheelsGot = []; this.wheels = []; this.bossCard = null; this.oneUp = null; this.ko = null; this.koStars = null; this.goCam = null; this.goReady = false; this.leavingGO = false;
     if (!(this.registry.get('lives') > 0)) { this.registry.set('lives', CFG.startLives); this.registry.set('gunLv', {}); Shop.reset(this.registry); }   // a fresh game
     this.nextLife = (Math.floor(((this.cp && this.cp.score) || 0) / CFG.lifeEvery) + 1) * CFG.lifeEvery;
@@ -1265,6 +1265,7 @@ class Level1 extends Phaser.Scene {
     Progress.beat(this.levelId); Sound.say('woohoo', { force: true });
     if (this.hurtCount === 0) Ach.unlock('flawless'); if (this.levelId === CFG.finalLevel) Ach.unlock('theend');   // trophies
     this.state = 'won';
+    this.pfShow();                                     // the PHOTO FINISH: your best kill of the level, as a polaroid (photo.js)
     const RK = this.levelRank(), prev = Progress.rank(this.levelId);
     Progress.setRank(this.levelId, RK.r); if (RK.r === 'S') Ach.unlock('ranks');
     const mm = Math.floor(RK.time / 60), ss = String(Math.floor(RK.time % 60)).padStart(2, '0');
@@ -3440,7 +3441,7 @@ class Level1 extends Phaser.Scene {
       let pts = ({ ppguard: 400, ppgren: 300, pptax: 500, ppcav: 450, ppminer: 350, ppdyna: 350, ppcart: 400, ppmite: 150, ppslug: 300, ppgolem: 700, rindtick: 250, gnawer: 300, grub: 250, mouse: 100, flyer: 150, golem: 400, germ: 150, minigerm: 50, frog: 200, drone: 250, slicer: 200, stinkfly: 150, gogglerat: 200, mgolem: 600, anchovy: 60, ovendrone: 500, forkrat: 200, dipped: 300, kamikaze: 150, skimmer: 150, rocketrat: 200, lturret: 300, ironclad: 600, torprat: 120, nibbler: 50, sharkrat: 350, steward: 150, admiral: 400, toff: 200, chiprat: 150, pepwasp: 150, ghostpirate: 200, polterwedge: 250, boss: 5000 }[e.type] || 100) * (e.type === 'boss' ? 1 : this.comboMult());
       // (v3.188/v3.190) THE GOOD-SIDE BONUS: a kill on the level's good side (day or night) scores and spills up to x1.2
       const nb = this.dnNight ? this.dnNight(e.theta) : 1; if (nb > 1.05) pts = Math.round(pts * nb);
-      this.addScore(pts);
+      this.addScore(pts); this.pfKill(e, pts);   // (photo.js: the PHOTO FINISH watches for your best kill)
       if (!this.training) this.spillCheddar(e.theta, e.h + e.ch, Math.round((e.type === 'boss' ? 60 : Math.max(1, Math.round(pts / nb * 0.022))) * nb));     // (v2.40: cut by ~69%; v2.45: ~30% less again)       // CHEDDAR for the space shop: it spills out, and doesn't lie about for long
       this.popup(e.theta, e.h + e.ch + e.r + 6, '+' + pts, e.type === 'boss' ? '#ffd23f' : nb > 1.12 ? '#7dff8a' : (this.comboMult() > 1 ? '#ff9d3a' : '#ffffff'), e.type === 'boss' || this.comboMult() > 1);
       if (e.type !== 'boss' && e.spr.frame && !e.bikeKill && !(this.dzKill && this.dzKill(e))) {          // (v3.248: a gory, funny death of its own first: deaths.js) the body tumbles off, spinning, instead of just vanishing
@@ -4908,6 +4909,7 @@ Object.assign(Level1.prototype, CaveMixin);   // (src/cave.js)
 Object.assign(Level1.prototype, HudMixin, PixMatchMixin); Object.assign(Level1.prototype, CrowdMixin, CroqueAnimMixin);   // (src/hud.js)
 Object.assign(Level1.prototype, FactoryMixin);   // (src/factory.js)
 Object.assign(Level1.prototype, SwampMixin);   // (src/swamp.js)
+Object.assign(Level1.prototype, PhotoMixin);   // (src/photo.js) the PHOTO FINISH
 
 // ---- where the off-screen enemies are
 // 1. Edge arrows: every enemy off the screen gets a chunky pixel arrow pinned to the screen edge, pointing at it

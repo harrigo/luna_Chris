@@ -205,6 +205,13 @@ const Sound = (() => {
       tone({ type: 'sine', f: 520, f2: 900, dur: 0.06, vol: 0.08, t: ctx.currentTime + 0.17 });                   // ...plop
     },
     bigsplat: () => { SFX.splat(); noise({ ft: 'lowpass', f1: 700, f2: 60, dur: 0.6, vol: 0.4 }); wobble({ type: 'sine', f: 160, f2: 45, dur: 0.5, vol: 0.25, rate: 20, depth: 30, lp: 600 }); },
+    // (photo.js) the PHOTO FINISH camera: a shutter clack, the flash whine, and the print whirring out
+    shutter: () => { const t = ctx.currentTime;
+      noise({ ft: 'highpass', f1: 3500, dur: 0.035, vol: 0.28 }); tone({ type: 'square', f: 180, f2: 90, dur: 0.04, vol: 0.12 });
+      noise({ ft: 'bandpass', f1: 2400, dur: 0.05, vol: 0.2, t: t + 0.07 }); tone({ type: 'square', f: 140, f2: 70, dur: 0.05, vol: 0.1, t: t + 0.07 });
+      tone({ type: 'sine', f: 2200, f2: 5200, dur: 0.32, vol: 0.035, t: t + 0.1 });
+      for (let i = 0; i < 6; i++) tone({ type: 'pulse', duty: 0.25, f: 90 + (i % 2) * 20, dur: 0.05, vol: 0.05, t: t + 0.45 + i * 0.055 }); },
+    page:   () => { noise({ ft: 'bandpass', f1: 1800, f2: 700, dur: 0.14, vol: 0.16, q: 0.6 }); tone({ type: 'triangle', f: 330, f2: 220, dur: 0.06, vol: 0.05 }); },
     // metal ones: a tink, and a crunch of scrap with bolts rattling off
     tink:   () => { tone({ type: 'square', f: 1500 + Math.random() * 300, f2: 900, dur: 0.05, vol: 0.1 }); noise({ ft: 'highpass', f1: 5000, dur: 0.03, vol: 0.1 }); },
     scrap:  () => {

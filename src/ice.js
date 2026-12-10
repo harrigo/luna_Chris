@@ -315,6 +315,7 @@ const ICE_RULES = {
     if (Run.on) { Shop.earn(this.registry, 60); extra = '\n+60 CHEDDAR'; }
     else if (!this.icePractice) { const first = !Progress.bonusWon(ICE_ID); Progress.bonusWin(ICE_ID); const spare = Math.max(0, 3 - this.iceTry);
       const n = (first ? ICE_PRIZE : 0) + spare * 50; if (n) Shop.earn(this.registry, n); extra = '\n+' + n + ' CHEDDAR' + (spare ? ' (' + spare + ' SPARE GO' + (spare > 1 ? 'ES' : '') + ')' : ''); }
+    if (!Run.on && this.pfShow) this.pfShow();   // (photo.js)
     this.showOverlay('THE FJORDS ARE CLEAR!', 'The Halloumi Yeti squeaks off into the snow.' + extra + '\n\nTap for the map');
   },
   die() {

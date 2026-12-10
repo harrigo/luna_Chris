@@ -4132,3 +4132,25 @@ not on the sea planet, the caves or the Parmesan planet. New file `src/dog.js` (
 - Art at one art pixel = one world unit: 52x38 frames - 4-frame gallop, bite (jaw open), leap, sit, sit + wave; and
   the `pu_dog` helmet icon for the pick-up and HUD chip. Sounds: chip-tune `bark`, `chomp`, `howl`.
 - Hooks in main.js: dogInit (create), startBuff/endBuff, update (every state), render.
+
+## v3.271 - Photo Finish: a slow-motion snapshot of your best kill, kept in a Moon Bar scrapbook
+Harri picked "Photo finish" to improve the bar and personalise it. New file `src/photo.js` (loaded before barroom.js).
+- **Watching for the shot** (`PhotoMixin.pfKill`, called from `reapEnemies`): every kill gets a "drama" score - its points
+  (combo multiplier included) x (1 + 0.7 per extra kill in a multi-kill) x 1.3 in mid-air x 1.5 for a bike kill; the boss is
+  2000 + 40 per combo. A kill that beats the level's best so far by 15% (and isn't within 1.5 s of the last burst) starts a
+  BURST: 8 frames, 70 ms apart, copied straight out of the game canvas after each render (`postrender`), from a 240x160 box
+  round the kill (kept below the HUD band, y >= 86). A multi-kill during a burst just upgrades its caption.
+- **Bosses**: once a boss is under 25% health, the last 3 frames round it are kept on a rolling basis, so its photo has the
+  killing blow (the red hit flash) and then the explosion, not just the explosion.
+- **The polaroid** (`pfShow`, from `finishWin` and the Feta Fjords' own finishWin): white flash, a shutter clack (new
+  `shutter` SFX: clack-clack, flash whine, print whirr), the card drops in on the left, develops from dark blue to full
+  colour over 1.4 s, and loops the half second at 3x slower (210 ms a frame, a pause on the last). Caption = DOUBLE/TRIPLE/
+  QUAD/MEGA KILL!, CHEESEPOCALYPSE!, BOSS DOWN!, ROADKILL!, n COMBO!, MID-AIR SPLAT! or GOTCHA!. A red NEW! sticker when it
+  goes in the scrapbook. Not in runs, training or the camp.
+- **Storage** (`Photo`): one photo per level, kept only if it beats that level's stored drama. The 8 frames are saved as one
+  WebP strip (JPEG fallback) in localStorage `lc_photo_<level>` (~80-160 KB each), index in `lc_photos`.
+- **Moon Bar**: a string of pegged polaroids above the arcade (art x 334..670, y 31; up to 10, swaying), each a little print
+  of the shot; tap one to open the scrapbook at it. The scrapbook itself lies open on the counter (spot `book`, x 204, "LOOK
+  AT THE SCRAPBOOK"). The open book: two photos a spread, each playing in slow motion, caption + planet + date in ink, dashed
+  "?" slot for the next one; arrows / tap the sides / LEFT-RIGHT / pad to flip, X / tap outside / B / ESC to close.
+- New SFX `page` (page turn).

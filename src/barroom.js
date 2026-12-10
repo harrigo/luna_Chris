@@ -119,9 +119,10 @@ class BarRoomScene extends Phaser.Scene {
     this.t = 0; this.going = false; this.cx = this.startAt || 60; this.goal = null; this.useOnArrive = null; this.hold = 0;
     this.P = { h: 0, floor: 0, vh: 0, vx: 0, thrusting: false, firing: 0, aimA: 0.1, power: 0, duck: false, facing: 1 };
     this.spots = [{ id: 'door', x: 23, name: 'THE DOOR', verb: 'BACK TO CAMP' }, { id: 'bot', x: 130, name: 'CLANK THE BARMAN', verb: 'BUY A BEER (' + BAR_BEER + ' CRUMBS)' },
-      { id: 'slot', x: 290, name: 'RIDIC LOUISE', verb: 'PLAY' }]
+      { id: 'book', x: 204, name: 'THE SCRAPBOOK', verb: 'LOOK AT THE SCRAPBOOK' }, { id: 'slot', x: 290, name: 'RIDIC LOUISE', verb: 'PLAY' }]
       .concat(BAR_GAMES.map(g => ({ id: g.id, x: g.x, name: g.name, verb: 'PLAY', game: g })), (typeof Story === 'undefined' || Story.built('juke') ? [{ id: 'juke', x: 716, name: 'THE JUKEBOX', verb: 'CHANGE THE TUNE' }] : []),
       DIVE_GAMES.map(g => ({ id: 'dv_' + g.id, x: g.x, name: g.name, dive: g })));   // the back room (divebar.js)   // DJ Camembeat brings it
+    this.book = null;
     this.build();
     this.scale.on('resize', this.build, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.build, this));
@@ -130,8 +131,9 @@ class BarRoomScene extends Phaser.Scene {
       this.keys = kb.addKeys('LEFT,RIGHT,A,D');
       kb.on('keydown-UP', () => this.use()); kb.on('keydown-W', () => this.use()); kb.on('keydown-SPACE', () => this.use()); kb.on('keydown-ENTER', () => this.use()); kb.on('keydown-DOWN', () => this.use());
       kb.on('keydown-ESC', () => this.leave());
+      kb.on('keydown-LEFT', () => { if (this.book) this.bookFlip(-1); }); kb.on('keydown-RIGHT', () => { if (this.book) this.bookFlip(1); });
     }
-    const padOff = typeof Pad !== 'undefined' ? Pad.on(b => { if (b === 'a' || b === 'up' || b === 'x') this.use(); else if (b === 'b' || b === 'back') this.leave(); }) : null;
+    const padOff = typeof Pad !== 'undefined' ? Pad.on(b => { if (this.book && (b === 'left' || b === 'right')) this.bookFlip(b === 'left' ? -1 : 1); else if (b === 'a' || b === 'up' || b === 'x') this.use(); else if (b === 'b' || b === 'back') this.leave(); }) : null;
     if (padOff) this.events.once('shutdown', padOff);
     this.input.on('pointerdown', p => this.tapAt(p));
     this.say(['WELCOME TO THE MOON BAR!', 'MIND THE DANCE FLOOR, CHEF.', 'THE GAMES ARE ON THE HOUSE.'][Math.floor(Math.random() * 3)]);
@@ -169,6 +171,8 @@ class BarRoomScene extends Phaser.Scene {
     this.juke = this.add.image(...A(716, FL), 'br_juke').setOrigin(0.5, 1).setScale(z).setDepth(1.6).setVisible(this.hasJuke);
     if (this.hasJuke && typeof makeStoryTextures === 'function') { makeStoryTextures(this); this.dj = this.add.image(...A(690, FL), 'cf_dj0').setOrigin(0.5, 1).setScale(z * 0.9).setDepth(1.62); }
     this.buildBackRoom(f, A);
+    this.sbBuild(z);   // the PHOTO FINISH photos: on a string over the arcade, and the scrapbook on the counter (photo.js)
+    if (this.book) { this.book.root = null; this.bookDraw(); }
     this.scrG = this.add.graphics().setDepth(1.65);
     this.fxG = this.add.graphics().setDepth(4);
     // Chris
@@ -192,18 +196,21 @@ class BarRoomScene extends Phaser.Scene {
   near() { let best = null, bd = 1e9; for (const s of this.spots) { const d = Math.abs(s.x - this.cx); if (d < bd) { bd = d; best = s; } } return bd < 22 ? best : null; }
   tapAt(p) {
     if (this.going) return;
+    if (this.book) { this.bookTap(p); return; }
     if (p.x >= this.exitBox.x && p.x <= this.exitBox.x + this.exitBox.w && p.y >= this.exitBox.y && p.y <= this.exitBox.y + this.exitBox.h) { this.leave(); return; }
     const wx = (p.x + this.cameras.main.scrollX) / this.z, wy = p.y / this.z;
+    { const k = this.sbHit(wx, wy); if (k >= 0) { this.openBook(k); return; } }   // a photo on the line: open the scrapbook at it
     // tapped the prompt, or a machine: walk there and use it
     const s = this.spots.find(q => Math.abs(q.x - wx) < 20 && wy > BAR.FL - 100 && wy < BAR.FL + 10);
     if (s) { if (Math.abs(s.x - this.cx) < 6) this.use(s); else { this.goal = s.x; this.useOnArrive = s; } return; }
     this.goal = Math.max(14, Math.min(BAR.RW - 14, wx)); this.useOnArrive = null;
   }
   use(s) {
-    if (this.going) return; s = s || this.near(); if (!s) return;
+    if (this.going) return; if (this.book) { this.bookFlip(1); return; } s = s || this.near(); if (!s) return;
     const go = (fn) => { this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(300, 0, 0, 0); this.time.delayedCall(330, fn); };
     if (s.id === 'door') { this.leave(); return; }
     if (s.id === 'bot') { this.buyBeer(); return; }
+    if (s.id === 'book') { this.openBook(0); return; }
     if (s.id === 'juke') { this.trackI = (this.trackI + 1) % this.tracks.length; Sound.music(this.tracks[this.trackI]); Sound.sfx('blip'); this.jukeT = 1; this.say('NOW PLAYING: ' + ['MOON BAR BOOGIE', 'THE CAMP ANTHEM', 'LEVEL ONE (LOUNGE MIX)', 'THE TENT LULLABY'][this.trackI]); return; }
     if (s.id === 'slot') { go(() => this.scene.start('fruity', { from: 'camp', back: 'bar' })); return; }
     if (s.dive) { if (Dive.open(s.dive.id)) go(() => this.scene.start(s.dive.scene)); else this.fixDive(s.dive); return; }
@@ -295,14 +302,15 @@ class BarRoomScene extends Phaser.Scene {
   }
   hic() { const z = this.z, t = this.add.text(this.cx * z + (Math.random() - 0.5) * 20 * z, (BAR.FL - 48) * z, '*HIC*', { fontFamily: PIXEL, fontSize: Math.round(4 * z) + 'px', color: '#ffd9a0', stroke: '#1a1020', strokeThickness: 3 }).setOrigin(0.5).setDepth(5);
     this.tweens.add({ targets: t, y: t.y - 16 * z, alpha: 0, angle: (Math.random() - 0.5) * 30, duration: 1100, onComplete: () => t.destroy() }); Sound.sfx('squeak'); }
-  leave() { if (this.going) return; this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(350, 0, 0, 0); this.time.delayedCall(380, () => this.scene.start('level1', { camp: true, at: CAMP_ST.find(s => s.id === 'bar').theta })); }
+  leave() { if (this.book) { this.closeBook(); return; } if (this.going) return; this.going = true; Sound.sfx('wave'); this.cameras.main.fadeOut(350, 0, 0, 0); this.time.delayedCall(380, () => this.scene.start('level1', { camp: true, at: CAMP_ST.find(s => s.id === 'bar').theta })); }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000); this.t += dt; const t = this.t, z = this.z, { FL, RW } = BAR, P = this.P, W = this.scale.width, H = this.scale.height;
     // walking
     let dir = 0; const K = this.keys;
     if (K && (K.LEFT.isDown || K.A.isDown)) dir -= 1; if (K && (K.RIGHT.isDown || K.D.isDown)) dir += 1;
     if (typeof Pad !== 'undefined' && Pad.state) { if (Pad.state.left) dir = -1; if (Pad.state.right) dir = 1; }
-    this.drinkTick(dt); if (this.drinkT > 0) dir = 0;
+    this.drinkTick(dt); if (this.drinkT > 0 || this.book) dir = 0;
+    this.sbTick(t);
     if (dir) { this.goal = null; this.useOnArrive = null; }
     else if (this.goal !== null) { const d = this.goal - this.cx; if (Math.abs(d) < 2) { this.goal = null; if (this.useOnArrive) { const s = this.useOnArrive; this.useOnArrive = null; this.use(s); } } else dir = Math.sign(d); }
     if (Tipsy.level() > 0 && !(this.drinkT > 0) && !this.going) dir = Tipsy.steer(dir, this.time.now);
@@ -314,8 +322,8 @@ class BarRoomScene extends Phaser.Scene {
     const cam = this.cameras.main; cam.scrollX = Math.max(0, Math.min(Math.max(0, RW * z - W), this.cx * z - W / 2));
     // the prompt over whatever you're next to
     const s = this.near();
-    if (s && !this.going) {
-      const top = s.dive ? s.dive.h + 10 : s.id === 'slot' ? 104 : s.id === 'door' ? 96 : s.id === 'bot' ? 64 : s.id === 'juke' ? 74 : 86;
+    if (s && !this.going && !this.book) {
+      const top = s.dive ? s.dive.h + 10 : s.id === 'slot' ? 104 : s.id === 'door' ? 96 : s.id === 'bot' ? 64 : s.id === 'book' ? 58 : s.id === 'juke' ? 74 : 86;
       const pad = typeof Pad !== 'undefined' && Pad.state && Pad.state.connected;
       this.prompt.setVisible(true).setText((pad ? 'A: ' : 'TAP / UP: ') + (s.dive ? (Dive.open(s.dive.id) ? 'PLAY ' + s.name + ' (' + s.dive.cost + ' CRUMBS)' : 'GET CLANK TO FIX IT (' + s.dive.fix + ' CRUMBS)') : s.verb + (s.game || s.id === 'slot' ? ' ' + s.name : ''))).setPosition(Math.max(cam.scrollX + this.prompt.width / 2 + 4, Math.min(cam.scrollX + W - this.prompt.width / 2 - 4, s.x * z)), (FL - top) * z + Math.sin(t * 4) * z);
     } else this.prompt.setVisible(false);
@@ -363,3 +371,5 @@ class BarRoomScene extends Phaser.Scene {
     this.bot.setY((150 - Math.abs(Math.sin(t * (this.botT > 0 ? 10 : 2))) * (this.botT > 0 ? 3 : 1)) * z).setRotation(Math.sin(t * 1.5) * 0.03);
   }
 }
+
+Object.assign(BarRoomScene.prototype, ScrapbookMixin);   // (photo.js) the photo line and the scrapbook
