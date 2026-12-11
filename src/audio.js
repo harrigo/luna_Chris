@@ -492,6 +492,20 @@ const Sound = (() => {
   const arpBar = c => (`${c[0]}:1 ${c[1]}:1 ${c[2]}:1 ${c[1]}:1 `).repeat(4).trim();
   const Am = [57, 60, 64], F = [53, 57, 60], G = [55, 59, 62], E = [52, 56, 59], Em = [52, 55, 59], C = [48, 52, 55], D = [50, 54, 57];
 
+  // Cheddar Gorge's riff (G C G D), `up` half steps up; `high`: the higher take on it
+  function L6riff(up, high) {
+    const T = str => str.trim().split(/\s+/).map(tok => { const [n, l] = tok.split(':'); return (n === '-' ? '-' : midi(n) + up) + ':' + l; }).join(' ');
+    const lead = high ? J('G5:2 B5:2 D6:2 B5:2 G5:2 F#5:2 D5:4', 'C5:2 E5:2 G5:2 E5:2 D5:4 -:4', 'G5:1 G5:1 G5:2 B5:2 D6:2 C6:2 B5:2 A5:4', 'G5:2 F#5:2 E5:2 D5:2 G5:8')
+                      : J('G5:2 G5:1 G5:1 F#5:2 D5:2 E5:2 D5:2 B4:4', 'C5:2 C5:1 C5:1 D5:2 E5:2 D5:4 -:4', 'G5:2 G5:1 G5:1 A5:2 B5:2 C6:2 B5:2 A5:4', 'G5:2 F#5:2 E5:2 F#5:2 G5:8');
+    const ch = c => c.map(n => n + up);
+    return { hook: !high && !up, ch: [
+      { p: T(lead), w: 'pulse', duty: 0.5, vol: 0.14, gate: 0.75 },
+      { p: J(arpBar(ch([55, 59, 62])), arpBar(ch([48, 52, 55])), arpBar(ch([55, 59, 62])), arpBar(ch([50, 54, 57]))), w: 'pulse', duty: 0.25, vol: 0.06, pluck: true, gate: 1 },
+      { p: J(bassBar(43 + up), bassBar(36 + up), bassBar(43 + up), bassBar(38 + up)), w: 'triangle', vol: 0.34, gate: 0.7 },
+      { drums: true, p: 'k.hsk.hskkhsk.hs', vol: 1 }
+    ] };
+  }
+
   const TRACKS = {
     // Level 1: driving A-minor chase
     // (v3.96: a SONG now - verse, chorus, verse, breakdown, chorus: about a minute before it comes round, and never
@@ -741,47 +755,18 @@ const Sound = (() => {
       ] } }),
 
     // Level 6: Cheddar Gorge - breakneck punk, the Pepper Jack is right behind you
-    // (v3.274: a SONG now, not one four-bar loop. A: the old riff, then a new turn through E minor. B: the chase chorus
-    // up high, Em C G D, ending on a big B. C: a climbing bridge that lands on E major. D: THE SLOW-DOWN - the band
-    // brakes hard (172 down to 88 bpm over a bar), a half-time stomp with a choir pad and long, high lead notes, then
-    // speeds back up over a bar with a snare roll and slams into the chorus. About 85 s before it comes round.)
-    level6: song({ bpm: 172, order: 'AABACDB',
-      A: { ch: [
-        { p: J('G5:2 G5:1 G5:1 F#5:2 D5:2 E5:2 D5:2 B4:4', 'C5:2 C5:1 C5:1 D5:2 E5:2 D5:4 -:4', 'G5:2 G5:1 G5:1 A5:2 B5:2 C6:2 B5:2 A5:4', 'G5:2 F#5:2 E5:2 F#5:2 G5:8',
-                'E5:2 E5:1 E5:1 G5:2 B5:2 A5:2 G5:2 E5:4', 'E5:2 E5:1 E5:1 F#5:2 G5:2 E5:4 C5:4', 'A5:2 A5:1 A5:1 B5:2 C6:2 B5:2 A5:2 E5:4', 'F#5:2 G5:2 A5:2 B5:2 A5:2 F#5:2 D5:4'),
-          alt: J('G5:2 B5:2 D6:2 B5:2 G5:2 F#5:2 D5:4', 'C5:2 E5:2 G5:2 E5:2 D5:4 -:4', 'G5:1 G5:1 G5:2 B5:2 D6:2 C6:2 B5:2 A5:4', 'G5:2 F#5:2 E5:2 D5:2 G5:8',
-                 'B5:2 B5:1 B5:1 G5:2 E5:2 G5:2 B5:2 E6:4', 'E6:2 D6:1 C6:1 B5:2 G5:2 E5:4 G5:4', 'C6:2 C6:1 C6:1 B5:2 A5:2 E5:2 A5:2 C6:4', 'D6:2 C6:2 A5:2 F#5:2 D5:2 F#5:2 A5:4'),
-          w: 'pulse', duty: 0.5, vol: 0.14, gate: 0.75 },
-        { p: J(arpBar([55, 59, 62]), arpBar([48, 52, 55]), arpBar([55, 59, 62]), arpBar([50, 54, 57]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([57, 60, 64]), arpBar([50, 54, 57])), w: 'pulse', duty: 0.25, vol: 0.06, pluck: true, gate: 1 },
-        { p: J(bassBar(43), bassBar(36), bassBar(43), bassBar(38), bassBar(40), bassBar(36), bassBar(45), bassBar(38)), w: 'triangle', vol: 0.34, gate: 0.7 },
-        { drums: true, p: 'k.hsk.hskkhsk.hs', vol: 1 }
-      ] },
-      B: { hook: true, ch: [                                              // the chase chorus: Em C G D, Em C D B
-        { p: J('B5:4 G5:2 B5:2 E6:6 D6:2', 'C6:4 B5:2 A5:2 G5:4 E5:4', 'D6:4 B5:2 D6:2 G6:6 F#6:2', 'E6:4 D6:2 C6:2 A5:8',
-                'B5:4 G5:2 B5:2 E6:6 D6:2', 'E6:4 G6:4 E6:2 D6:2 C6:4', 'D6:4 F#6:4 A6:4 F#6:2 D6:2', 'D#6:4 F#6:4 B6:6 A6:2'),
-          w: 'pulse', duty: 0.25, vol: 0.18, gate: 0.9 },
-        { p: J(arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([55, 59, 62]), arpBar([50, 54, 57]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.25, vol: 0.06, pluck: true, gate: 1 },
-        { p: J(bassBar(40), bassBar(36), bassBar(43), bassBar(38), bassBar(40), bassBar(36), bassBar(38), bassBar(35)), w: 'triangle', vol: 0.34, gate: 0.7 },
-        { drums: true, p: 'k.hsk.hskkhsk.hs' + 'k.hsk.hskkhsksss', vol: 1 }
-      ] },
-      C: { ch: [                                                          // the bridge: climbing, C D Bm Em, C D E E
-        { p: J('G5:2 C6:2 E6:2 C6:2 G5:2 C6:2 E6:2 G6:2', 'F#5:2 A5:2 D6:2 A5:2 F#5:2 A5:2 D6:2 F#6:2', 'F#5:2 B5:2 D6:2 B5:2 F#5:2 B5:2 D6:2 F#6:2', 'G6:4 F#6:2 E6:2 B5:8',
-                'G5:2 C6:2 E6:2 C6:2 G5:2 C6:2 E6:2 G6:2', 'A5:2 D6:2 F#6:2 D6:2 A5:2 D6:2 F#6:2 A6:2', 'G#6:4 E6:2 B5:2 G#5:4 B5:4', 'E6:2 D6:2 B5:2 G#5:2 E5:8'),
-          w: 'pulse', duty: 0.5, vol: 0.13, gate: 0.8 },
-        { p: J(arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([47, 50, 54]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([50, 54, 57]), arpBar([52, 56, 59]), arpBar([52, 56, 59])), w: 'pulse', duty: 0.25, vol: 0.06, pluck: true, gate: 1 },
-        { p: J(bassBar(36), bassBar(38), bassBar(35), bassBar(40), bassBar(36), bassBar(38), bassBar(40), bassBar(40)), w: 'triangle', vol: 0.34, gate: 0.7 },
-        { drums: true, p: 'k.hsk.hsk.hsk.hs' + 'k.hsk.hsk.hskkss', vol: 1 }
-      ] },
-      D: { tempo: [[0, 172], [16, 88], [112, 88], [128, 172]], ch: [   // THE SLOW-DOWN: brake, half-time stomp, rev back up
-        { p: J('E6:4 B5:4 G5:4 E5:4', 'B5:8 A5:4 G5:4', 'E5:8 G5:4 C6:4', 'B5:6 A5:2 E5:8', 'D#5:8 F#5:4 A5:4', 'G5:6 F#5:2 E5:4 B5:4', 'C6:8 B5:4 A5:4',
-                'B4:2 D#5:2 F#5:2 A5:2 B5:2 D#6:2 F#6:2 B6:2'),
-          w: 'pulse', duty: 0.5, vol: 0.13, gate: 0.95 },
-        { p: J('B4:16 B4:16 C5:16 C5:16 B4:16 B4:16 C5:16 B4:16'), w: 'choir', rhythm: true, vol: 0.065, gate: 1 },
-        { p: J('G4:16 G4:16 G4:16 A4:16 F#4:16 G4:16 E4:16 F#4:16'), w: 'choir', rhythm: true, vol: 0.06, gate: 1 },
-        { p: J(arpBar([52, 55, 59]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([45, 48, 52]), arpBar([47, 51, 54]), arpBar([52, 55, 59]), arpBar([48, 52, 55]), arpBar([47, 51, 54])), w: 'pulse', duty: 0.25, vol: 0.07, pluck: true, keep: true, gate: 1 },
-        { p: J('40:4 40:4 52:4 40:4', ...[40, 36, 45, 35, 40, 36].map(r => `${r}:6 ${r}:2 ${r + 12}:4 ${r}:4`), '35:2 35:2 47:2 35:2 35:2 35:2 47:2 35:2'), w: 'triangle', vol: 0.36, gate: 0.85 },
-        { drums: true, p: 'c...k...s...k.k.' + 'k.......s.......' + 'k.......s.....k.' + 'k...k...s.......' + 'k.......s...t.m.' +
-                          'k.......s.......' + 'k...k...s...l.l.' + 'k.k.k.k.s.s.ssss', vol: 1 }
+    // (v3.275: Harri liked the old four-bar riff and the higher take on it, not the new chords of v3.274, and the slow-down
+    // was too slow. Now: the riff, the riff up high, then both again a half step up (a key change), then a short
+    // slow-down (172 down to 126 bpm and back, over four bars) and round again. One progression all the way: G C G D.)
+    level6: song({ bpm: 172, order: 'AHahS',
+      A: L6riff(0, false), H: L6riff(0, true), a: L6riff(1, false), h: L6riff(1, true),
+      S: { tempo: [[0, 172], [16, 126], [48, 126], [64, 172]], ch: [   // the slow-down: brake, a half-time stomp, rev back up
+        { p: J('G5:4 D5:4 B4:8', 'C5:4 E5:4 D5:8', 'G5:4 B5:4 A5:8', 'G5:2 F#5:2 E5:2 F#5:2 G5:2 A5:2 B5:2 D6:2'), w: 'pulse', duty: 0.5, vol: 0.15, gate: 0.95 },
+        { p: J('B4:16 C5:16 B4:16 A4:16'), w: 'choir', rhythm: true, vol: 0.065, gate: 1 },
+        { p: J('G4:16 G4:16 G4:16 F#4:16'), w: 'choir', rhythm: true, vol: 0.055, gate: 1 },
+        { p: J(arpBar([55, 59, 62]), arpBar([48, 52, 55]), arpBar([55, 59, 62]), arpBar([50, 54, 57])), w: 'pulse', duty: 0.25, vol: 0.07, pluck: true, keep: true, gate: 1 },
+        { p: J('43:6 43:2 55:4 43:4', '36:6 36:2 48:4 36:4', '43:6 43:2 55:4 43:4', '38:2 38:2 50:2 38:2 38:2 38:2 50:2 38:2'), w: 'triangle', vol: 0.36, gate: 0.85 },
+        { drums: true, p: 'c...k...s...k.k.' + 'k.......s.....k.' + 'k...k...s...t.m.' + 'k.k.k.k.s.s.ssss', vol: 1 }
       ] } }),
 
     // Level 7: The Astro-Rat Armada - a pompous rat military march

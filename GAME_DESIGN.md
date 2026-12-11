@@ -4201,3 +4201,12 @@ New engine feature: a section can carry `tempo: [[step, bpm], ...]` (straight li
 `stepDur()` in audio.js. Boss gear-up (x1.1) still applies on top. Sections without it play at their own bpm as before.
 Loudness through the phone-speaker filter (energy 1.5): A -25.5, B -26.2, C -25.5, D -23.5 dB (old loop -25.6), no dips.
 The Zero-G Recoil Room bonus also uses this tune.
+
+## v3.275 - Cheddar Gorge music: back to the riff, with half-step key changes
+Harri on v3.274: too many progressions, the slow-down slowed too much. Bars 1-4 (the old riff) were fine, bars 5-8 (the
+new Em C Am D turn) were not; the higher take at bar 9 was OK. So `level6` is now order AHahS, about 29 s a lap, one
+progression (G C G D) throughout, built by `L6riff(up, high)`:
+- A: the old riff. H: the higher take on it. a / h: the same two, a half step up (key change).
+- S: a short slow-down, 172 down to 126 bpm over a bar (was 88), two half-time bars, back up to 172 with a snare roll.
+The B chorus, C bridge and the 8-bar 88 bpm slow-down from v3.274 are gone; the section `tempo` curve feature stays.
+Loudness (energy 1.5): A -25.6, H -25.4, a -25.5, h -25.4, S -23.1 dB.
