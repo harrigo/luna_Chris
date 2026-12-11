@@ -4187,3 +4187,17 @@ like waterfalls or diamonds or rock piles etc should be littered across it."
   turning wheel and cheese bucket, cheese geode, giant mushrooms, broken carts, rock pillars. Each zone has its own mix
   (cheddar seam: geodes; crystal cavern: gems; grotto: mushrooms + slime; forge: lava falls + rubies). Each stands on a
   rock shelf that dithers away into the dark. Lit 40% by the zone tint (glowing ones 12%).
+
+## v3.274 - Cheddar Gorge music: a full song with a dramatic slow-down
+Harri: the Pepper Jack level music was too repetitive and needed a dramatic slow-down and more progressions. It was a
+single 4-bar loop (G C G D) that came round every 5.6 s. Now `level6` is a SONG, order AABACDB, about 85 s a lap:
+- A (8 bars): the old riff, then a new turn through Em C Am D; has an `alt` melody for later passes.
+- B (8 bars, hook): the chase chorus up high, Em C G D / Em C D B, ending on a big B major.
+- C (8 bars): a climbing bridge, C D Bm Em / C D E E, landing on E major.
+- D (8 bars): THE SLOW-DOWN. The tempo brakes from 172 to 88 bpm over the first bar, then a half-time stomp
+  (Em C Am B Em C) with a choir pad and long high lead notes, then speeds back up to 172 over the last bar with a
+  snare roll and slams into the chorus.
+New engine feature: a section can carry `tempo: [[step, bpm], ...]` (straight lines between points), read every step by
+`stepDur()` in audio.js. Boss gear-up (x1.1) still applies on top. Sections without it play at their own bpm as before.
+Loudness through the phone-speaker filter (energy 1.5): A -25.5, B -26.2, C -25.5, D -23.5 dB (old loop -25.6), no dips.
+The Zero-G Recoil Room bonus also uses this tune.
